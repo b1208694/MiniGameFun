@@ -902,3 +902,20 @@ html:not(.in-portal) .seo-section { border: var(--cp-border); border-radius: var
   .board-wrapper { min-width: min(100%, 300px); min-height: min(100vw, 300px); touch-action: manipulation; }
 }
 .game-board:focus-visible { outline: 3px solid #5b46d6; outline-offset: 3px; }
+
+
+/* Preview nuoc di khi bat xac nhan hai lan tren man cam ung */
+.cell.preview-move { outline: 3px solid #5b46d6; outline-offset: -3px; z-index: 1; }
+.cell.preview-x::before, .cell.preview-o::before { opacity: .48; }
+.btn-touch-confirm { background: var(--cp-violet); color: #fff; }
+@media (pointer: coarse), (max-width: 900px) { .btn-touch-confirm { min-width: 44px; min-height: 44px; padding: 8px 10px; } }
+@media (prefers-reduced-motion: reduce) { .cell { transition: none !important; } }
+
+.sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Trong Portal, HUD nổi đã có tên game: bỏ logo để header không tràn ngang ở điện thoại hẹp */
+@media (max-width: 600px) {
+    html.in-portal .app-header .logo-area { display: none; }
+    html.in-portal .app-header { justify-content: flex-end; }
+    html.in-portal .app-header .header-actions { flex-wrap: nowrap; min-width: 0; }
+}

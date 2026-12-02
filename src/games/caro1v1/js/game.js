@@ -45,7 +45,12 @@ const State = {
     botTimer:      null,      // id setTimeout của Bot (để hủy khi reset/thoát ván)
     gameOverTimer: null,      // id setTimeout mở màn Game Over
     usedUndo:      false,     // Đã dùng Hoàn tác trong ván này -> không tính điểm
-    roundSent:     false,     // Đã gửi điểm ván này (mỗi ván chỉ gửi 1 lần)
+    roundSent:     false,
+    previewMove:   null,
+    touchConfirm:  (() => {
+        try { const saved = localStorage.getItem('caro_touch_confirm'); return saved === null ? !!window.matchMedia?.('(pointer: coarse)').matches : saved === 'true'; }
+        catch (e) { return !!window.matchMedia?.('(pointer: coarse)').matches; }
+    })(),     // Đã gửi điểm ván này (mỗi ván chỉ gửi 1 lần)
 
     // Trạng thái Đấu Online P2P
     online: {
@@ -178,25 +183,42 @@ function applySkinToBoard() {
    LOGIC ĐẶT QUÂN & THẮNG THUA
 ═══════════════════════════════════════════ */
 
+function clearMovePreview() {
+    State.previewMove = null;
+    document.querySelectorAll('.cell.preview-move').forEach(cell => cell.classList.remove('preview-move', 'preview-x', 'preview-o'));
+    const hint = document.getElementById('touch-hint');
+    if (hint) hint.textContent = '';
+}
+
+function canPlaceForCurrentPlayer() {
+    if (State.isGameOver || State.isThinking) return false;
+    if (State.gameMode !== 'online_p2p') return true;
+    if (!State.online.isConnected) { showToast('\u26a0\ufe0f \u0110ang ch\u1edd \u0111\u1ed1i th\u1ee7 v\u00e0o ph\u00f2ng...'); return false; }
+    if (State.currentPlayer !== State.online.myRole) { showToast('\u23f3 \u0110ang \u0111\u1ee3i \u0111\u1ed1i th\u1ee7 \u0111\u00e1nh...'); return false; }
+    return true;
+}
+
 function onCellClick(e) {
-    if (State.isGameOver || State.isThinking) return;
-
-    // Nếu chơi Online P2P: kiểm tra có phải lượt của mình không
-    if (State.gameMode === 'online_p2p') {
-        if (!State.online.isConnected) {
-            showToast('⚠️ Đang chờ đối thủ vào phòng...');
-            return;
-        }
-        if (State.currentPlayer !== State.online.myRole) {
-            showToast('⏳ Đang đợi đối thủ đánh...');
-            return;
-        }
-    }
-
+    if (!canPlaceForCurrentPlayer()) return;
     const r = +e.currentTarget.dataset.row;
     const c = +e.currentTarget.dataset.col;
     if (State.board[r][c] !== 0) return;
 
+    const touchMode = !!window.matchMedia?.('(pointer: coarse)').matches;
+    if (touchMode && State.touchConfirm) {
+        if (State.previewMove?.row === r && State.previewMove?.col === c) {
+            clearMovePreview();
+            placeStone(r, c, State.currentPlayer, true);
+            return;
+        }
+        clearMovePreview();
+        State.previewMove = { row: r, col: c };
+        e.currentTarget.classList.add('preview-move', State.currentPlayer === 1 ? 'preview-x' : 'preview-o');
+        const hint = document.getElementById('touch-hint');
+        if (hint) hint.textContent = `Ch\u1ea1m l\u1ea7n n\u1eefa \u0111\u1ec3 \u0111\u1eb7t qu\u00e2n t\u1ea1i h\u00e0ng ${r + 1} c\u1ed9t ${c + 1}`;
+        return;
+    }
+    clearMovePreview();
     placeStone(r, c, State.currentPlayer, true);
 }
 
@@ -205,6 +227,7 @@ function onCellClick(e) {
  * @param {boolean} isLocal - True nếu do người chơi trên máy bấm (để gửi qua P2P nếu cần)
  */
 function placeStone(row, col, player, isLocal = true) {
+    clearMovePreview();
     if (!Number.isInteger(row) || !Number.isInteger(col) || row < 0 || row > 14 || col < 0 || col > 14) return;
     if (State.board[row][col] !== 0 || State.isGameOver) return;
 
@@ -1300,6 +1323,12 @@ function handleMenuClick() {
 
 function initGameListeners() {
     document.getElementById('btn-undo')?.addEventListener('click', onUndo);
+    const toggle = document.getElementById('btn-touch-confirm');
+    if (toggle) {
+        const sync = () => { toggle.setAttribute('aria-pressed', String(State.touchConfirm)); toggle.textContent = State.touchConfirm ? '\u261d\ufe0f Ch\u1ea1m 2 l\u1ea7n: B\u1eadt' : '\u261d\ufe0f Ch\u1ea1m 2 l\u1ea7n: T\u1eaft'; };
+        sync();
+        toggle.addEventListener('click', () => { State.touchConfirm = !State.touchConfirm; try { localStorage.setItem('caro_touch_confirm', String(State.touchConfirm)); } catch (e) {} clearMovePreview(); sync(); showToast(State.touchConfirm ? '\u0110\u00e3 b\u1eadt ch\u1ea1m 2 l\u1ea7n \u0111\u1ec3 \u0111\u1eb7t qu\u00e2n.' : '\u0110\u00e3 t\u1eaft ch\u1ea1m 2 l\u1ea7n.'); });
+    }
     document.getElementById('btn-new-game')?.addEventListener('click', () => {
         audioMgr.playPlace();
         if (State.gameMode === 'online_p2p') {

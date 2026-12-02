@@ -439,16 +439,94 @@ html.in-portal .game-container {
         gap: 6px; padding: 3px var(--gt-pad-r) 2px var(--gt-pad-l);
     }
     .header-center { margin-left: 0; min-height: 44px; flex-wrap: nowrap; gap: 5px; }
-    .header-left { margin-left: 0; }
+    .header-left { margin-left: var(--portal-hud-offset, 0px); }
     .header-right { justify-content: flex-end; gap: 4px; }
     .btn-icon { width: 44px; height: 44px; min-height: 44px; }
-    .timer-bar-strip { grid-column: 1; grid-row: 2; padding: 2px var(--gt-pad-r) 3px var(--gt-pad-l); }
+    .timer-bar-strip { grid-column: 1; grid-row: 2; padding: 2px var(--gt-pad-r) 3px calc(var(--gt-pad-l) + var(--portal-hud-offset, 0px)); }
     .board-wrapper { grid-column: 1; grid-row: 3; margin: 2px var(--gt-pad-r) 0 var(--gt-pad-l); }
     .stash-wrapper { grid-column: 1; grid-row: 4; padding: 2px var(--gt-pad-r) 0 var(--gt-pad-l); }
     .tray-wrapper { grid-column: 1; grid-row: 5; padding: 4px var(--gt-pad-r) 2px var(--gt-pad-l); }
     .powerups-bar { grid-column: 1; grid-row: 6; padding: 2px var(--gt-pad-r) max(4px, var(--g-safe-bottom)) var(--gt-pad-l); gap: 20px; }
     .powerup-icon-box { width: 44px; height: 44px; }
     .powerup-label { margin-top: 2px; }
+}
+
+/* Ngang thấp: dành toàn bộ cột trái cho bàn, gom khay và trợ giúp sang phải. */
+@media (orientation: landscape) and (max-height: 520px) {
+    .game-container,
+    html.in-portal .game-container {
+        grid-template-columns: minmax(0, 1fr) clamp(220px, 30vw, 280px);
+        grid-template-rows: auto auto minmax(0, 1fr);
+        column-gap: 4px;
+        padding-right: var(--g-safe-right);
+        padding-bottom: var(--g-safe-bottom);
+    }
+    .game-header {
+        grid-column: 1;
+        grid-row: 1;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "info icons" "theme theme";
+        gap: 2px 5px;
+        padding: 2px 4px 1px var(--gt-pad-l);
+    }
+    .header-center {
+        min-height: 38px;
+        margin-left: var(--portal-hud-offset);
+        flex-wrap: nowrap;
+        gap: 4px;
+    }
+    .header-right { gap: 2px; }
+    .header-right .btn-icon { width: 44px; min-width: 44px; }
+    .header-left { display: none; }
+    .timer-bar-strip {
+        grid-column: 1;
+        grid-row: 2;
+        padding: 1px 4px 2px var(--gt-pad-l);
+    }
+    .board-wrapper {
+        grid-column: 1;
+        grid-row: 3;
+        min-height: 0;
+        margin: 1px 4px 2px var(--gt-pad-l);
+    }
+    .stash-wrapper {
+        grid-column: 2;
+        grid-row: 1;
+        padding: 2px 6px 0 2px;
+    }
+    .tray-wrapper {
+        grid-column: 2;
+        grid-row: 2;
+        align-self: stretch;
+        padding: 4px 6px 2px 2px;
+    }
+    .game-tray {
+        width: 100%;
+        max-width: none;
+        height: auto;
+        min-height: 108px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: repeat(2, 48px);
+        justify-items: center;
+        align-content: center;
+        gap: 2px;
+        padding: 3px;
+    }
+    .tray-slot { width: min(44px, 100%); height: 44px; }
+    .game-tile.in-tray { width: 40px; height: 44px; }
+    .powerups-bar {
+        grid-column: 2;
+        grid-row: 3;
+        align-self: start;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        padding: 2px 6px max(4px, var(--g-safe-bottom)) 2px;
+    }
+    .powerup-btn { min-width: 0; min-height: 44px; }
+    .powerup-icon-box { width: 44px; height: 44px; }
+    .powerup-label { margin-top: 2px; font-size: .68rem; text-align: center; }
 }
 
 @media (max-height: 430px) {
@@ -480,4 +558,22 @@ html.in-portal .game-container {
     .theme-option-card, .game-tile, .tile-inner { transition: none; }
     .level-badge, .timer-icon-animate, .timer-digits, .trophy-badge, .powerup-badge,
     .modal-card, .match-explode { animation: none !important; }
+}
+
+/* 6C.12 - Ngang thấp: bàn chiếm trọn chiều cao cột trái; tiêu đề, thời gian, khay, trợ giúp xếp cột phải. */
+@media (orientation: landscape) and (max-height: 520px) {
+    html body .game-container {
+        grid-template-columns: minmax(0, 1fr) clamp(230px, 34vw, 300px);
+        grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    }
+    html body .board-wrapper { grid-column: 1; grid-row: 1 / -1; margin: 4px 2px 4px var(--gt-pad-l); }
+    html body .game-header { grid-column: 2; grid-row: 1; grid-template-columns: 1fr; grid-template-areas: "info" "icons" "theme"; padding: 2px 6px 0 2px; }
+    html body .header-center { margin-left: 0; flex-wrap: wrap; min-height: 0; }
+    html body .header-right { justify-content: flex-end; }
+    html body .header-left { display: block; grid-area: theme; margin: 0; }
+    html body .theme-pill-btn { min-height: 44px; padding-top: 0; padding-bottom: 0; }
+    html body .timer-bar-strip { grid-column: 2; grid-row: 2; padding: 2px 6px 2px 2px; }
+    html body .stash-wrapper { grid-column: 2; grid-row: 3; padding: 0 6px 0 2px; }
+    html body .tray-wrapper { grid-column: 2; grid-row: 4; }
+    html body .powerups-bar { grid-column: 2; grid-row: 5; align-self: start; }
 }
