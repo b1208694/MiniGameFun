@@ -93,7 +93,7 @@
                             <div style="font-weight:800;margin-bottom:8px;font-size:0.88rem;">Chọn Avatar 3D:</div>
                             <div class="avatar-picker">
                                 ${AVATARS.map((av) => `
-                                    <button class="avatar-choice ${av === p.avatar ? "active" : ""}" data-pick-avatar="${av}">${Emoji3D.render(av)}</button>
+                                    <button class="avatar-choice ${av === p.avatar ? "active" : ""}" data-pick-avatar="${av}" aria-label="Chọn avatar ${esc(av)}" aria-pressed="${av === p.avatar}">${Emoji3D.render(av)}</button>
                                 `).join("")}
                             </div>
                         </div>

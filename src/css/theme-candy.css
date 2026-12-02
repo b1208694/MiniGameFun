@@ -408,3 +408,8 @@ html.is-hidden * { animation-play-state: paused !important; }
 .motion-level-btn.active { outline: 3px solid var(--pink, #ff5c9d); }
 .audio-vol { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: .88rem; }
 .audio-vol input[type=range] { width: 120px; min-height: 44px; }
+
+/* 6C.2 - vùng chạm tối thiểu 44px cho Portal */
+.category-pill, .portal-brand { min-height: 44px; }
+#search-game-input, .search-game-input { min-height: 44px; }
+.footer-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
