@@ -351,7 +351,7 @@ MiniGameFun/
 | 4 | PWA offline + Capacitor APK | ◐ | 4.2, 4.3, H.4, 6E.3; 4.1 đã xong |
 | 5 | Deploy Cloudflare Pages | ☐ | H.3, 5.1, 5.2 |
 | 6A | Chặn gian lận & lỗi nặng | ◐ 14/14 | T.1, T.2 (kịch bản thử làm giả, Supabase thật) |
-| 6B | Nền tảng dùng chung | ✅ | 6B.2–6B.12 đều xong |
+| 6B | Nền tảng dùng chung | ◐ | 6B.2, 6B.3, 6B.6–6B.12 xong; 6B.4 và 6B.5 còn ghi "một phần" (cần rà lại xem 6B.9/6B.10 đã bao phủ chưa) |
 | 6C | Mobile edge-to-edge & bố cục game | ◐ | 6C.1, 6C.2, 6C.7, 6C.10–6C.13 |
 | 6D | Giữ chân người chơi | ☐ | Toàn bộ |
 | 6E | Hình ảnh, icon, âm thanh | ◐ | Đã có emoji 3D (Portal), font, 23 hiệu ứng + 9 jingle CC0; còn 6E.1, 6E.3–6E.5, 6E.7, 6E.9–6E.11 |
