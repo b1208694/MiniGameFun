@@ -63,7 +63,7 @@ html.in-portal .game-container {
 }
 .header-left { grid-area: theme; min-width: 0; }
 .header-right { grid-area: icons; gap: 6px; }
-.header-center { grid-area: info; min-height: 52px; margin-left: calc(var(--portal-hud-offset) + 26px); flex-direction: row; justify-content: flex-start; gap: 8px; flex-wrap: wrap; align-items: center; }
+.header-center { grid-area: info; min-height: 52px; margin-left: var(--portal-hud-offset); flex-direction: row; justify-content: flex-start; gap: 8px; flex-wrap: wrap; align-items: center; }
 
 .theme-pill-btn {
     max-width: 100%;
@@ -416,7 +416,7 @@ html.in-portal .game-container {
     }
     .game-play-area { display: contents; }
     .game-header { grid-column: 1; grid-row: 1; grid-template-areas: "info" "theme" "icons"; grid-template-columns: minmax(0, 1fr); padding-top: 6px; }
-    .header-center { margin-left: calc(var(--portal-hud-offset) + 26px); min-height: 52px; }
+    .header-center { margin-left: var(--portal-hud-offset); min-height: 52px; }
     .header-left { margin-left: 0; }
     .header-right { justify-content: flex-start; gap: 5px; }
     .btn-icon { width: 40px; height: 40px; min-height: 40px; }

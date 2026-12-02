@@ -27,7 +27,7 @@ h1, h2, h3, .app-title, .mode-title, .section-label, .hud-box b, .result-item b 
 .icon-btn.cp-icon-btn { width: 46px; height: 46px; border-radius: 50%; font-size: 1.2rem; }
 .icon-btn.cp-icon-btn:hover { background: var(--cp-yellow); }
 
-html.in-portal .app-header { padding: 6px 12px 6px calc(var(--portal-hud-offset) + 8px); }
+html.in-portal .app-header { padding: 6px 12px 6px var(--portal-hud-offset); }
 html.in-portal .app-subtitle { display: none; }
 
 /* ───── Menu ───── */
@@ -120,7 +120,7 @@ body.in-game #screen-game { position: fixed; inset: 0; width: 100%; height: 100d
     position: absolute; z-index: 20; top: 0; left: 0; right: 0; margin: 0; pointer-events: none;
     display: flex; align-items: center; gap: 8px;
     padding: calc(var(--g-safe-top) + 8px) calc(var(--g-safe-right) + 10px) 0
-             calc(var(--g-safe-left) + var(--portal-hud-offset) + 8px);
+             calc(var(--g-safe-left) + var(--portal-hud-offset));
 }
 .hud > * { pointer-events: auto; }
 .hud-box {
@@ -147,7 +147,7 @@ body.in-game #screen-game { position: fixed; inset: 0; width: 100%; height: 100d
     box-shadow: 0 3px 0 var(--cp-ink); min-width: 72px; text-align: center;
 }
 .hud-pause.cp-icon-btn { flex: 0 0 auto; width: 46px; height: 46px; }
-html.in-portal .hud { padding-left: calc(var(--g-safe-left) + var(--portal-hud-offset) + 30px); }
+html.in-portal .hud { padding-left: calc(var(--g-safe-left) + var(--portal-hud-offset)); }
 @media (min-width: 700px) { .hud-center #hud-name { display: inline; } }
 
 .combo-pop {
@@ -211,7 +211,7 @@ html.in-portal .hud { padding-left: calc(var(--g-safe-left) + var(--portal-hud-o
     .section-label { margin: 4px 0 3px; font-size: .9rem; }
     .section-label:has(+ .name-input) { display: none; }
     .name-input { min-height: 44px; padding: 6px 16px; }
-    html.in-portal .name-input { width: calc(100% - var(--portal-hud-offset) - 12px); margin-left: calc(var(--portal-hud-offset) + 12px); }
+    html.in-portal .name-input { width: calc(100% - var(--portal-hud-offset)); margin-left: var(--portal-hud-offset); }
     .mode-card { padding: 8px 8px 6px; }
     .mode-badge { top: -9px; font-size: .62rem; padding: 0 8px; }
     .welcome-banner { display: none; }

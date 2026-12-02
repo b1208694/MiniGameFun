@@ -18,7 +18,7 @@ body {
     backdrop-filter: none;
     padding: 8px 14px;
 }
-html.in-portal .app-header { padding-left: calc(var(--g-safe-left) + 14px + var(--portal-hud-offset)); }
+html.in-portal .app-header { padding-left: calc(var(--g-safe-left) + var(--portal-hud-offset)); }
 .logo-icon {
     background: var(--cp-yellow);
     border: 2px solid var(--cp-ink);
@@ -163,7 +163,7 @@ button:focus-visible, .mode-card:focus-visible { outline: 3px solid var(--cp-vio
 /* HUD điểm: hai viên thuốc xếp dọc, chừa chỗ HUD nổi của Portal bên trái */
 .hud-scoreboard {
     top: calc(var(--g-safe-top) + 10px);
-    left: calc(var(--g-safe-left) + 10px + var(--portal-hud-offset));
+    left: calc(var(--g-safe-left) + var(--portal-hud-offset));
     min-width: 0;
     width: auto;
     max-width: min(46vw, 210px);

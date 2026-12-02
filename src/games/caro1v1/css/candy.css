@@ -609,7 +609,7 @@ html.in-portal body {
 }
 html.in-portal .app-header {
     max-width: none;
-    margin: 6px 10px 0 calc(var(--hud) + 6px);
+    margin: 6px 10px 0 var(--hud);
     width: auto;
     flex: none;
     min-height: 46px;

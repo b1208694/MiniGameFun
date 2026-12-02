@@ -215,7 +215,7 @@ html.in-portal .play-safe-zone.active,
 html.in-portal .split-safe-zone.active { max-width: none; margin: 0; }
 
 .play-topbar { height: auto; min-height: 56px; padding: 6px 0; }
-html.in-portal .play-topbar { padding-left: calc(var(--hud) + 12px); }
+html.in-portal .play-topbar { padding-left: var(--hud); }
 .topbar-center { flex: 1; justify-content: center; flex-wrap: nowrap; min-width: 0; }
 
 .stat-pill {
@@ -429,7 +429,7 @@ html.in-portal .split-p2 { padding-bottom: calc(10px + var(--hud)); }
 /* ---------- Điện thoại ---------- */
 @media (max-width: 600px) {
   .menu-container { padding-left: calc(var(--m-l) + 12px); padding-right: calc(var(--m-r) + 12px); }
-  html.in-portal .menu-header { padding-left: calc(var(--hud) + 12px); }
+  html.in-portal .menu-header { padding-left: var(--hud); }
   .menu-header { flex-direction: row; flex-wrap: nowrap; align-items: center; margin-bottom: 8px; gap: 8px; }
   .brand-badge { min-width: 0; flex: 1; gap: 8px; }
   .brand-mascot { display: none; }
@@ -485,7 +485,7 @@ html.in-portal .split-p2 { padding-bottom: calc(10px + var(--hud)); }
 /* ---------- Ngang thấp (điện thoại xoay ngang) ---------- */
 @media (orientation: landscape) and (max-height: 520px) {
   .menu-container { padding-top: calc(var(--m-top) + 8px); }
-  html.in-portal .menu-header { padding-left: calc(var(--hud) + 12px); }
+  html.in-portal .menu-header { padding-left: var(--hud); }
   .menu-header { flex-wrap: nowrap; }
   .brand-mascot { display: none; }
   .mode-btn small { display: none; }
@@ -529,7 +529,7 @@ html.in-portal .split-p2 { padding-bottom: calc(10px + var(--hud)); }
 
 /* ---------- Tablet & Laptop ---------- */
 @media (min-width: 601px) {
-  html.in-portal .menu-header { padding-left: calc(var(--hud) + 12px); }
+  html.in-portal .menu-header { padding-left: var(--hud); }
 }
 @media (min-width: 601px) and (max-width: 899px) and (min-height: 521px) {
   html.in-portal .menu-container { max-width: none; }
@@ -581,7 +581,7 @@ html.in-portal .split-p2 { padding-bottom: calc(10px + var(--hud)); }
   #screen-play .keypad-submit-btn { min-height: 44px; }
   #screen-split .split-choice-btn { min-height: 44px; }
 }
-html.in-portal .ai-versus-strip { margin-left: calc(var(--hud) + 12px); }
+html.in-portal .ai-versus-strip { margin-left: var(--hud); }
 
 /* Các hàng nút chọn (phạm vi số, bảng cửu chương, độ khó bot) phải xuống dòng thay vì tràn khỏi thẻ trên điện thoại */
 .range-presets, .times-pills, .ai-pills {

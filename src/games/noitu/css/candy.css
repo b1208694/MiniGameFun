@@ -294,7 +294,7 @@ body.in-game .feedback:empty { display: none; }
 /* ───── Trong Portal ───── */
 html.in-portal body { padding-top: var(--g-safe-top, 0px); }
 html.in-portal .app-header {
-    position: static; padding: 6px 12px 6px calc(var(--nt-hud) + 8px + var(--g-safe-left, 0px));
+    position: static; padding: 6px 12px 6px calc(var(--nt-hud) + var(--g-safe-left, 0px));
 }
 html.in-portal .logo-icon { display: none; }
 html.in-portal .app-title { font-size: 20px; }
@@ -304,7 +304,7 @@ html.in-portal body.in-game .app-header {
     background: transparent; border: 0; padding: 0;
 }
 html.in-portal body.in-game .logo-area { display: none; }
-html.in-portal body.in-game .players-bar { margin-left: calc(var(--nt-hud) + 8px); margin-right: 54px; }
+html.in-portal body.in-game .players-bar { margin-left: var(--nt-hud); margin-right: 54px; }
 html.in-portal body.in-game .main-wrapper {
     padding-top: 6px;
     padding-left: calc(12px + var(--g-safe-left, 0px)); padding-right: calc(12px + var(--g-safe-right, 0px));
@@ -372,7 +372,7 @@ html.in-portal body:not(.in-game) .game-screen { max-width: 760px; margin-left: 
     .timer-track { height: 16px; }
     .timer-text { min-width: 32px; height: 32px; font-size: 16px; }
     .word-input { min-height: 44px; font-size: 18px; padding: 6px 12px; }
-    html.in-portal body.in-game .players-bar { margin-left: calc(var(--nt-hud) + 8px); margin-right: 0; }
+    html.in-portal body.in-game .players-bar { margin-left: var(--nt-hud); margin-right: 0; }
     html.in-portal body.in-game .word-form { margin-right: 52px; }
     .result-card { padding: 10px 14px; }
     .result-emoji { font-size: 36px; }

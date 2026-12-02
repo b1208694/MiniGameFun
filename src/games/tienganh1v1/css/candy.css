@@ -441,7 +441,7 @@ html.in-portal .app-header {
     width: 100%;
     margin: 0;
     min-height: 60px;
-    padding: 4px 8px 4px calc(var(--portal-hud-offset) + 30px);
+    padding: 4px 8px 4px var(--portal-hud-offset);
     gap: 6px;
     border-width: 0 0 3px 0;
     border-radius: 0;

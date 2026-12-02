@@ -27,6 +27,7 @@
                 let timer = 0;
                 const remeasure = () => { global.clearTimeout(timer); timer = global.setTimeout(() => this.sendContext(), 180); };
                 hud.addEventListener("transitionend", remeasure);
+                new global.MutationObserver(remeasure).observe(hud, { attributes: true, attributeFilter: ["class"] });
                 if (global.ResizeObserver) new global.ResizeObserver(remeasure).observe(hud);
             }
         }
@@ -36,10 +37,14 @@
             const api = global.MiniGameAPI;
             if (!frame || !frame.contentWindow || !api) return;
             const p = api.getProfile();
-            // Đo nút thu gọn của HUD nổi (kích thước ổn định dù HUD đang mở rộng hay thu lại)
+            // Chỉ đo khi HUD nổi đã ở trạng thái thu gọn (lúc mở rộng nút nằm xa hơn, đo sẽ sai); chưa đo được thì dùng giá trị gần nhất/mặc định 84px
+            const hud = document.getElementById("player-hud");
             const hudToggle = document.getElementById("btn-hud-toggle");
-            let hudOffset = 56;
-            if (hudToggle && document.body.classList.contains("is-playing")) { const rect = hudToggle.getBoundingClientRect(); if (rect.width > 0) hudOffset = Math.min(120, Math.max(56, Math.ceil(rect.right + 8))); }
+            if (hud && hudToggle && hud.classList.contains("is-collapsed") && document.body.classList.contains("is-playing")) {
+                const rect = hudToggle.getBoundingClientRect();
+                if (rect.width > 0) this.lastHudOffset = Math.min(120, Math.max(56, Math.ceil(rect.right + 8)));
+            }
+            const hudOffset = this.lastHudOffset || 84;
             const msg = {
                 type: "PORTAL_USER_CONTEXT",
                 payload: {
