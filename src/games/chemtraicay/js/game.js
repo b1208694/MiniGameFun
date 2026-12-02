@@ -1,0 +1,713 @@
+/**
+ * game.js – Lõi game Chém Trái Cây Vui (canvas 2D, vuốt để chém).
+ * Chế độ: Cổ Điển (3 mạng) và Đua 60 Giây. Độ khó: Dễ / Vừa / Khó.
+ */
+
+const CONFIG = {
+    LIVES: 3,
+    TIMED_SECONDS: 60,
+    BOMB_TIME_PENALTY_SCORE: 10,
+    COMBO_WINDOW: 0.28,       // giây: các nhát chém cách nhau ít hơn mức này tính là 1 combo
+    GOLDEN_CHANCE: 0.07,
+    GOLDEN_SCORE: 5,
+    TRAIL_LIFE: 0.16,
+    MAX_PARTICLES: 250,       // trần tổng số hạt nước ép (máy yếu)
+    // Hệ số điểm gửi Portal theo độ khó và TRẦN điểm gửi Portal theo chế độ (sau khi nhân hệ số)
+    SCORE_MULT: { easy: 1, medium: 1.5, hard: 2 },
+    SCORE_CAP: { timed: 600, classic: 1500 },
+    DIFFS: {
+        easy:   { interval: 1.35, bomb: 0.08, wave: 3, gravity: 1.35 },
+        medium: { interval: 1.05, bomb: 0.15, wave: 4, gravity: 1.55 },
+        hard:   { interval: 0.80, bomb: 0.22, wave: 5, gravity: 1.80 }
+    }
+};
+
+const FRUITS = [
+    { emoji: '🍉', color: '#EF4444' },
+    { emoji: '🍊', color: '#F97316' },
+    { emoji: '🍎', color: '#DC2626' },
+    { emoji: '🍓', color: '#F43F5E' },
+    { emoji: '🍇', color: '#8B5CF6' },
+    { emoji: '🍍', color: '#FACC15' },
+    { emoji: '🥝', color: '#84CC16' },
+    { emoji: '🍋', color: '#FDE047' },
+    { emoji: '🍑', color: '#FB923C' },
+    { emoji: '🍐', color: '#A3E635' }
+];
+const BOMB = { emoji: '💣', color: '#475569' };
+const EMOJI_FONT = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+
+const $ = (id) => document.getElementById(id);
+const rand = (a, b) => a + Math.random() * (b - a);
+
+function loadSetting(key, fallback) {
+    try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+}
+function saveSetting(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) {}
+}
+
+const State = {
+    mode: loadSetting('fruit_mode', 'classic'),   // 'classic' | 'timed'
+    diff: loadSetting('fruit_diff', 'medium'),
+    name: ''
+};
+if (!CONFIG.DIFFS[State.diff]) State.diff = 'medium';
+if (State.mode !== 'classic' && State.mode !== 'timed') State.mode = 'classic';
+
+const audio = new AudioManager();
+
+/* =========================================================
+   ĐIỀU HƯỚNG MÀN HÌNH
+   ========================================================= */
+function showScreen(id) {
+    ['screen-menu', 'screen-game', 'screen-over'].forEach((s) => $(s).classList.toggle('hidden', s !== id));
+    document.body.classList.toggle('in-game', id === 'screen-game');
+    if (id !== 'screen-game') stopLoop();
+}
+
+/* =========================================================
+   TRẠNG THÁI VÁN CHƠI
+   ========================================================= */
+let G = null;               // ván hiện tại
+let W = 0, H = 0, DPR = 1;  // kích thước sân (CSS px)
+let canvas, ctx;
+let rafId = 0, lastTs = 0;
+
+// Kỷ lục lưu riêng theo chế độ + độ khó
+function bestKey(mode, diff) { return 'fruit_best_' + (mode || State.mode) + '_' + (diff || State.diff); }
+function readBest(mode, diff) { return parseInt(loadSetting(bestKey(mode, diff), '0'), 10) || 0; }
+// Di cư kỷ lục cũ (chung mọi độ khó) thành kỷ lục của độ khó 'medium'
+function migrateBest() {
+    ['classic', 'timed'].forEach((m) => {
+        const oldV = parseInt(loadSetting('fruit_best_' + m, '0'), 10) || 0;
+        if (oldV > 0 && readBest(m, 'medium') < oldV) saveSetting(bestKey(m, 'medium'), String(oldV));
+    });
+}
+
+function newMatch() {
+    const d = CONFIG.DIFFS[State.diff];
+    G = {
+        d,
+        score: 0, sliced: 0, maxCombo: 0,
+        lives: CONFIG.LIVES,
+        timeLeft: CONFIG.TIMED_SECONDS,
+        elapsed: 0,
+        over: false, paused: false,
+        spawnIn: 0.6,
+        queue: [],            // vật phẩm chờ phóng: { t, item }
+        items: [], halves: [], particles: [], floaters: [],
+        trail: [],            // { x, y, t, pid }
+        comboCount: 0, comboLast: -10,
+        flash: 0, flashColor: '#EF4444',
+        pointers: new Map()   // pointerId -> { last: {x,y} } (đa chạm)
+    };
+    syncHud();
+}
+
+function fruitRadius() { return Math.max(26, Math.min(46, Math.min(W, H) * 0.085)); }
+
+/* =========================================================
+   SINH VẬT PHẨM
+   ========================================================= */
+function makeItem(delay) {
+    const d = G.d;
+    const isBomb = Math.random() < d.bomb * (State.mode === 'timed' ? 0.8 : 1);
+    const r = fruitRadius();
+    const g = H * d.gravity;
+    const peak = H * rand(0.55, 0.88);
+    const vy = -Math.sqrt(2 * g * peak);
+    const x = rand(W * 0.12, W * 0.88);
+    let vx = (W / 2 - x) * rand(0.05, 0.55) + rand(-W * 0.06, W * 0.06);
+    // Kẹp vx để điểm rơi (sau thời gian bay T) vẫn nằm trong màn hình → không mất mạng oan
+    const T = 2 * (-vy) / g;
+    if (T > 0) {
+        const vxMin = (r - x) / T, vxMax = (W - r - x) / T;
+        vx = Math.max(vxMin, Math.min(vxMax, vx));
+    }
+    const type = isBomb ? BOMB : FRUITS[Math.floor(Math.random() * FRUITS.length)];
+    G.queue.push({
+        t: delay,
+        item: {
+            x, y: H + r, vx, vy, g, r,
+            rot: rand(0, Math.PI * 2), vr: rand(-4, 4),
+            bomb: isBomb, type,
+            golden: !isBomb && Math.random() < CONFIG.GOLDEN_CHANCE,
+            sliced: false, seen: false
+        }
+    });
+}
+
+function spawnWave() {
+    const d = G.d;
+    const ramp = Math.max(0.7, 1 - G.elapsed / 180);
+    const n = 1 + Math.floor(Math.random() * d.wave);
+    for (let i = 0; i < n; i++) makeItem(i * rand(0.05, 0.22));
+    G.spawnIn = d.interval * ramp * rand(0.85, 1.2) + n * 0.12;
+}
+
+/* =========================================================
+   CẬP NHẬT
+   ========================================================= */
+function update(dt) {
+    if (G.over || G.paused) return;
+    G.elapsed += dt;
+
+    if (State.mode === 'timed') {
+        G.timeLeft -= dt;
+        if (G.timeLeft <= 0) { G.timeLeft = 0; syncHud(); endMatch('time'); return; }
+        $('hud-time').textContent = Math.ceil(G.timeLeft);
+    }
+
+    G.spawnIn -= dt;
+    if (G.spawnIn <= 0) spawnWave();
+
+    for (let i = G.queue.length - 1; i >= 0; i--) {
+        G.queue[i].t -= dt;
+        if (G.queue[i].t <= 0) { G.items.push(G.queue[i].item); G.queue.splice(i, 1); }
+    }
+
+    // Vật phẩm bay
+    for (let i = G.items.length - 1; i >= 0; i--) {
+        const it = G.items[i];
+        it.vy += it.g * dt;
+        it.x += it.vx * dt;
+        it.y += it.vy * dt;
+        it.rot += it.vr * dt;
+        // Chỉ khi quả từng nằm trong vùng nhìn thấy mới tính miss
+        if (!it.seen && it.x > 0 && it.x < W && it.y < H - it.r * 0.5) it.seen = true;
+        if (it.y - it.r > H && it.vy > 0) {
+            G.items.splice(i, 1);
+            if (!it.bomb && !it.sliced && it.seen) onMiss(it);
+            if (G.over) return;
+        }
+    }
+
+    // Nửa quả, hạt nước, chữ bay
+    for (let i = G.halves.length - 1; i >= 0; i--) {
+        const h = G.halves[i];
+        h.vy += h.g * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.rot += h.vr * dt; h.life -= dt;
+        if (h.life <= 0 || h.y - h.r > H + 40) G.halves.splice(i, 1);
+    }
+    for (let i = G.particles.length - 1; i >= 0; i--) {
+        const p = G.particles[i];
+        p.vy += H * 1.6 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        if (p.life <= 0) G.particles.splice(i, 1);
+    }
+    for (let i = G.floaters.length - 1; i >= 0; i--) {
+        const f = G.floaters[i];
+        f.y -= 46 * dt; f.life -= dt;
+        if (f.life <= 0) G.floaters.splice(i, 1);
+    }
+
+    // Vệt chém mờ dần
+    const now = G.elapsed;
+    while (G.trail.length && now - G.trail[0].t > CONFIG.TRAIL_LIFE) G.trail.shift();
+
+    // Trả thưởng combo khi chuỗi chém kết thúc
+    if (G.comboCount > 0 && now - G.comboLast > CONFIG.COMBO_WINDOW) flushCombo(true);
+
+    if (G.flash > 0) G.flash = Math.max(0, G.flash - dt * 2.2);
+}
+
+// Chốt combo đang chạy: cập nhật maxCombo, thưởng điểm (chuỗi >= 3, thưởng = độ dài chuỗi nên không tăng vọt)
+function flushCombo(announce) {
+    if (!G || G.comboCount <= 0) return;
+    G.maxCombo = Math.max(G.maxCombo, G.comboCount);
+    if (G.comboCount >= 3) {
+        const bonus = G.comboCount;
+        G.score += bonus;
+        if (announce) {
+            showCombo('Combo x' + G.comboCount + '  +' + bonus + ' 🔥');
+            audio.playCombo();
+        }
+    }
+    G.comboCount = 0;
+    syncHud();
+}
+
+/* =========================================================
+   CHÉM
+   ========================================================= */
+function segHitsCircle(ax, ay, bx, by, cx, cy, r) {
+    const dx = bx - ax, dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    let t = len2 ? ((cx - ax) * dx + (cy - ay) * dy) / len2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    const px = ax + t * dx, py = ay + t * dy;
+    const ddx = cx - px, ddy = cy - py;
+    return ddx * ddx + ddy * ddy <= r * r;
+}
+
+function handleSwipe(a, b) {
+    if (!G || G.over || G.paused) return;
+    const dx = b.x - a.x, dy = b.y - a.y;
+    if (dx * dx + dy * dy < 9) return;   // di chuyển quá ngắn thì bỏ qua
+    let any = false;
+    for (const it of G.items) {
+        if (it.sliced) continue;
+        if (segHitsCircle(a.x, a.y, b.x, b.y, it.x, it.y, it.r * 0.9)) {
+            it.sliced = true;
+            any = true;
+            if (it.bomb) hitBomb(it);
+            else sliceFruit(it, dx, dy);
+            if (G.over) return;
+        }
+    }
+    G.items = G.items.filter((it) => !it.sliced);
+    if (!any && (dx * dx + dy * dy) > 900) audio.playSwish();
+}
+
+function sliceFruit(it, dx, dy) {
+    const ang = Math.atan2(dy, dx);
+    const nx = -Math.sin(ang), ny = Math.cos(ang);
+    const clipOff = ang - it.rot;
+    [-1, 1].forEach((side) => {
+        G.halves.push({
+            x: it.x, y: it.y,
+            vx: it.vx * 0.6 + nx * side * 140, vy: it.vy * 0.4 + ny * side * 140 - 60,
+            g: it.g, r: it.r, rot: it.rot, vr: it.vr + side * 3,
+            side, clipOff, emoji: it.type.emoji, life: 1.4
+        });
+    });
+    const pts = it.golden ? CONFIG.GOLDEN_SCORE : 1;
+    G.score += pts;
+    G.sliced++;
+    addJuice(it.x, it.y, it.golden ? '#FDE047' : it.type.color, it.golden ? 22 : 14);
+    G.floaters.push({ x: it.x, y: it.y - it.r * 0.6, text: '+' + pts, life: 0.8, golden: it.golden });
+    if (typeof FX !== 'undefined') {
+        const rect = canvas.getBoundingClientRect();
+        const fx = rect.left + (it.x / W) * rect.width;
+        const fy = rect.top + (it.y / H) * rect.height;
+        FX.floatText('+' + pts, fx, fy, { color: it.golden ? '#FDE047' : '#FFFFFF', size: 22 });
+        FX.sparkle(fx, fy);
+        FX.pop($('hud-score'));
+    }
+
+    // Combo
+    G.comboCount = (G.elapsed - G.comboLast <= CONFIG.COMBO_WINDOW) ? G.comboCount + 1 : 1;
+    G.comboLast = G.elapsed;
+    G.maxCombo = Math.max(G.maxCombo, G.comboCount);
+    audio.playSlice(Math.min(G.comboCount, 8));
+    if (G.comboCount >= 3 && (G.comboCount === 3 || G.comboCount % 5 === 0) && typeof FX !== 'undefined') {
+        const rect = canvas.getBoundingClientRect();
+        FX.floatText('COMBO x' + G.comboCount, rect.left + rect.width / 2, rect.top + rect.height * 0.35, { color: '#FFC93C', size: 28 });
+    }
+    syncHud();
+}
+
+function hitBomb(it) {
+    audio.playBomb();
+    if (typeof FX !== 'undefined') {
+        const rect = canvas.getBoundingClientRect();
+        FX.shake($('screen-game'), 1.2);
+        FX.preset('hit', rect.left + (it.x / W) * rect.width, rect.top + (it.y / H) * rect.height);
+    }
+    addJuice(it.x, it.y, '#FDBA74', 26);
+    addJuice(it.x, it.y, '#475569', 14);
+    G.flash = 1; G.flashColor = '#EF4444';
+    flushCombo(false);   // combo đang chạy bị bom cắt: vẫn tính thưởng và maxCombo
+    if (State.mode === 'classic') {
+        G.lives--;
+        G.floaters.push({ x: it.x, y: it.y, text: '-1 ❤️', life: 1, golden: false });
+        syncHud();
+        if (G.lives <= 0) endMatch('bomb');
+    } else {
+        const lost = Math.min(G.score, CONFIG.BOMB_TIME_PENALTY_SCORE);
+        G.score -= lost;
+        G.floaters.push({ x: it.x, y: it.y, text: '-' + lost, life: 1, golden: false });
+        syncHud();
+    }
+}
+
+function onMiss(it) {
+    if (State.mode !== 'classic') return;
+    G.lives--;
+    audio.playMiss();
+    if (typeof FX !== 'undefined') FX.shake($('screen-game'), 0.8);
+    G.flash = 0.6; G.flashColor = '#F59E0B';
+    G.floaters.push({ x: Math.max(30, Math.min(W - 30, it.x)), y: H - 40, text: '-1 ❤️', life: 1, golden: false });
+    syncHud();
+    if (G.lives <= 0) endMatch('miss');
+}
+
+function addJuice(x, y, color, n) {
+    n = Math.min(n, CONFIG.MAX_PARTICLES - G.particles.length);
+    for (let i = 0; i < n; i++) {
+        const a = rand(0, Math.PI * 2), s = rand(60, 260);
+        G.particles.push({
+            x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 80,
+            r: rand(2, 5), color, life: rand(0.35, 0.8), max: 0.8
+        });
+    }
+}
+
+/* =========================================================
+   HUD & KẾT THÚC
+   ========================================================= */
+function syncHud() {
+    if (!G) return;
+    $('hud-score').textContent = G.score;
+    $('hud-lives').textContent = G.lives > 0 ? '❤️'.repeat(G.lives) + '🖤'.repeat(CONFIG.LIVES - G.lives) : '🖤🖤🖤';
+    const best = readBest();
+    $('hud-best').textContent = Math.max(best, G.score);
+}
+
+function showCombo(text) {
+    const el = $('combo-pop');
+    el.textContent = text;
+    el.classList.remove('hidden');
+    el.style.animation = 'none';
+    void el.offsetHeight;
+    el.style.animation = '';
+}
+
+function endMatch() {
+    if (!G || G.over) return;
+    flushCombo(false);   // chốt combo cuối TRƯỚC khi tính điểm kết thúc
+    G.over = true;
+    G.pointers.clear();
+    audio.playGameOver();
+    const best = readBest();
+    const isNew = G.score > best;
+    if (isNew) saveSetting(bestKey(), String(G.score));
+    if (typeof FX !== 'undefined') {
+        if (isNew) FX.preset('record');
+        else if (G.score >= 30) FX.preset('win');
+    }
+    try {
+        if (window.MiniGameBridge) {
+            // Điểm gửi Portal = điểm × hệ số độ khó, có trần theo chế độ; mỗi ván gửi đúng một lần
+            const portalScore = Math.max(0, Math.min(CONFIG.SCORE_CAP[State.mode],
+                Math.floor(G.score * (CONFIG.SCORE_MULT[State.diff] || 1))));
+            MiniGameBridge.submitScore({ mode: State.mode, score: portalScore, isWin: false, meta: { diff: State.diff } });
+            MiniGameBridge.unlockAchievement({ achievementKey: 'fruit_combo', value: G.maxCombo });
+        }
+    } catch (e) {}
+
+    $('over-score').textContent = G.score;
+    $('over-sliced').textContent = G.sliced;
+    $('over-combo').textContent = G.maxCombo;
+    $('over-best').textContent = Math.max(best, G.score);
+    $('over-new-best').classList.toggle('hidden', !isNew);
+    $('over-emoji').textContent = isNew ? '🏆' : (G.score >= 30 ? '🎉' : '🍉');
+    $('over-title').textContent = State.mode === 'timed' ? 'Hết Giờ!' : 'Hết Mạng Rồi!';
+
+    // Cho người chơi nhìn thấy khoảnh khắc cuối một chút rồi mới chuyển màn
+    const match = G;
+    setTimeout(() => {
+        if (G !== match) return;   // người chơi đã thoát về menu trong lúc chờ
+        showScreen('screen-over');
+        refreshMenuBest();
+        if (typeof AdsManager !== 'undefined') AdsManager.onGameEnd();
+    }, 700);
+}
+
+function refreshMenuBest() {
+    $('menu-best-classic').textContent = readBest('classic', State.diff);
+    $('menu-best-timed').textContent = readBest('timed', State.diff);
+}
+
+/* =========================================================
+   VẼ
+   ========================================================= */
+function resize() {
+    if (!canvas) return;
+    const stage = $('stage');
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const oldW = W, oldH = H;
+    W = w; H = h;
+    if (G && !G.over && oldW && oldH && (oldW !== w || oldH !== h)) rescaleMatch(w / oldW, h / oldH);
+    canvas.width = Math.round(w * DPR);
+    canvas.height = Math.round(h * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+// Xoay màn hình / đổi kích thước giữa ván: co giãn vị trí và vận tốc để vật không kẹt ngoài màn hình
+function rescaleMatch(sx, sy) {
+    const sp = (o) => { o.x *= sx; o.y *= sy; };
+    const sv = (o) => { o.vx *= sx; o.vy *= sy; if (o.g) o.g *= sy; };
+    G.items.forEach((o) => { sp(o); sv(o); });
+    G.queue.forEach((q) => { q.item.x *= sx; q.item.vx *= sx; q.item.vy *= sy; q.item.g *= sy; q.item.y = H + q.item.r; });
+    G.halves.forEach((o) => { sp(o); sv(o); });
+    G.particles.forEach((o) => { sp(o); o.vx *= sx; o.vy *= sy; });
+    G.floaters.forEach(sp);
+    G.trail.length = 0;
+    G.pointers.clear();
+}
+
+function drawEmoji(emoji, size) {
+    ctx.font = size + 'px ' + EMOJI_FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(emoji, 0, size * 0.06);
+}
+
+function render() {
+    ctx.clearRect(0, 0, W, H);
+    if (!G) return;
+
+    // Vật phẩm
+    for (const it of G.items) {
+        ctx.save();
+        ctx.translate(it.x, it.y);
+        if (it.golden || it.bomb) {
+            const pulse = 0.5 + 0.5 * Math.sin(G.elapsed * 8);
+            const grad = ctx.createRadialGradient(0, 0, it.r * 0.3, 0, 0, it.r * 1.7);
+            const c = it.golden ? '253,224,71' : '239,68,68';
+            grad.addColorStop(0, 'rgba(' + c + ',' + (0.55 + 0.25 * pulse) + ')');
+            grad.addColorStop(1, 'rgba(' + c + ',0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath(); ctx.arc(0, 0, it.r * 1.7, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.rotate(it.rot);
+        drawEmoji(it.type.emoji, it.r * 2);
+        ctx.restore();
+    }
+
+    // Nửa quả đã chém
+    for (const h of G.halves) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, h.life * 2);
+        ctx.translate(h.x, h.y);
+        ctx.rotate(h.rot + h.clipOff);
+        ctx.beginPath();
+        if (h.side < 0) ctx.rect(-h.r * 2, -h.r * 2, h.r * 4, h.r * 2);
+        else ctx.rect(-h.r * 2, 0, h.r * 4, h.r * 2);
+        ctx.clip();
+        ctx.rotate(-h.clipOff);
+        drawEmoji(h.emoji, h.r * 2);
+        ctx.restore();
+    }
+
+    // Hạt nước ép
+    for (const p of G.particles) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.max));
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Chữ điểm bay
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const f of G.floaters) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, f.life * 1.6));
+        ctx.font = '900 ' + (f.golden ? 26 : 20) + 'px Nunito, sans-serif';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(0,0,0,.55)';
+        ctx.strokeText(f.text, f.x, f.y);
+        ctx.fillStyle = f.golden ? '#FDE047' : '#FFFFFF';
+        ctx.fillText(f.text, f.x, f.y);
+    }
+    ctx.globalAlpha = 1;
+
+    // Vệt chém (mỗi con trỏ một vệt riêng; không dùng shadowBlur cho từng đoạn để nhẹ máy)
+    if (G.trail.length > 1) {
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let i = 1; i < G.trail.length; i++) {
+            const a = G.trail[i - 1], b = G.trail[i];
+            if (a.pid !== b.pid) continue;   // không nối vệt của hai ngón khác nhau
+            const age = 1 - (G.elapsed - b.t) / CONFIG.TRAIL_LIFE;
+            if (age <= 0) continue;
+            ctx.strokeStyle = 'rgba(224,242,254,' + age.toFixed(2) + ')';
+            ctx.lineWidth = 2 + 9 * age;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+    }
+
+    // Nháy màn hình khi chém bom / rơi mất quả
+    if (G.flash > 0) {
+        ctx.globalAlpha = G.flash * 0.45;
+        ctx.fillStyle = G.flashColor;
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = 1;
+    }
+}
+
+/* =========================================================
+   VÒNG LẶP
+   ========================================================= */
+function loop(ts) {
+    rafId = requestAnimationFrame(loop);
+    const dt = Math.min(0.033, (ts - lastTs) / 1000 || 0);
+    lastTs = ts;
+    if (G) { update(dt); render(); }
+}
+function startLoop() {
+    stopLoop();
+    lastTs = performance.now();
+    rafId = requestAnimationFrame(loop);
+}
+function stopLoop() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+}
+
+/* =========================================================
+   ĐIỀU KHIỂN (chuột / cảm ứng)
+   ========================================================= */
+function pointerPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+function bindPointer() {
+    canvas.addEventListener('pointerdown', (e) => {
+        if (!G || G.over) return;
+        e.preventDefault();
+        audio.resume();
+        if (G.paused) return;   // đang tạm dừng: không bắt đầu vệt chém
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        const p = pointerPos(e);
+        G.pointers.set(e.pointerId, { last: p });
+        G.trail.push({ x: p.x, y: p.y, t: G.elapsed, pid: e.pointerId });
+    });
+    canvas.addEventListener('pointermove', (e) => {
+        if (!G || G.paused) return;
+        const st = G.pointers.get(e.pointerId);
+        if (!st) return;
+        e.preventDefault();
+        // Gom cả các điểm trung gian của cảm ứng nhanh để không bỏ lọt quả
+        const evs = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+        for (const ev of evs) {
+            const p = pointerPos(ev);
+            handleSwipe(st.last, p);
+            G.trail.push({ x: p.x, y: p.y, t: G.elapsed, pid: e.pointerId });
+            st.last = p;
+            if (!G || G.over) return;
+        }
+    });
+    // Nhả/hủy một con trỏ chỉ xóa đúng con trỏ đó
+    const up = (e) => { if (G) G.pointers.delete(e.pointerId); };
+    canvas.addEventListener('pointerup', up);
+    canvas.addEventListener('pointercancel', up);
+    canvas.addEventListener('lostpointercapture', up);
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
+/* =========================================================
+   LUỒNG GAME
+   ========================================================= */
+function startMatch() {
+    audio.resume();
+    State.name = ($('input-name').value || '').trim().slice(0, 14);
+    saveSetting('fruit_name', State.name);
+    saveSetting('fruit_mode', State.mode);
+    saveSetting('fruit_diff', State.diff);
+
+    $('hud-name').textContent = State.name ? '🙂 ' + State.name : '🙂 Bạn';
+    $('hud-lives').classList.toggle('hidden', State.mode !== 'classic');
+    $('hud-time').classList.toggle('hidden', State.mode !== 'timed');
+    $('hud-time').textContent = CONFIG.TIMED_SECONDS;
+    $('overlay-pause').classList.add('hidden');
+    $('combo-pop').classList.add('hidden');
+
+    showScreen('screen-game');
+    resize();
+    newMatch();
+    try { if (window.MiniGameBridge) MiniGameBridge.startRound(); } catch (e) {}
+    startLoop();
+}
+
+function setPaused(p) {
+    if (!G || G.over) return;
+    G.paused = p;
+    $('overlay-pause').classList.toggle('hidden', !p);
+    if (p) { G.pointers.clear(); G.trail.length = 0; }
+}
+
+function goMenu() {
+    G = null;
+    showScreen('screen-menu');
+    refreshMenuBest();
+}
+
+// Lưu ý: thoát về Portal giữa ván KHÔNG gửi điểm (giữ như cũ).
+function leaveToPortal() {
+    G = null;
+    stopLoop();
+    let portal = null;
+    try {
+        if (window.top && window.top.portalApp) portal = window.top.portalApp;
+        else if (window.parent && window.parent.portalApp) portal = window.parent.portalApp;
+    } catch (e) { /* khác origin */ }
+
+    if (portal && typeof portal.returnToLobby === 'function') {
+        portal.returnToLobby();
+    } else if (window.parent && window.parent !== window) {
+        if (window.MiniGameBridge) MiniGameBridge.backToPortal(); else window.parent.postMessage({ type: 'PORTAL_BACK' }, window.location.origin);
+    } else {
+        window.location.href = '../GamePortal/index.html';
+    }
+}
+
+function bindUI() {
+    const btnSound = $('btn-sound');
+    const syncSound = () => { btnSound.textContent = audio.isMuted ? '🔇' : '🔊'; };
+    syncSound();
+    btnSound.addEventListener('click', () => { audio.toggleMute(); syncSound(); audio.playClick(); });
+
+    // Trong Cổng Game đã có nút "Về Sảnh" ở thanh trên → ẩn nút này để khỏi trùng lặp
+    if (window.parent && window.parent !== window) $('btn-portal-back').classList.add('hidden');
+    $('btn-portal-back').addEventListener('click', () => { audio.playClick(); leaveToPortal(); });
+
+    document.querySelectorAll('.mode-card').forEach((card) => {
+        card.classList.toggle('active', card.dataset.mode === State.mode);
+        card.addEventListener('click', () => {
+            audio.playClick();
+            document.querySelectorAll('.mode-card').forEach((c) => c.classList.remove('active'));
+            card.classList.add('active');
+            State.mode = card.dataset.mode;
+        });
+    });
+    document.querySelectorAll('.diff-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.diff === State.diff);
+        btn.addEventListener('click', () => {
+            audio.playClick();
+            document.querySelectorAll('.diff-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            State.diff = btn.dataset.diff;
+            refreshMenuBest();   // kỷ lục hiển thị theo độ khó đang chọn
+        });
+    });
+
+    $('btn-start').addEventListener('click', () => { audio.playClick(); startMatch(); });
+    $('btn-again').addEventListener('click', () => { audio.playClick(); startMatch(); });
+    $('btn-menu').addEventListener('click', () => { audio.playClick(); goMenu(); });
+    $('btn-pause').addEventListener('click', () => { audio.playClick(); setPaused(true); });
+    $('btn-resume').addEventListener('click', () => { audio.playClick(); setPaused(false); });
+    $('btn-quit').addEventListener('click', () => { audio.playClick(); goMenu(); });
+
+    $('input-name').value = loadSetting('fruit_name', '');
+    $('input-name').addEventListener('input', () => {
+        saveSetting('fruit_name', ($('input-name').value || '').trim().slice(0, 14));
+    });
+
+    // Tự tạm dừng khi chuyển tab / ẩn trang
+    document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
+    window.addEventListener('pagehide', () => setPaused(true));
+    window.addEventListener('blur', () => setPaused(true));
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+            if (G && !G.over && !$('screen-game').classList.contains('hidden')) setPaused(!G.paused);
+        }
+    });
+}
+
+function init() {
+    canvas = $('game-canvas');
+    ctx = canvas.getContext('2d');
+    migrateBest();
+    bindUI();
+    bindPointer();
+    refreshMenuBest();
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe($('stage'));
+    window.addEventListener('resize', resize);
+    showScreen('screen-menu');
+}
+
+document.addEventListener('DOMContentLoaded', init);

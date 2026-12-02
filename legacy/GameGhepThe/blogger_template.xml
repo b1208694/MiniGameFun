@@ -1,0 +1,3984 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css="false" b:defaultmessages="false" b:layoutsVersion="3" b:responsive="true" b:templateVersion="1.3.0" expr:dir="data:blog.languageDirection" xmlns="http://www.w3.org/1999/xhtml" xmlns:b="http://www.google.com/2005/gml/b" xmlns:data="http://www.google.com/2005/gml/data" xmlns:expr="http://www.google.com/2005/gml/expr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+  <title><data:blog.pageTitle/></title>
+  <b:include data="blog" name="all-head-content"/>
+  <!-- OpenGraph Meta Tags: Động theo từng cấp độ Màn 1 -> Màn 7 khi chia sẻ lên Facebook, Zalo -->
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="Siêu Ghép Thẻ"/>
+  <b:if cond='data:view.url contains "man-1" or data:view.url contains "level=1"'>
+    <meta property="og:title" content="Siêu Ghép Thẻ 🌱 Màn 1: Tập Sự - Dễ thế này bạn có qua được không?"/>
+    <meta property="og:description" content="Tôi vừa hoàn thành Màn 1 cực mượt! Thách bạn vào đọ điểm xem ai nhanh hơn nhé! 🎮"/>
+    <meta property="og:image" content="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiozPin2-gT6qttrUY4xcq_9Qr92M08CvJ3gbkqvI7d0UUwAV3zMiFHThwGgA-bpLYE6MwCcgVIMPbjGnUfnwoFKq3EBBwD7RpsQLanlThy3D4VD9vu2IYl4dVBxt9wwzmZvzAzrOyFlfpj8MsPDH2QkwKp7UYl7Qe-dNyKYB9vhn34gO16P3L8ENFJRhI/s1376/level1.jpg"/>
+  <b:elseif cond='data:view.url contains "man-2" or data:view.url contains "level=2"'/>
+    <meta property="og:title" content="Siêu Ghép Thẻ 🌿 Màn 2: Học Việc - Căng não hơn rồi đấy!"/>
+    <meta property="og:description" content="Đã vượt Màn 2! Bắt đầu khó nhằn hơn nhiều. Bạn có dám thử sức không? 🎮"/>
+    <meta property="og:image" content="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiGaOmtgNLadhmi9k9jakuxVN5LjSrAjrPUgdnMNyqQAzbOFgmpJgu-kpLoq9blZZ3uJG30Dq_bWzcQgFYexCvg5708NozdjSxjLVpukWGiZnp3Rcm49e9Dj9muhIc7zcbA8XBWF8Q0Bhv12Z79FS4K1Hb4mFsrYJsyEC_gmJ4-oA8CVRViSPEqBA-FSjk/s1376/level2.jpg"/>
+  <b:elseif cond='data:view.url contains "man-3" or data:view.url contains "level=3"'/>
+    <meta property="og:title" content="Siêu Ghép Thẻ ⭐ Màn 3: Có Kinh Nghiệm - Top 50% người chơi!"/>
+    <meta property="og:description" content="Màn 3 3 tầng thẻ hiểm hóc mà tôi vẫn vượt qua! Bạn có theo kịp tôi không? ⭐"/>
+    <meta property="og:image" content="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhmj04s0p5EgkVIJhMLNIsSOoW8Ruk4nWSQQo4GltscTpVU_fE2HoLWBlQynEYaQP1KCHCpRZIJiOtR8dNbkRPCP-JBorO4Rjn1j8GFsS6qaQ_PpzsUmly_rfX_-LiKLoec8wrXe2xGkEDUzWTnFAyktyQaOS6J4HWqKi_uRQk4evqSkOYASaRk8QbHv8Y/s1376/level3.jpg"/>
+  <b:elseif cond='data:view.url contains "man-4" or data:view.url contains "level=4"'/>
+    <meta property="og:title" content="Siêu Ghép Thẻ 🌟 Màn 4: Thách Thức - 80% người chơi BỎ CUỘC!"/>
+    <meta property="og:description" content="Chỉ 20% người vượt qua Màn 4! Bạn có đủ trình độ để giải bàn cờ hiểm này không? 🎮"/>
+    <meta property="og:image" content="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjSh43hu3qgXgAjJkO_FVuowP9_p5QBVAx2BHjUSYXCpZgriMxDY2ua48dYWq4CdJHiK43hojlg26eXjMUlFWlB6dpTLYZjlBZ4B94WrzVch0d-H3xBwu82UvIJA-1euitFj7RAwTVddgjYCCn-FcDbidhIXMYDiZ1DwutHubhniZ6tRh49gKZ7CC4X6Pc/s1376/level4.jpg"/>
+  <b:elseif cond='data:view.url contains "man-5" or data:view.url contains "level=5"'/>
+    <meta property="og:title" content="Siêu Ghép Thẻ 💎 Màn 5: Chuyên Gia - TOP 10% Cao Thủ!"/>
+    <meta property="og:description" content="Đẳng cấp hiếm có! Tôi đã vào TOP 10% cao thủ Siêu Ghép Thẻ! Bạn có làm được không? 💎"/>
+    <meta property="og:image" content="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEibfwuZltplkrDR1HRDrnp1DUk2FuCh_Woaq8WdA-bqMpXkgrLGcWFaxdv1Au9oz1Bw2walAXQEwJUjno_KeaUd1t28oA02Tb7FKE9RMYgthdZKP05gEpTxMo6kUnRw_tvF13LQOuygN1LltRxLiqTsKceQKXiZDd6R9nfK64WjnAwc9a2c_LkC-i8XJYw/s1376/level5.jpg"/>
+  <b:elseif cond='data:view.url contains "man-6" or data:view.url contains "level=6"'/>
+    <meta property="og:title" content="Siêu Ghép Thẻ 🔥 Màn 6: Siêu Cấp - ĐỊA NGỤC CHỈ 5% QUA ĐƯỢC!"/>
+    <meta property="og:description" content="Màn chơi cực kỳ hiểm hóc! Chỉ 5% người gan dạ vượt qua. Vào giải cứu bàn này giùm tôi! 🔥"/>
+    <meta property="og:image" content="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhcm8v5PmB7SzWGlMcJ6z-Y538SE3nd9RajiLoPurw70tI-fBYVSiJ47eFLBuWVYUYyNGwXyJ8CE2yWSFwH2jkufCjx1eUyn5q_B9tb_VUbq8vCQTSNG5Yj-Gx4q0VBvXPVc96gpqD6HQPKsdKTyWNRi94f-EvFV1CVMrHaLmimIOgGJQ1UsJQUwJxH13s/s1376/level6.jpg"/>
+  <b:elseif cond='data:view.url contains "man-7" or data:view.url contains "level=7"'/>
+    <meta property="og:title" content="Siêu Ghép Thẻ 👑 Màn 7: HUYỀN THOẠI - 0.1% KHÔNG THỂ CHINH PHỤC!"/>
+    <meta property="og:description" content="🏆 TÔI ĐÃ PHÁ ĐẢO MÀN 7 HUYỀN THOẠI! Tỉ lệ thắng chỉ 0.1%. Bạn có tin không??? 👑"/>
+    <meta property="og:image" content="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhrGfPEGMnETTyZhchaoBOsXs5rnGsSBHvXQkIqI-0tTy0u3spTR7OuSfr2cZI6Vut0PWmYMVtIOaZGac9qgBHC5_MMXaCgyOWP9WJmQbpOsdwvI_CIXneOq5wGQltaf1JkM3XXgjtcnWnpKNZYRZSlqL6lKj7qhGnRLdtXhfc0FDNhoPte1q4v1Jr-2T0/s1200/level7.jpg"/>
+  <b:else/>
+    <meta property="og:title" content="Siêu Ghép Thẻ - Thử thách 7 màn chơi cực cuốn!"/>
+    <meta property="og:description" content="Trò chơi ghép thẻ 3 ô cực kỳ gây nghiện với 7 cấp độ tăng dần! Bạn có dám thách thức không? Chơi ngay miễn phí!"/>
+    <meta property="og:image" content="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi66tdzxS9PXFvCIiTTRB6-gNzjz157diEFLBBxl06YMmNZTiEYXQ2I_fCBx5eFCu1nvx6yxoG1-lSePVLfFZ9Isit0p0uUh2Hz15xAojLMKpLEdYvNHyGV21tQNaGyJzCNwpei7h6_q2JlTwcsJ-xM87QSoFMmawRQ7eVAjyfEWfuFstHpwDzXTDKsEMs/s1376/banner_facebook.jpg"/>
+  </b:if>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+  <!-- Google AdSense -->
+  <script async="async" crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7959926217130088"></script>
+  <b:skin><![CDATA[
+:root {
+    --primary-color: #e67e22;
+    --accent-color: #d35400;
+    --bg-surface: #ffffff;
+    --text-main: #2d3436;
+    --text-muted: #636e72;
+    --tray-bg: #e2d5c5;
+    --slot-border: #bfa78f;
+    --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --tile-w: 48px;
+    --tile-h: 54px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+    color: var(--text-main);
+}
+
+/* Bố cục trang bao gồm khu vực Game và Banner quảng cáo 2 bên trên máy tính */
+.app-layout {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    width: 100%;
+    max-width: 1200px;
+    min-height: 100vh;
+    position: relative;
+}
+
+/* Khung quảng cáo hai bên dành riêng cho Desktop (Skyscraper Ads) */
+.desktop-side-ad {
+    display: none;
+    width: 160px;
+    padding: 20px 8px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.ad-label {
+    font-size: 11px;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+}
+
+.ad-placeholder-box {
+    width: 100%;
+    height: 600px;
+    border-radius: 12px;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    position: relative;
+}
+
+@media (min-width: 900px) {
+    .desktop-side-ad {
+        display: flex;
+    }
+}
+
+/* Khung ứng dụng chính (Chuẩn Mobile First) */
+.game-container {
+    width: 100%;
+    max-width: 440px;
+    height: 100vh;
+    height: 100dvh;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Thanh điều hướng trên cùng (Header) */
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    z-index: 50;
+}
+
+.header-left, .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-icon {
+    background: #f1f2f6;
+    border: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    font-size: 17px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.btn-icon:hover {
+    transform: scale(1.08);
+    background: #e4e7eb;
+}
+
+.btn-icon:active {
+    transform: scale(0.95);
+}
+
+.theme-pill-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #fdf0e6;
+    border: 1px solid var(--primary-color);
+    color: var(--accent-color);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.theme-pill-btn:hover {
+    background: var(--primary-color);
+    color: #fff;
+}
+
+.header-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.level-badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    background: #2ed573;
+    letter-spacing: 0.3px;
+    box-shadow: 0 2px 6px rgba(46, 213, 115, 0.3);
+    transition: background 0.4s, box-shadow 0.4s;
+}
+
+/* Màn 1: xanh lá — Tập Sự */
+.level-badge.level-1 {
+    background: #2ed573;
+    box-shadow: 0 2px 6px rgba(46, 213, 115, 0.3);
+}
+
+/* Màn 2: xanh lá đậm hơn — Học Việc */
+.level-badge.level-2 {
+    background: #1abc9c;
+    box-shadow: 0 2px 6px rgba(26, 188, 156, 0.35);
+}
+
+/* Màn 3: xanh dương — Có Kinh Nghiệm */
+.level-badge.level-3 {
+    background: #3498db;
+    box-shadow: 0 2px 6px rgba(52, 152, 219, 0.4);
+}
+
+/* Màn 4: cam vàng — Thách Thức */
+.level-badge.level-4 {
+    background: #f39c12;
+    box-shadow: 0 2px 6px rgba(243, 156, 18, 0.4);
+    animation: flame-pulse 2.5s infinite;
+}
+
+/* Màn 5: cam đỏ — Chuyên Gia */
+.level-badge.level-5 {
+    background: #e67e22;
+    box-shadow: 0 2px 6px rgba(230, 126, 34, 0.4);
+    animation: flame-pulse 2s infinite;
+}
+
+/* Màn 6: đỏ lửa — Siêu Cấp */
+.level-badge.level-6 {
+    background: #e74c3c;
+    box-shadow: 0 2px 8px rgba(231, 76, 60, 0.5);
+    animation: flame-pulse 1.5s infinite;
+}
+
+/* Màn 7: tím vàng Huyền Thoại */
+.level-badge.level-7 {
+    background: linear-gradient(135deg, #9b59b6, #f39c12);
+    box-shadow: 0 2px 10px rgba(155, 89, 182, 0.6);
+    animation: legend-pulse 1.2s infinite;
+}
+
+@keyframes flame-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+@keyframes legend-pulse {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.07); filter: brightness(1.15); }
+}
+
+.header-stats {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-top: 2px;
+}
+
+/* Thanh Đếm Thời Gian Kịch Tính Cho Màn Chơi */
+.timer-bar-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: #ffffff;
+    border-bottom: 1px solid #f1f2f6;
+    z-index: 45;
+    transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.timer-strip-left {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 65px;
+}
+
+.timer-icon-animate {
+    font-size: 14px;
+    display: inline-block;
+}
+
+.timer-digits {
+    font-size: 13px;
+    font-weight: 700;
+    color: #2f3542;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.5px;
+}
+
+.timer-progress-track {
+    flex: 1;
+    height: 6px;
+    background: #edf2f7;
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+}
+
+.timer-progress-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #2ed573, #1abc9c);
+    border-radius: 4px;
+    transition: width 1s linear, background 0.4s ease;
+}
+
+.timer-hurry-text {
+    font-size: 11px;
+    font-weight: 600;
+    color: #a4b0be;
+    white-space: nowrap;
+    transition: color 0.3s ease;
+}
+
+/* Cảnh báo khi còn dưới 35% thời gian */
+.timer-bar-strip.warning {
+    background: #fffdf5;
+    border-bottom-color: #ffeaa7;
+}
+
+.timer-bar-strip.warning .timer-digits {
+    color: #e67e22;
+}
+
+.timer-bar-strip.warning .timer-progress-fill {
+    background: linear-gradient(90deg, #ffa502, #e67e22);
+}
+
+.timer-bar-strip.warning .timer-hurry-text {
+    color: #e67e22;
+    font-weight: 700;
+}
+
+/* Cảnh báo khẩn cấp khi còn dưới 15 giây hoặc 15% - Nhấp nháy kịch tính */
+.timer-bar-strip.urgent {
+    background: #fff5f5;
+    border-bottom-color: #ffcccc;
+    animation: urgent-bar-pulse 1s infinite;
+}
+
+.timer-bar-strip.urgent .timer-icon-animate {
+    animation: urgent-shake 0.5s infinite;
+}
+
+.timer-bar-strip.urgent .timer-digits {
+    color: #eb3b5a;
+    font-weight: 800;
+    animation: urgent-text-pulse 0.8s infinite;
+}
+
+.timer-bar-strip.urgent .timer-progress-fill {
+    background: linear-gradient(90deg, #ff4757, #eb3b5a);
+}
+
+.timer-bar-strip.urgent .timer-hurry-text {
+    color: #eb3b5a;
+    font-weight: 800;
+}
+
+@keyframes urgent-bar-pulse {
+    0%, 100% { background: #fff5f5; }
+    50% { background: #ffebee; }
+}
+
+@keyframes urgent-shake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-12deg); }
+    75% { transform: rotate(12deg); }
+}
+
+@keyframes urgent-text-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+}
+
+/* Bàn chơi (Game Board Area) */
+.game-play-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+.board-wrapper {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+    overflow: hidden;
+    min-height: 340px;
+}
+
+#game-board {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 340px;
+}
+
+/* Các thẻ bài xếp tầng */
+.game-tile {
+    position: absolute;
+    width: var(--tile-w);
+    height: var(--tile-h);
+    transition: transform 0.12s ease, opacity 0.15s ease, filter 0.15s ease;
+    cursor: pointer;
+}
+
+.tile-inner {
+    width: 100%;
+    height: 100%;
+    background: #ffffff;
+    border-radius: 10px;
+    border: 1px solid #dfe4ea;
+    border-bottom: 4px solid #ced6e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    position: relative;
+    transition: all 0.15s ease;
+}
+
+/* Thẻ bài sáng - Được phép bấm */
+.game-tile.free .tile-inner {
+    background: #ffffff;
+    cursor: pointer;
+}
+
+.game-tile.free:hover .tile-inner {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+    border-color: var(--primary-color);
+}
+
+/* Thẻ bài tối - Bị thẻ khác đè lên */
+.game-tile.blocked {
+    filter: brightness(0.65) saturate(0.8);
+    cursor: not-allowed;
+}
+
+.game-tile.blocked .tile-inner {
+    background: #dcdde1;
+    border-color: #bdc3c7;
+    border-bottom: 4px solid #95a5a6;
+    box-shadow: none;
+}
+
+/* Rung khi bấm thẻ bị chặn */
+.game-tile.shake {
+    animation: shake-anim 0.28s ease;
+}
+
+@keyframes shake-anim {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+}
+
+/* Bục chờ tạm thời (Stash Area) - Hỗ trợ vuốt ngang khi có nhiều thẻ */
+.stash-wrapper {
+    width: 100%;
+    padding: 0 14px 4px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 10;
+}
+
+.stash-hint-bar {
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #b7791f;
+    padding: 0 4px 3px 4px;
+}
+
+.stash-container {
+    width: 100%;
+    max-width: 400px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    background: #fffdf5;
+    border: 2px dashed #f6e05e;
+    border-radius: 14px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.05);
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scroll-behavior: smooth;
+    justify-content: flex-start;
+}
+
+/* Thanh cuộn ngang tinh tế */
+.stash-container::-webkit-scrollbar {
+    height: 5px;
+}
+
+.stash-container::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.04);
+    border-radius: 4px;
+}
+
+.stash-container::-webkit-scrollbar-thumb {
+    background: #ecc94b;
+    border-radius: 4px;
+}
+
+.game-tile.in-stash {
+    position: relative;
+    width: 44px;
+    height: 50px;
+    flex-shrink: 0; /* Đảm bảo không bao giờ bị bẹp dúm khi có nhiều thẻ */
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+.game-tile.in-stash:hover {
+    transform: translateY(-2px) scale(1.05);
+}
+
+.game-tile.in-stash .tile-inner {
+    font-size: 24px;
+    border-color: #f6e05e;
+    border-bottom: 3px solid #d69e2e;
+    background: #ffffff;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* Khay chứa 7 ô (The 7-Slot Tray) */
+.tray-wrapper {
+    padding: 0 14px 8px 14px;
+    display: flex;
+    justify-content: center;
+}
+
+.game-tray {
+    width: 100%;
+    max-width: 400px;
+    height: 70px;
+    background: var(--tray-bg);
+    border: 3px solid var(--slot-border);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 4px 6px;
+    box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.15), 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.tray-slot {
+    width: 44px;
+    height: 54px;
+    border: 2px dashed rgba(160, 140, 120, 0.4);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.game-tile.in-tray {
+    position: relative;
+    width: 44px;
+    height: 52px;
+}
+
+.game-tile.in-tray .tile-inner {
+    font-size: 24px;
+    border-radius: 8px;
+    border-bottom: 3px solid #b2bec3;
+}
+
+/* Hiệu ứng nổ giải phóng khi gom đủ 3 thẻ */
+.match-explode {
+    animation: match-boom 0.25s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes match-boom {
+    0% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.35); filter: brightness(1.6) drop-shadow(0 0 10px #f1c40f); }
+    100% { transform: scale(0); opacity: 0; }
+}
+
+/* Thanh Quyền Trợ Giúp (Power-ups Bar) */
+.powerups-bar {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 6px 14px 10px 14px;
+    background: #ffffff;
+}
+
+.powerup-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.15s ease;
+}
+
+.powerup-btn:active {
+    transform: scale(0.92);
+}
+
+.powerup-icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #f1f2f6;
+    border: 2px solid #e4e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.06);
+    position: relative;
+    transition: all 0.2s ease;
+}
+
+.powerup-btn:hover .powerup-icon-box {
+    border-color: var(--primary-color);
+    background: #fff8f0;
+}
+
+.powerup-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+.powerup-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 10px;
+    color: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.free-badge {
+    background: #2ed573;
+}
+
+.gift-badge {
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+    animation: pulse-soft 1.5s infinite;
+}
+
+.ad-badge {
+    background: #ff4757;
+    animation: pulse-soft 1.5s infinite;
+}
+
+.lock-badge {
+    background: #a0aec0;
+    font-size: 9px;
+}
+
+@keyframes pulse-soft {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+/* Vùng Banner Quảng Cáo Chân Trang (Dành cho Mobile & Tablet) */
+.mobile-ad-banner {
+    width: 100%;
+    background: #fdfefe;
+    border-top: 1px solid #edf2f7;
+    padding: 6px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    position: relative;
+    overflow: hidden;
+}
+
+.banner-ad-box {
+    width: 100%;
+    max-width: 360px;
+    height: 50px;
+    background: #f7fafc;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: #4a5568;
+    text-align: center;
+    padding: 0 10px;
+    position: relative;
+}
+
+.banner-tip-content {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #4a5568;
+    line-height: 1.4;
+}
+
+.banner-tip-icon {
+    font-size: 16px;
+}
+
+/* Modals & Dialogs */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+    transition: opacity 0.2s ease;
+}
+
+.modal-backdrop.hidden {
+    display: none;
+}
+
+.modal-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 380px;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    animation: modal-enter 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes modal-enter {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #f1f2f6;
+}
+
+.modal-header h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.modal-close-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #a4b0be;
+    line-height: 1;
+}
+
+.modal-close-btn:hover {
+    color: #2f3542;
+}
+
+.modal-body {
+    padding: 20px;
+    max-height: 65vh;
+    overflow-y: auto;
+}
+
+.modal-footer {
+    padding: 12px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Danh sách chọn chủ đề */
+.theme-options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.theme-option-card {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.theme-option-card:hover {
+    border-color: var(--primary-color);
+    background: #fff8f0;
+}
+
+.theme-option-card.active {
+    border-color: var(--primary-color);
+    background: #fdf2e9;
+}
+
+.theme-card-icon {
+    font-size: 32px;
+    margin-right: 14px;
+}
+
+.theme-card-info h4 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 2px;
+}
+
+.theme-card-info p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.theme-card-preview {
+    font-size: 16px;
+}
+
+/* Các nút bấm hành động (Buttons) */
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+    color: #fff;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(230, 126, 34, 0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+    text-align: center;
+}
+
+.btn-primary:active {
+    transform: scale(0.97);
+}
+
+.btn-secondary {
+    background: #f1f2f6;
+    color: var(--text-main);
+    border: none;
+    padding: 12px 20px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    text-align: center;
+}
+
+.btn-secondary:hover {
+    background: #e4e7eb;
+}
+
+/* Giao diện Quảng Cáo Giả Lập Đếm Ngược */
+.ad-sim-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 10px 0;
+}
+
+.ad-video-mock {
+    width: 100%;
+    height: 180px;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.ad-timer-pill {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.65);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ad-progress-wrapper {
+    width: 100%;
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.ad-progress-bar {
+    width: 0%;
+    height: 100%;
+    background: #2ed573;
+    transition: width 0.1s linear;
+}
+
+/* Toast Thông Báo Nhẹ */
+.toast {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-30px);
+    background: rgba(33, 37, 41, 0.95);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 2000;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* Canvas pháo hoa */
+#confetti-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+/* =========================================
+   Giao diện Khoe Chiến Tích & Chia Sẻ Mạng Xã Hội
+   ========================================= */
+.share-trophy-card {
+    background: linear-gradient(135deg, #fdfbfb 0%, #f4f6f9 100%);
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    margin-bottom: 12px;
+}
+
+.trophy-badge {
+    font-size: 40px;
+    margin-bottom: 4px;
+    animation: bounce-trophy 2s infinite ease-in-out;
+}
+
+@keyframes bounce-trophy {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+.share-trophy-card h4 {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text-main);
+}
+
+.share-stats-grid {
+    display: flex;
+    justify-content: space-around;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 10px;
+    margin-top: 8px;
+    border: 1px solid #edf2f7;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.stat-value {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent-color);
+    margin-top: 2px;
+}
+
+.share-quote-box {
+    background: #fff8e1;
+    border-left: 4px solid #ffb300;
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+}
+
+/* Khung preview ảnh chia sẻ động */
+#share-image-preview-wrap {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+    min-height: 72px;
+    background: #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+#share-image-loading {
+    color: #999;
+    font-size: 13px;
+    padding: 20px;
+    text-align: center;
+}
+
+#share-image-preview {
+    width: 100%;
+    display: block;
+    border-radius: 12px;
+}
+
+/* Nút Facebook */
+.fb-btn {
+    background: #1877f2;
+    color: #ffffff;
+}
+
+.share-buttons-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.share-social-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+}
+
+.share-social-btn:active {
+    transform: scale(0.97);
+}
+
+.native-share-btn {
+    background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+    color: #ffffff;
+    font-size: 15px;
+    padding: 14px 16px;
+    box-shadow: 0 4px 14px rgba(0, 184, 148, 0.3);
+}
+
+.social-row {
+    display: flex;
+    gap: 10px;
+}
+
+.social-row .share-social-btn {
+    flex: 1;
+}
+
+.fb-btn {
+    background: #1877f2;
+    color: #ffffff;
+}
+
+.fb-btn:hover {
+    background: #1465d2;
+}
+
+.zalo-btn {
+    background: #0068ff;
+    color: #ffffff;
+}
+
+.zalo-btn:hover {
+    background: #0056d6;
+}
+
+.copy-btn {
+    background: #f1f2f6;
+    color: var(--text-main);
+    border: 1px solid #dcdde1;
+}
+
+.copy-btn:hover {
+    background: #e4e7eb;
+}
+
+  ]]></b:skin>
+</head>
+<body>
+  <b:section id="main-game" showaddelement="false"/>
+<div class="app-layout">
+        <!-- Vị trí Quảng Cáo Banner Bên Trái (Dành cho Máy tính / Desktop) -->
+        <aside class="desktop-side-ad left" aria-label="Quảng cáo">
+            <div class="ad-placeholder-box">
+                <ins class="adsbygoogle"
+                     style="display:inline-block;width:160px;height:600px"
+                     data-ad-client="ca-pub-7959926217130088"></ins>
+            </div>
+        </aside>
+
+        <!-- Khung Game Chính (Thiết kế tối ưu cho Điện Thoại &amp; Màn Hình Dọc) -->
+        <main class="game-container">
+            <!-- Header trên cùng -->
+            <header class="game-header">
+                <div class="header-left">
+                    <button id="btn-theme-modal" class="theme-pill-btn" title="Đổi chủ đề hình ảnh">
+                        <span id="current-theme-name">🍜 Ẩm thực Việt</span>
+                    </button>
+                </div>
+
+                <div class="header-center">
+                    <div id="level-badge" class="level-badge level-1">Màn 1: Tập Sự</div>
+                    <div class="header-stats">
+                        🏆 Thắng: <span id="wins-display">0</span> | Điểm: <span id="score-display">0</span>
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <button id="btn-share-modal" class="btn-icon" title="Khoe chiến tích &amp; Rủ bạn bè" style="background: #e8f0fe; color: #1a73e8; font-size: 16px;">📢</button>
+                    <button id="btn-sound-toggle" class="btn-icon" title="Bật/Tắt âm thanh">🔊</button>
+                    <button id="btn-help-modal" class="btn-icon" title="Hướng dẫn chơi">❓</button>
+                    <button id="btn-privacy-modal" class="btn-icon" title="Chính sách bảo mật">🛡️</button>
+                </div>
+            </header>
+
+            <!-- Thanh Đếm Thời Gian Kịch Tính Cho Màn Chơi -->
+            <div id="timer-bar-strip" class="timer-bar-strip">
+                <div class="timer-strip-left">
+                    <span id="timer-icon" class="timer-icon-animate">⏳</span>
+                    <span id="timer-display" class="timer-digits">01:00</span>
+                </div>
+                <div class="timer-progress-track">
+                    <div id="timer-progress-bar" class="timer-progress-fill"></div>
+                </div>
+                <div id="timer-hurry-text" class="timer-hurry-text">Thời gian</div>
+            </div>
+
+            <!-- Vùng Chơi Game -->
+            <section class="game-play-area">
+                <!-- Bàn cờ các thẻ bài xếp tầng -->
+                <div class="board-wrapper">
+                    <div id="game-board"></div>
+                </div>
+
+                <!-- Bục chờ tạm thời (Khi dùng quyền Rút 3 thẻ) - Vuốt ngang khi có nhiều thẻ -->
+                <div class="stash-wrapper" id="stash-wrapper" style="display: none;">
+                    <div class="stash-hint-bar">
+                        <span>📦 Bục chờ (<strong id="stash-count">0</strong> thẻ)</span>
+                        <span id="stash-scroll-hint" style="color: #d35400; font-size: 11px;">👈 Vuốt ngang 👉</span>
+                    </div>
+                    <div class="stash-container" id="game-stash" title="Khu vực giữ thẻ tạm thời (Chạm vào thẻ để đưa lại khay)"></div>
+                </div>
+
+                <!-- Khay chứa 7 ô -->
+                <div class="tray-wrapper">
+                    <div class="game-tray" id="game-tray"></div>
+                </div>
+
+                <!-- Thanh Quyền Trợ Giúp (Gắn kèm lượt xem quảng cáo) -->
+                <div class="powerups-bar">
+                    <!-- Trợ giúp 1: Bốc 3 thẻ ra ngoài -->
+                    <button id="btn-powerup-stash" class="powerup-btn" title="Chuyển 3 thẻ từ khay lên bục chờ">
+                        <div class="powerup-icon-box">
+                            <span>📦</span>
+                            <span id="badge-stash" class="powerup-badge free-badge">1</span>
+                        </div>
+                        <span class="powerup-label">Bốc 3 thẻ</span>
+                    </button>
+
+                    <!-- Trợ giúp 2: Hoàn tác 1 bước -->
+                    <button id="btn-powerup-undo" class="powerup-btn" title="Hoàn tác thẻ vừa bấm nhầm">
+                        <div class="powerup-icon-box">
+                            <span>↩️</span>
+                            <span id="badge-undo" class="powerup-badge free-badge">1</span>
+                        </div>
+                        <span class="powerup-label">Hoàn tác</span>
+                    </button>
+
+                    <!-- Trợ giúp 3: Xáo trộn toàn bộ thẻ -->
+                    <button id="btn-powerup-shuffle" class="powerup-btn" title="Đảo ngẫu nhiên các thẻ còn lại">
+                        <div class="powerup-icon-box">
+                            <span>🔀</span>
+                            <span id="badge-shuffle" class="powerup-badge free-badge">1</span>
+                        </div>
+                        <span class="powerup-label">Xáo trộn</span>
+                    </button>
+                </div>
+
+                <!-- Vùng Banner Chân Trang (Chuẩn Mobile 320x50, sẵn sàng cho AdSense) -->
+                <div class="mobile-ad-banner" aria-label="Quảng cáo">
+                    <ins class="adsbygoogle"
+                         style="display:inline-block;width:320px;height:50px"
+                         data-ad-client="ca-pub-7959926217130088"></ins>
+                    <div class="banner-ad-box">
+                        <div class="banner-tip-content">
+                            <span class="banner-tip-icon">💡</span>
+                            <span><strong>Mẹo:</strong> Luôn ưu tiên giải phóng các thẻ đè nhiều tầng trước nhé!</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Vị trí Quảng Cáo Banner Bên Phải (Dành cho Máy tính / Desktop) -->
+        <aside class="desktop-side-ad right" aria-label="Quảng cáo">
+            <div class="ad-placeholder-box">
+                <ins class="adsbygoogle"
+                     style="display:inline-block;width:160px;height:600px"
+                     data-ad-client="ca-pub-7959926217130088"></ins>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ==================== CÁC MODAL HỆ THỐNG ==================== -->
+
+    <!-- 1. Modal Chọn Chủ Đề (Themes) -->
+    <div id="theme-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>🎨 Chọn Chủ Đề Yêu Thích</h3>
+                <button class="modal-close-btn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="theme-options-list" id="theme-options-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Modal Hướng Dẫn Chơi -->
+    <div id="help-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>📖 Hướng Dẫn Chơi</h3>
+                <button class="modal-close-btn">×</button>
+            </div>
+            <div class="modal-body" style="font-size: 14px; line-height: 1.6; color: #4b6584;">
+                <p><strong>1. Mục tiêu:</strong> Ăn hết toàn bộ các thẻ bài trên bàn cờ.</p>
+                <p style="margin-top: 8px;"><strong>2. Quy tắc chọn thẻ:</strong> Bạn chỉ có thể bấm vào những thẻ nằm ở lớp trên cùng (thẻ sáng rõ). Thẻ bị đè mờ bên dưới sẽ mở khóa khi thẻ trên nó được giải phóng.</p>
+                <p style="margin-top: 8px;"><strong>3. Ghép 3 (Match-3):</strong> Mỗi khi trong khay 7 ô có đủ <strong>3 thẻ giống nhau</strong>, chúng sẽ tự động nổ biến mất và giải phóng chỗ trống.</p>
+                <p style="margin-top: 8px;"><strong>4. Thua cuộc:</strong> Nếu khay bị đầy cả 7 ô mà không có bộ 3 nào để triệt tiêu, bạn sẽ thua!</p>
+                <p style="margin-top: 8px;"><strong>5. Quyền trợ giúp:</strong> Đừng quên tận dụng 3 quyền năng: Bốc 3 thẻ ra ngoài, Hoàn tác bước nhầm và Xáo trộn bài!</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary modal-close-btn" style="width: 100%;">Đã Hiểu, Chiến Thôi! 🔥</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Modal Chính Sách Bảo Mật (Chuẩn điều kiện Google AdSense) -->
+    <div id="privacy-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>🛡️ Chính Sách &amp; Điều Khoản</h3>
+                <button class="modal-close-btn">×</button>
+            </div>
+            <div class="modal-body" style="font-size: 13px; line-height: 1.6; color: #4b6584;">
+                <h4 style="color: #2c3e50; margin-bottom: 6px;">Chính Sách Quyền Riêng Tư (Privacy Policy)</h4>
+                <p>Website này tôn trọng quyền riêng tư của người dùng. Trò chơi không thu thập thông tin cá nhân danh tính của bạn. Dữ liệu kỷ lục điểm số và chủ đề được lưu trữ hoàn toàn nội bộ trên trình duyệt của bạn (LocalStorage).</p>
+                <h4 style="color: #2c3e50; margin: 12px 0 6px;">Quảng Cáo Google AdSense</h4>
+                <p>Trang web này sử dụng dịch vụ quảng cáo của bên thứ ba bao gồm Google AdSense. Google sử dụng cookie để phân phối quảng cáo dựa trên các lượt truy cập trước đó của người dùng vào trang web này hoặc các trang web khác trên Internet.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary modal-close-btn" style="width: 100%;">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Modal Thua Cuộc (Game Over) -->
+    <div id="game-over-modal" class="modal-backdrop hidden">
+        <div class="modal-card" style="text-align: center;">
+            <div class="modal-body" style="padding-top: 30px;">
+                <div id="game-over-icon" style="font-size: 58px; margin-bottom: 10px;">😭</div>
+                <h2 id="game-over-title" style="font-size: 22px; color: #eb3b5a; margin-bottom: 8px;">Khay Đã Bị Đầy!</h2>
+                <p id="game-over-desc" style="font-size: 14px; color: #778ca3; margin-bottom: 20px;">
+                    Chỉ còn một chút nữa thôi là thắng rồi! Bạn có muốn hồi sinh để tiếp tục không?
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <button id="btn-revive-game" class="btn-primary" style="background: linear-gradient(135deg, #20bf6b 0%, #0fb9b1 100%);">
+                        💖 Hồi Sinh Tiếp Sức (Nhận Quà)
+                    </button>
+                    <button id="btn-share-gameover" class="btn-secondary" style="border: 1.5px dashed #4b6584; font-weight: 700; color: #2d3436;">
+                        📢 Rủ Bạn Bè Vào "Cứu Bàn"
+                    </button>
+                    <button id="btn-restart-game" class="btn-secondary">
+                        🔄 Chơi Lại Ván Mới
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Modal Chiến Thắng (Victory) -->
+    <div id="win-modal" class="modal-backdrop hidden">
+        <div class="modal-card" style="text-align: center;">
+            <div class="modal-body" style="padding-top: 30px;">
+                <div style="font-size: 64px; margin-bottom: 12px;">🏆</div>
+                <h2 id="win-title" style="font-size: 22px; color: #20bf6b; margin-bottom: 8px;">CHIẾN THẮNG!</h2>
+                <p id="win-desc" style="font-size: 14px; color: #778ca3; margin-bottom: 24px;">
+                    Bạn đã xuất sắc vượt qua màn chơi!
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <button id="btn-share-win" class="btn-primary" style="background: linear-gradient(135deg, #1877F2 0%, #0068FF 100%);">
+                        📢 Khoe Chiến Tích &amp; Thách Bạn Bè 🚀
+                    </button>
+                    <button id="btn-next-level" class="btn-primary">
+                        🚀 Khiêu Chiến Màn 2 (Địa Ngục)
+                    </button>
+                    <button id="btn-replay-win" class="btn-secondary">
+                        🔄 Chơi Lại Từ Màn 1
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Modal Giả Lập Quảng Cáo Nhận Thưởng (Rewarded Ad Simulator) -->
+    <div id="rewarded-ad-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="ad-reward-title" style="font-size: 15px;">Xem quảng cáo để nhận thưởng</h3>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span class="ad-label" style="background: #fed330; color: #000; padding: 2px 6px; border-radius: 4px;">Ads</span>
+                    <button id="ad-cancel-btn" class="modal-close-btn" title="Bỏ qua quảng cáo">×</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="ad-sim-content">
+                    <div class="ad-video-mock">
+                        <div class="ad-timer-pill" id="ad-timer">5s</div>
+                        <div style="font-size: 44px; margin-bottom: 6px;">🎬</div>
+                        <p style="font-size: 14px; font-weight: 600;">Google AdSense / H5 Video Ad</p>
+                        <p style="font-size: 12px; opacity: 0.7; margin-top: 4px;">(Đang phát video tài trợ...)</p>
+                    </div>
+                    <div class="ad-progress-wrapper">
+                        <div class="ad-progress-bar" id="ad-progress-bar"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="ad-claim-btn" class="btn-primary" style="width: 100%;" disabled="disabled">
+                    Đang phát quảng cáo...
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. Modal Khoe Chiến Tích &amp; Chia Sẻ Mạng Xã Hội -->
+    <div id="share-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>🏆 Khoe Chiến Tích &amp; Rủ Bạn Bè</h3>
+                <button class="modal-close-btn">×</button>
+            </div>
+            <div class="modal-body">
+                <!-- Thẻ Chiến Tích Tự Hào -->
+                <div class="share-trophy-card">
+                    <div class="trophy-badge" id="share-trophy-icon">👑</div>
+                    <h4 id="share-card-title">Siêu Ghép Thẻ</h4>
+                    <p id="share-card-subtitle" style="font-size: 12px; color: #636e72; margin: 4px 0 10px;">Thách thức chỉ 0.1% người vượt qua Màn 7!</p>
+                    <div class="share-stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">Cấp Độ</span>
+                            <strong class="stat-value" id="share-stat-level">Màn 1</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Điểm Số</span>
+                            <strong class="stat-value" id="share-stat-score">0</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Tổng Thắng</span>
+                            <strong class="stat-value" id="share-stat-wins">0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview ảnh chia sẻ động theo cấp độ -->
+                <div id="share-image-preview-wrap" style="margin: 10px 0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.18); min-height: 80px; display:flex; align-items:center; justify-content:center; background:#f0f0f0;">
+                    <div id="share-image-loading" style="color:#999; font-size:13px; padding:16px;">⏳ Đang tạo ảnh theo cấp độ...</div>
+                    <img id="share-image-preview" src="" alt="Ảnh chia sẻ" style="display:none; width:100%; border-radius:12px;" />
+                </div>
+
+                <!-- Lời thách đấu mẫu -->
+                <div class="share-quote-box">
+                    <p id="share-quote-text" style="font-size: 13px; line-height: 1.5; color: #2d3436; font-style: italic;"></p>
+                </div>
+
+                <!-- Nhóm các nút chia sẻ -->
+                <div class="share-buttons-group">
+                    <!-- Nút mở menu chia sẻ của điện thoại -->
+                    <button id="btn-native-share" class="share-social-btn native-share-btn">
+                        <span>📲 Gửi Cho Bạn Bè (Zalo, Messenger, TikTok...)</span>
+                    </button>
+
+                    <div class="social-row">
+                        <!-- Facebook: mở hộp thoại chia sẻ có ảnh banner và lời khiêu khích -->
+                        <button id="btn-share-facebook" class="share-social-btn fb-btn">
+                            <span>📘 Facebook</span>
+                        </button>
+                        <button id="btn-share-zalo" class="share-social-btn zalo-btn">
+                            <span>💬 Zalo</span>
+                        </button>
+                    </div>
+
+                    <!-- Tải ảnh về máy để dán thủ công -->
+                    <button id="btn-download-share-img" class="share-social-btn" style="background: linear-gradient(135deg,#6c5ce7,#a29bfe); color:#fff; border:none;">
+                        <span>⬇️ Tải Ảnh Về Máy (Dán Vào Facebook)</span>
+                    </button>
+
+                    <!-- Nút Sao Chép Link &amp; Lời Mời -->
+                    <button id="btn-copy-link" class="share-social-btn copy-btn">
+                        <span>📋 Sao Chép Lời Thách Đấu &amp; Link</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Canvas bắn pháo hoa chúc mừng -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Các file kịch bản JS -->
+  <script type="text/javascript">
+  //<![CDATA[
+/**
+ * Web Audio API Sound Synthesizer
+ * Tự động tạo hiệu ứng âm thanh sống động mà không cần tải file MP3 bên ngoài
+ */
+class SoundManager {
+    constructor() {
+        this.ctx = null;
+        this.enabled = true;
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) {
+                this.ctx = new AudioContext();
+            }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    toggle() {
+        this.enabled = !this.enabled;
+        return this.enabled;
+    }
+
+    // Tiếng click chọn thẻ
+    playClick() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        const now = this.ctx.currentTime;
+        osc.frequency.setValueAtTime(480, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.08);
+    }
+
+    // Tiếng thẻ rơi vào khay
+    playDrop() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'triangle';
+        const now = this.ctx.currentTime;
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.06);
+
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.06);
+    }
+
+    // Tiếng nổ Combo 3 thẻ (Thanh âm vui tươi, rực rỡ)
+    playMatch() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6 (Hợp âm Đô trưởng)
+
+        notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'sine';
+            const startTime = now + idx * 0.04;
+            osc.frequency.setValueAtTime(freq, startTime);
+
+            gain.gain.setValueAtTime(0.2, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.18);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(startTime);
+            osc.stop(startTime + 0.18);
+        });
+    }
+
+    // Tiếng dùng quyền trợ giúp (Undo, Xáo trộn, Bốc thẻ)
+    playPowerup() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        const now = this.ctx.currentTime;
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.linearRampToValueAtTime(900, now + 0.18);
+
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.2);
+    }
+
+    // Tiếng Game Over
+    playGameOver() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const notes = [392.00, 369.99, 349.23, 311.13]; // G4, F#4, F4, D#4
+
+        notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'sawtooth';
+            const startTime = now + idx * 0.12;
+            osc.frequency.setValueAtTime(freq, startTime);
+
+            gain.gain.setValueAtTime(0.18, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.2);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(startTime);
+            osc.stop(startTime + 0.2);
+        });
+    }
+
+    // Tiếng Chiến Thắng Vang Dội
+    playWin() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const melody = [523.25, 659.25, 783.99, 1046.5, 880.00, 1046.5];
+        const times = [0, 0.1, 0.2, 0.32, 0.45, 0.58];
+
+        melody.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'triangle';
+            const startTime = now + times[idx];
+            osc.frequency.setValueAtTime(freq, startTime);
+
+            gain.gain.setValueAtTime(0.25, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.28);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(startTime);
+            osc.stop(startTime + 0.28);
+        });
+    }
+
+    // Tiếng tích tắc cảnh báo đếm ngược giây cuối (khẩn cấp & kịch tính)
+    playTick() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        const now = this.ctx.currentTime;
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(440, now + 0.04);
+
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.04);
+    }
+}
+
+window.soundManager = new SoundManager();
+
+
+/**
+ * Hệ thống Chủ Đề (Themes) Đa Dạng
+ * Cho phép người chơi tự do lựa chọn giao diện & biểu tượng yêu thích
+ */
+const GAME_THEMES = {
+    vietnam_food: {
+        id: 'vietnam_food',
+        name: 'Ẩm thực Việt',
+        badge: '🍜',
+        description: 'Món ngon đường phố & đặc sản Việt Nam',
+        primaryColor: '#e67e22',
+        bgGradient: 'linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%)',
+        accentColor: '#d35400',
+        items: [
+            { id: 'pho', icon: '🍜', name: 'Phở Bò' },
+            { id: 'banhmi', icon: '🥖', name: 'Bánh Mì' },
+            { id: 'trasua', icon: '🧋', name: 'Trà Sữa' },
+            { id: 'caphe', icon: '☕', name: 'Cà Phê Phin' },
+            { id: 'banhbao', icon: '🥟', name: 'Bánh Bao' },
+            { id: 'goicuon', icon: '🌯', name: 'Gỏi Cuốn' },
+            { id: 'tomnuong', icon: '🍤', name: 'Tôm Nướng' },
+            { id: 'comtam', icon: '🍖', name: 'Cơm Tấm' },
+            { id: 'kemdua', icon: '🥥', name: 'Kem Dừa' },
+            { id: 'xoailac', icon: '🥭', name: 'Xoài Lắc' },
+            { id: 'banhxeo', icon: '🌮', name: 'Bánh Xèo' },
+            { id: 'trungcut', icon: '🥚', name: 'Trứng Cút Lộn' },
+            { id: 'traxanh', icon: '🍵', name: 'Trà Đá' },
+            { id: 'kemque', icon: '🍦', name: 'Kem Ốc Quế' }
+        ]
+    },
+    cute_pets: {
+        id: 'cute_pets',
+        name: 'Thú cưng cute',
+        badge: '🐶',
+        description: 'Các bé cưng siêu đáng yêu & nghịch ngợm',
+        primaryColor: '#ff7675',
+        bgGradient: 'linear-gradient(135deg, #fff1eb 0%, #ace0f9 100%)',
+        accentColor: '#d63031',
+        items: [
+            { id: 'dog', icon: '🐶', name: 'Cún Cưng' },
+            { id: 'cat', icon: '🐱', name: 'Mèo Lười' },
+            { id: 'rabbit', icon: '🐰', name: 'Thỏ Trắng' },
+            { id: 'hamster', icon: '🐹', name: 'Hamster' },
+            { id: 'panda', icon: '🐼', name: 'Gấu Trúc' },
+            { id: 'fox', icon: '🦊', name: 'Cáo Con' },
+            { id: 'bear', icon: '🐻', name: 'Gấu Nâu' },
+            { id: 'penguin', icon: '🐧', name: 'Cánh Cụt' },
+            { id: 'koala', icon: '🐨', name: 'Koala' },
+            { id: 'frog', icon: '🐸', name: 'Ếch Cốm' },
+            { id: 'duck', icon: '🐥', name: 'Vịt Vàng' },
+            { id: 'pig', icon: '🐷', name: 'Heo Hồng' },
+            { id: 'tiger', icon: '🐯', name: 'Hổ Con' },
+            { id: 'chick', icon: '🐣', name: 'Gà Con' }
+        ]
+    },
+    fresh_fruits: {
+        id: 'fresh_fruits',
+        name: 'Trái cây tươi',
+        badge: '🍉',
+        description: 'Nông trại trái cây nhiệt đới ngọt ngào',
+        primaryColor: '#2ed573',
+        bgGradient: 'linear-gradient(135deg, #f6d365 0%, #fda085 100%)',
+        accentColor: '#26af5f',
+        items: [
+            { id: 'watermelon', icon: '🍉', name: 'Dưa Hấu' },
+            { id: 'strawberry', icon: '🍓', name: 'Dâu Tây' },
+            { id: 'banana', icon: '🍌', name: 'Chuối Tiêu' },
+            { id: 'apple', icon: '🍎', name: 'Táo Đỏ' },
+            { id: 'grape', icon: '🍇', name: 'Nho Tím' },
+            { id: 'pineapple', icon: '🍍', name: 'Dứa Mật' },
+            { id: 'peach', icon: '🍑', name: 'Đào Tiên' },
+            { id: 'kiwi', icon: '🥝', name: 'Kiwi Xanh' },
+            { id: 'avocado', icon: '🥑', name: 'Quả Bơ' },
+            { id: 'cherry', icon: '🍒', name: 'Cherry' },
+            { id: 'orange', icon: '🍊', name: 'Cam Sành' },
+            { id: 'lemon', icon: '🍋', name: 'Chanh Vàng' },
+            { id: 'coconut', icon: '🥥', name: 'Dừa Xiêm' },
+            { id: 'pear', icon: '🍐', name: 'Lê Ngọt' }
+        ]
+    },
+    sweet_bakery: {
+        id: 'sweet_bakery',
+        name: 'Tiệm bánh ngọt',
+        badge: '🧁',
+        description: 'Những món bánh kem & tráng miệng mê mẩn',
+        primaryColor: '#fd79a8',
+        bgGradient: 'linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%)',
+        accentColor: '#e84393',
+        items: [
+            { id: 'donut', icon: '🍩', name: 'Bánh Donut' },
+            { id: 'cupcake', icon: '🧁', name: 'Cupcake' },
+            { id: 'cake', icon: '🍰', name: 'Bánh Kem' },
+            { id: 'cookie', icon: '🍪', name: 'Bánh Quy' },
+            { id: 'pudding', icon: '🍮', name: 'Pudding' },
+            { id: 'waffle', icon: '🧇', name: 'Bánh Waffle' },
+            { id: 'pancake', icon: '🥞', name: 'Bánh Kẹp' },
+            { id: 'croissant', icon: '🥐', name: 'Sừng Bò' },
+            { id: 'chocolate', icon: '🍫', name: 'Sô-cô-la' },
+            { id: 'lollipop', icon: '🍭', name: 'Kẹo Mút' },
+            { id: 'candy', icon: '🍬', name: 'Kẹo Ngọt' },
+            { id: 'pie', icon: '🥧', name: 'Bánh Pie' },
+            { id: 'bread', icon: '🍞', name: 'Bánh Mì Gối' },
+            { id: 'popcorn', icon: '🍿', name: 'Bỏng Ngô' }
+        ]
+    }
+};
+
+window.GAME_THEMES = GAME_THEMES;
+
+
+/**
+ * Trình Quản Lý Quảng Cáo (Google AdSense & H5 Games Ads Manager)
+ * Tự động chuyển đổi thông minh giữa "Quà Tiếp Sức" (khi chờ duyệt) và "Quảng Cáo Thật" (khi đã duyệt)
+ */
+class AdManager {
+    constructor() {
+        // ID Google AdSense chính thức của bạn
+        this.publisherId = 'ca-pub-7959926217130088';
+        this.isRealAds = true;
+
+        // Trạng thái duyệt AdSense: 
+        // Đặt false trong thời gian chờ duyệt để hiện "Quà tiếp sức" cực kỳ tự nhiên, không bị kì!
+        // Đặt true khi Google duyệt xong để kích hoạt quảng cáo video nhận thưởng thật.
+        this.isAdsApproved = true;
+
+        this.onRewardSuccess = null;
+        this.rewardTimer = null;
+        this.isAdFinished = false;
+    }
+
+    init() {
+        if (this.isRealAds && this.publisherId && this.publisherId !== 'ca-pub-SIMULATED_MODE') {
+            this.loadGoogleAdSenseScript();
+        }
+        this.bindEvents();
+    }
+
+    loadGoogleAdSenseScript() {
+        // Tải script Google AdSense chuẩn
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${this.publisherId}`;
+        script.crossOrigin = 'anonymous';
+        document.head.appendChild(script);
+
+        // Hỗ trợ Google H5 Games Ads API
+        const h5Script = document.createElement('script');
+        h5Script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js";
+        h5Script.setAttribute("data-ad-client", this.publisherId);
+        h5Script.setAttribute("data-ad-frequency-hint", "30s");
+        document.head.appendChild(h5Script);
+    }
+
+    bindEvents() {
+        // Nút Hủy / Bỏ qua ở góc trên modal
+        const cancelBtn = document.getElementById('ad-cancel-btn');
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', () => {
+                this.closeRewardedModal(false);
+            });
+        }
+
+        // Nút Nhận thưởng dưới đáy modal
+        const claimBtn = document.getElementById('ad-claim-btn');
+        if (claimBtn) {
+            claimBtn.addEventListener('click', () => {
+                if (this.isAdFinished) {
+                    this.closeRewardedModal(true);
+                }
+            });
+        }
+    }
+
+    /**
+     * Kích hoạt Nhận thưởng (Hồi sinh, Undo, Xáo trộn, Bốc 3 thẻ)
+     */
+    showRewardedAd(rewardName, onRewardGranted) {
+        this.onRewardSuccess = onRewardGranted;
+
+        // 1. Khi đã được duyệt AdSense thật và có H5 Ads API của Google
+        if (this.isAdsApproved && typeof window.adBreak === 'function') {
+            window.adBreak({
+                type: 'reward',
+                name: rewardName,
+                beforeAd: () => {
+                    if (window.soundManager) window.soundManager.enabled = false;
+                },
+                afterAd: () => {
+                    if (window.soundManager) window.soundManager.enabled = true;
+                },
+                beforeReward: (showAdFn) => {
+                    showAdFn();
+                },
+                adDismissed: () => {
+                    this.showToast('Bạn đã tắt quảng cáo sớm nên chưa nhận được phần thưởng!');
+                    this.onRewardSuccess = null;
+                },
+                adViewed: () => {
+                    if (typeof this.onRewardSuccess === 'function') {
+                        const cb = this.onRewardSuccess;
+                        this.onRewardSuccess = null;
+                        cb();
+                        this.showToast(`🎉 Đã nhận: ${rewardName}!`);
+                    }
+                }
+            });
+            return;
+        }
+
+        // 2. GIAI ĐOẠN CHỜ DUYỆT:
+        // Chuyển thành "Hộp Quà Tiếp Sức" hoàn toàn tự nhiên, nhận ngay không cần chờ, cực kỳ tâm lý!
+        this.showGiftRewardModal(rewardName);
+    }
+
+    /**
+     * Hiển thị Hộp Quà Tiếp Sức (Thân thiện, không bị kì)
+     */
+    showGiftRewardModal(rewardName) {
+        const modal = document.getElementById('rewarded-ad-modal');
+        const timerEl = document.getElementById('ad-timer');
+        const progressBar = document.getElementById('ad-progress-bar');
+        const claimBtn = document.getElementById('ad-claim-btn');
+        const rewardTitle = document.getElementById('ad-reward-title');
+        const adBadge = modal ? modal.querySelector('.ad-label') : null;
+        const videoMock = modal ? modal.querySelector('.ad-video-mock') : null;
+
+        if (!modal) return;
+
+        this.isAdFinished = true;
+        if (rewardTitle) rewardTitle.textContent = `🎁 Quà Tặng: ${rewardName}`;
+        if (adBadge) {
+            adBadge.textContent = 'Quà Tặng';
+            adBadge.style.background = '#2ed573';
+            adBadge.style.color = '#fff';
+        }
+
+        if (videoMock) {
+            videoMock.innerHTML = `
+                <div style="font-size: 50px; margin-bottom: 8px; animation: bounce-trophy 1.5s infinite;">🎁</div>
+                <p style="font-size: 15px; font-weight: 700; color: #f1c40f;">Tiếp Sức Phá Đảo Màn 2!</p>
+                <p style="font-size: 12px; opacity: 0.9; margin-top: 6px; padding: 0 16px; line-height: 1.4;">
+                    Chặng đường rất gay cấn! Tặng bạn <strong>${rewardName}</strong> để giải cứu bàn cờ!
+                </p>
+            `;
+        }
+
+        if (progressBar) progressBar.style.width = '100%';
+        if (timerEl) timerEl.textContent = 'Sẵn sàng!';
+
+        if (claimBtn) {
+            claimBtn.disabled = false;
+            claimBtn.textContent = 'Nhận Quà Tiếp Sức Ngay 🎁';
+            claimBtn.classList.add('pulse');
+        }
+
+        modal.classList.remove('hidden');
+    }
+
+    closeRewardedModal(isSuccess) {
+        clearInterval(this.rewardTimer);
+        const modal = document.getElementById('rewarded-ad-modal');
+        if (modal) modal.classList.add('hidden');
+
+        const claimBtn = document.getElementById('ad-claim-btn');
+        if (claimBtn) {
+            claimBtn.classList.remove('pulse');
+            claimBtn.disabled = true;
+        }
+
+        if (isSuccess && typeof this.onRewardSuccess === 'function') {
+            const cb = this.onRewardSuccess;
+            this.onRewardSuccess = null;
+            cb();
+        } else {
+            this.onRewardSuccess = null;
+        }
+    }
+
+    /**
+     * Quảng cáo xen kẽ (Interstitial) giữa các ván chơi
+     */
+    showInterstitial(onComplete) {
+        if (this.isAdsApproved && typeof window.adBreak === 'function') {
+            window.adBreak({
+                type: 'next',
+                name: 'restart_game',
+                beforeAd: () => {},
+                afterAd: () => {
+                    if (onComplete) onComplete();
+                }
+            });
+            return;
+        }
+
+        if (onComplete) onComplete();
+    }
+
+    showToast(message) {
+        let toast = document.getElementById('game-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'game-toast';
+            document.body.appendChild(toast);
+        }
+        toast.textContent = message;
+        toast.className = 'toast show';
+        setTimeout(() => {
+            toast.className = 'toast';
+        }, 2800);
+    }
+}
+
+window.adManager = new AdManager();
+
+
+/**
+ * share-image.js — Sinh ảnh chia sẻ động theo cấp độ bằng Canvas API
+ * Mỗi màn có màu sắc, emoji, bố cục riêng để tăng tính viral khi share Facebook/Zalo
+ */
+
+const SHARE_IMAGE_CONFIGS = {
+    1: {
+        bgColors:    ['#11998e', '#38ef7d'],
+        accentColor: '#ffffff',
+        badge:       '🌱',
+        levelLabel:  'MÀN 1: TẬP SỰ',
+        tagline:     'Bước đầu chinh phục!',
+        rarity:      'Người mới bắt đầu',
+        tiles:       ['🍜','🧋','🥖','🍚','🫓'],
+        rarityColor: '#a8edcb',
+        glow:        'rgba(56,239,125,0.4)'
+    },
+    2: {
+        bgColors:    ['#1a6b5c', '#43b89c'],
+        accentColor: '#ffffff',
+        badge:       '🌿',
+        levelLabel:  'MÀN 2: HỌC VIỆC',
+        tagline:     'Đang vào guồng rồi!',
+        rarity:      'Top 70% người chơi',
+        tiles:       ['🐱','🐶','🐰','🐼','🦊'],
+        rarityColor: '#a8e6cf',
+        glow:        'rgba(67,184,156,0.4)'
+    },
+    3: {
+        bgColors:    ['#1565c0', '#42a5f5'],
+        accentColor: '#ffffff',
+        badge:       '⭐',
+        levelLabel:  'MÀN 3: CÓ KINH NGHIỆM',
+        tagline:     'Tư duy sắc bén!',
+        rarity:      'Top 50% người chơi',
+        tiles:       ['🍉','🍇','🥭','🍍','🍋'],
+        rarityColor: '#90caf9',
+        glow:        'rgba(66,165,245,0.4)'
+    },
+    4: {
+        bgColors:    ['#e65100', '#ffa726'],
+        accentColor: '#ffffff',
+        badge:       '🌟',
+        levelLabel:  'MÀN 4: THÁCH THỨC',
+        tagline:     'Chỉ 20% người vượt qua!',
+        rarity:      'Top 20% người chơi',
+        tiles:       ['🧁','🍰','🍩','🍪','🎂'],
+        rarityColor: '#ffe082',
+        glow:        'rgba(255,167,38,0.5)'
+    },
+    5: {
+        bgColors:    ['#4a148c', '#7b1fa2'],
+        accentColor: '#ffffff',
+        badge:       '💎',
+        levelLabel:  'MÀN 5: CHUYÊN GIA',
+        tagline:     'Đẳng cấp hiếm có!',
+        rarity:      'Top 10% người chơi',
+        tiles:       ['🍜','🐱','🍉','🧁','🍜'],
+        rarityColor: '#ce93d8',
+        glow:        'rgba(123,31,162,0.5)'
+    },
+    6: {
+        bgColors:    ['#b71c1c', '#ef5350'],
+        accentColor: '#ffffff',
+        badge:       '🔥',
+        levelLabel:  'MÀN 6: SIÊU CẤP',
+        tagline:     'Siêu đẳng! Chỉ 5% đạt được!',
+        rarity:      'Top 5% người chơi',
+        tiles:       ['🧋','🦊','🥭','🍩','🎂'],
+        rarityColor: '#ef9a9a',
+        glow:        'rgba(239,83,80,0.6)'
+    },
+    7: {
+        bgColors:    ['#1a0533', '#6a1a8a'],
+        accentColor: '#ffd700',
+        badge:       '👑',
+        levelLabel:  'MÀN 7: HUYỀN THOẠI',
+        tagline:     'Chỉ 0.1% người làm được!!!',
+        rarity:      'HUYỀN THOẠI',
+        tiles:       ['👑','💎','🔥','⭐','🏆'],
+        rarityColor: '#ffd700',
+        glow:        'rgba(255,215,0,0.6)'
+    }
+};
+
+/**
+ * Vẽ văn bản có xuống dòng tự động
+ */
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    let line = '';
+    let currentY = y;
+    words.forEach((word, n) => {
+        const testLine = line + word + ' ';
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+            ctx.fillText(line.trim(), x, currentY);
+            line = word + ' ';
+            currentY += lineHeight;
+        } else {
+            line = testLine;
+        }
+    });
+    ctx.fillText(line.trim(), x, currentY);
+    return currentY;
+}
+
+/**
+ * Sinh ảnh chia sẻ dạng Canvas và trả về Promise<Blob>
+ * @param {number} level     — Cấp độ hiện tại (1–7)
+ * @param {number} score     — Điểm số người chơi
+ * @param {number} wins      — Tổng số lần thắng
+ * @param {string} themeEmoji — emoji đại diện chủ đề đang chọn (tùy chọn)
+ * @returns {Promise<Blob>}
+ */
+function generateShareImageBlob(level, score, wins, themeEmoji = '') {
+    return new Promise((resolve) => {
+        const cfg = SHARE_IMAGE_CONFIGS[level] || SHARE_IMAGE_CONFIGS[1];
+
+        const W = 1200, H = 630;
+        const canvas = document.createElement('canvas');
+        canvas.width  = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // ── 1. Background gradient ──────────────────────────────────────────
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, cfg.bgColors[0]);
+        grad.addColorStop(1, cfg.bgColors[1]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // ── 2. Overlay vân trang trí (chấm mờ) ─────────────────────────────
+        ctx.save();
+        ctx.globalAlpha = 0.07;
+        for (let r = 0; r < H; r += 55) {
+            for (let c = 0; c < W; c += 55) {
+                ctx.beginPath();
+                ctx.arc(c, r, 20, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+            }
+        }
+        ctx.restore();
+
+        // ── 3. Khung sáng bên trái (accent strip) ──────────────────────────
+        const stripGrad = ctx.createLinearGradient(0, 0, 0, H);
+        stripGrad.addColorStop(0, 'rgba(255,255,255,0.18)');
+        stripGrad.addColorStop(1, 'rgba(255,255,255,0.03)');
+        ctx.fillStyle = stripGrad;
+        ctx.fillRect(0, 0, 8, H);
+
+        // ── 4. Hình trang trí góc phải — emoji thẻ bài ─────────────────────
+        ctx.save();
+        ctx.globalAlpha = 0.12;
+        const tileEmojis = cfg.tiles;
+        const tileFont = 90;
+        ctx.font = `${tileFont}px serif`;
+        const tilePositions = [
+            { x: W - 160, y: 120 }, { x: W - 90,  y: 220 },
+            { x: W - 200, y: 300 }, { x: W - 100, y: 420 },
+            { x: W - 170, y: 530 }
+        ];
+        tilePositions.forEach((pos, i) => {
+            ctx.fillText(tileEmojis[i % tileEmojis.length], pos.x, pos.y);
+        });
+        ctx.restore();
+
+        // ── 5. Logo / Tiêu đề game ──────────────────────────────────────────
+        ctx.save();
+        // Vòng sáng phía sau badge
+        const glowGrad = ctx.createRadialGradient(100, 100, 10, 100, 100, 90);
+        glowGrad.addColorStop(0, cfg.glow);
+        glowGrad.addColorStop(1, 'transparent');
+        ctx.fillStyle = glowGrad;
+        ctx.fillRect(10, 20, 180, 180);
+
+        ctx.font = 'bold 100px serif';
+        ctx.fillText(cfg.badge, 32, 130);
+        ctx.restore();
+
+        // Tên game
+        ctx.font = 'bold 56px "Arial", sans-serif';
+        ctx.fillStyle = cfg.accentColor;
+        ctx.shadowColor = 'rgba(0,0,0,0.5)';
+        ctx.shadowBlur  = 12;
+        ctx.fillText('SIÊU GHÉP THẺ', 170, 85);
+
+        // Tagline nhỏ dưới tên game
+        ctx.font = '28px "Arial", sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.shadowBlur  = 6;
+        ctx.fillText('🎮 minigamehubvn.blogspot.com', 173, 125);
+
+        // ── 6. Thẻ cấp độ (level pill) ─────────────────────────────────────
+        ctx.shadowBlur = 0;
+        // Nền pill
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(44, 165, 680, 90, 20);
+        ctx.fillStyle = 'rgba(0,0,0,0.30)';
+        ctx.fill();
+        ctx.restore();
+
+        ctx.font = 'bold 46px "Arial", sans-serif';
+        ctx.fillStyle = cfg.accentColor;
+        ctx.shadowColor = 'rgba(0,0,0,0.6)';
+        ctx.shadowBlur  = 14;
+        ctx.fillText(cfg.levelLabel, 60, 224);
+
+        // ── 7. Tagline ──────────────────────────────────────────────────────
+        ctx.font = 'italic 32px "Arial", sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.90)';
+        ctx.shadowBlur = 8;
+        ctx.fillText(cfg.tagline, 60, 285);
+
+        // ── 8. Thống kê điểm số ─────────────────────────────────────────────
+        ctx.shadowBlur = 0;
+        // Panel nền
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(44, 318, 680, 160, 18);
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.fill();
+        ctx.restore();
+
+        // Nhãn + giá trị từng stat
+        const stats = [
+            { label: 'ĐIỂM SỐ',    value: String(score),         x: 100 },
+            { label: 'CHIẾN THẮNG', value: `${wins} lần`,         x: 310 },
+            { label: 'ĐỘ HIẾM',    value: cfg.rarity,            x: 530 }
+        ];
+        stats.forEach(s => {
+            ctx.font = '20px "Arial", sans-serif';
+            ctx.fillStyle = 'rgba(255,255,255,0.65)';
+            ctx.fillText(s.label, s.x, 358);
+
+            ctx.font = 'bold 36px "Arial", sans-serif';
+            ctx.fillStyle = s.label === 'ĐỘ HIẾM' ? cfg.rarityColor : '#ffffff';
+            ctx.shadowColor = 'rgba(0,0,0,0.5)';
+            ctx.shadowBlur  = 10;
+            ctx.fillText(s.value, s.x, 404);
+            ctx.shadowBlur  = 0;
+        });
+
+        // ── 9. Lời thách đấu (challenge quote) ─────────────────────────────
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(44, 500, 680, 100, 16);
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.fill();
+        ctx.restore();
+
+        ctx.font = 'bold 26px "Arial", sans-serif';
+        ctx.fillStyle = cfg.accentColor;
+        ctx.shadowBlur = 6;
+        const challengeMsg = level >= 7
+            ? '👑 Bạn có dám chinh phục Huyền Thoại không?'
+            : `🔥 Bạn đã đến được ${cfg.levelLabel} chưa?`;
+        wrapText(ctx, challengeMsg, 64, 545, 650, 34);
+        ctx.shadowBlur = 0;
+
+        // ── 10. Dải CTA bên dưới cùng ──────────────────────────────────────
+        const ctaGrad = ctx.createLinearGradient(0, 590, 0, 630);
+        ctaGrad.addColorStop(0, 'rgba(0,0,0,0.0)');
+        ctaGrad.addColorStop(1, 'rgba(0,0,0,0.5)');
+        ctx.fillStyle = ctaGrad;
+        ctx.fillRect(0, 590, W, 40);
+
+        ctx.font = '22px "Arial", sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.80)';
+        ctx.fillText('👉 Chơi miễn phí tại: minigamehubvn.blogspot.com', 44, 622);
+
+        // ── 11. Xuất Blob ────────────────────────────────────────────────────
+        canvas.toBlob(blob => resolve(blob), 'image/jpeg', 0.92);
+    });
+}
+
+/**
+ * Tạo ObjectURL từ blob để preview hoặc tải xuống
+ */
+function createShareImageURL(level, score, wins) {
+    return generateShareImageBlob(level, score, wins).then(blob => URL.createObjectURL(blob));
+}
+
+window.ShareImageGenerator = { generateShareImageBlob, createShareImageURL };
+
+
+/**
+ * MiniGame: Cừu & Cừu (Match-3 Layer Stacking Game)
+ * Động cơ game chính: Quản lý va chạm đa tầng, Khay 7 ô, Quyền trợ giúp & Hệ thống chủ đề
+ */
+
+/**
+ * CẤU HÌNH ĐỘ KHÓ TỪNG MÀN
+ * Mỗi màn định nghĩa: tên hiển thị, số loại thẻ, số tầng, cấu hình layout
+ * Người chơi sẽ trải qua 7 màn tăng dần từ Tutorial → Huyền Thoại
+ */
+const LEVEL_CONFIGS = [
+    // Màn 1: Tập Sự — 3 loại, 9 thẻ, 2 tầng đơn giản (Tutorial)
+    {
+        name: 'Màn 1: Tập Sự', badge: '🌱', cssClass: 'level-1',
+        numTypes: 3, maxLayers: 2, timeLimit: 60,
+        description: 'Khởi động nhẹ nhàng! Dành cho người mới bắt đầu.'
+    },
+    // Màn 2: Học Việc — 4 loại, 18 thẻ, 3 tầng
+    {
+        name: 'Màn 2: Học Việc', badge: '🌿', cssClass: 'level-2',
+        numTypes: 4, maxLayers: 3, timeLimit: 90,
+        description: '18 thẻ 3 tầng, bắt đầu cần quan sát kỹ hơn!'
+    },
+    // Màn 3: Có Kinh Nghiệm — 5 loại, 27 thẻ, 3 tầng + 2 cánh
+    {
+        name: 'Màn 3: Có Kinh Nghiệm', badge: '⭐', cssClass: 'level-3',
+        numTypes: 5, maxLayers: 3, timeLimit: 120,
+        description: 'Xuất hiện cánh bài phụ — tính toán cẩn thận kẻo đầy khay!'
+    },
+    // Màn 4: Thách Thức — 6 loại, 36 thẻ, 4 tầng + cánh
+    {
+        name: 'Màn 4: Thách Thức', badge: '🌟', cssClass: 'level-4',
+        numTypes: 6, maxLayers: 4, timeLimit: 150,
+        description: 'Chỉ 20% người chơi vượt được màn này!'
+    },
+    // Màn 5: Chuyên Gia — 7 loại, 51 thẻ, 4 tầng dày đặc + 2 cánh đôi
+    {
+        name: 'Màn 5: Chuyên Gia', badge: '💎', cssClass: 'level-5',
+        numTypes: 7, maxLayers: 4, timeLimit: 180,
+        description: 'TOP 10% Cao Thủ! Bẫy tầng sâu đòi hỏi tư duy logic cao.'
+    },
+    // Màn 6: Siêu Cấp — 8 loại, 66 thẻ, 5 tầng kịch tính
+    {
+        name: 'Màn 6: Siêu Cấp', badge: '🔥', cssClass: 'level-6',
+        numTypes: 8, maxLayers: 5, timeLimit: 210,
+        description: 'ĐỊA NGỤC CHỈ 5% QUA ĐƯỢC! Ranh giới trước khi chạm đỉnh Huyền Thoại.'
+    },
+    // Màn 7: Huyền Thoại — MAX LEVEL 5 tầng full + cánh bên
+    {
+        name: 'Màn 7: Huyền Thoại', badge: '👑', cssClass: 'level-7',
+        numTypes: 8, maxLayers: 5, timeLimit: 240,
+        description: 'Chỉ 0.1% người chơi chinh phục được Huyền Thoại!'
+    }
+];
+
+const MAX_LEVEL = LEVEL_CONFIGS.length; // 7
+
+/**
+ * URL trang chia sẻ riêng cho từng màn trên Blogger.
+ * Mỗi trang có og:image riêng → Facebook/Zalo hiển thị ảnh đúng cấp độ.
+ * ★ Điền URL thực tế sau khi tạo trang Blogger xong ★
+ */
+const LEVEL_PAGE_URLS = {
+    1: 'https://minigamehubvn.blogspot.com/p/sieu-ghep-man-1.html',
+    2: 'https://minigamehubvn.blogspot.com/p/sieu-ghep-man-2.html',
+    3: 'https://minigamehubvn.blogspot.com/p/sieu-ghep-man-3.html',
+    4: 'https://minigamehubvn.blogspot.com/p/sieu-ghep-man-4.html',
+    5: 'https://minigamehubvn.blogspot.com/p/sieu-ghep-man-5.html',
+    6: 'https://minigamehubvn.blogspot.com/p/sieu-ghep-man-6.html',
+    7: 'https://minigamehubvn.blogspot.com/p/sieu-ghep-man-7.html',
+};
+
+const LEVEL_BANNER_URLS = {
+    1: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiozPin2-gT6qttrUY4xcq_9Qr92M08CvJ3gbkqvI7d0UUwAV3zMiFHThwGgA-bpLYE6MwCcgVIMPbjGnUfnwoFKq3EBBwD7RpsQLanlThy3D4VD9vu2IYl4dVBxt9wwzmZvzAzrOyFlfpj8MsPDH2QkwKp7UYl7Qe-dNyKYB9vhn34gO16P3L8ENFJRhI/s1376/level1.jpg',
+    2: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiGaOmtgNLadhmi9k9jakuxVN5LjSrAjrPUgdnMNyqQAzbOFgmpJgu-kpLoq9blZZ3uJG30Dq_bWzcQgFYexCvg5708NozdjSxjLVpukWGiZnp3Rcm49e9Dj9muhIc7zcbA8XBWF8Q0Bhv12Z79FS4K1Hb4mFsrYJsyEC_gmJ4-oA8CVRViSPEqBA-FSjk/s1376/level2.jpg',
+    3: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhmj04s0p5EgkVIJhMLNIsSOoW8Ruk4nWSQQo4GltscTpVU_fE2HoLWBlQynEYaQP1KCHCpRZIJiOtR8dNbkRPCP-JBorO4Rjn1j8GFsS6qaQ_PpzsUmly_rfX_-LiKLoec8wrXe2xGkEDUzWTnFAyktyQaOS6J4HWqKi_uRQk4evqSkOYASaRk8QbHv8Y/s1376/level3.jpg',
+    4: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjSh43hu3qgXgAjJkO_FVuowP9_p5QBVAx2BHjUSYXCpZgriMxDY2ua48dYWq4CdJHiK43hojlg26eXjMUlFWlB6dpTLYZjlBZ4B94WrzVch0d-H3xBwu82UvIJA-1euitFj7RAwTVddgjYCCn-FcDbidhIXMYDiZ1DwutHubhniZ6tRh49gKZ7CC4X6Pc/s1376/level4.jpg',
+    5: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEibfwuZltplkrDR1HRDrnp1DUk2FuCh_Woaq8WdA-bqMpXkgrLGcWFaxdv1Au9oz1Bw2walAXQEwJUjno_KeaUd1t28oA02Tb7FKE9RMYgthdZKP05gEpTxMo6kUnRw_tvF13LQOuygN1LltRxLiqTsKceQKXiZDd6R9nfK64WjnAwc9a2c_LkC-i8XJYw/s1376/level5.jpg',
+    6: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhcm8v5PmB7SzWGlMcJ6z-Y538SE3nd9RajiLoPurw70tI-fBYVSiJ47eFLBuWVYUYyNGwXyJ8CE2yWSFwH2jkufCjx1eUyn5q_B9tb_VUbq8vCQTSNG5Yj-Gx4q0VBvXPVc96gpqD6HQPKsdKTyWNRi94f-EvFV1CVMrHaLmimIOgGJQ1UsJQUwJxH13s/s1376/level6.jpg',
+    7: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhrGfPEGMnETTyZhchaoBOsXs5rnGsSBHvXQkIqI-0tTy0u3spTR7OuSfr2cZI6Vut0PWmYMVtIOaZGac9qgBHC5_MMXaCgyOWP9WJmQbpOsdwvI_CIXneOq5wGQltaf1JkM3XXgjtcnWnpKNZYRZSlqL6lKj7qhGnRLdtXhfc0FDNhoPte1q4v1Jr-2T0/s1200/level7.jpg',
+};
+
+class MiniGameEngine {
+    constructor() {
+        this.currentThemeId = localStorage.getItem('sheep_theme') || 'vietnam_food';
+        this.currentLevel = 1; // 1 → MAX_LEVEL
+        this.boardTiles = []; // Các thẻ trên bàn cờ
+        this.trayTiles = []; // Các thẻ đang trong khay chứa (tối đa 7)
+        this.stashTiles = []; // Các thẻ đang ở bục chờ tạm thời (Trợ giúp 1)
+        this.history = []; // Lịch sử các bước đi để phục vụ Undo
+
+        this.tileWidth = 50; // px
+        this.tileHeight = 56; // px
+
+        // Quyền trợ giúp: mỗi quyền có 1 lượt miễn phí ban đầu, sau đó tặng 1 lần quà tiếp sức
+        this.powerups = {
+            stash: { count: 1, giftClaimed: false, name: 'Bốc 3 thẻ ra ngoài' },
+            undo: { count: 1, giftClaimed: false, name: 'Hoàn tác bước đi' },
+            shuffle: { count: 1, giftClaimed: false, name: 'Xáo trộn thẻ bài' }
+        };
+        this.reviveClaimed = false;
+
+        this.isAnimating = false;
+        this.isGameOver = false;
+        this.score = 0;
+        this.combo = 0;
+        this.wins = parseInt(localStorage.getItem('sheep_wins') || '0', 10);
+
+        // Quản lý đếm ngược thời gian kịch tính
+        this.timeRemaining = 0;
+        this.initialTime = 0;
+        this.timerInterval = null;
+
+        this.initDOM();
+        this.bindEvents();
+        this.applyTheme(this.currentThemeId);
+        const initialLevel = this.detectLevelFromUrl();
+        this.startLevel(initialLevel);
+    }
+
+    detectLevelFromUrl() {
+        try {
+            let search = window.location.search ? window.location.search.toLowerCase() : '';
+            let path = window.location.pathname ? window.location.pathname.toLowerCase() : '';
+
+            // Nếu đang chạy trong iframe của Portal (minigamehubvn.blogspot.com)
+            try {
+                if (window.top && window.top.location) {
+                    if (window.top.location.search) {
+                        search += ' ' + window.top.location.search.toLowerCase();
+                    }
+                    if (window.top.location.pathname) {
+                        path += ' ' + window.top.location.pathname.toLowerCase();
+                    }
+                }
+            } catch (e) {}
+
+            const match = path.match(/man-(\d+)/) || search.match(/level=(\d+)/);
+            if (match) {
+                const lvl = parseInt(match[1], 10);
+                if (lvl >= 1 && lvl <= MAX_LEVEL) {
+                    return lvl;
+                }
+            }
+        } catch (e) {}
+        return 1;
+    }
+
+    initDOM() {
+        this.boardEl = document.getElementById('game-board');
+        this.trayEl = document.getElementById('game-tray');
+        this.stashEl = document.getElementById('game-stash');
+        this.levelBadge = document.getElementById('level-badge');
+        this.scoreEl = document.getElementById('score-display');
+        this.winsEl = document.getElementById('wins-display');
+        this.themeNameEl = document.getElementById('current-theme-name');
+        this.confettiCanvas = document.getElementById('confetti-canvas');
+
+        // Các phần tử hiển thị thời gian
+        this.timerBarStripEl = document.getElementById('timer-bar-strip');
+        this.timerDisplayEl = document.getElementById('timer-display');
+        this.timerProgressBarEl = document.getElementById('timer-progress-bar');
+        this.timerHurryTextEl = document.getElementById('timer-hurry-text');
+        this.timerIconEl = document.getElementById('timer-icon');
+
+        if (this.winsEl) this.winsEl.textContent = this.wins;
+    }
+
+    bindEvents() {
+        // Nút Quyền Trợ Giúp
+        document.getElementById('btn-powerup-stash').addEventListener('click', () => this.useStashPowerup());
+        document.getElementById('btn-powerup-undo').addEventListener('click', () => this.useUndoPowerup());
+        document.getElementById('btn-powerup-shuffle').addEventListener('click', () => this.useShufflePowerup());
+
+        // Nút Âm Thanh
+        const soundBtn = document.getElementById('btn-sound-toggle');
+        if (soundBtn) {
+            soundBtn.addEventListener('click', () => {
+                const isEnabled = window.soundManager.toggle();
+                soundBtn.textContent = isEnabled ? '🔊' : '🔇';
+                soundBtn.classList.toggle('muted', !isEnabled);
+            });
+        }
+
+        // Nút Chọn Chủ Đề
+        const themeBtn = document.getElementById('btn-theme-modal');
+        if (themeBtn) {
+            themeBtn.addEventListener('click', () => this.openThemeModal());
+        }
+
+        // Nút Hướng Dẫn & Chính Sách
+        const helpBtn = document.getElementById('btn-help-modal');
+        if (helpBtn) {
+            helpBtn.addEventListener('click', () => {
+                document.getElementById('help-modal').classList.remove('hidden');
+            });
+        }
+
+        const privacyBtn = document.getElementById('btn-privacy-modal');
+        if (privacyBtn) {
+            privacyBtn.addEventListener('click', () => {
+                document.getElementById('privacy-modal').classList.remove('hidden');
+            });
+        }
+
+        // Nút Chơi Lại / Tiếp Tục
+        document.getElementById('btn-restart-game').addEventListener('click', () => {
+            document.getElementById('game-over-modal').classList.add('hidden');
+            window.adManager.showInterstitial(() => {
+                this.startLevel(this.currentLevel);
+            });
+        });
+
+        document.getElementById('btn-revive-game').addEventListener('click', () => {
+            window.adManager.showRewardedAd('Hồi sinh & Xóa 3 thẻ', () => {
+                this.reviveGame();
+            });
+        });
+
+        // Nút Khoe Chiến Tích & Chia Sẻ Mạng Xã Hội
+        const shareHeaderBtn = document.getElementById('btn-share-modal');
+        if (shareHeaderBtn) {
+            shareHeaderBtn.addEventListener('click', () => this.openShareModal('header'));
+        }
+
+        const shareWinBtn = document.getElementById('btn-share-win');
+        if (shareWinBtn) {
+            shareWinBtn.addEventListener('click', () => {
+                this.openShareModal(this.currentLevel >= MAX_LEVEL ? 'win_level_2' : 'win_level_1');
+            });
+        }
+
+        const shareGameOverBtn = document.getElementById('btn-share-gameover');
+        if (shareGameOverBtn) {
+            shareGameOverBtn.addEventListener('click', () => this.openShareModal('game_over'));
+        }
+
+        // Các nút trong Modal Chia Sẻ
+        document.getElementById('btn-native-share')?.addEventListener('click', () => this.shareNative());
+        document.getElementById('btn-share-facebook')?.addEventListener('click', () => this.shareFacebook());
+        document.getElementById('btn-share-zalo')?.addEventListener('click', () => this.shareZalo());
+        document.getElementById('btn-copy-link')?.addEventListener('click', () => this.copyShareLink());
+        document.getElementById('btn-download-share-img')?.addEventListener('click', () => this.downloadShareImage());
+
+        document.getElementById('btn-next-level').addEventListener('click', () => {
+            document.getElementById('win-modal').classList.add('hidden');
+            this.startLevel(this.currentLevel + 1);
+        });
+
+        document.getElementById('btn-replay-win').addEventListener('click', () => {
+            document.getElementById('win-modal').classList.add('hidden');
+            this.startLevel(1);
+        });
+
+        // Xử lý các nút đóng Modal chung
+        document.querySelectorAll('.modal-close-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const modal = e.target.closest('.modal-backdrop');
+                if (modal) modal.classList.add('hidden');
+            });
+        });
+    }
+
+    /**
+     * Chuyển đổi và áp dụng chủ đề mới
+     */
+    applyTheme(themeId) {
+        const theme = window.GAME_THEMES[themeId];
+        if (!theme) return;
+
+        this.currentThemeId = themeId;
+        localStorage.setItem('sheep_theme', themeId);
+
+        if (this.themeNameEl) {
+            this.themeNameEl.textContent = `${theme.badge} ${theme.name}`;
+        }
+
+        document.documentElement.style.setProperty('--primary-color', theme.primaryColor);
+        document.documentElement.style.setProperty('--accent-color', theme.accentColor);
+        document.body.style.background = theme.bgGradient;
+
+        // Cập nhật lại các thẻ đang hiển thị nếu có
+        this.boardTiles.forEach(tile => {
+            const item = theme.items.find(i => i.id === tile.itemId) || theme.items[0];
+            tile.icon = item.icon;
+            tile.name = item.name;
+            if (tile.el) {
+                const iconEl = tile.el.querySelector('.tile-icon');
+                if (iconEl) iconEl.textContent = item.icon;
+            }
+        });
+
+        this.trayTiles.forEach(tile => {
+            const item = theme.items.find(i => i.id === tile.itemId) || theme.items[0];
+            tile.icon = item.icon;
+            if (tile.el) {
+                const iconEl = tile.el.querySelector('.tile-icon');
+                if (iconEl) iconEl.textContent = item.icon;
+            }
+        });
+    }
+
+    openThemeModal() {
+        const modal = document.getElementById('theme-modal');
+        const listEl = document.getElementById('theme-options-list');
+        listEl.innerHTML = '';
+
+        Object.values(window.GAME_THEMES).forEach(theme => {
+            const card = document.createElement('div');
+            card.className = `theme-option-card ${theme.id === this.currentThemeId ? 'active' : ''}`;
+            card.innerHTML = `
+                <div class="theme-card-icon">${theme.badge}</div>
+                <div class="theme-card-info">
+                    <h4>${theme.name}</h4>
+                    <p>${theme.description}</p>
+                    <div class="theme-card-preview">
+                        ${theme.items.slice(0, 5).map(i => `<span>${i.icon}</span>`).join(' ')}
+                    </div>
+                </div>
+            `;
+            card.onclick = () => {
+                this.applyTheme(theme.id);
+                modal.classList.add('hidden');
+                window.soundManager.playClick();
+            };
+            listEl.appendChild(card);
+        });
+
+        modal.classList.remove('hidden');
+    }
+
+    /**
+     * Bắt đầu một màn chơi mới (hỗ trợ 7 màn tăng dần)
+     */
+    startLevel(levelNumber) {
+        this.currentLevel = Math.min(Math.max(1, levelNumber), MAX_LEVEL);
+        this.isGameOver = false;
+        this.isAnimating = false;
+        this.boardTiles = [];
+        this.trayTiles = [];
+        this.stashTiles = [];
+        this.history = [];
+        this.combo = 0;
+
+        // Đặt lại quyền trợ giúp cho ván chơi mới
+        this.powerups = {
+            stash: { count: 1, giftClaimed: false, name: 'Bốc 3 thẻ ra ngoài' },
+            undo: { count: 1, giftClaimed: false, name: 'Hoàn tác bước đi' },
+            shuffle: { count: 1, giftClaimed: false, name: 'Xáo trộn thẻ bài' }
+        };
+        this.reviveClaimed = false;
+
+        const cfg = LEVEL_CONFIGS[this.currentLevel - 1];
+        if (this.levelBadge) {
+            this.levelBadge.textContent = `${cfg.badge} ${cfg.name.replace('Màn ' + this.currentLevel + ': ', '')}`;
+            this.levelBadge.className = `level-badge ${cfg.cssClass}`;
+        }
+
+        this.updatePowerupButtonsUI();
+        this.renderTray();
+        this.renderStash();
+
+        const theme = window.GAME_THEMES[this.currentThemeId];
+        this.generateLevel(this.currentLevel, theme, cfg);
+
+        this.renderBoard();
+        this.updateOverlaps();
+
+        // Kích hoạt đếm ngược thời gian kịch tính cho màn chơi
+        this.stopTimer();
+        this.timeRemaining = cfg.timeLimit || 90;
+        this.initialTime = this.timeRemaining;
+        this.updateTimerUI();
+        this.startTimer();
+    }
+
+    /**
+     * Bắt đầu đếm ngược thời gian
+     */
+    startTimer() {
+        this.stopTimer();
+        this.timerInterval = setInterval(() => {
+            this.tickTimer();
+        }, 1000);
+    }
+
+    /**
+     * Tạm dừng hoặc hủy đếm ngược
+     */
+    stopTimer() {
+        if (this.timerInterval) {
+            clearInterval(this.timerInterval);
+            this.timerInterval = null;
+        }
+    }
+
+    /**
+     * Xử lý từng giây trôi qua
+     */
+    tickTimer() {
+        if (this.isGameOver) return;
+
+        // Tự động tạm dừng khi đang mở popup (xem ads, xem hướng dẫn, chủ đề...)
+        const activeModal = document.querySelector('.modal-backdrop:not(.hidden)');
+        if (activeModal) return;
+
+        this.timeRemaining--;
+
+        // Âm thanh tích tắc cảnh báo dồn dập khi còn 5 giây cuối
+        if (this.timeRemaining <= 5 && this.timeRemaining > 0) {
+            if (window.soundManager && typeof window.soundManager.playTick === 'function') {
+                window.soundManager.playTick();
+            }
+        }
+
+        this.updateTimerUI();
+
+        // Hết giờ -> Kích hoạt Thua vì hết thời gian
+        if (this.timeRemaining <= 0) {
+            this.stopTimer();
+            this.triggerGameOver('timeout');
+        }
+    }
+
+    /**
+     * Cập nhật giao diện thanh đếm thời gian
+     */
+    updateTimerUI() {
+        if (!this.timerDisplayEl) return;
+        const total = Math.max(0, this.timeRemaining);
+        const mins = Math.floor(total / 60);
+        const secs = total % 60;
+        this.timerDisplayEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+        const pct = this.initialTime > 0 ? Math.max(0, Math.min(100, (total / this.initialTime) * 100)) : 0;
+        if (this.timerProgressBarEl) {
+            this.timerProgressBarEl.style.width = `${pct}%`;
+        }
+
+        const isUrgent = total <= 15 || pct <= 15;
+        const isWarning = !isUrgent && (total <= 30 || pct <= 35);
+
+        if (this.timerBarStripEl) {
+            this.timerBarStripEl.classList.toggle('warning', isWarning);
+            this.timerBarStripEl.classList.toggle('urgent', isUrgent);
+        }
+
+        if (this.timerHurryTextEl) {
+            if (isUrgent) {
+                this.timerHurryTextEl.textContent = '⚠️ Sắp hết!';
+            } else if (isWarning) {
+                this.timerHurryTextEl.textContent = 'Nhanh tay!';
+            } else {
+                this.timerHurryTextEl.textContent = 'Thời gian';
+            }
+        }
+    }
+
+    /**
+     * Sinh bàn cờ theo cấu hình màn — tăng dần từ màn 1 đến màn 7
+     */
+    generateLevel(levelNumber, theme, cfg) {
+        const boardWidth  = (this.boardEl && this.boardEl.clientWidth  > 250) ? this.boardEl.clientWidth  : 360;
+        const boardHeight = (this.boardEl && this.boardEl.clientHeight > 250) ? this.boardEl.clientHeight : 380;
+        const cx = boardWidth  / 2 - this.tileWidth  / 2;
+        const cy = boardHeight / 2 - this.tileHeight / 2 - 15;
+
+        const positions = [];
+
+        if (levelNumber === 1) {
+            // ── Màn 1: Kim tự tháp 2 tầng cực nhỏ, 9 thẻ ──────────────────
+            // Tầng 0: 6 thẻ hình vòng cung
+            const ring = [
+                { x: cx - 60, y: cy - 50 }, { x: cx + 60, y: cy - 50 },
+                { x: cx - 60, y: cy + 50 }, { x: cx + 60, y: cy + 50 },
+                { x: cx,      y: cy - 70 }, { x: cx,      y: cy + 70 }
+            ];
+            ring.forEach(p => positions.push({ ...p, layer: 0 }));
+            // Tầng 1: 2 thẻ giữa
+            positions.push({ x: cx - 28, y: cy, layer: 1 });
+            positions.push({ x: cx + 28, y: cy, layer: 1 });
+            // Tầng 2: đỉnh
+            positions.push({ x: cx, y: cy, layer: 2 });
+
+        } else if (levelNumber === 2) {
+            // ── Màn 2: Hoa sen 3 tầng, 18 thẻ (4 loại thẻ) ─────────────────
+            // Tầng 0: 10 thẻ
+            for (let r of [-1, 0, 1]) {
+                for (let c of [-1, 0, 1]) {
+                    if (r !== 0 || c !== 0) {
+                        positions.push({ x: cx + c * 48, y: cy + r * 50, layer: 0 });
+                    }
+                }
+            }
+            positions.push({ x: cx - 96, y: cy, layer: 0 });
+            positions.push({ x: cx + 96, y: cy, layer: 0 });
+            // Tầng 1: 6 thẻ đè lên
+            positions.push({ x: cx, y: cy - 36, layer: 1 });
+            positions.push({ x: cx, y: cy + 36, layer: 1 });
+            positions.push({ x: cx - 36, y: cy, layer: 1 });
+            positions.push({ x: cx + 36, y: cy, layer: 1 });
+            positions.push({ x: cx - 24, y: cy - 24, layer: 1 });
+            positions.push({ x: cx + 24, y: cy + 24, layer: 1 });
+            // Tầng 2: 2 thẻ ở đỉnh giữa
+            positions.push({ x: cx - 14, y: cy, layer: 2 });
+            positions.push({ x: cx + 14, y: cy, layer: 2 });
+
+        } else if (levelNumber === 3) {
+            // ── Màn 3: Tháp trung tâm 3 tầng + 2 cánh bên, 27 thẻ (5 loại) ──
+            // Tầng 0: Lưới 3x3 = 9 thẻ
+            for (let r = -1; r <= 1; r++) {
+                for (let c = -1; c <= 1; c++) {
+                    positions.push({ x: cx + c * 44, y: cy + r * 46, layer: 0 });
+                }
+            }
+            // Tầng 1: Lưới 2x2 = 4 thẻ
+            for (let r of [-0.5, 0.5]) {
+                for (let c of [-0.5, 0.5]) {
+                    positions.push({ x: cx + c * 44, y: cy + r * 46, layer: 1 });
+                }
+            }
+            // Tầng 2: 3 thẻ tam giác
+            positions.push({ x: cx, y: cy - 20, layer: 2 });
+            positions.push({ x: cx - 20, y: cy + 20, layer: 2 });
+            positions.push({ x: cx + 20, y: cy + 20, layer: 2 });
+            // Tầng 3: 1 thẻ đỉnh chóp
+            positions.push({ x: cx, y: cy, layer: 3 });
+            // Cánh trái: 5 thẻ xếp bậc
+            for (let i = 0; i < 5; i++) {
+                positions.push({ x: 18 + (i % 2) * 6, y: cy - 50 + i * 24, layer: i });
+            }
+            // Cánh phải: 5 thẻ xếp bậc
+            for (let i = 0; i < 5; i++) {
+                positions.push({ x: boardWidth - this.tileWidth - 18 - (i % 2) * 6, y: cy - 50 + i * 24, layer: i });
+            }
+
+        } else if (levelNumber === 4) {
+            // ── Màn 4: Tháp 4 tầng + 2 cánh, 36 thẻ (6 loại thẻ) ───────────
+            // Tầng 0: 14 thẻ
+            for (let r = -1; r <= 1; r++) {
+                for (let c = -1; c <= 1; c++) {
+                    positions.push({ x: cx + c * 42, y: cy + r * 44, layer: 0 });
+                }
+            }
+            for (let [r, c] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-1.5, -1.5]]) {
+                positions.push({ x: cx + c * 42, y: cy + r * 44, layer: 0 });
+            }
+            // Tầng 1: 9 thẻ
+            for (let [r, c] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5], [0, -1], [0, 1], [-1, 0], [1, 0], [0, 0]]) {
+                positions.push({ x: cx + c * 38, y: cy + r * 40, layer: 1 });
+            }
+            // Tầng 2: 4 thẻ
+            for (let [r, c] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) {
+                positions.push({ x: cx + c * 34, y: cy + r * 36, layer: 2 });
+            }
+            // Tầng 3: 1 thẻ
+            positions.push({ x: cx, y: cy, layer: 3 });
+            // Cánh trái: 4 thẻ
+            for (let i = 0; i < 4; i++) {
+                positions.push({ x: 16 + i * 4, y: cy - 40 + i * 26, layer: i });
+            }
+            // Cánh phải: 4 thẻ
+            for (let i = 0; i < 4; i++) {
+                positions.push({ x: boardWidth - this.tileWidth - 16 - i * 4, y: cy - 40 + i * 26, layer: i });
+            }
+
+        } else if (levelNumber === 5) {
+            // ── Màn 5: Tháp kim tự tháp dày đặc + 2 cánh đôi, 51 thẻ (7 loại) ──
+            // Tầng 0: 16 thẻ
+            for (let r = -2; r <= 2; r++) {
+                for (let c = -2; c <= 2; c++) {
+                    if (Math.abs(r) + Math.abs(c) <= 3 && !(r === 0 && c === 0)) {
+                        positions.push({ x: cx + c * 40, y: cy + r * 42, layer: 0 });
+                    }
+                }
+            }
+            // Tầng 1: 9 thẻ lệch
+            for (let r of [-1, 0, 1]) {
+                for (let c of [-1, 0, 1]) {
+                    positions.push({ x: cx + (c - 0.5) * 36, y: cy + (r - 0.5) * 38, layer: 1 });
+                }
+            }
+            // Tầng 2: 5 thẻ
+            for (let [r, c] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5], [0, 0]]) {
+                positions.push({ x: cx + c * 34, y: cy + r * 36, layer: 2 });
+            }
+            // Tầng 3: 2 thẻ đỉnh
+            positions.push({ x: cx - 16, y: cy, layer: 3 });
+            positions.push({ x: cx + 16, y: cy, layer: 3 });
+            // Cánh trái & phải 2 cột
+            for (let i = 0; i < 4; i++) {
+                positions.push({ x: 16 + i * 3, y: cy - 55 + i * 6, layer: i });
+                positions.push({ x: 16 + i * 3, y: cy + 35 - i * 6, layer: i });
+                positions.push({ x: boardWidth - this.tileWidth - 16 - i * 3, y: cy - 55 + i * 6, layer: i });
+                positions.push({ x: boardWidth - this.tileWidth - 16 - i * 3, y: cy + 35 - i * 6, layer: i });
+            }
+
+        } else if (levelNumber === 6) {
+            // ── Màn 6: Tháp 5 tầng kịch tính + 4 cột cánh bên, 66 thẻ (8 loại) ──
+            // Tầng 0: 18 thẻ
+            for (let r = -2; r <= 2; r++) {
+                for (let c = -2; c <= 2; c++) {
+                    if (Math.abs(r) + Math.abs(c) <= 3) {
+                        positions.push({ x: cx + c * 38, y: cy + r * 40, layer: 0 });
+                    }
+                }
+            }
+            positions.push({ x: cx, y: cy - 110, layer: 0 });
+            positions.push({ x: cx, y: cy + 110, layer: 0 });
+            positions.push({ x: cx - 110, y: cy, layer: 0 });
+            positions.push({ x: cx + 110, y: cy, layer: 0 });
+            // Tầng 1: 12 thẻ
+            for (let r of [-1.5, -0.5, 0.5, 1.5]) {
+                for (let c of [-1, 0, 1]) {
+                    positions.push({ x: cx + c * 38, y: cy + r * 38, layer: 1 });
+                }
+            }
+            // Tầng 2: 8 thẻ
+            for (let [r, c] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [-0.5, 0], [0.5, 0], [0, -0.5], [0, 0.5]]) {
+                positions.push({ x: cx + c * 34, y: cy + r * 34, layer: 2 });
+            }
+            // Tầng 3: 4 thẻ
+            for (let [r, c] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) {
+                positions.push({ x: cx + c * 30, y: cy + r * 30, layer: 3 });
+            }
+            // Tầng 4: 1 thẻ đỉnh cao nhất
+            positions.push({ x: cx, y: cy, layer: 4 });
+            // Cánh trái & phải 4 cột bài
+            for (let i = 0; i < 4; i++) {
+                positions.push({ x: 16 + i * 3, y: cy - 60 + i * 6, layer: i });
+                positions.push({ x: 16 + i * 3, y: cy + 40 - i * 6, layer: i });
+                positions.push({ x: boardWidth - this.tileWidth - 16 - i * 3, y: cy - 60 + i * 6, layer: i });
+                positions.push({ x: boardWidth - this.tileWidth - 16 - i * 3, y: cy + 40 - i * 6, layer: i });
+            }
+
+        } else {
+            // ── Màn 7: Huyền Thoại — tháp 5 tầng full + cánh bên lớn ───────
+            const sp = 38;
+            // Tầng 0: diamond 5×5 bầu dục lớn
+            for (let r = -2; r <= 2; r++)
+                for (let c = -2; c <= 2; c++)
+                    if (Math.abs(r) + Math.abs(c) <= 3)
+                        positions.push({ x: cx + c * sp, y: cy + r * sp, layer: 0 });
+            // Tầng 1: 4×4 lệch
+            for (let r = -1.5; r <= 1.5; r++)
+                for (let c = -1.5; c <= 1.5; c++)
+                    positions.push({ x: cx + c * sp, y: cy + r * sp, layer: 1 });
+            // Tầng 2: 3×3
+            for (let r = -1; r <= 1; r++)
+                for (let c = -1; c <= 1; c++)
+                    positions.push({ x: cx + c * sp, y: cy + r * sp, layer: 2 });
+            // Tầng 3: 2×2
+            [[-0.5,-0.5],[0.5,-0.5],[-0.5,0.5],[0.5,0.5]].forEach(([r,c]) =>
+                positions.push({ x: cx + c * sp, y: cy + r * sp, layer: 3 }));
+            // Tầng 4: đỉnh
+            positions.push({ x: cx, y: cy, layer: 4 });
+            // Cánh trái
+            for (let i = 0; i < 4; i++) {
+                positions.push({ x: 16 + i * 4, y: cy + 60 + i * 4, layer: i });
+                positions.push({ x: 16 + i * 4, y: cy - 60 - i * 4, layer: i });
+            }
+            // Cánh phải
+            for (let i = 0; i < 4; i++) {
+                positions.push({ x: boardWidth - this.tileWidth - 16 - i * 4, y: cy + 60 + i * 4, layer: i });
+                positions.push({ x: boardWidth - this.tileWidth - 16 - i * 4, y: cy - 60 - i * 4, layer: i });
+            }
+        }
+
+        // Trim/pad để tổng số thẻ là bội số của 3
+        const remainder = positions.length % 3;
+        if (remainder !== 0) positions.splice(positions.length - remainder, remainder);
+
+        const totalTiles = positions.length;
+        const totalSets  = totalTiles / 3;
+
+        // Lấy numTypes loại thẻ từ chủ đề (đủ để lấp hết)
+        const availableItems = [...theme.items];
+        this.shuffleArray(availableItems);
+        const numTypes = Math.min(cfg.numTypes, availableItems.length);
+
+        const pool = [];
+        let itemIndex = 0;
+        for (let s = 0; s < totalSets; s++) {
+            const item = availableItems[itemIndex % numTypes];
+            for (let k = 0; k < 3; k++)
+                pool.push({ itemId: item.id, icon: item.icon, name: item.name });
+            itemIndex++;
+        }
+        this.shuffleArray(pool);
+
+        this.boardTiles = positions.map((pos, idx) => ({
+            id: `tile_${levelNumber}_${idx}`,
+            itemId: pool[idx].itemId,
+            icon:   pool[idx].icon,
+            name:   pool[idx].name,
+            x: Math.round(pos.x),
+            y: Math.round(pos.y),
+            layer: pos.layer,
+            isBlocked: false,
+            el: null
+        }));
+    }
+
+    /**
+     * Thuật toán kiểm tra che khuất tầng (Overlap Collision)
+     * Thẻ A bị chặn nếu có thẻ B ở tầng cao hơn (layer_B > layer_A) và đè lên A
+     */
+    updateOverlaps() {
+        for (let i = 0; i < this.boardTiles.length; i++) {
+            const tileA = this.boardTiles[i];
+            let isCovered = false;
+
+            for (let j = 0; j < this.boardTiles.length; j++) {
+                if (i === j) continue;
+                const tileB = this.boardTiles[j];
+
+                if (tileB.layer > tileA.layer) {
+                    const dx = Math.abs(tileB.x - tileA.x);
+                    const dy = Math.abs(tileB.y - tileA.y);
+
+                    // Khoảng cách an toàn để tính là đè lên nhau
+                    if (dx < this.tileWidth - 6 && dy < this.tileHeight - 6) {
+                        isCovered = true;
+                        break;
+                    }
+                }
+            }
+
+            tileA.isBlocked = isCovered;
+            if (tileA.el) {
+                if (isCovered) {
+                    tileA.el.classList.add('blocked');
+                    tileA.el.classList.remove('free');
+                } else {
+                    tileA.el.classList.remove('blocked');
+                    tileA.el.classList.add('free');
+                }
+            }
+        }
+    }
+
+    renderBoard() {
+        this.boardEl.innerHTML = '';
+        this.boardTiles.forEach(tile => {
+            const el = document.createElement('div');
+            el.className = 'game-tile free';
+            el.style.left = `${tile.x}px`;
+            el.style.top = `${tile.y}px`;
+            el.style.zIndex = tile.layer * 10 + 2;
+            el.innerHTML = `
+                <div class="tile-inner">
+                    <span class="tile-icon">${tile.icon}</span>
+                </div>
+            `;
+
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.onTileClick(tile);
+            });
+
+            tile.el = el;
+            this.boardEl.appendChild(el);
+        });
+    }
+
+    /**
+     * Xử lý khi người chơi bấm vào 1 thẻ bài
+     */
+    onTileClick(tile) {
+        if (this.isAnimating || this.isGameOver) return;
+        if (tile.isBlocked) {
+            // Hiệu ứng rung nhẹ khi bấm nhầm thẻ bị khóa
+            if (tile.el) {
+                tile.el.classList.add('shake');
+                setTimeout(() => {
+                    if (tile.el) tile.el.classList.remove('shake');
+                }, 300);
+            }
+            return;
+        }
+
+        if (this.trayTiles.length >= 7) return;
+
+        window.soundManager.playClick();
+
+        // Ghi lại lịch sử để hỗ trợ tính năng Hoàn Tác (Undo)
+        this.history.push({
+            type: 'move_to_tray',
+            tile: { ...tile }
+        });
+
+        // Xóa thẻ khỏi danh sách bàn cờ
+        const boardIndex = this.boardTiles.findIndex(t => t.id === tile.id);
+        if (boardIndex !== -1) {
+            this.boardTiles.splice(boardIndex, 1);
+        }
+
+        // Xóa phần tử DOM trên bàn cờ
+        if (tile.el && tile.el.parentNode) {
+            tile.el.parentNode.removeChild(tile.el);
+        }
+
+        // Đưa thẻ vào khay chứa & cập nhật trạng thái các thẻ bên dưới
+        this.addTileToTray(tile);
+        this.updateOverlaps();
+        window.soundManager.playDrop();
+
+        this.isAnimating = true;
+        setTimeout(() => {
+            this.checkTrayMatches();
+        }, 150);
+    }
+
+    /**
+     * Thêm thẻ vào khay chứa và tự động gom nhóm các thẻ giống nhau đứng cạnh nhau
+     */
+    addTileToTray(tile) {
+        // Tìm xem trong khay đã có thẻ cùng loại chưa để xếp cạnh nhau
+        let insertIndex = -1;
+        for (let i = this.trayTiles.length - 1; i >= 0; i--) {
+            if (this.trayTiles[i].itemId === tile.itemId) {
+                insertIndex = i + 1;
+                break;
+            }
+        }
+
+        if (insertIndex !== -1) {
+            this.trayTiles.splice(insertIndex, 0, tile);
+        } else {
+            this.trayTiles.push(tile);
+        }
+
+        this.renderTray();
+    }
+
+    renderTray() {
+        this.trayEl.innerHTML = '';
+        for (let i = 0; i < 7; i++) {
+            const slot = document.createElement('div');
+            slot.className = 'tray-slot';
+
+            if (this.trayTiles[i]) {
+                const tile = this.trayTiles[i];
+                const tileEl = document.createElement('div');
+                tileEl.className = 'game-tile in-tray';
+                tileEl.innerHTML = `
+                    <div class="tile-inner">
+                        <span class="tile-icon">${tile.icon}</span>
+                    </div>
+                `;
+                slot.appendChild(tileEl);
+            }
+
+            this.trayEl.appendChild(slot);
+        }
+    }
+
+    /**
+     * Kiểm tra điều kiện Ghép 3 (Match-3) trong khay chứa
+     */
+    checkTrayMatches() {
+        const counts = {};
+        this.trayTiles.forEach(tile => {
+            counts[tile.itemId] = (counts[tile.itemId] || 0) + 1;
+        });
+
+        // Tìm loại thẻ đã đủ 3
+        let matchedItemId = null;
+        for (const itemId in counts) {
+            if (counts[itemId] >= 3) {
+                matchedItemId = itemId;
+                break;
+            }
+        }
+
+        if (matchedItemId) {
+            this.isAnimating = true;
+            window.soundManager.playMatch();
+            this.combo++;
+            this.score += 30 * this.combo;
+            if (this.scoreEl) this.scoreEl.textContent = this.score;
+
+            // Chỉ nổ ĐÚNG 3 thẻ đầu tiên tìm thấy (tránh lỗi triệt tiêu 4-5 thẻ nếu bấm nhanh)
+            const matchTileIds = new Set();
+            const matchSlots = [];
+            for (let i = 0; i < this.trayTiles.length; i++) {
+                if (this.trayTiles[i].itemId === matchedItemId && matchTileIds.size < 3) {
+                    matchTileIds.add(this.trayTiles[i].id);
+                    matchSlots.push(i);
+                }
+            }
+
+            // Gắn class hiệu ứng nổ cho các ô
+            const slots = this.trayEl.querySelectorAll('.tray-slot');
+            matchSlots.forEach(idx => {
+                if (slots[idx] && slots[idx].firstChild) {
+                    slots[idx].firstChild.classList.add('match-explode');
+                }
+            });
+
+            setTimeout(() => {
+                // Lọc bỏ ĐÚNG 3 thẻ đã nổ, bảo toàn nguyên vẹn mọi thẻ khác
+                this.trayTiles = this.trayTiles.filter(t => !matchTileIds.has(t.id));
+                this.renderTray();
+
+                // Kiểm tra xem trong khay còn bộ 3 nào khác cần nổ tiếp không (cascade combo)
+                const remainingCounts = {};
+                this.trayTiles.forEach(t => {
+                    remainingCounts[t.itemId] = (remainingCounts[t.itemId] || 0) + 1;
+                });
+                const hasMoreMatches = Object.values(remainingCounts).some(c => c >= 3);
+
+                if (hasMoreMatches) {
+                    this.checkTrayMatches();
+                } else {
+                    this.isAnimating = false;
+                    this.checkGameStatus();
+                }
+            }, 220);
+        } else {
+            this.combo = 0;
+            this.isAnimating = false;
+            this.checkGameStatus();
+        }
+    }
+
+    /**
+     * Kiểm tra Thắng hoặc Thua ván chơi
+     */
+    checkGameStatus() {
+        // Điều kiện Thắng thông thường: Hết sạch thẻ trên bàn cờ VÀ khay trống VÀ bục chờ trống
+        if (this.boardTiles.length === 0 && this.trayTiles.length === 0 && this.stashTiles.length === 0) {
+            this.triggerVictory();
+            return;
+        }
+
+        // Lưới bảo hiểm thông minh (Smart Safety Net):
+        // Nếu bàn cờ đã dọn sạch hoàn toàn (0 thẻ trên bàn)
+        if (this.boardTiles.length === 0) {
+            const allRemaining = [...this.trayTiles, ...this.stashTiles];
+            // Nếu tổng số thẻ còn lại <= 2 (không thể nào tạo thành bộ 3 nữa do lỗi ngoại cảnh)
+            if (allRemaining.length <= 2) {
+                this.trayTiles = [];
+                this.stashTiles = [];
+                this.renderTray();
+                this.renderStash();
+                this.triggerVictory();
+                return;
+            }
+
+            // Nếu các thẻ còn lại hoàn toàn không thể tạo thêm bất kỳ bộ 3 nào và khay đã đầy
+            const itemCounts = {};
+            allRemaining.forEach(t => {
+                itemCounts[t.itemId] = (itemCounts[t.itemId] || 0) + 1;
+            });
+            const canFormMatch = Object.values(itemCounts).some(cnt => cnt >= 3);
+            if (!canFormMatch && this.trayTiles.length >= 7) {
+                this.triggerGameOver('tray_full');
+                return;
+            }
+        }
+
+        // Điều kiện Thua: Đầy cả 7 ô trong khay
+        if (this.trayTiles.length >= 7) {
+            this.triggerGameOver('tray_full');
+        }
+    }
+
+    triggerVictory() {
+        this.isGameOver = true;
+        this.stopTimer();
+        window.soundManager.playWin();
+
+        const cfg     = LEVEL_CONFIGS[this.currentLevel - 1];
+        const nextCfg = LEVEL_CONFIGS[this.currentLevel]; // undefined nếu là màn cuối
+
+        const modal   = document.getElementById('win-modal');
+        const title   = document.getElementById('win-title');
+        const desc    = document.getElementById('win-desc');
+        const nextBtn = document.getElementById('btn-next-level');
+
+        if (nextCfg) {
+            // Còn màn tiếp theo
+            const progressMap = { 1:'🌟', 2:'⭐⭐', 3:'💪', 4:'🔥', 5:'💎', 6:'👑' };
+            const emojiProg   = progressMap[this.currentLevel] || '🎉';
+            title.textContent = `${emojiProg} VƯỢT QUA ${cfg.name.toUpperCase()}!`;
+            desc.textContent  = `Tuyệt vời! Tiếp theo: ${nextCfg.badge} ${nextCfg.name} — ${nextCfg.description}`;
+            nextBtn.textContent = `Chơi ${nextCfg.badge} ${nextCfg.name} →`;
+            nextBtn.classList.remove('hidden');
+        } else {
+            // Màn 7 — Huyền Thoại
+            this.wins++;
+            localStorage.setItem('sheep_wins', this.wins);
+            if (this.winsEl) this.winsEl.textContent = this.wins;
+
+            title.textContent = '👑 HUYỀN THOẠI CHIẾN THẮNG!';
+            desc.textContent  = `Bạn đã chinh phục cả 7 màn! Chỉ 0.1% người chơi làm được điều này. Tổng chiến thắng: ${this.wins}`;
+            nextBtn.classList.add('hidden');
+            this.launchConfetti();
+        }
+
+        modal.classList.remove('hidden');
+        this.launchConfetti();
+    }
+
+    triggerGameOver(reason = 'tray_full') {
+        this.isGameOver = true;
+        this.stopTimer();
+        window.soundManager.playGameOver();
+        const modal = document.getElementById('game-over-modal');
+        const reviveBtn = document.getElementById('btn-revive-game');
+        const titleEl = document.getElementById('game-over-title');
+        const descEl = document.getElementById('game-over-desc');
+        const iconEl = document.getElementById('game-over-icon');
+
+        if (reason === 'timeout') {
+            if (iconEl) iconEl.textContent = '⏰';
+            if (titleEl) titleEl.textContent = 'Hết Thời Gian!';
+            if (descEl) descEl.textContent = 'Thời gian của màn chơi đã hết! Hãy hồi sinh để nhận thêm +60 giây tiếp tục chinh phục nhé!';
+            if (reviveBtn) reviveBtn.innerHTML = '💖 Hồi Sinh (+60s & Giải Cứu Khay)';
+        } else {
+            if (iconEl) iconEl.textContent = '😭';
+            if (titleEl) titleEl.textContent = 'Khay Đã Bị Đầy!';
+            if (descEl) descEl.textContent = 'Chỉ còn một chút nữa thôi là thắng rồi! Bạn có muốn hồi sinh để tiếp tục không?';
+            if (reviveBtn) reviveBtn.innerHTML = '💖 Hồi Sinh Tiếp Sức (Nhận Quà)';
+        }
+
+        // Mỗi ván chỉ được hồi sinh đúng 1 lần duy nhất
+        if (reviveBtn) {
+            if (this.reviveClaimed) {
+                reviveBtn.style.display = 'none';
+            } else {
+                reviveBtn.style.display = 'block';
+            }
+        }
+
+        if (modal) modal.classList.remove('hidden');
+    }
+
+    /**
+     * Hồi sinh người chơi (Mỗi ván tối đa 1 lần)
+     */
+    reviveGame() {
+        document.getElementById('game-over-modal').classList.add('hidden');
+        this.isGameOver = false;
+        this.reviveClaimed = true; // Đánh dấu đã dùng lượt hồi sinh ván này
+
+        // Thêm +60 giây và khởi động lại bộ đếm thời gian
+        this.timeRemaining = Math.max(60, this.timeRemaining + 60);
+        this.updateTimerUI();
+        this.startTimer();
+
+        // Bốc 3 thẻ từ khay chuyển lên bục chờ tạm thời để giải phóng khay
+        if (this.trayTiles.length >= 3) {
+            const rescued = this.trayTiles.splice(0, 3);
+            this.stashTiles.push(...rescued);
+        } else {
+            this.stashTiles.push(...this.trayTiles);
+            this.trayTiles = [];
+        }
+
+        this.renderTray();
+        this.renderStash();
+        window.soundManager.playPowerup();
+        window.adManager.showToast('🎉 Hồi sinh thành công: +60 giây & Giải phóng khay!');
+    }
+
+    // ==========================================
+    // CÁC QUYỀN TRỢ GIÚP (POWER-UPS)
+    // ==========================================
+
+    /**
+     * Trợ giúp 1: Rút 3 thẻ từ khay lên bục chờ (Stash)
+     */
+    useStashPowerup() {
+        if (this.isAnimating || this.isGameOver) return;
+
+        const moveTilesToStash = () => {
+            const countToMove = Math.min(3, this.trayTiles.length);
+            if (countToMove > 0) {
+                const moved = this.trayTiles.splice(0, countToMove);
+                this.stashTiles.push(...moved);
+                this.renderTray();
+                this.renderStash();
+                window.soundManager.playPowerup();
+            }
+            this.updatePowerupButtonsUI();
+        };
+
+        // Nếu người chơi còn lượt miễn phí
+        if (this.powerups.stash.count > 0) {
+            if (this.trayTiles.length === 0) {
+                window.adManager.showToast('Khay đang trống, hãy dùng khi khay có thẻ nhé!');
+                return;
+            }
+            this.powerups.stash.count--;
+            moveTilesToStash();
+            window.adManager.showToast('📦 Đã bốc 3 thẻ lên bục chờ!');
+            return;
+        }
+
+        // Nếu hết lượt miễn phí ban đầu
+        const isAds = window.adManager && window.adManager.isAdsApproved;
+        if (!isAds && this.powerups.stash.giftClaimed) {
+            window.adManager.showToast('Bạn đã dùng hết quà tiếp sức bốc thẻ ván này rồi! 💪');
+            return;
+        }
+
+        const onClaimSuccess = () => {
+            this.powerups.stash.giftClaimed = true;
+            this.updatePowerupButtonsUI();
+        };
+
+        if (this.trayTiles.length > 0) {
+            // Khi khay đang có thẻ: Nhận quà tiếp sức sẽ bốc 3 thẻ NGAY LẬP TỨC
+            window.adManager.showRewardedAd('Bốc 3 thẻ ra ngoài', () => {
+                moveTilesToStash();
+                onClaimSuccess();
+                window.adManager.showToast('🎉 Đã giải cứu khay: Bốc 3 thẻ thành công!');
+            });
+        } else {
+            // Khi khay đang trống: Nhận quà tiếp sức để tích lũy +1 lượt dự trữ
+            window.adManager.showRewardedAd('Nhận 1 lượt Bốc 3 thẻ dự trữ', () => {
+                this.powerups.stash.count++;
+                onClaimSuccess();
+                window.soundManager.playPowerup();
+                window.adManager.showToast('🎁 Đã nhận thêm 1 lượt Bốc 3 thẻ dự trữ!');
+            });
+        }
+    }
+
+    renderStash() {
+        if (!this.stashEl) return;
+        this.stashEl.innerHTML = '';
+
+        const wrapper = document.getElementById('stash-wrapper');
+        const countEl = document.getElementById('stash-count');
+        const hintEl = document.getElementById('stash-scroll-hint');
+
+        // Nếu bục chờ trống -> Ẩn toàn bộ để giải phóng không gian cho bàn cờ
+        if (this.stashTiles.length === 0) {
+            if (wrapper) wrapper.style.display = 'none';
+            return;
+        }
+
+        // Khi có thẻ trên bục chờ -> Hiện khung bục chờ
+        if (wrapper) wrapper.style.display = 'flex';
+        if (countEl) countEl.textContent = this.stashTiles.length;
+        if (hintEl) {
+            hintEl.style.display = this.stashTiles.length > 5 ? 'inline' : 'none';
+        }
+
+        this.stashTiles.forEach((tile, index) => {
+            const tileEl = document.createElement('div');
+            tileEl.className = 'game-tile in-stash';
+            tileEl.innerHTML = `
+                <div class="tile-inner">
+                    <span class="tile-icon">${tile.icon}</span>
+                </div>
+            `;
+            // Người chơi có thể bấm lại vào thẻ ở bục chờ để đưa vào khay
+            tileEl.addEventListener('click', () => {
+                if (this.isAnimating || this.isGameOver) return;
+                if (this.trayTiles.length < 7) {
+                    this.isAnimating = true;
+                    this.stashTiles.splice(index, 1);
+                    this.renderStash();
+                    this.addTileToTray(tile);
+                    window.soundManager.playClick();
+                    setTimeout(() => {
+                        this.checkTrayMatches();
+                    }, 100);
+                }
+            });
+            this.stashEl.appendChild(tileEl);
+        });
+
+        // Tự động cuộn sang phải để người chơi nhìn thấy thẻ mới nhất vừa bốc ra
+        setTimeout(() => {
+            if (this.stashEl) {
+                this.stashEl.scrollLeft = this.stashEl.scrollWidth;
+            }
+        }, 50);
+    }
+
+    /**
+     * Trợ giúp 2: Hoàn tác 1 bước đi gần nhất (Undo)
+     */
+    useUndoPowerup() {
+        if (this.isAnimating || this.isGameOver) return;
+
+        const performUndo = () => {
+            const lastAction = this.history.pop();
+            if (lastAction && lastAction.type === 'move_to_tray') {
+                const tileData = lastAction.tile;
+
+                // Tìm và bỏ thẻ đó khỏi khay
+                const trayIdx = this.trayTiles.findIndex(t => t.id === tileData.id);
+                if (trayIdx === -1) {
+                    window.adManager.showToast('Không thể hoàn tác bước đi đã nổ thẻ!');
+                    this.updatePowerupButtonsUI();
+                    return;
+                }
+                this.trayTiles.splice(trayIdx, 1);
+
+                // Đưa thẻ trở lại bàn cờ
+                this.boardTiles.push(tileData);
+                this.renderBoard();
+                this.renderTray();
+                this.updateOverlaps();
+                window.soundManager.playPowerup();
+            }
+            this.updatePowerupButtonsUI();
+        };
+
+        // Nếu còn lượt miễn phí
+        if (this.powerups.undo.count > 0) {
+            if (this.history.length === 0) {
+                window.adManager.showToast('Chưa có bước đi nào để hoàn tác!');
+                return;
+            }
+            this.powerups.undo.count--;
+            performUndo();
+            window.adManager.showToast('↩️ Đã hoàn tác 1 bước!');
+            return;
+        }
+
+        // Nếu hết lượt -> Nhận quà tiếp sức (tối đa 1 lần mỗi ván)
+        const isAds = window.adManager && window.adManager.isAdsApproved;
+        if (!isAds && this.powerups.undo.giftClaimed) {
+            window.adManager.showToast('Bạn đã dùng hết quà tiếp sức hoàn tác ván này rồi! 💪');
+            return;
+        }
+
+        const onClaimSuccess = () => {
+            this.powerups.undo.giftClaimed = true;
+            this.updatePowerupButtonsUI();
+        };
+
+        if (this.history.length > 0) {
+            window.adManager.showRewardedAd('Hoàn tác bước đi gần nhất', () => {
+                performUndo();
+                onClaimSuccess();
+                window.adManager.showToast('🎉 Hoàn tác bước đi thành công!');
+            });
+        } else {
+            window.adManager.showRewardedAd('Nhận 1 lượt Hoàn tác dự trữ', () => {
+                this.powerups.undo.count++;
+                onClaimSuccess();
+                window.soundManager.playPowerup();
+                window.adManager.showToast('🎁 Đã nhận thêm 1 lượt Hoàn tác dự trữ!');
+            });
+        }
+    }
+
+    /**
+     * Trợ giúp 3: Xáo trộn toàn bộ thẻ còn lại trên bàn (Shuffle)
+     */
+    useShufflePowerup() {
+        if (this.isAnimating || this.isGameOver) return;
+
+        const performShuffle = () => {
+            const items = this.boardTiles.map(t => ({
+                itemId: t.itemId,
+                icon: t.icon,
+                name: t.name
+            }));
+            this.shuffleArray(items);
+
+            this.boardTiles.forEach((tile, idx) => {
+                tile.itemId = items[idx].itemId;
+                tile.icon = items[idx].icon;
+                tile.name = items[idx].name;
+            });
+
+            this.renderBoard();
+            this.updateOverlaps();
+            window.soundManager.playPowerup();
+            this.updatePowerupButtonsUI();
+        };
+
+        // Nếu còn lượt miễn phí
+        if (this.powerups.shuffle.count > 0) {
+            if (this.boardTiles.length <= 1) {
+                window.adManager.showToast('Không đủ thẻ trên bàn để xáo trộn!');
+                return;
+            }
+            this.powerups.shuffle.count--;
+            performShuffle();
+            window.adManager.showToast('🔀 Đã xáo trộn thẻ!');
+            return;
+        }
+
+        // Nếu hết lượt -> Nhận quà tiếp sức (tối đa 1 lần mỗi ván)
+        const isAds = window.adManager && window.adManager.isAdsApproved;
+        if (!isAds && this.powerups.shuffle.giftClaimed) {
+            window.adManager.showToast('Bạn đã dùng hết quà tiếp sức xáo trộn ván này rồi! 💪');
+            return;
+        }
+
+        const onClaimSuccess = () => {
+            this.powerups.shuffle.giftClaimed = true;
+            this.updatePowerupButtonsUI();
+        };
+
+        if (this.boardTiles.length > 1) {
+            window.adManager.showRewardedAd('Xáo trộn toàn bộ thẻ', () => {
+                performShuffle();
+                onClaimSuccess();
+                window.adManager.showToast('🎉 Đã xáo trộn thẻ thành công!');
+            });
+        } else {
+            window.adManager.showRewardedAd('Nhận 1 lượt Xáo trộn dự trữ', () => {
+                this.powerups.shuffle.count++;
+                onClaimSuccess();
+                window.soundManager.playPowerup();
+                window.adManager.showToast('🎁 Đã nhận thêm 1 lượt Xáo trộn dự trữ!');
+            });
+        }
+    }
+
+    updatePowerupButtonsUI() {
+        const updateBadge = (id, powerup) => {
+            const el = document.getElementById(id);
+            if (el) {
+                if (powerup.count > 0) {
+                    el.textContent = powerup.count;
+                    el.className = 'powerup-badge free-badge';
+                } else {
+                    const isAds = window.adManager && window.adManager.isAdsApproved;
+                    if (isAds) {
+                        el.textContent = '📺 Ads';
+                        el.className = 'powerup-badge ad-badge';
+                    } else if (!powerup.giftClaimed) {
+                        el.textContent = '🎁 +1';
+                        el.className = 'powerup-badge gift-badge';
+                    } else {
+                        el.textContent = '🔒 Hết';
+                        el.className = 'powerup-badge lock-badge';
+                    }
+                }
+            }
+        };
+
+        updateBadge('badge-stash', this.powerups.stash);
+        updateBadge('badge-undo', this.powerups.undo);
+        updateBadge('badge-shuffle', this.powerups.shuffle);
+    }
+
+    shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    /**
+     * Hiệu ứng pháo hoa chúc mừng chiến thắng (Confetti Animation)
+     */
+    launchConfetti() {
+        if (!this.confettiCanvas) return;
+        const canvas = this.confettiCanvas;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        const colors = ['#f39c12', '#e74c3c', '#2ecc71', '#3498db', '#9b59b6', '#fd79a8'];
+
+        for (let i = 0; i < 120; i++) {
+            particles.push({
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                r: Math.random() * 6 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vx: (Math.random() - 0.5) * 14,
+                vy: (Math.random() - 0.7) * 16,
+                gravity: 0.28,
+                rotation: Math.random() * 360,
+                vRot: (Math.random() - 0.5) * 10
+            });
+        }
+
+        let animationFrame;
+        const render = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.rotation += p.vRot;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.r, -p.r, p.r * 2, p.r * 2);
+                ctx.restore();
+            });
+
+            if (particles.some(p => p.y < canvas.height)) {
+                animationFrame = requestAnimationFrame(render);
+            } else {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                cancelAnimationFrame(animationFrame);
+            }
+        };
+
+        render();
+    }
+
+    // ==========================================
+    // TÍNH NĂNG KHOE CHIẾN TÍCH & CHIA SẺ MẠNG XÃ HỘI
+    // ==========================================
+
+    openShareModal(context = 'general') {
+        const modal = document.getElementById('share-modal');
+        if (!modal) return;
+
+        const cfg = LEVEL_CONFIGS[this.currentLevel - 1];
+        const levelText = cfg ? `${cfg.badge} ${cfg.name}` : `Màn ${this.currentLevel}`;
+        const levelEl = document.getElementById('share-stat-level');
+        const scoreEl = document.getElementById('share-stat-score');
+        const winsEl = document.getElementById('share-stat-wins');
+
+        if (levelEl) levelEl.textContent = levelText;
+        if (scoreEl) scoreEl.textContent = this.score;
+        if (winsEl) winsEl.textContent = this.wins;
+
+        const iconEl  = document.getElementById('share-trophy-icon');
+        const titleEl = document.getElementById('share-card-title');
+        const quoteEl = document.getElementById('share-quote-text');
+
+        let challengeText = '';
+
+        if (context === 'win_level_2') {
+            // Màn cuối (Huyền Thoại)
+            if (iconEl) iconEl.textContent = '👑';
+            if (titleEl) titleEl.textContent = 'HUYỀN THOẠI CHIẾN THẮNG!';
+            challengeText = `👑 Tôi vừa chinh phục Màn 7: Huyền Thoại của Siêu Ghép Thẻ! ${this.score} điểm — Chỉ 0.1% người chơi làm được. Bạn có dám thử không? 🎮`;
+        } else if (context === 'game_over') {
+            if (iconEl) iconEl.textContent = '🔥';
+            if (titleEl) titleEl.textContent = 'THÁCH ĐẤU GIẢI CỨU!';
+            challengeText = `😱 Tôi bị thua ở ${levelText} với ${this.score} điểm! Bàn cờ này quá hiểm hóc — có ai vào giải cứu giùm tôi không? 🎮`;
+        } else if (context === 'win_level_1') {
+            // Thắng màn trung gian (1–6)
+            const nextCfg = LEVEL_CONFIGS[this.currentLevel]; // màn tiếp theo
+            if (iconEl) iconEl.textContent = cfg ? cfg.badge : '🎉';
+            if (titleEl) titleEl.textContent = `VƯỢT QUA ${cfg ? cfg.name.toUpperCase() : 'MÀN NÀY'}!`;
+            const nextHint = nextCfg ? ` Tiếp theo: ${nextCfg.badge} ${nextCfg.name}.` : '';
+            challengeText = `🚀 Tôi vừa vượt qua ${levelText} cực mượt với ${this.score} điểm!${nextHint} Vào chơi đọ điểm với tôi nhé! 🎮`;
+        } else {
+            if (iconEl) iconEl.textContent = '🎮';
+            if (titleEl) titleEl.textContent = 'SIÊU THỬ THÁCH GHÉP THẺ';
+            challengeText = `🔥 Trò chơi Siêu Ghép Thẻ cực kỳ gây nghiện! Kỷ lục hiện tại của tôi: ${this.score} điểm (${this.wins} trận thắng). Cùng vào so tài nhé! 🚀`;
+        }
+
+        if (quoteEl) quoteEl.textContent = `"${challengeText}"`;
+        this.currentShareText = challengeText;
+
+        modal.classList.remove('hidden');
+        window.soundManager.playPowerup();
+
+        // Sinh ảnh theo cấp độ bất đồng bộ
+        this._generateShareImagePreview();
+    }
+
+    /**
+     * Sinh ảnh preview trong share modal theo cấp độ hiện tại
+     * @private
+     */
+    _generateShareImagePreview() {
+        const loadingEl = document.getElementById('share-image-loading');
+        const previewEl = document.getElementById('share-image-preview');
+        if (!loadingEl || !previewEl) return;
+
+        // Nếu có link banner CDN thật của màn này -> hiển thị ngay lập tức!
+        const cdnBanner = LEVEL_BANNER_URLS[this.currentLevel];
+        if (cdnBanner) {
+            previewEl.src = cdnBanner;
+            previewEl.style.display = 'block';
+            loadingEl.style.display = 'none';
+            return;
+        }
+
+        // Fallback tạo ảnh động Canvas nếu chưa có CDN banner
+        if (!window.ShareImageGenerator) return;
+
+        if (this._shareImageURL) {
+            URL.revokeObjectURL(this._shareImageURL);
+            this._shareImageURL = null;
+        }
+
+        loadingEl.style.display = 'block';
+        previewEl.style.display = 'none';
+
+        window.ShareImageGenerator.generateShareImageBlob(
+            this.currentLevel, this.score, this.wins
+        ).then(blob => {
+            this._shareImageBlob = blob;
+            const url = URL.createObjectURL(blob);
+            this._shareImageURL = url;
+
+            previewEl.src = url;
+            previewEl.style.display = 'block';
+            loadingEl.style.display = 'none';
+        }).catch(() => {
+            loadingEl.textContent = '(Không thể tạo ảnh preview)';
+        });
+    }
+
+    getShareUrl() {
+        const lvl = this.currentLevel || 1;
+        // 1. Ưu tiên số 1: Trả về link trang chia sẻ riêng của Màn (để Facebook/Zalo hiện đúng ảnh theo từng Màn)
+        if (typeof LEVEL_PAGE_URLS !== 'undefined' && LEVEL_PAGE_URLS[lvl] && !LEVEL_PAGE_URLS[lvl].includes('?game=ghepthe&level=')) {
+            return LEVEL_PAGE_URLS[lvl];
+        }
+
+        // 2. Fallback: Nếu chưa cấu hình trang riêng thì lấy origin trang cha Portal
+        try {
+            if (window.top && window.top.location && window.top.location.origin && !window.top.location.href.startsWith('about:')) {
+                const origin = window.top.location.origin;
+                const pathname = window.top.location.pathname;
+                return `${origin}${pathname}?game=ghepthe&level=${lvl}#ghepthe`;
+            }
+        } catch (e) {}
+
+        return (typeof LEVEL_PAGE_URLS !== 'undefined' && LEVEL_PAGE_URLS[lvl]) 
+            ? LEVEL_PAGE_URLS[lvl] 
+            : `https://minigamehubvn.blogspot.com/?game=ghepthe&level=${lvl}#ghepthe`;
+    }
+
+    shareNative() {
+        const text = this.currentShareText || 'Chơi game ghép thẻ cực cuốn cùng tôi nhé!';
+        const url  = this.getShareUrl();
+
+        // Thử share kèm file ảnh trước (iOS Safari / Android Chrome hỗ trợ)
+        const tryShareWithImage = () => {
+            if (this._shareImageBlob && navigator.canShare) {
+                const file = new File([this._shareImageBlob], `sieu-ghep-the-man${this.currentLevel}.jpg`, { type: 'image/jpeg' });
+                if (navigator.canShare({ files: [file] })) {
+                    return navigator.share({ files: [file], title: 'Siêu Ghép Thẻ', text, url });
+                }
+            }
+            return null;
+        };
+
+        if (navigator.share) {
+            const withImageShare = tryShareWithImage();
+            if (withImageShare) {
+                withImageShare.catch(() => {
+                    // Fallback: share text + link nếu share ảnh thất bại
+                    navigator.share({ title: 'Siêu Ghép Thẻ', text, url }).catch(() => {});
+                });
+            } else {
+                navigator.share({ title: 'Siêu Ghép Thẻ', text, url }).catch(() => {});
+            }
+        } else {
+            this.copyShareLink();
+        }
+    }
+
+    shareFacebook() {
+        const url = encodeURIComponent(this.getShareUrl());
+        const quote = encodeURIComponent(this.currentShareText || '');
+        const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${quote}`;
+        window.open(fbUrl, '_blank', 'width=600,height=500');
+    }
+
+    downloadShareImage() {
+        const cdnBanner = LEVEL_BANNER_URLS[this.currentLevel];
+        if (cdnBanner) {
+            window.open(cdnBanner, '_blank');
+            window.adManager.showToast('🖼️ Đang mở ảnh chất lượng cao! Bạn có thể lưu ảnh và đăng bài nhé!');
+            return;
+        }
+
+        if (!this._shareImageBlob) {
+            window.adManager.showToast('⏳ Ảnh đang tạo, vui lòng thử lại sau giây lát!');
+            return;
+        }
+        this._downloadShareImageFile();
+        window.adManager.showToast('📥 Đã tải ảnh về! Mở Facebook và đính kèm ảnh vừa tải để đăng nhé!');
+    }
+
+    /** @private */
+    _downloadShareImageFile() {
+        const a = document.createElement('a');
+        a.href = this._shareImageURL || URL.createObjectURL(this._shareImageBlob);
+        a.download = `sieu-ghep-the-man${this.currentLevel}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+
+    shareZalo() {
+        this.copyShareLink(true);
+    }
+
+    copyShareLink(isForZalo = false) {
+        const text = `${this.currentShareText || 'Chơi game ghép thẻ cực cuốn!'}\n👉 Chơi ngay tại: ${this.getShareUrl()}`;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => {
+                if (isForZalo) {
+                    window.adManager.showToast('💬 Đã sao chép! Hãy dán vào Zalo gửi cho bạn bè nhé!');
+                    setTimeout(() => {
+                        window.open('https://chat.zalo.me/', '_blank');
+                    }, 500);
+                } else {
+                    window.adManager.showToast('📋 Đã sao chép lời thách đấu và link game!');
+                }
+            }).catch(() => {
+                this.fallbackCopy(text);
+            });
+        } else {
+            this.fallbackCopy(text);
+        }
+    }
+
+    fallbackCopy(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+            document.execCommand('copy');
+            window.adManager.showToast('📋 Đã sao chép lời thách đấu và link!');
+        } catch (e) {
+            window.adManager.showToast('Không thể tự động sao chép, hãy chọn thủ công!');
+        }
+        document.body.removeChild(textarea);
+    }
+}
+
+// Khởi tạo Game khi trang tải xong (Hỗ trợ cả iframe srcdoc & trang độc lập)
+function _initGhepTheGame() {
+    if (window._ghepTheGameLoaded) return;
+    window._ghepTheGameLoaded = true;
+    window.gameEngine = new MiniGameEngine();
+    window.adManager.init();
+}
+
+if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", _initGhepTheGame);
+} else {
+    _initGhepTheGame();
+}
+
+  //]]>
+  </script>
+</body>
+</html>

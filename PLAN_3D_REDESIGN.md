@@ -1,0 +1,369 @@
+# 🎮 KẾ HOẠCH CHI TIẾT: TÁI THIẾT KẾ MINIGAME HUB 3D & KIẾN TRÚC ĐA NỀN TẢNG
+
+> **Tài liệu chuẩn hóa cho cả con người và mọi AI Agent (Codex, Claude Code, Antigravity, Cursor...)**
+> Mọi AI Agent khi tham gia phát triển dự án này **BẮT BUỘC** đọc [AGENTS.md](./AGENTS.md) trước, sau đó kiểm tra Checklist tiến độ ở **Mục 6** (Phase 0–5), **Mục 7** (Phase 6A–6G: cải thiện 7 game), **Mục 8** (hạ tầng, kiểm thử, việc tồn đọng) và **Mục 9** (bảng theo dõi tổng quan + thứ tự đề xuất) của tài liệu này để tiếp tục đúng bước đang dở.
+
+---
+
+## 1. Phân Tích & Chốt Hướng Đi Kiến Trúc Tốt Nhất
+
+### 1.1. Hosting & Backend cho Game (Hướng đi tối ưu dài hạn)
+- **Lựa chọn đề xuất:** **Cloudflare Pages (Frontend) + Supabase (Backend: Auth, PostgreSQL, Realtime, Edge Functions)**
+- **Lý do tối ưu cho mảng Game so với Blogger hoặc chỉ dùng NoSQL:**
+  1. **Chi phí 0đ & Không giới hạn băng thông:** Cloudflare Pages phục vụ static/SPA qua CDN toàn cầu, không giới hạn bandwidth, hỗ trợ HTTPS và `sw.js` ở root scope.
+  2. **Bảng xếp hạng (Leaderboard) & Chiến tích chuẩn SQL:** PostgreSQL xử lý truy vấn Top Tuần / Top Tháng / Mọi Thời Đại, tính hạng người chơi (`RANK() OVER`), và lọc theo từng game nhanh và chính xác hơn nhiều so với NoSQL.
+  3. **Chống gian lận điểm số (Anti-cheat cơ bản):** Dùng Supabase Postgres RPC (`submit_game_score`) để kiểm tra phiên đăng nhập, giới hạn tốc độ gửi điểm (rate limit), và kiểm tra ngưỡng điểm hợp lệ của từng game ở phía server thay vì cho client tự ghi thẳng vào database.
+  4. **Dễ mở rộng cho Game Multiplayer sau này:** Supabase có sẵn **Realtime** (Broadcast/Presence) để nâng cấp ghép phòng online thay thế hoặc bổ trợ cho PeerJS P2P hiện tại.
+  5. **Tách lớp qua Adapter:** Toàn bộ lời gọi API đều đi qua một module trung gian `shared/js/api-client.js`, giúp dễ dàng đổi hoặc mở rộng backend trong tương lai mà không phải sửa code 7 game con.
+
+### 1.2. Kiến Trúc Đồ Họa 3D: Hybrid 3D (CSS 3D Tactile + Selective WebGL)
+Kết hợp cả 2 hướng để vừa đạt hiệu ứng 3D ấn tượng, vừa giữ tốc độ 60fps trên điện thoại tầm trung và file APK nhẹ:
+- **Lớp 1 – CSS 3D Tactile Arcade (Mặc định cho toàn bộ UI):**
+  - Dùng `perspective`, `transform-style: preserve-3d`, `translateZ`, đổ bóng đa tầng (tạo độ dày khối vật lý cho nút bấm và thẻ game), viền sáng bevel, hiệu ứng nhấn lún khi chạm (`:active`), và hiệu ứng nghiêng 3D nhẹ theo chuột/cảm ứng.
+  - Phù hợp hoàn hảo cho: Header nổi, Card game 3D, Bục vinh quang Top 1-2-3, Tủ huy hiệu chiến tích, Modal, Tab bar.
+- **Lớp 2 – WebGL / Three.js Chọn Lọc (Progressive Enhancement):**
+  - Dùng Three.js (nạp nhẹ qua ES module hoặc bundle cục bộ cho APK) cho **Sân khấu 3D ở Hero Banner** (linh vật/biểu tượng 3D xoay tương tác, hạt không gian nổi) và **Hiệu ứng ăn mừng / Cúp 3D** khi đạt thành tích mới.
+  - **Cơ chế Adaptive Quality:** Tự động giảm mật độ hạt hoặc chuyển về CSS 3D fallback nếu thiết bị yếu (`hardwareConcurrency <= 4`), người dùng bật `prefers-reduced-motion`, hoặc tắt trong Cài đặt.
+
+### 1.3. Đóng Gói Ứng Dụng: PWA + Capacitor Android APK
+- **Lựa chọn tốt nhất:** Dùng chung **1 codebase Web chuẩn** cho cả:
+  1. **PWA (Cài trực tiếp từ Web):** Nâng cấp `GamePortal/manifest.webmanifest` và `GamePortal/sw.js` để cache app shell + 7 game con, cho phép cài lên màn hình chính iOS/Android/Desktop và chơi offline.
+  2. **Capacitor (`@capacitor/core` + `@capacitor/android`):** Đóng gói toàn bộ web bundle thành ứng dụng Android gốc (`.apk` để cài trực tiếp hoặc `.aab` đưa lên Google Play).
+- **Vì sao Capacitor tốt hơn TWA/Bubblewrap cho dự án game:**
+  - Chơi **offline 100%** ngay trong APK mà không phụ thuộc mạng hay trình duyệt Chrome trên máy người dùng.
+  - Truy cập trực tiếp API native: **Immersive Fullscreen** (ẩn thanh trạng thái/điều hướng khi chơi), **Orientation Lock** (tự khóa ngang/dọc theo từng game), **Haptics** (rung phản hồi khi chém trái cây, thắng ván), **Keep Awake** (không tắt màn hình khi đang đấu).
+  - Dễ tích hợp AdMob SDK hoặc In-App Features sau này nếu phát hành trên Store.
+
+### 1.4. Chiến Lược Quảng Cáo (Ad-Free Trước, AdSense Sau)
+- **Giai đoạn hiện tại:** Gỡ bỏ hoàn toàn các khối `.ads-banner-container`, mã placeholder AdSense, và bài viết `.seo-portal-section` dài dòng khỏi giao diện sảnh & màn hình chơi game để tối ưu 100% không gian 3D và trải nghiệm App/APK.
+- **Chuẩn bị sẵn cho tương lai:**
+  - Tách các trang nội dung chính sách (`Giới thiệu`, `Bảo mật`, `Điều khoản`, `Liên hệ`) thành modal/drawer hoặc trang phụ gọn gàng (`/about.html`, `/privacy.html`).
+  - Giữ biến cấu hình `APP_CONFIG.adsEnabled = false` và tách biệt nhận diện môi trường (`isNativeApp()` cho APK vs Web) để sau này chỉ bật AdSense trên bản Web khi đã hoàn thiện sản phẩm.
+
+---
+
+## 2. Phân Tích Hiện Trạng & Điểm Cần Khắc Phục Ngay
+
+> **Cập nhật 2026-12-01:** đây là phân tích BAN ĐẦU (trước khi làm). Phụ thuộc Blogger đã gỡ (mã cũ nằm ở `legacy/`), lỗi mất không gian trên tablet đã sửa (Phase 1). Hiện trạng và việc còn lại xem **Mục 8–9**.
+
+Từ việc kiểm tra mã nguồn hiện tại (`GamePortal/` và 7 game con):
+1. **Phụ thuộc Blogger Legacy:** `GamePortal/build_blogger_portal.py` đang nhúng Base64 toàn bộ game vào `blogger_portal_template.xml` và chạy qua `iframe.srcdoc`. Trên hosting mới, các game con sẽ được load trực tiếp qua đường dẫn chuẩn (ví dụ: `/games/caro/index.html`) giúp tải nhanh hơn, cache được bằng Service Worker, và giao tiếp `postMessage` cùng origin an toàn.
+2. **Lỗi mất không gian trên Tablet & Mobile (`GamePortal/css/style.css`):**
+   - Quy tắc `body.is-playing` ẩn `.portal-header`, `.category-nav-bar`, `.portal-footer` hiện đang nằm bên trong `@media (max-width: 768px)`. Do đó trên **Tablet (769px–1200px)**, thanh header, danh mục, footer và padding vẫn hiển thị làm khung game bị thu nhỏ đáng kể.
+   - Thanh `.player-control-bar` cố định phía trên luôn chiếm `~58px` chiều cao trên điện thoại.
+   - Chưa xử lý `env(safe-area-inset-top/bottom/left/right)` cho màn hình tai thỏ và thanh cử chỉ.
+
+---
+
+## 3. Thiết Kế Giao Diện 3D & Không Gian Chơi Edge-to-Edge
+
+### 3.1. Hệ Thống Giao Diện Sảnh 3D (3D Arcade Lobby)
+- **Màu sắc & Chủ đề:** Nền không gian tối sâu hiện đại (`#0B1021` → `#151B3B`) kết hợp ánh sáng neon dịu (Indigo `#6366F1`, Cyan `#22D3EE`, Amber `#FBBF24`, Emerald `#34D399`) để các khối thẻ game 3D nổi bật rõ rệt (hỗ trợ chuyển đổi Light/Dark theme trong Cài đặt).
+- **Floating 3D Header:**
+  - Logo 3D + Tên cổng game.
+  - Ô tìm kiếm dạng glassmorphism.
+  - **Player HUD Pill:** Hiển thị Avatar 3D, Tên người chơi, Level/XP, Tổng điểm/Coin (hoặc nút **Đăng nhập / Chơi ngay** nếu đang ở chế độ Khách).
+  - Nút Cài App (PWA) & Cài đặt (Âm thanh, Hiệu ứng 3D).
+- **Bottom 3D Dock (Mobile & Tablet) / Side Rail (Desktop):**
+  - 4 tab chính: `🎮 Sảnh Game` | `🏆 Đua Top` | `🎖️ Chiến Tích` | `👤 Hồ Sơ`.
+- **Hero 3D Stage:**
+  - Sân khấu nổi giới thiệu game tiêu điểm / Thử thách hàng ngày (Daily Challenge), tích hợp cảnh WebGL Three.js nhẹ (có nút tắt hiệu ứng 3D nặng nếu cần).
+- **3D Game Cartridges (Thẻ Game Nổi Khối):**
+  - Hiệu ứng chiều dày 3D, icon/artwork nổi lớp trên (`translateZ`), badge trạng thái, hiển thị trực tiếp **Kỷ lục cá nhân (Best Score)** và **Số người đã chơi / Hạng của bạn** ngay trên thẻ.
+
+### 3.2. Giao Diện Chơi Game Rộng Hơn (Edge-to-Edge Viewport)
+- **Áp dụng đồng bộ cho cả Phone & Tablet (`<= 1366px` hoặc mọi thiết bị cảm ứng `pointer: coarse`, và tùy chọn Theater/Fullscreen trên Desktop):**
+  - Khi `body.is-playing`: Ẩn hoàn toàn Header, Navigation Bar, Footer; container đạt `width: 100vw; height: 100dvh;` với `padding: env(safe-area-inset-*)` và `overscroll-behavior: none`.
+- **Floating Collapsible HUD thay cho `.player-control-bar`:**
+  - Thay dải thanh ngang `58px` bằng 1 **Floating Pill nhỏ gọn** neo ở góc trên (mặc định tự mờ nhẹ hoặc thu gọn thành nút tròn `🎮 / ⚙️` sau 3 giây không chạm).
+  - Bấm vào để mở nhanh menu nổi: `⬅️ Về Sảnh`, `🔄 Chơi Lại`, `⛶ Toàn Màn Hình`, `🔊 Bật/Tắt Tiếng`, `🏆 Bảng Xếp Hạng Nhanh`.
+  - Diện tích hiển thị game thực tế đạt **97–100% màn hình** trên cả điện thoại dọc, điện thoại ngang và iPad/Android Tablet.
+
+---
+
+## 4. Giao Thức Cầu Nối `MiniGameBridge` & Dữ Liệu
+
+### 4.1. Chuẩn `postMessage` giữa Portal và 7 Game Con
+Tất cả 7 game con (`GameGhepThe`, `GameHocTiengAnh1v1`, `GameCaro`, `GameHocToan`, `GameRanSanMoi`, `GameNoiTu`, `GameChemTraiCay`) sẽ nhúng 1 file dùng chung nhẹ `mini-game-bridge.js`:
+
+- **Game → Portal:**
+  - `{ type: "PORTAL_BACK" }` (giữ tương thích ngược)
+  - `{ type: "GAME_READY", payload: { gameId, version } }`
+  - `{ type: "GAME_SCORE", payload: { gameId, mode, score, isWin, durationSec, meta } }`
+  - `{ type: "GAME_ACHIEVEMENT", payload: { gameId, achievementKey, value } }`
+- **Portal → Game:**
+  - `{ type: "PORTAL_USER_CONTEXT", payload: { uid, displayName, avatarId, isGuest, soundEnabled, theme } }`
+
+### 4.2. Schema Dữ Liệu Supabase (PostgreSQL)
+1. `profiles`: `id (uuid, FK auth.users)`, `username`, `display_name`, `avatar_id`, `xp`, `level`, `coins`, `updated_at`.
+2. `game_scores`: `id`, `user_id`, `game_id`, `mode`, `score`, `is_win`, `duration_sec`, `created_at`.
+3. `leaderboards` (hoặc Materialized/Indexed View + bảng tổng hợp `user_game_stats`): `user_id`, `game_id`, `best_score`, `total_wins`, `total_plays`, `updated_at`.
+4. `achievements` & `user_achievements`: danh mục huy hiệu toàn hệ thống và tiến độ/trạng thái mở khóa của từng người chơi.
+5. **RPC Function `submit_game_score(...)`:** Kiểm tra `auth.uid()`, kiểm tra rate-limit (ví dụ không quá 1 lần/5 giây/game), ghi lịch sử, cập nhật `best_score`, cộng XP/Coin và tự động mở khóa các chiến tích đạt điều kiện.
+
+---
+
+## 5. Cấu Trúc Thư Mục Mục Tiêu
+
+> **Cập nhật 2026-12-01:** cấu trúc thực tế khác sơ đồ dưới đây ở một số chỗ: game nằm ở `src/games/<tên>/` (tên thư mục là `ghepthe`, `tienganh1v1`, `caro1v1`, `hoctoan`, `ransanmoi`, `noitu`, `chemtraicay`); mã dùng chung ở `src/games/shared/` (`mini-game-bridge.js`, `safe-storage.js`, `game-theme.css`, `responsive-base.css`, `sfx.js`, `fx.js`); tài nguyên ở `public/assets/` (`emoji3d/`, `fonts/`, `sfx/`, `jingles/`, `icons/`) kèm `public/ASSETS.md`; thư viện ngoài ở `public/vendor/`; SQL ở `supabase/migrations/001_init.sql`, `002_anticheat.sql`; chưa có `capacitor.config.json` và thư mục `android/` (Phase 4).
+
+> Lưu ý: Giữ nguyên các thư mục cũ hoặc đóng gói sạch vào cấu trúc chuẩn web app để dễ build cả Hosting lẫn Capacitor APK.
+
+```text
+MiniGameFun/
+├── AGENTS.md                       # Hướng dẫn chuẩn cho mọi AI Agent (Codex, Claude Code, Antigravity...)
+├── PLAN_3D_REDESIGN.md             # Tài liệu kế hoạch & checklist tiến độ (file này)
+├── package.json                    # Quản lý build tool (Vite / Capacitor CLI)
+├── capacitor.config.json           # Cấu hình đóng gói Android APK
+├── public/                         # Assets tĩnh root (icons, sw.js, manifest.webmanifest, .well-known)
+├── src/                            # Mã nguồn Portal 3D mới (hoặc nâng cấp trực tiếp từ GamePortal/)
+│   ├── index.html
+│   ├── css/
+│   │   ├── tokens-3d.css           # Biến màu, shadow 3D, bevel, safe-area
+│   │   ├── layout-3d.css           # Grid, Bottom Dock, Floating HUD, Edge-to-Edge player
+│   │   └── components-3d.css       # Card 3D, Button 3D, Podium, Trophy Cabinet
+│   ├── js/
+│   │   ├── config.js               # APP_CONFIG (adsEnabled: false, Supabase URL/AnonKey)
+│   │   ├── api-client.js           # Adapter kết nối Supabase + fallback LocalStorage cho Guest
+│   │   ├── auth-ui.js              # Đăng nhập Google / Email / Chơi thử (Guest)
+│   │   ├── leaderboard-ui.js       # Bảng xếp hạng 3D Podium & lọc theo game/thời gian
+│   │   ├── achievements-ui.js      # Tủ chiến tích 3D & Toast thông báo mở khóa
+│   │   ├── stage-3d.js             # Hero WebGL/Three.js nhẹ có Adaptive Quality fallback
+│   │   ├── bridge-host.js          # Lắng nghe MiniGameBridge từ iframe các game con
+│   │   └── portal.js               # Điều phối chính
+│   └── games/                      # 7 game con (copy/link sạch, bỏ ads.js & blogger_template.xml)
+│       ├── shared/mini-game-bridge.js
+│       ├── ghepthe/
+│       ├── tienganh1v1/
+│       ├── caro1v1/
+│       ├── hoctoan/
+│       ├── ransanmoi/
+│       ├── noitu/
+│       └── chemtraicay/
+├── supabase/
+│   └── migrations/                 # SQL schema, RLS policies, RPC submit_game_score
+└── android/                        # Thư mục Capacitor Android project (tạo ở Phase 4)
+```
+
+---
+
+## 6. Lộ Trình Thực Hiện & Checklist Tiến Độ
+
+> **Quy tắc cập nhật:** Khi hoàn thành mỗi mục, AI Agent hoặc lập trình viên đánh dấu `[x]` và ghi ngắn gọn ngày + ghi chú nếu có thay đổi.
+
+### Phase 0: Chuẩn Bị Nền Tảng & Tách Khỏi Blogger
+- [x] **0.1.** Khởi tạo `package.json` và cấu trúc thư mục web chuẩn (`src/`, `public/`, `src/games/shared/`) mà không làm hỏng dữ liệu gốc. *(2026-12-01: Thêm `scripts/dev.mjs`, `scripts/build.mjs`, copy 7 game vào `src/games/`)*
+- [x] **0.2.** Thiết lập `APP_CONFIG` (`adsEnabled: false`, hỗ trợ môi trường Web/PWA/Capacitor) và dọn bỏ hoàn toàn khối AdSense & SEO dài khỏi trang chủ Portal mới. *(2026-12-01: `src/js/config.js`, gỡ `googlesyndication` khỏi Portal và 7 game trong `src/games/`; 2026-12-01 bổ sung: `ads.js` của 7 game thành stub không quảng cáo, gỡ khối banner/side-ad, đổi link chia sẻ khỏi blogspot, chuyển mã Blogger cũ sang `legacy/`)*
+- [x] **0.3.** Tách nội dung Giới thiệu, Chính sách bảo mật, Điều khoản thành modal/trang phụ gọn nhẹ. *(2026-12-01: `#info-modal` trong `src/index.html` & `src/js/portal.js`)*
+- [x] **Tiêu chí xong Phase 0:** Đã build thành công `dist/` qua `npm run build`, pass `node --check` toàn bộ JS và xác nhận đủ 7 game tĩnh tại `dist/games/*/index.html` không còn `googlesyndication` hay `srcdoc` Base64. *(Lưu ý: do sandbox chặn loopback HTTP client, bạn có thể chạy `npm run dev` và mở `http://127.0.0.1:4173` để test tương tác trực tiếp trên trình duyệt).*
+
+### Phase 1: Mở Rộng Không Gian Chơi Trên Điện Thoại & Máy Tính Bảng (Edge-to-Edge)
+- [x] **1.1.** Sửa triệt để logic `body.is-playing`: áp dụng chế độ ẩn header/nav/footer toàn màn hình cho cả **Mobile & Tablet** (tới `1366px` và thiết bị cảm ứng), dùng `100dvh` + `env(safe-area-inset-*)`. *(2026-12-01: Cập nhật `src/css/style.css`)*
+- [x] **1.2.** Thay thanh `.player-control-bar` cố định `58px` bằng **Floating Collapsible HUD** (pill nổi góc trên, tự thu gọn khi chơi). *(2026-12-01: `#player-hud` trong `src/index.html`, `src/css/style.css`, `src/js/portal.js`)*
+- [x] **1.3.** Kiểm tra & tinh chỉnh CSS responsive bên trong cả 7 game con để tương thích tỷ lệ màn hình dọc/ngang trên Phone (20:9) và Tablet (4:3), nút chạm tối thiểu `44x44px`. *(2026-12-01: `src/games/shared/responsive-base.css` + `viewport-fit=cover` cho cả 7 game)*
+- [ ] **Tiêu chí xong Phase 1:** Test giả lập viewport iPhone (390x844), iPad (768x1024 & 1024x768), Android Tablet ngang/dọc — vùng chơi game chiếm >= 96% diện tích màn hình, không bị thanh cuộn thừa hay cắt góc. *(Đã verify build `dist/` & cú pháp; cần bạn test visual trực tiếp trên trình duyệt qua `npm run dev`).* *(2026-12-01: đã xem ảnh 390×844, 800×360, 1024×768, 768×1024 cho nhiều màn của cả 7 game qua Browser pane; CÒN: iPad thật, điện thoại ngang mọi màn, đo vùng chơi ≥96% (T.4))*
+
+### Phase 2: Thiết Kế Lại Toàn Bộ Layout Theo Phong Cách 3D (Hybrid 3D)
+- [x] **2.1.** Xây dựng `tokens-3d.css` & `components-3d.css`: bảng màu không gian 3D, nút bấm nổi có độ dày vật lý, thẻ game 3D cartridge với `perspective` & hiệu ứng nghiêng nhẹ. *(2026-12-01: `src/css/tokens-3d.css`, `src/css/components-3d.css`)*
+- [x] **2.2.** Thiết kế lại **Floating 3D Header**, **Bottom 3D Tab Bar** (cho Mobile/Tablet) và **Player HUD Pill**. *(2026-12-01: `src/css/layout-3d.css`, `#bottom-dock`, `#btn-hud-profile` trong `src/index.html`)*
+- [x] **2.3.** Xây dựng **Hero 3D Stage** (`stage-3d.js`) dùng Three.js nhẹ có cơ chế tự động giảm tải/fallback về CSS 3D trên máy cấu hình thấp hoặc `prefers-reduced-motion`. *(2026-12-01: `src/js/stage-3d.js`)*
+- [x] **2.4.** Thiết kế giao diện 3D cho **Bảng Xếp Hạng (3D Podium Top 1-2-3)**, **Tủ Chiến Tích (3D Trophy Shelf)** và **Hồ Sơ Người Chơi**. *(2026-12-01: `src/js/leaderboard-ui.js`, `src/js/achievements-ui.js`)*
+- [ ] **Tiêu chí xong Phase 2:** Giao diện sảnh 3D mượt ở 60fps trên mobile/desktop, chuyển tab mượt mà, không bị vỡ layout ở mọi kích thước màn hình. *(Đã verify `npm run build` & `node --check`; cần test tương tác trên trình duyệt qua `npm run dev`).* *(2026-12-01: giao diện đã đổi sang Candy Pop và xem ảnh sảnh/Đua Top/modal ở desktop và mobile; CÒN: đo 60fps trên máy yếu, xem lại tab Chiến Tích/Hồ Sơ (T.5))*
+
+### Phase 3: Hệ Thống Login, Đua Top & Chiến Tích (Supabase + MiniGameBridge)
+- [x] **3.1.** Viết SQL migration (`supabase/migrations/001_init.sql`): các bảng `profiles`, `game_scores`, `user_game_stats`, `achievements`, `user_achievements`, bật RLS và viết RPC `submit_game_score`. *(2026-12-01: `supabase/migrations/001_init.sql` (+ `game_limits`, RPC `get_leaderboard`, `report_achievement`, `import_guest_progress`); CHƯA chạy thử trên Supabase thật)*
+- [x] **3.2.** Xây dựng `api-client.js` & `auth-ui.js`: hỗ trợ Đăng nhập Google, Email/Password và **Chơi thử (Guest Mode với LocalStorage, có thể nâng cấp lên tài khoản thật giữ nguyên điểm)**. *(2026-12-01: `src/js/api-client.js` (fetch thuần, không cần thư viện), `auth-ui.js`; Email/Google/Khách + nhập tiến độ Khách; đã test mock, chưa test với Supabase thật)*
+- [x] **3.3.** Xây dựng `shared/mini-game-bridge.js` + `bridge-host.js` và tích hợp hook gửi `GAME_SCORE` / `GAME_ACHIEVEMENT` vào từng game: *(2026-12-01: `src/games/shared/mini-game-bridge.js` (tự nhận gameId, tự GAME_READY) + `src/js/bridge-host.js` (kiểm tra origin, iframe, gameId))*
+  - [x] `GameGhepThe`
+  - [x] `GameHocTiengAnh1v1`
+  - [x] `GameCaro`
+  - [x] `GameHocToan`
+  - [x] `GameRanSanMoi`
+  - [x] `GameNoiTu`
+  - [x] `GameChemTraiCay`
+- [x] **3.4.** Kết nối dữ liệu thật vào màn hình **Đua Top** (lọc theo game, theo tuần/mọi thời đại) và **Thông báo 3D Toast** khi phá kỷ lục hoặc mở khóa chiến tích mới. *(2026-12-01: BXH thật qua `get_leaderboard` (khách: chỉ thành tích cục bộ, bỏ người chơi giả), `toast-3d.js`)*
+- [ ] **3.5.** Thiết lập Supabase thật: tạo project, chạy `001_init.sql` rồi `002_anticheat.sql`, điền `supabase.url`/`anonKey` vào `src/js/config.js`, bật Email (và Google) ở Authentication → Providers, thêm domain vào Redirect URLs; test đăng ký/đăng nhập/ghi điểm/BXH (xem T.2). Không bao giờ dùng `service_role` ở client.
+- [ ] **Tiêu chí xong Phase 3:** Người chơi đăng nhập được, chơi xong một ván game bất kỳ sẽ tự động lưu điểm lên server, cập nhật BXH và mở khóa huy hiệu.
+
+### Phase 4: PWA Offline & Đóng Gói Android APK (Capacitor)
+- [x] **4.1.** Hoàn thiện `manifest.webmanifest` (đủ bộ icon `192x192`, `512x512` maskable) và `sw.js` (precache App Shell + 7 game con để chơi offline). *(2026-12-01: icon 192/512/maskable trong `public/assets/icons/`; `sw.js` precache 114 file theo phiên bản nội dung do `scripts/build.mjs` sinh; test offline thật trên Chrome: tắt server vẫn mở được Portal + Nối Từ + từ điển. 2026-12-01: PeerJS 1.5.4 và Three 0.170.0 đã chép về public/vendor/, không còn phụ thuộc CDN trừ Google Fonts)* *(2026-12-01: sau đó font cũng đã chép về `public/assets/fonts/`, Portal không còn phụ thuộc CDN nào; precache hiện 233 mục (cần kiểm lại offline: T.6))*
+- [ ] **4.2.** Cài đặt và cấu hình Capacitor (`capacitor.config.json`, `@capacitor/android`), cấu hình Immersive Fullscreen, StatusBar, Splash Screen và Haptics.
+- [ ] **4.3.** Build thử file `.apk` debug/release, kiểm tra thực tế trên điện thoại & máy tính bảng Android (xoay màn hình, offline mode, đăng nhập, âm thanh Web Audio/Web Speech).
+- [ ] **Tiêu chí xong Phase 4:** Cài được App từ trình duyệt (PWA) và cài được file `.apk` chạy ổn định trên thiết bị Android thật.
+
+### Phase 5: Triển Khai Production & Chuẩn Bị Tương Lai (AdSense Ready)
+- [ ] **5.1.** Deploy lên **Cloudflare Pages** (kết nối Git, cấu hình headers bảo mật & cache).
+  - [ ] **5.1a** Thêm `public/_headers` (cache, header bảo mật, CSP — xem H.3) và `public/_redirects` nếu cần.
+  - [ ] **5.1b** Kiểm tra sau deploy: Service Worker cập nhật đúng phiên bản (cache cũ bị xóa), manifest/icon, offline, đăng nhập Google với domain thật.
+- [ ] **5.2.** Kiểm thử toàn diện (Lighthouse PWA, tốc độ tải, cross-browser iOS Safari / Android Chrome / Desktop).
+- [ ] **5.3.** *(Tùy chọn giai đoạn sau)* Khi sẵn sàng bật AdSense trên bản Web: kích hoạt `APP_CONFIG.adsEnabled = true`, kiểm tra lại trang Chính sách & giới thiệu công khai.
+
+
+---
+
+## 7. Phase 6 – Cải Thiện 7 Game Con (kế hoạch từ đợt review 2026-12-01)
+
+> Chi tiết lý do, vị trí lỗi và ý tưởng: xem [KE_HOACH_CAI_THIEN_7_GAME.md](./KE_HOACH_CAI_THIEN_7_GAME.md) (mục A–E). Mã mục (A4, B3…) trỏ về tài liệu đó.
+> **Thứ tự bắt buộc:** 6A làm **trước khi bật Supabase thật** (hoàn tất tiêu chí Phase 3), vì thưởng/BXH vô nghĩa nếu điểm còn farm được. 6B là nền tảng cho 6C–6F. Phase 4 (APK) và Phase 5 (deploy) có thể chạy song song với 6B–6D, nhưng **ảnh bìa/icon (6E) nên xong trước khi build APK bản phát hành**.
+> Mức: **S** ≤ nửa ngày · **M** 1–3 ngày · **L** > 3 ngày. Mỗi task tự kiểm bằng `npm run build` + `node --check`, và chơi thử thật trong trình duyệt (hoặc ghi rõ "chưa chạy thử").
+
+### Phase 6A: Chặn Gian Lận & Sửa Lỗi Nặng
+**Dùng chung**
+- [x] **6A.1** `shared/safe-storage.js`: bọc `localStorage` bằng try/catch, nạp ở cả 7 game; thay mọi `localStorage.getItem/setItem` trực tiếp (Ghép Thẻ, Tiếng Anh `audio.js`, Toán, Caro `selectSkin`). *(A5 · S)* *(2026-12-01: `shared/safe-storage.js` thay localStorage bằng bộ nhớ RAM khi bị chặn, nạp đầu `<head>` cả 7 game; đã test mô phỏng)*
+- [x] **6A.2** Gọi `MiniGameBridge.startRound()` ở hàm bắt đầu ván của cả 7 game để `durationSec` đúng. *(A3 · S)* *(2026-12-01: cả 7 game gọi `startRound()`; xác nhận chạy thật ở Caro, Toán, Rắn, Nối Từ)*
+- [x] **6A.3** Server: sửa `submit_game_score` — trần điểm theo `mode`/độ khó (bảng `game_limits` thêm cột theo mode), nhận `meta.diff`; client thêm `meta:{diff, usedUndo, usedHint}`; chỉ cộng `isWin` khi thắng thật. *(A4 · M)* *(2026-12-01: `supabase/migrations/002_anticheat.sql` (trần theo mode, meta, thắng bỏ cuộc/quá nhanh không tính, trần XP 1000/ngày); CHƯA chạy trên Postgres/Supabase thật)*
+- [x] **6A.4** Điểm theo độ khó + BXH tách theo độ khó (Caro, Nối Từ, Chém Trái Cây, Rắn, Toán, Tiếng Anh). *(A4 · M)* *(2026-12-01 (một phần): điểm theo độ khó đã làm ở cả game và `meta.diff` đã lưu; 2026-12-02: thêm migration `003_leaderboard_by_difficulty.sql` (RPC `get_leaderboard_by_difficulty`), `getLeaderboard({difficulty})` và bộ chọn độ khó ở BXH Portal; CẦN chạy 003 trên Supabase thật và thử với dữ liệu live)*
+- [x] **6A.5** Hủy toàn bộ timer khi thoát/chơi lại (token ván) ở Tiếng Anh, Toán, Caro, Ghép Thẻ. *(A6 · S)* *(2026-12-01: token ván + hủy timer ở Tiếng Anh, Toán, Caro, Ghép Thẻ; chạy thật ở Caro/Toán)*
+- [x] **6A.6** `shared/p2p-guard.js` + áp dụng cho Caro, Rắn, Nối Từ: chỉ nhận 1 kết nối, kiểm tra kiểu/phạm vi/lượt dữ liệu peer, hủy peer khi rời phòng, báo "đối thủ tạm vắng" khi tab ẩn, timeout kết nối, mã phòng dài hơn, thêm TURN. *(A7 · M)* *(2026-12-01 (một phần): bảo vệ P2P làm riêng trong Caro, Rắn, Nối Từ (không có module chung); 2026-12-02: thêm điểm cấu hình TURN (mảng rỗng, cần điền máy chủ + credential khi triển khai), thông báo 'đối thủ tạm vắng' ở Caro/Nối Từ, mã phòng 8 ký tự ở Rắn/Nối Từ (vẫn nhận mã 6 số cũ); CHƯA thử P2P giữa hai máy thật, chưa có máy chủ TURN; không có module `p2p-guard.js` chung)*
+- [x] **6A.7** Xóa quảng cáo còn sót: banner `ads-slot-banner` ở Toán, chữ AdSense trong chính sách Ghép Thẻ, comment AdSense ở các game. *(A8 · S)* *(2026-12-01: đã gỡ banner/comment AdSense; còn vài luật CSS chết `.ads-banner-footer`, `.ad-label` (vô hại))*
+
+**Từng game**
+- [x] **6A.8 Ghép Thẻ:** gửi điểm thật `this.score` (+ bonus thời gian/power-up); chặn `?level=N` nhảy màn chưa mở khóa; sửa Undo trừ lượt sai; chống gửi điểm lần hai sau hồi sinh; sửa chữ cứng "Màn 2". *(S)* *(2026-12-01: điểm thật trần 870→4830 theo màn, khóa `?level=`, undo, gửi một lần; chưa chơi thật hết màn)*
+- [x] **6A.9 Tiếng Anh:** chỉ dừng timer/bot ở nhánh đúng (hiện dừng trước khi biết đúng/sai); hủy `nextRound` khi về menu; thêm `</div>` thừa và ẩn màn Flashcard khi chơi. *(S)* *(2026-12-01: sửa timer/khóa thẻ sai, hủy nextRound, màn flashcard; ván bắt đầu được, chưa chơi trọn ván)*
+- [x] **6A.10 Caro:** kiểm tra nước đi từ peer (kiểu, 0..14, ô trống, lượt, `player` suy ra từ vai); chặn người thứ 3; bỏ qua dữ liệu khi `gameMode !== 'online_p2p'`; rematch có xác nhận; hủy timer bot khi "Ván mới"; thống nhất luật 6+ quân với chữ hướng dẫn; điểm theo cấp độ, dùng undo thì không tính điểm. *(M)* *(2026-12-01: kiểm tra nước đi peer, người thứ 3, rematch xác nhận, heartbeat, mã 8 số, điểm theo cấp độ; test điểm/undo thật, CHƯA test P2P giữa 2 máy)*
+- [x] **6A.11 Toán:** hủy timer bot/split; sửa bàn phím số âm và so sánh số "07"; không tính `correctCount` khi sai rồi bấm lại; chỉ cấp `math_genius` ở mức độ ≥ trung bình; dedupe câu sai. *(M)* *(2026-12-01: timer, phím số âm, chỉ tính câu đúng lần đầu, điểm theo độ khó; chạy trọn ván zen: 150 điểm, 1 lần gửi)*
+- [x] **6A.12 Rắn:** sửa khai thác kẹo rơi (tổng giá trị = điểm bị trừ); `Number.isFinite` + kẹp `angle`, kiểm tra `skin`/dữ liệu peer; không `isWin` khi thắng do đối thủ rời; kênh PeerJS tin cậy cho `match_start`/`game_over`; ẩn modal kết quả khi đấu lại; chống `endMatch` gọi hai lần. *(M)* *(2026-12-01: kẹo rơi, dữ liệu peer, thắng oan, endMatch một lần; test vs_bot gửi 1 lần, CHƯA test online)*
+- [x] **6A.13 Nối Từ:** xác thực nước đi online bằng `Dict.resolve`; chỉ nhận `hello` khi ở phòng chờ và `peer.destroy()` khi rời; deadline dự phòng chống treo ván; chỉ gửi số từ của người chơi + `meta:{diff,rule}`. *(M)* *(2026-12-01: xác thực từ online, chống treo ván, điểm theo từ của người chơi; test vs_bot gửi 1 lần (7 từ = 10 điểm), CHƯA test online)*
+- [x] **6A.14 Chém Trái Cây:** theo dõi con trỏ theo `pointerId` (đa chạm); flush combo trước khi tính điểm; không tính mất mạng khi quả sinh lệch ngoài biên; kỷ lục và `submitScore.mode` theo `mode+độ khó`; pause cả khi `pagehide`. *(M)* *(2026-12-01: đa chạm theo pointerId, flush combo, kỷ lục theo độ khó; vuốt đa chạm giả lập không lỗi, chưa test thiết bị cảm ứng)*
+- [ ] **Tiêu chí xong 6A:** không còn lỗi mức CAO trong KE_HOACH mục B; mỗi game có kịch bản thử "làm giả" (gửi dữ liệu xấu / thoát giữa ván / hai tab) được ghi lại và không còn cộng điểm bất thường; SQL migration cập nhật chạy được trên Supabase thật.
+
+### Phase 6B: Nền Tảng Dùng Chung (Theme, Khung Màn, Âm Thanh, Hiệu Ứng)
+- [x] **6B.1** `shared/game-theme.css`: token màu/viền/bóng/font, nút, thẻ, chip, modal theo Candy Pop + một màu nhấn mỗi game; token chuyển động (120/220/400ms, đường cong). *(D1.1, E1.1 · M)* *(2026-12-01: `shared/game-theme.css` (token `--cp-*`, nút/thẻ/chip/modal, nền chấm bi) + `css/candy.css` riêng từng game với màu nhấn riêng; token chuyển động đầy đủ chưa có)*
+- [ ] **6B.2** Khung màn chuẩn *Menu → Chơi → Kết quả*; chuyển bài SEO/luật chơi vào modal "Cách chơi" ở cả 7 game. *(D1.2 · M)* *(2026-12-01 (một phần): khối SEO/footer bị ẩn khi chạy trong Portal (`html.in-portal`); chưa có modal 'Cách chơi' và khung Menu→Chơi→Kết quả chuẩn)*
+- [ ] **6B.3** Màn kết quả chung (`shared/result-screen.js`): sao, điểm, so kỷ lục, XP, chiến tích mới, nút Chơi lại / Về sảnh / Chia sẻ; nhận dữ liệu từ phản hồi `submitScore` (Portal gửi lại `GAME_SCORE_RESULT`). *(D1.3 · M)*
+- [ ] **6B.4** `shared/sfx.js`: một `AudioContext`, bus âm lượng, bộ giọng chuẩn; đồng bộ với `PORTAL_USER_CONTEXT.soundEnabled`; cài đặt nhạc/hiệu ứng/giọng đọc trong Hồ sơ Portal; tự tắt khi ẩn. *(D5.1, D5.2 · M)* *(2026-12-01 (một phần): `shared/sfx.js` (một AudioContext, bus, mẫu CC0 tải lười + âm tổng hợp dự phòng, bật/tắt dùng chung qua localStorage, rung); Portal đã dùng; 7 game đã nạp file nhưng CHƯA thay `audio.js` riêng của từng game; chưa có cài đặt nhạc/giọng đọc tách riêng)*
+- [ ] **6B.5** `shared/fx.js`: bể hạt/confetti dùng chung, preset (pháo giấy, tia sáng, sao, kẹo), giới hạn hạt theo thiết bị; thay 4 bản confetti riêng. *(E4 · M)* *(2026-12-01 (một phần): `shared/fx.js` (confetti, nổ hạt, sao, chữ bay, rung, nảy, tự hạ chất lượng theo FPS, tôn trọng giảm chuyển động); Portal đã dùng; CHƯA thay 4 bản confetti riêng trong game)*
+- [ ] **6B.6** Công tắc hiệu ứng 3 mức (Đầy đủ/Gọn/Tắt) đọc từ `prefers-reduced-motion` + cài đặt Portal, truyền qua `PORTAL_USER_CONTEXT`; `shared` helper `Motion.level()`. *(E1.2 · M)*
+- [ ] **6B.7** Tự hạ chất lượng theo FPS + tạm dừng animation/canvas khi tab/iframe ẩn. *(E1.4, E1.5 · M)*
+- [ ] **6B.8** Chép font (Nunito, Baloo 2) và ảnh `blogger.googleusercontent.com` của Ghép Thẻ vào `public/`; bỏ phụ thuộc Google Fonts; thêm vào precache. *(A11 · S)* *(2026-12-01 (một phần): font Baloo 2 + Nunito đã chép về `public/assets/fonts/`, gỡ hoàn toàn Google Fonts khỏi Portal và 7 game; ảnh `blogger.googleusercontent.com` của Ghép Thẻ CHƯA chép)*
+- [x] **6B.9** Nối `Sfx` vào 7 game: thay/ủy quyền `audio.js` riêng của từng game cho `Sfx.play(...)` (click, đúng, sai, combo, thắng, thua), đồng bộ bật/tắt tiếng với Portal; giữ giọng đọc Web Speech của Tiếng Anh/Toán riêng; nhạc nền tự giảm khi có giọng đọc. *(D5.1 · M)* *(2026-12-02: `audio.js` của cả 7 game ủy quyền sang `Sfx.play` khi có tên âm, giữ Web Audio cũ làm dự phòng, đồng bộ bật/tắt với Sfx; Toán/Tiếng Anh vẫn dùng Web Speech và `Sfx.duck`. CHƯA nghe thử trên trình duyệt/thiết bị)*
+- [x] **6B.10** Nối `FX` vào 7 game: thay 4 bản confetti riêng (Caro, Ghép Thẻ, Toán, Tiếng Anh) bằng `FX.preset('win'|'record')`, thêm `FX.pop/shake/floatText` ở các điểm đúng/sai/combo; tôn trọng `prefers-reduced-motion` và công tắc hiệu ứng. *(E4 · M)* *(2026-12-02: đã nối FX vào cả 7 game; bỏ 4 bản confetti riêng ở Caro, Ghép Thẻ, Toán, Tiếng Anh (Caro giữ hàm `triggerConfetti` rút gọn gọi `FX.preset('win')`, thẻ `#confetti-container` còn trong HTML nhưng không dùng); công tắc hiệu ứng 3 mức vẫn chờ 6B.6. CHƯA xem hiệu ứng trên trình duyệt/thiết bị yếu, chưa đo FPS)*
+- [ ] **6B.11** Chốt một giá trị `--portal-hud-offset` đúng bằng độ rộng thật của HUD nổi Portal (~85px, tốt nhất đo bằng JS rồi truyền qua bridge) và bỏ các phần cộng thêm 12–30px trong từng `candy.css`. *(K.1 · S)*
+- [ ] **6B.12** Hợp đồng bridge hai chiều: Portal gửi lại `GAME_SCORE_RESULT` (XP, kỷ lục, chiến tích mới) cho game; game hiển thị trên màn kết quả chung (6B.3); thêm `PORTAL_FX_LEVEL`. *(M)*
+- [ ] **Tiêu chí xong 6B:** cả 7 game dùng chung theme/khung/sfx/fx/result; tắt hiệu ứng ở Portal thì game cũng tắt; không tăng quá 150KB tổng gói shared.
+
+### Phase 6C: Mobile Edge-to-Edge & Bố Cục Từng Game
+- [ ] **6C.1** Class `in-portal` trong `responsive-base.css`: ẩn header/SEO/footer, `100dvh`, safe-area; `--portal-hud-offset` do bridge đặt; HUD game chừa chỗ cho HUD nổi của Portal. *(A1, A2 · M)* *(2026-12-01 (một phần): cờ `in-portal` đặt sớm ở `safe-storage.js`, các game dùng `100dvh` + safe-area; LƯU Ý `--portal-hud-offset`=56px nhưng HUD Portal thực tế ~85px nên từng game tự cộng thêm 12–30px)*
+- [ ] **6C.2** Khả năng tiếp cận: bỏ `user-scalable=no`, `aria-label`/`aria-live`, nút ≥ 44px, `prefers-reduced-motion`. *(A9 · S)*
+- [x] **6C.3** **Ghép Thẻ:** bàn ~70% chiều cao, tên màn + tiến độ, gom chip vào menu ⚙️, khay + power-up cố định đáy, đo lại kích thước bàn khi xoay (`ResizeObserver`). *(S–M)* *(2026-12-01: giao diện Candy Pop + bàn lớn hơn, chừa HUD; xem ảnh 390×844, 800×360, 1024×768, 768×1024)*
+- [x] **6C.4** **Tiếng Anh:** thẻ hình lớn + nút loa giữa; bố cục ngang 2 người đối diện đầy đủ; ẩn chữ theo cấp độ (Dễ/Vừa/Khó). *(M)* *(2026-12-01: giao diện Candy Pop, split_screen xoay đối diện; xem ảnh 390×844, 800×360, 1024×768 (chưa ẩn chữ theo cấp độ))*
+- [x] **6C.5** **Caro:** bàn theo `min(vw,vh)`, chạm 2 lần xem trước, zoom/pan, thanh "Lượt của ai" nổi, chấm nước vừa đi. *(M)* *(2026-12-01: giao diện + bàn cờ theo `min(vw, vh)`, 3 cột khi ngang; chưa có chạm 2 lần/zoom)*
+- [x] **6C.6** **Toán:** bàn phím số lớn dưới cùng, hình minh họa nhóm đồ vật cho lớp nhỏ, nút ≥ 44px. *(S)* *(2026-12-01: giao diện + phím số 3D; xem ảnh 390×844 và 800×360)*
+- [ ] **6C.7** **Rắn:** joystick nổi nửa trái + nút tăng tốc nửa phải, HUD giữa-trên, canvas dùng `devicePixelRatio`, edge-to-edge tablet/ngang. *(M)* *(2026-12-01 (một phần): giao diện + edge-to-edge + HUD dời sang phải; CHƯA làm joystick nổi/dpr (kích thước joystick giữ như cũ))*
+- [x] **6C.8** **Nối Từ:** `100dvh` + xử lý bàn phím ảo (`visualViewport`), thu gọn danh sách chuỗi, ô nhập dính trên bàn phím, bỏ autofocus mỗi lượt. *(M)* *(2026-12-01: giao diện + `100dvh`, chuỗi từ cuộn trong, ô nhập dưới; chưa thử bàn phím ảo thật)*
+- [x] **6C.9** **Chém Trái Cây:** canvas `100dvh`, HUD hai góc chừa chỗ Portal, menu chế độ bằng thẻ lớn, xử lý xoay màn hình giữa ván. *(M)* *(2026-12-01: `.stage` lấp đầy `100dvh`, HUD overlay; chưa xử lý nút âm thanh trong ván)*
+- [ ] **6C.10** Chụp/đo lại **cả 7 game** ở 390×844, 800×360, 768×1024, 1024×768 cho đủ các màn (menu, đang chơi, kết quả, modal, online/phòng chờ); ghi vào file này màn nào còn tràn/chồng HUD. Hiện nhiều màn mới xem ở một vài kích thước. *(T.4 · M)*
+- [ ] **6C.11** Sửa các lỗi giao diện đã biết: K.2 (toast che hub split), K.3 (tên bị cắt, thanh thời gian thiếu mức vàng), K.4 (nút âm thanh trong ván Chém Trái Cây), K.5 (nút "Về Sảnh Chính" của Rắn). *(S–M)*
+- [ ] **6C.12** Ghép Thẻ: bàn lớn hơn khi viewport thấp; xem ảnh modal thắng/hồi sinh/chủ đề/chia sẻ, bục chờ có thẻ, màn 2–6 (K.6). *(S–M)*
+- [ ] **6C.13** Thử bàn phím ảo thật của Nối Từ (iOS/Android) và đa chạm Chém Trái Cây, joystick Rắn trên cảm ứng. *(T.4 · S)*
+- [x] **6C.14** HUD nổi của Portal trên điện thoại hiện đủ 4 nút (Về Sảnh, Chơi Lại, Chia Sẻ, Toàn MH): dưới 700px HUD xuống 2 hàng (tên game trên, 4 nút chia đều có nhãn dưới), thu gọn thì còn một nút tròn; hàng chọn phạm vi số/bảng cửu chương/độ khó bot của Toán xuống dòng thay vì tràn khỏi thẻ. *(2026-12-01: `src/css/theme-candy.css`, `src/games/hoctoan/css/candy.css`; đã đo ở 390px và 360px: 4 nút nằm trọn trong màn hình; quét 6 game còn lại ở 360px không còn phần tử nào tràn ngang ở màn đầu)*
+- [ ] **Tiêu chí xong 6C:** test iPhone 390×844, iPad 768×1024/1024×768, điện thoại ngang ~800×360: vùng chơi ≥ 96% màn hình, không thanh cuộn thừa, không HUD che nhau, nút chạm ≥ 44px.
+
+### Phase 6D: Giữ Chân Người Chơi (Thử Thách, Chiến Tích, Kỷ Lục)
+- [ ] **6D.1** Kỷ lục cá nhân hiển thị trên thẻ game và màn kết quả ("+120 so với kỷ lục"). *(S)*
+- [ ] **6D.2** Thử thách hằng ngày: seed theo ngày, mỗi game khai báo 2–3 nhiệm vụ; tiến độ + chuỗi ngày + thưởng XP trong Portal (bảng `daily_challenges`, RPC). *(A12 · M)*
+- [ ] **6D.3** Chiến tích bậc thang (10/25/50, đồng/bạc/vàng) và chiến tích mới theo từng game (qua màn 7, không dùng power-up, hạ bot Khó, 100 kẹo…). *(S–M)*
+- [ ] **6D.4** Lưu tiến trình: màn đã mở khóa (Ghép Thẻ), nút "Tiếp tục". *(S)*
+- [ ] **6D.5** Elo online cho Caro (cần server xác nhận kết quả hai phía) + BXH Elo. *(M)*
+- [ ] **6D.6** Ôn tập lặp lại ngắt quãng + "Ôn từ sai" (Tiếng Anh); ôn câu sai có giải thích (Toán). *(M)*
+- [ ] **Tiêu chí xong 6D:** người chơi có lý do quay lại mỗi ngày (nhiệm vụ + chuỗi), thấy rõ tiến bộ (kỷ lục, chiến tích bậc thang), tất cả đồng bộ với tài khoản khi đăng nhập.
+
+### Phase 6E: Hình Ảnh, Icon & Âm Thanh
+- [ ] **6E.1** Ảnh bìa mỗi game (~800×450 WebP < 60KB, cùng phong cách) cho thẻ Portal và `og:image`. *(D3.2 · M)*
+- [ ] **6E.2** Bộ SVG/sprite icon thống nhất cho nút, power-up, chiến tích; giữ emoji cho nội dung học nhưng **kiểm duyệt từ vựng** (stomach 🤰, eraser, sharpener, dress/skirt, jacket/coat, tractor/bulldozer…). *(D3.3 · L)* *(2026-12-01 (một phần): 55 emoji 3D (Fluent Emoji, MIT) dùng ở Portal: thẻ game, dock, hero, avatar, chiến tích, BXH, toast; trong game vẫn dùng emoji hệ thống; chưa kiểm duyệt từ vựng Tiếng Anh hết)*
+- [ ] **6E.3** Icon ứng dụng: adaptive icon (lớp trước + nền), themed icon Android 13, ảnh splash, `shortcuts` trong manifest mở thẳng từng game. *(D4 · M)*
+- [ ] **6E.4** Icon từng game (SVG 96×96) + huy hiệu chiến tích 3 bậc + favicon động theo game. *(D4 · M)*
+- [ ] **6E.5** Bộ linh vật/nhân vật chung (SVG) cho menu, kết quả, bot. *(D3.1 · L)*
+- [ ] **6E.6** Nhạc nền vòng lặp ngắn (≤ 150KB mỗi bài, giấy phép rõ ràng), tự giảm khi có giọng đọc; cùng một âm giai cho hiệu ứng. *(D5.3, D5.4 · M)* *(2026-12-01 (một phần): đã có 9 jingle CC0 (win/up/lose) và 23 hiệu ứng CC0 trong `public/assets`; CHƯA có nhạc nền dài; jingle được phân loại tự động, cần nghe lại)*
+- [ ] **6E.7** Giọng đọc thu sẵn ~50 từ cơ bản + câu cổ vũ làm dự phòng offline; banner khi máy thiếu giọng. *(D5.5 · L)*
+- [ ] **6E.8** Rung (web + Capacitor Haptics) có công tắc; âm thanh không gian cho Rắn/Chém Trái Cây. *(D5.7, D5.8 · S–M)*
+- [ ] **6E.9** Nghe lại 9 jingle trong `public/assets/jingles` (đang phân loại tự động theo cao độ, chưa nghe bằng tai), đổi tên/tuyển lại cho đúng cảm xúc thắng/lên cấp/thua. *(S)*
+- [ ] **6E.10** Dùng emoji 3D ở trong game (nút, power-up, thẻ chọn chế độ) thay emoji hệ thống; kiểm duyệt toàn bộ từ vựng Tiếng Anh (K.9). *(M)*
+- [ ] **6E.11** Tìm nhạc nền vòng lặp CC0/CC-BY (kiểm tra giấy phép từng trang trên OpenGameArt hoặc nguồn tương đương), nén ≤ 150KB, thêm vào `public/assets/music/` và `ASSETS.md`. *(M)*
+- [ ] **6E.12** Mỗi lần thêm tài nguyên bên ngoài: cập nhật `public/ASSETS.md` (nguồn, URL, giấy phép, chỉnh sửa) và giữ nguyên văn giấy phép cần kèm theo (MIT, CC-BY…). *(quy tắc thường trực)*
+- [ ] **Tiêu chí xong 6E:** mọi tài nguyên có nguồn/giấy phép ghi trong `public/ASSETS.md`; thẻ Portal dùng ảnh bìa riêng; ảnh và âm thanh nằm trong precache và chạy offline; tổng dung lượng gói được ghi lại.
+
+### Phase 6F: Hiệu Ứng & Chuyển Động
+- [ ] **6F.1** Ngân sách hiệu năng: chỉ animate `transform`/`opacity`; thanh thời gian dùng `scaleX`; `contain`/`will-change` có chọn lọc. *(E1.3 · S)*
+- [ ] **6F.2** Màn kết quả có hiệu ứng: sao nảy lần lượt, điểm đếm tăng, lên cấp bùng sáng, ruy băng "Kỷ lục!". *(E4 · M)*
+- [ ] **6F.3** Toast mở khóa chiến tích dạng huy hiệu xoay 3D + âm thanh + rung. *(E4 · S)*
+- [ ] **6F.4** Hiệu ứng từng game: Caro, Tiếng Anh, Toán, Nối Từ (nhóm S), rồi Ghép Thẻ, Rắn, Chém Trái Cây (nhóm M) theo bảng E3. *(S–M mỗi game)*
+- [ ] **6F.5** Portal: View Transitions (thẻ → khung chơi, tab), thẻ vào lần lượt + FLIP khi lọc, chỉ báo dock trượt, HUD co dãn, màn tải có linh vật. *(E2 · M)*
+- [ ] **6F.6** Hero/nền: nghiêng theo con trỏ/con quay (có công tắc), parallax nền nhẹ, hiệu ứng theo mùa cấu hình được. *(E5 · M)*
+- [ ] **Tiêu chí xong 6F:** 60fps trên máy Android tầm thấp ở Chế độ Đầy đủ, mức Gọn/Tắt hoạt động đúng; không có nhấp nháy > 3 lần/giây; phản hồi đúng/sai luôn có dấu hiệu ngoài chuyển động.
+
+### Phase 6G: Chiều Sâu Từng Game (Tùy Chọn, Sau Khi Xong 6A–6D)
+- [ ] **6G.1 Ghép Thẻ:** màn hằng ngày cùng seed, chấm 1–3 sao, sinh bàn bảo đảm giải được, chế độ vô tận, chủ đề mở bằng XP. *(M–L)*
+- [ ] **6G.2 Tiếng Anh:** chế độ nghe–gõ/xếp chữ, nghe–chọn nghĩa Việt, chế độ phụ huynh. *(M)*
+- [ ] **6G.3 Caro:** chọn luật (Freestyle/đúng 5/chặn 2 đầu), replay, gợi ý có giới hạn, AI alpha-beta trong Web Worker. *(M–L)*
+- [ ] **6G.4 Toán:** lộ trình lớp 1–5, bảng cửu chương, toán đố song ngữ, báo cáo phụ huynh. *(M–L)*
+- [ ] **6G.5 Rắn:** bão thu hẹp bản đồ, power-up, skin mở bằng XP, sinh tồn 3–6 người. *(M–L)*
+- [ ] **6G.6 Nối Từ:** đua chuỗi solo 60 giây, giải nghĩa, chủ đề từ, từ điển phân cấp độ. *(M–L)*
+- [ ] **6G.7 Chém Trái Cây:** power-up, chế độ Zen, skin lưỡi kiếm, boss, độ khó tăng theo thời gian. *(M–L)*
+
+---
+
+## 8. Hạ Tầng, Kiểm Thử & Việc Tồn Đọng (cập nhật 2026-12-01)
+
+> Gom các việc **chưa thuộc phase nào ở trên** nhưng bắt buộc để sản phẩm ổn định và phát hành được: hạ tầng dự án, kiểm thử thật, và các lỗi/nợ kỹ thuật đã biết. Chưa làm mục nào dưới đây trừ khi có ghi chú.
+
+### Phase H: Hạ Tầng Dự Án
+- [ ] **H.1** `git init`, thêm `.gitignore` (`node_modules/`, `dist/`, `android/build`, `*.log`, `.env*`, `supabase/.temp`), commit đầu tiên. Hiện thư mục **không phải git repo** nên không có lịch sử/rollback. *(S)*
+- [ ] **H.2** Thêm script `npm run check` (chạy `node --check` mọi `.js` trừ `data/`) và `npm run test:smoke`; chạy `check` trước `build`. *(S)*
+- [ ] **H.3** `public/_headers` cho Cloudflare Pages: cache (`/assets/*` dài hạn, `sw.js` và `index.html` không cache), header bảo mật (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`), CSP. **Lưu ý CSP:** `emoji3d.js` đang dùng thuộc tính `onerror` inline và nhiều chỗ dùng style inline — phải cho phép hoặc refactor trước khi bật CSP chặt. *(M)*
+- [ ] **H.4** `capacitor.config.json` + `package.json` thêm `@capacitor/*` (Phase 4.2). *(M)*
+- [ ] **H.5** Quyết định số phận `legacy/` (giữ tham khảo hay xóa hẳn khỏi repo) và ghi vào `README.md`. *(S)*
+- [ ] **H.6** Cập nhật `README.md`: mô tả `shared/` (safe-storage, game-theme, sfx, fx), `public/ASSETS.md`, quy trình thêm tài nguyên, quy trình thêm game mới theo kiến trúc mới (thay mục Blogger cũ). *(S)*
+- [ ] **H.7** Dọn nợ nhỏ: các luật CSS chết `.ads-banner-footer`/`.ad-label`, 2 thẻ `</div>` thừa trong khối SEO của Caro, `ads.js` stub còn được nạp ở cả 7 game (có thể bỏ hẳn khi không còn hàm gọi), `public/assets/favicon_b64.txt` không dùng. *(S)*
+- [ ] **H.8** Sau khi chạy xong Phase 3/6A: cập nhật trạng thái từng mục trong [KE_HOACH_CAI_THIEN_7_GAME.md](./KE_HOACH_CAI_THIEN_7_GAME.md) (hiện tài liệu đó chỉ là kết quả review, không theo dõi tiến độ — tiến độ nằm ở file này). *(S)*
+
+### Phase T: Kiểm Thử Thật (chưa có phần nào chạy trên thiết bị thật)
+- [ ] **T.1** Test P2P hai tab/hai máy cho **Caro, Rắn, Nối Từ**: tạo phòng, vào phòng, người thứ 3, ngắt kết nối giữa ván, đấu lại, mã phòng; ghi kết quả vào file này. *(M)*
+- [ ] **T.2** Chạy `001_init.sql` + `002_anticheat.sql` trên **Postgres/Supabase thật**, sửa lỗi cú pháp/logic nếu có; test lần lượt: đăng ký, đăng nhập Email, Google, nhập tiến độ Khách, ghi điểm, BXH tuần/mọi thời đại, mở khóa chiến tích, các trường hợp bị từ chối (`score_out_of_range`, `rate_limited`, trần XP). *(M)*
+- [ ] **T.3** Viết bộ **smoke test tự động** (Node + trình duyệt headless, hoặc script dùng Browser pane) cho 7 game: tải trang không lỗi JS, bắt đầu ván với bot, kết thúc ván → `submitScore` đúng 1 lần với điểm trong trần. (Đã làm tay cho Caro, Toán, Rắn, Nối Từ ở 2026-12-01.) *(M)*
+- [ ] **T.4** Test thiết bị thật: iPhone Safari, Android Chrome tầm thấp, iPad, điện thoại ngang (viewport, bàn phím ảo Nối Từ, đa chạm Chém Trái Cây, joystick Rắn, âm thanh autoplay/mute, rung, Web Speech thiếu giọng). *(M)*
+- [ ] **T.5** Lighthouse (PWA, hiệu năng, trợ năng) cho Portal; đo FPS ở chế độ Đầy đủ/Gọn/Tắt trên Android tầm thấp. *(S–M)*
+- [ ] **T.6** Kiểm tra offline sau các đợt thay đổi gần đây: tắt mạng, mở Portal + từng game (đặc biệt asset mới: font, emoji 3D, mp3), xác nhận precache 233 mục đủ. *(S)*
+
+### Việc tồn đọng/lỗi đã biết (từ review và kiểm tra 2026-12-01)
+- [ ] **K.1** `--portal-hud-offset` = 56px nhưng HUD nổi của Portal rộng ~70–85px; từng game đang tự cộng thêm 12–30px. Chốt một giá trị chung (xem 6B.11). *(S)*
+- [ ] **K.2** Tiếng Anh split_screen: toast "hết giờ" che hub giữa. *(S)*
+- [ ] **K.3** Nối Từ: tên người chơi bị cắt ở 390px ("Bạn ..."); thanh thời gian chỉ xanh → đỏ (thiếu mức vàng) vì JS chưa thêm class cảnh báo giữa chừng. *(S)*
+- [ ] **K.4** Chém Trái Cây: nút bật/tắt âm thanh bị ẩn khi đang chơi (nằm ở header). *(S)*
+- [ ] **K.5** Rắn: một lượt thử cho thấy nút "Về Sảnh Chính" không về menu khi bấm bằng JS — cần xác nhận là lỗi thật hay do cách bấm. *(S)*
+- [ ] **K.6** Ghép Thẻ: bàn quá nhỏ khi viewport thấp (~530px); chưa xem modal thắng/hồi sinh/chủ đề/chia sẻ, bục chờ có thẻ, màn 2–6. Ảnh `blogger.googleusercontent.com` (banner theo màn) chưa chép về. *(S–M)*
+- [ ] **K.7** Hero 3D (Three.js 690KB) chỉ phục vụ một khối ở banner: cân nhắc thay bằng bản CSS/SVG hoặc dựng bản Three rút gọn để giảm precache/APK. *(M)*
+- [ ] **K.8** BXH và thử thách đều dựa điểm do client tự báo; hai tab cùng máy vẫn farm được điểm thắng online trong trần (cần xác nhận kết quả từ hai phía cùng Elo — 6D.5). *(L)*
+- [ ] **K.9** Danh sách từ vựng Tiếng Anh còn emoji gây nhầm (sausage/hot dog, dress/skirt, jacket/coat, tractor/bulldozer…); từ điển Nối Từ còn từ cổ/Hán–Việt gây tranh cãi. *(M)*
+
+---
+
+## 9. Bảng Theo Dõi Tổng Quan (cập nhật 2026-12-01)
+
+> Ký hiệu: ✅ xong và đã kiểm · ◐ làm một phần hoặc chưa kiểm trên thiết bị/máy chủ thật · ☐ chưa bắt đầu.
+
+| Phase | Nội dung | Trạng thái | Việc còn lại chính |
+|---|---|---|---|
+| 0 | Tách Blogger, `APP_CONFIG`, bỏ quảng cáo | ✅ | — |
+| 1 | Edge-to-edge điện thoại/tablet | ◐ | Test iPad 768×1024 & 1024×768, điện thoại ngang cho mọi màn (T.4) |
+| 2 | Giao diện 3D Portal (đã đổi sang Candy Pop) | ◐ | Đo 60fps trên máy yếu (T.5), kiểm tra tab Chiến Tích/Hồ Sơ |
+| 3 | Đăng nhập, BXH, chiến tích (Supabase) | ◐ | 3.5 + T.2: chạy SQL & test với Supabase thật |
+| 4 | PWA offline + Capacitor APK | ◐ | 4.2, 4.3, H.4, 6E.3; 4.1 đã xong |
+| 5 | Deploy Cloudflare Pages | ☐ | H.3, 5.1, 5.2 |
+| 6A | Chặn gian lận & lỗi nặng | ◐ 14/14 | T.1, T.2 (kịch bản thử làm giả, Supabase thật) |
+| 6B | Nền tảng dùng chung | ◐ | 6B.2, 6B.3, 6B.6, 6B.7, 6B.8 (ảnh Ghép Thẻ), 6B.11, 6B.12; sfx/fx đã nối vào cả 7 game (6B.9, 6B.10), chưa thử trên thiết bị thật |
+| 6C | Mobile edge-to-edge & bố cục game | ◐ | 6C.1, 6C.2, 6C.7, 6C.10–6C.13 |
+| 6D | Giữ chân người chơi | ☐ | Toàn bộ |
+| 6E | Hình ảnh, icon, âm thanh | ◐ | Đã có emoji 3D (Portal), font, 23 hiệu ứng + 9 jingle CC0; còn 6E.1, 6E.3–6E.5, 6E.7, 6E.9–6E.11 |
+| 6F | Hiệu ứng & chuyển động | ☐ | `shared/fx.js` đã có; cần nối vào game (6B.10) rồi 6F.* |
+| 6G | Chiều sâu từng game | ☐ | Sau 6A–6D |
+| H | Hạ tầng dự án | ☐ | H.1–H.8 |
+| T | Kiểm thử thật | ☐ | T.1–T.6 |
+
+### Thứ tự thực hiện đề xuất
+1. **Nền móng an toàn:** H.1 (git), H.2 (`npm run check`), rồi T.2 + 3.5 (chạy SQL thật) và T.1 (P2P) để đóng 6A và Phase 3.
+2. **Hoàn thiện giao diện đã làm:** K.1–K.6, 6B.11, 6C.10–6C.13.
+3. **Nối module dùng chung vào game:** 6B.9 (Sfx), 6B.10 (FX), 6B.3 (màn kết quả chung) → 6F.2–6F.4.
+4. **Giữ chân người chơi:** 6D.1–6D.4.
+5. **Phát hành:** H.3, 4.2–4.3 (APK), 5.1–5.2, T.4, T.5.
+6. **Chiều sâu:** 6G.* và 6E còn lại khi có tài nguyên/designer.

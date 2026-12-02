@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="google-adsense-account" content="ca-pub-7959926217130088" />
+  <script async="async" crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7959926217130088"></script>
+  <title>Chém Trái Cây Vui - Game Vuốt Chém Hoa Quả Online Miễn Phí</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="crossorigin" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+/* CSS Reset & Game Style */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- responsive.css --- */
+/* =========================================================
+   CHÉM TRÁI CÂY VUI - RESPONSIVE.CSS
+   ========================================================= */
+
+@media (max-width: 640px) {
+    .app-header { padding: 10px 12px; }
+    .logo-icon { width: 40px; height: 40px; font-size: 22px; }
+    .app-title { font-size: 17px; }
+    .app-subtitle { display: none; }
+    .pill-text { display: none; }
+    .main-wrapper { padding: 10px; }
+    .modes-container { gap: 8px; }
+    .mode-desc { font-size: 11px; }
+    .seo-grid { grid-template-columns: 1fr; }
+    .stage { height: 64vh; }
+    .hud { gap: 5px; }
+    .hud-box { padding: 4px 4px; min-width: 0; }
+    .hud-center b.hud-lives { font-size: 14px; letter-spacing: 0; }
+    .hud-pause { width: 40px; }
+    .welcome-text h2 { font-size: 17px; }
+    .mascot { font-size: 30px; }
+}
+
+/* Điện thoại nằm ngang: sân chơi chiếm gần hết chiều cao */
+@media (max-height: 480px) and (orientation: landscape) {
+    .app-header { display: none; }
+    .stage { height: 72vh; min-height: 220px; }
+    .hud { margin-bottom: 4px; }
+}
+
+/* --- style.css --- */
+/* =========================================================
+   CHÉM TRÁI CÂY VUI - STYLE.CSS
+   Tông xanh lá - cam tươi mát, tối ưu Mobile & Desktop
+   ========================================================= */
+
+:root {
+    --bg-card: #FFFFFF;
+    --primary: #16A34A;
+    --primary-dark: #15803D;
+    --primary-soft: #DCFCE7;
+    --accent: #F97316;
+    --accent-dark: #EA580C;
+    --danger: #EF4444;
+    --text-main: #1E293B;
+    --text-muted: #64748B;
+    --border-soft: #BBF7D0;
+    --shadow-sm: 0 4px 12px rgba(22, 163, 74, 0.12);
+    --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.14);
+    --radius-lg: 20px;
+    --radius-md: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg, #DCFCE7 0%, #F0FDF4 45%, #FFFFFF 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    line-height: 1.5;
+}
+
+.hidden { display: none !important; }
+
+/* ───────── Header ───────── */
+.app-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px;
+    background: rgba(255, 255, 255, 0.93);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid var(--border-soft);
+    position: sticky; top: 0; z-index: 50;
+}
+.logo-area { display: flex; align-items: center; gap: 12px; }
+.logo-icon {
+    font-size: 28px; background: var(--primary-soft);
+    width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+    border-radius: 14px; box-shadow: var(--shadow-sm);
+}
+.app-title { font-size: 20px; font-weight: 900; color: var(--primary-dark); line-height: 1.1; }
+.app-subtitle { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.header-pill {
+    border: 2px solid var(--border-soft); background: #fff; color: var(--primary-dark);
+    font: 800 13px 'Nunito', sans-serif; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    transition: transform .12s, background .12s;
+}
+.header-pill:hover { background: var(--primary-soft); }
+.icon-btn {
+    border: 2px solid var(--border-soft); background: #fff; font-size: 18px;
+    width: 40px; height: 40px; border-radius: 12px; cursor: pointer;
+}
+.icon-btn:hover { background: var(--primary-soft); }
+
+/* ───────── Bố cục chính ───────── */
+.main-wrapper { max-width: 720px; margin: 0 auto; padding: 16px; }
+.game-screen { animation: fadeIn .25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.welcome-banner {
+    background: linear-gradient(135deg, #16A34A, #F97316);
+    color: #fff; border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow-md);
+}
+.mascot-row { display: flex; align-items: center; gap: 12px; }
+.mascot { font-size: 38px; }
+.welcome-text h2 { font-size: 20px; font-weight: 900; }
+.welcome-text p { font-size: 14px; font-weight: 700; opacity: .95; }
+.best-row {
+    margin-top: 12px; background: rgba(255, 255, 255, .22); border-radius: 12px;
+    padding: 8px 12px; text-align: center; font-weight: 800; font-size: 14px;
+}
+
+.section-label { margin: 18px 0 8px; font-weight: 900; color: var(--primary-dark); font-size: 15px; }
+.name-input {
+    width: 100%; padding: 12px 14px; font: 800 16px 'Nunito', sans-serif;
+    border: 2px solid var(--border-soft); border-radius: var(--radius-md); background: #fff; outline: none;
+}
+.name-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(22, 163, 74, .18); }
+
+.modes-container { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mode-card {
+    position: relative; background: var(--bg-card); border: 3px solid var(--border-soft);
+    border-radius: var(--radius-lg); padding: 16px 12px 14px; text-align: center; cursor: pointer;
+    box-shadow: var(--shadow-sm); transition: transform .15s, border-color .15s;
+}
+.mode-card:hover { transform: translateY(-2px); }
+.mode-card.active { border-color: var(--primary); background: var(--primary-soft); }
+.mode-badge {
+    position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: #fff; font-size: 11px; font-weight: 900;
+    padding: 2px 10px; border-radius: 999px; white-space: nowrap;
+}
+.mode-emoji { font-size: 34px; }
+.mode-title { font-weight: 900; font-size: 16px; margin-top: 4px; }
+.mode-desc { font-size: 12px; color: var(--text-muted); font-weight: 700; margin-top: 2px; }
+
+.diff-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.diff-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: #fff; border: 3px solid var(--border-soft); border-radius: var(--radius-md);
+    padding: 10px 6px; cursor: pointer; font-family: inherit;
+}
+.diff-btn.active { border-color: var(--accent); background: #FFF7ED; }
+.diff-emoji { font-size: 24px; }
+.diff-name { font-weight: 900; font-size: 15px; color: var(--text-main); }
+.diff-desc { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+
+.btn-primary, .btn-secondary {
+    display: block; width: 100%; margin-top: 16px; padding: 14px; border: 0; cursor: pointer;
+    border-radius: var(--radius-md); font: 900 17px 'Nunito', sans-serif; transition: transform .12s;
+}
+.btn-primary {
+    color: #fff; background: linear-gradient(135deg, #16A34A, #F97316);
+    box-shadow: 0 6px 16px rgba(22, 163, 74, .35);
+}
+.btn-secondary { color: var(--primary-dark); background: #fff; border: 2px solid var(--border-soft); margin-top: 10px; }
+.btn-primary:active, .btn-secondary:active { transform: scale(.97); }
+
+.howto {
+    margin-top: 16px; background: #fff; border: 2px dashed var(--border-soft);
+    border-radius: var(--radius-md); padding: 12px 14px; font-size: 13px; font-weight: 700; color: var(--text-muted);
+}
+
+/* ───────── Màn hình chơi ───────── */
+.hud { display: flex; align-items: stretch; gap: 8px; margin-bottom: 8px; }
+.hud-box {
+    flex: 1; background: #fff; border: 2px solid var(--border-soft); border-radius: var(--radius-md);
+    padding: 4px 8px; text-align: center; display: flex; flex-direction: column; justify-content: center;
+}
+.hud-box b { font-size: 20px; font-weight: 900; color: var(--primary-dark); line-height: 1.1; }
+.hud-label { font-size: 11px; font-weight: 800; color: var(--text-muted); }
+.hud-center b.hud-lives { font-size: 18px; letter-spacing: 1px; white-space: nowrap; }
+.hud-time { color: var(--accent-dark) !important; font-size: 24px !important; }
+.hud-pause { flex: 0 0 auto; height: auto; width: 46px; }
+
+.stage {
+    position: relative; width: 100%; height: 62vh; min-height: 340px; max-height: 640px;
+    border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-md);
+    background: radial-gradient(ellipse at 50% 120%, #92400E 0%, #451A03 55%, #1C0A02 100%);
+    border: 3px solid #78350F;
+    touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair;
+}
+#game-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+.combo-pop {
+    position: absolute; left: 50%; top: 22%; transform: translate(-50%, 0);
+    font-weight: 900; font-size: 34px; color: #FDE047; text-shadow: 0 3px 0 #B45309, 0 0 18px rgba(253, 224, 71, .8);
+    pointer-events: none; animation: comboPop .9s ease-out forwards; white-space: nowrap;
+}
+@keyframes comboPop {
+    0% { opacity: 0; transform: translate(-50%, 20px) scale(.5); }
+    20% { opacity: 1; transform: translate(-50%, 0) scale(1.15); }
+    100% { opacity: 0; transform: translate(-50%, -40px) scale(1); }
+}
+
+.overlay {
+    position: absolute; inset: 0; background: rgba(15, 23, 42, .65);
+    display: flex; align-items: center; justify-content: center; z-index: 10;
+}
+.overlay-card {
+    background: #fff; border-radius: var(--radius-lg); padding: 22px; width: min(86%, 320px); text-align: center;
+}
+.overlay-emoji { font-size: 52px; }
+.overlay-card h3 { font-weight: 900; color: var(--primary-dark); }
+
+/* ───────── Kết quả ───────── */
+.result-card {
+    background: #fff; border: 3px solid var(--border-soft); border-radius: var(--radius-lg);
+    padding: 22px 18px; text-align: center; box-shadow: var(--shadow-md);
+}
+.result-card h2 { font-weight: 900; color: var(--primary-dark); }
+.new-best {
+    display: inline-block; margin: 8px 0; background: #FEF3C7; color: #B45309;
+    font-weight: 900; padding: 4px 14px; border-radius: 999px; animation: pulse 1s infinite alternate;
+}
+@keyframes pulse { to { transform: scale(1.08); } }
+.result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.result-item {
+    background: var(--primary-soft); border-radius: var(--radius-md); padding: 10px;
+    display: flex; flex-direction: column;
+}
+.result-item span { font-size: 12px; font-weight: 800; color: var(--text-muted); }
+.result-item b { font-size: 26px; font-weight: 900; color: var(--primary-dark); }
+
+/* ───────── SEO ───────── */
+.seo-content {
+    margin-top: 28px; background: #fff; border-radius: var(--radius-lg); padding: 18px;
+    border: 2px solid var(--border-soft); font-size: 14px;
+}
+.seo-content h2 { font-size: 18px; font-weight: 900; color: var(--primary-dark); margin-bottom: 8px; }
+.seo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.seo-card { background: var(--primary-soft); border-radius: var(--radius-md); padding: 12px; }
+.seo-card h3 { font-size: 15px; font-weight: 900; margin-bottom: 6px; }
+.seo-card ul { padding-left: 18px; }
+
+/* Đang chơi: ẩn SEO cho gọn */
+body.in-game .seo-content { display: none; }
+
+  </style>
+</head>
+<body>
+<header class="app-header">
+    <div class="logo-area">
+        <div class="logo-icon">🍉</div>
+        <div>
+            <h1 class="app-title">Chém Trái Cây Vui</h1>
+            <div class="app-subtitle">Vuốt thật nhanh – Né bom thật khéo! 🗡️</div>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button id="btn-portal-back" class="header-pill btn-portal" title="Về Sảnh Game">
+            ⬅️ <span class="pill-text">Sảnh Game</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" title="Bật/Tắt âm thanh">🔊</button>
+    </div>
+</header>
+
+<div class="main-wrapper">
+
+    <!-- MENU CHÍNH -->
+    <section id="screen-menu" class="game-screen">
+
+        <div class="welcome-banner">
+            <div class="mascot-row">
+                <span class="mascot">🍓</span>
+                <div class="welcome-text">
+                    <h2>Sẵn Sàng Chém Chưa? 👋</h2>
+                    <p>Vuốt qua trái cây để chém. <b>Đừng chạm bom 💣</b> và đừng để rơi mất trái cây nhé!</p>
+                </div>
+                <span class="mascot">🍊</span>
+            </div>
+            <div class="best-row">
+                🏅 Kỷ lục Cổ Điển: <b id="menu-best-classic">0</b>
+                &nbsp;•&nbsp;
+                ⏱️ Kỷ lục 60 Giây: <b id="menu-best-timed">0</b>
+            </div>
+        </div>
+
+        <div class="section-label">🙂 Tên của bạn:</div>
+        <input id="input-name" class="name-input" type="text" maxlength="14" placeholder="Nhập tên (tối đa 14 ký tự)" autocomplete="off">
+
+        <div class="section-label">🎮 Chọn Chế Độ Chơi:</div>
+        <div class="modes-container">
+            <div class="mode-card active" data-mode="classic">
+                <div class="mode-badge">Phổ Biến</div>
+                <div class="mode-emoji">❤️</div>
+                <div class="mode-title">Cổ Điển</div>
+                <div class="mode-desc">3 mạng • rơi mất trái cây hoặc chém bom là mất mạng</div>
+            </div>
+            <div class="mode-card" data-mode="timed">
+                <div class="mode-badge">Tốc Độ</div>
+                <div class="mode-emoji">⏱️</div>
+                <div class="mode-title">Đua 60 Giây</div>
+                <div class="mode-desc">Chém thật nhiều trong 60 giây • chém bom bị trừ 10 điểm</div>
+            </div>
+        </div>
+
+        <div class="section-label">🎚️ Độ Khó:</div>
+        <div class="diff-container">
+            <button class="diff-btn" data-diff="easy"><span class="diff-emoji">🐌</span><span class="diff-name">Dễ</span><span class="diff-desc">Ít bom</span></button>
+            <button class="diff-btn active" data-diff="medium"><span class="diff-emoji">🦊</span><span class="diff-name">Vừa</span><span class="diff-desc">Cân bằng</span></button>
+            <button class="diff-btn" data-diff="hard"><span class="diff-emoji">🐉</span><span class="diff-name">Khó</span><span class="diff-desc">Nhanh &amp; nhiều bom</span></button>
+        </div>
+
+        <button id="btn-start" class="btn-primary">🗡️ Bắt Đầu Chém!</button>
+
+        <div class="howto">
+            <b>Cách chơi:</b> Trên điện thoại dùng ngón tay vuốt, trên máy tính giữ chuột trái và kéo qua trái cây.
+            Chém liên tiếp 3 quả trở lên trong một nhát sẽ được thưởng <b>Combo</b>. Quả có vầng sáng vàng ✨ được 5 điểm.
+        </div>
+    </section>
+
+    <!-- MÀN HÌNH CHƠI -->
+    <section id="screen-game" class="game-screen hidden">
+        <div class="hud">
+            <div class="hud-box"><span class="hud-label">Điểm</span><b id="hud-score">0</b></div>
+            <div class="hud-box hud-center">
+                <span id="hud-name" class="hud-label">Bạn</span>
+                <b id="hud-lives" class="hud-lives">❤️❤️❤️</b>
+                <b id="hud-time" class="hud-time hidden">60</b>
+            </div>
+            <div class="hud-box"><span class="hud-label">Kỷ lục</span><b id="hud-best">0</b></div>
+            <button id="btn-pause" class="icon-btn hud-pause" title="Tạm dừng">⏸️</button>
+        </div>
+
+        <div id="stage" class="stage">
+            <canvas id="game-canvas"></canvas>
+            <div id="combo-pop" class="combo-pop hidden"></div>
+
+            <div id="overlay-pause" class="overlay hidden">
+                <div class="overlay-card">
+                    <div class="overlay-emoji">⏸️</div>
+                    <h3>Tạm Dừng</h3>
+                    <button id="btn-resume" class="btn-primary">▶️ Chơi Tiếp</button>
+                    <button id="btn-quit" class="btn-secondary">🏠 Về Menu</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KẾT THÚC VÁN -->
+    <section id="screen-over" class="game-screen hidden">
+        <div class="result-card">
+            <div id="over-emoji" class="overlay-emoji">🎉</div>
+            <h2 id="over-title">Kết Thúc Ván!</h2>
+            <div id="over-new-best" class="new-best hidden">🏆 Kỷ lục mới!</div>
+            <div class="result-grid">
+                <div class="result-item"><span>Điểm</span><b id="over-score">0</b></div>
+                <div class="result-item"><span>Đã chém</span><b id="over-sliced">0</b></div>
+                <div class="result-item"><span>Combo cao nhất</span><b id="over-combo">0</b></div>
+                <div class="result-item"><span>Kỷ lục</span><b id="over-best">0</b></div>
+            </div>
+            <button id="btn-again" class="btn-primary">🔁 Chơi Lại</button>
+            <button id="btn-menu" class="btn-secondary">🏠 Về Menu</button>
+        </div>
+    </section>
+
+    <!-- NỘI DUNG SEO -->
+    <article class="seo-content">
+        <h2>📖 Hướng Dẫn Chơi Chém Trái Cây Vui</h2>
+        <p><strong>Chém Trái Cây Vui</strong> là game vuốt chém hoa quả miễn phí, chơi được ngay trên trình duyệt điện thoại lẫn máy tính. Dưa hấu, cam, dâu tây, nho... bay lên từ phía dưới màn hình, nhiệm vụ của bạn là vuốt thật nhanh để chém chúng làm đôi trước khi rơi xuống.</p>
+        <div class="seo-grid">
+            <div class="seo-card">
+                <h3>🕹️ Cách Điều Khiển</h3>
+                <ul>
+                    <li><strong>Điện thoại:</strong> dùng ngón tay vuốt qua trái cây.</li>
+                    <li><strong>Máy tính:</strong> giữ chuột trái và kéo qua trái cây.</li>
+                    <li>Quả bay càng cao càng nhiều thời gian để chém.</li>
+                </ul>
+            </div>
+            <div class="seo-card">
+                <h3>💡 Mẹo Lên Điểm</h3>
+                <ul>
+                    <li>Một nhát vuốt chém được 3 quả trở lên sẽ có điểm thưởng Combo.</li>
+                    <li>Tuyệt đối tránh bom 💣, chém bom sẽ mất mạng (hoặc trừ điểm ở chế độ 60 giây).</li>
+                    <li>Chế độ Cổ Điển không bỏ lỡ quả nào để giữ đủ 3 mạng.</li>
+                </ul>
+            </div>
+        </div>
+    </article>
+
+</div>
+
+  <script type="text/javascript">
+
+/* --- audio.js --- */
+/**
+ * audio.js – Âm thanh Web Audio API cho game Chém Trái Cây Vui (không dùng file MP3).
+ */
+class AudioManager {
+    constructor() {
+        this.ctx = null;
+        try { this.isMuted = localStorage.getItem('fruit_muted') === 'true'; } catch (e) { this.isMuted = false; }
+        try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+        } catch (e) { /* không hỗ trợ */ }
+    }
+
+    resume() {
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    }
+
+    toggleMute() {
+        this.resume();
+        this.isMuted = !this.isMuted;
+        try { localStorage.setItem('fruit_muted', String(this.isMuted)); } catch (e) {}
+        return this.isMuted;
+    }
+
+    _tone(type, f0, f1, dur, vol, delay = 0) {
+        if (this.isMuted || !this.ctx) return;
+        this.resume();
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f0, t);
+        if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(f1, t + dur);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+    }
+
+    _noise(dur, vol, delay = 0) {
+        if (this.isMuted || !this.ctx) return;
+        this.resume();
+        const t = this.ctx.currentTime + delay;
+        const len = Math.floor(this.ctx.sampleRate * dur);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = this.ctx.createBufferSource();
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        src.buffer = buf;
+        src.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(t);
+    }
+
+    playClick() { this._tone('sine', 620, 420, 0.05, 0.14); }
+    playSlice(pitch = 0) { this._noise(0.09, 0.18); this._tone('triangle', 700 + pitch * 60, 1100 + pitch * 60, 0.08, 0.12); }
+    playSwish() { this._noise(0.05, 0.05); }
+    playBomb() { this._noise(0.45, 0.5); this._tone('sawtooth', 160, 40, 0.4, 0.3); }
+    playMiss() { this._tone('square', 300, 140, 0.22, 0.13); }
+    playCombo() { [523, 659, 784].forEach((f, i) => this._tone('sine', f, f, 0.12, 0.16, i * 0.07)); }
+    playGameOver() { [440, 349, 262].forEach((f, i) => this._tone('triangle', f, f * 0.9, 0.25, 0.2, i * 0.18)); }
+}
+
+/* --- ads.js --- */
+/**
+ * ads.js – Quản lý quảng cáo Google AdSense cho game Chém Trái Cây Vui.
+ * Chỉ hiện quảng cáo xen kẽ SAU khi hết ván, không bao giờ khi đang chơi.
+ */
+const AdsManager = {
+    gameCount: 0,
+    INTERSTITIAL_EVERY: 3,
+
+    onGameEnd() {
+        this.gameCount++;
+        if (this.gameCount % this.INTERSTITIAL_EVERY === 0) this.showInterstitial();
+    },
+
+    showInterstitial() {
+        if (typeof window.adBreak === 'function') {
+            window.adBreak({ type: 'next', name: 'chemtraicay_next_game' });
+        }
+    }
+};
+
+/* --- game.js --- */
+/**
+ * game.js – Lõi game Chém Trái Cây Vui (canvas 2D, vuốt để chém).
+ * Chế độ: Cổ Điển (3 mạng) và Đua 60 Giây. Độ khó: Dễ / Vừa / Khó.
+ */
+
+const CONFIG = {
+    LIVES: 3,
+    TIMED_SECONDS: 60,
+    BOMB_TIME_PENALTY_SCORE: 10,
+    COMBO_WINDOW: 0.28,       // giây: các nhát chém cách nhau ít hơn mức này tính là 1 combo
+    GOLDEN_CHANCE: 0.07,
+    GOLDEN_SCORE: 5,
+    TRAIL_LIFE: 0.16,
+    DIFFS: {
+        easy:   { interval: 1.35, bomb: 0.08, wave: 3, gravity: 1.35 },
+        medium: { interval: 1.05, bomb: 0.15, wave: 4, gravity: 1.55 },
+        hard:   { interval: 0.80, bomb: 0.22, wave: 5, gravity: 1.80 }
+    }
+};
+
+const FRUITS = [
+    { emoji: '🍉', color: '#EF4444' },
+    { emoji: '🍊', color: '#F97316' },
+    { emoji: '🍎', color: '#DC2626' },
+    { emoji: '🍓', color: '#F43F5E' },
+    { emoji: '🍇', color: '#8B5CF6' },
+    { emoji: '🍍', color: '#FACC15' },
+    { emoji: '🥝', color: '#84CC16' },
+    { emoji: '🍋', color: '#FDE047' },
+    { emoji: '🍑', color: '#FB923C' },
+    { emoji: '🍐', color: '#A3E635' }
+];
+const BOMB = { emoji: '💣', color: '#475569' };
+const EMOJI_FONT = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+
+const $ = (id) => document.getElementById(id);
+const rand = (a, b) => a + Math.random() * (b - a);
+
+function loadSetting(key, fallback) {
+    try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+}
+function saveSetting(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) {}
+}
+
+const State = {
+    mode: loadSetting('fruit_mode', 'classic'),   // 'classic' | 'timed'
+    diff: loadSetting('fruit_diff', 'medium'),
+    name: ''
+};
+if (!CONFIG.DIFFS[State.diff]) State.diff = 'medium';
+if (State.mode !== 'classic' && State.mode !== 'timed') State.mode = 'classic';
+
+const audio = new AudioManager();
+
+/* =========================================================
+   ĐIỀU HƯỚNG MÀN HÌNH
+   ========================================================= */
+function showScreen(id) {
+    ['screen-menu', 'screen-game', 'screen-over'].forEach((s) => $(s).classList.toggle('hidden', s !== id));
+    document.body.classList.toggle('in-game', id === 'screen-game');
+    if (id !== 'screen-game') stopLoop();
+}
+
+/* =========================================================
+   TRẠNG THÁI VÁN CHƠI
+   ========================================================= */
+let G = null;               // ván hiện tại
+let W = 0, H = 0, DPR = 1;  // kích thước sân (CSS px)
+let canvas, ctx;
+let rafId = 0, lastTs = 0;
+
+function bestKey() { return 'fruit_best_' + State.mode; }
+
+function newMatch() {
+    const d = CONFIG.DIFFS[State.diff];
+    G = {
+        d,
+        score: 0, sliced: 0, maxCombo: 0,
+        lives: CONFIG.LIVES,
+        timeLeft: CONFIG.TIMED_SECONDS,
+        elapsed: 0,
+        over: false, paused: false,
+        spawnIn: 0.6,
+        queue: [],            // vật phẩm chờ phóng: { t, item }
+        items: [], halves: [], particles: [], floaters: [],
+        trail: [],
+        comboCount: 0, comboLast: -10,
+        flash: 0, flashColor: '#EF4444',
+        pointerDown: false, lastPt: null
+    };
+    syncHud();
+}
+
+function fruitRadius() { return Math.max(26, Math.min(46, Math.min(W, H) * 0.085)); }
+
+/* =========================================================
+   SINH VẬT PHẨM
+   ========================================================= */
+function makeItem(delay) {
+    const d = G.d;
+    const isBomb = Math.random() < d.bomb * (State.mode === 'timed' ? 0.8 : 1);
+    const r = fruitRadius();
+    const g = H * d.gravity;
+    const peak = H * rand(0.55, 0.88);
+    const vy = -Math.sqrt(2 * g * peak);
+    const x = rand(W * 0.12, W * 0.88);
+    const vx = (W / 2 - x) * rand(0.05, 0.55) + rand(-W * 0.06, W * 0.06);
+    const type = isBomb ? BOMB : FRUITS[Math.floor(Math.random() * FRUITS.length)];
+    G.queue.push({
+        t: delay,
+        item: {
+            x, y: H + r, vx, vy, g, r,
+            rot: rand(0, Math.PI * 2), vr: rand(-4, 4),
+            bomb: isBomb, type,
+            golden: !isBomb && Math.random() < CONFIG.GOLDEN_CHANCE,
+            sliced: false
+        }
+    });
+}
+
+function spawnWave() {
+    const d = G.d;
+    const ramp = Math.max(0.7, 1 - G.elapsed / 180);
+    const n = 1 + Math.floor(Math.random() * d.wave);
+    for (let i = 0; i < n; i++) makeItem(i * rand(0.05, 0.22));
+    G.spawnIn = d.interval * ramp * rand(0.85, 1.2) + n * 0.12;
+}
+
+/* =========================================================
+   CẬP NHẬT
+   ========================================================= */
+function update(dt) {
+    if (G.over || G.paused) return;
+    G.elapsed += dt;
+
+    if (State.mode === 'timed') {
+        G.timeLeft -= dt;
+        if (G.timeLeft <= 0) { G.timeLeft = 0; syncHud(); endMatch('time'); return; }
+        $('hud-time').textContent = Math.ceil(G.timeLeft);
+    }
+
+    G.spawnIn -= dt;
+    if (G.spawnIn <= 0) spawnWave();
+
+    for (let i = G.queue.length - 1; i >= 0; i--) {
+        G.queue[i].t -= dt;
+        if (G.queue[i].t <= 0) { G.items.push(G.queue[i].item); G.queue.splice(i, 1); }
+    }
+
+    // Vật phẩm bay
+    for (let i = G.items.length - 1; i >= 0; i--) {
+        const it = G.items[i];
+        it.vy += it.g * dt;
+        it.x += it.vx * dt;
+        it.y += it.vy * dt;
+        it.rot += it.vr * dt;
+        if (it.y - it.r > H && it.vy > 0) {
+            G.items.splice(i, 1);
+            if (!it.bomb && !it.sliced) onMiss(it);
+            if (G.over) return;
+        }
+    }
+
+    // Nửa quả, hạt nước, chữ bay
+    for (let i = G.halves.length - 1; i >= 0; i--) {
+        const h = G.halves[i];
+        h.vy += h.g * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.rot += h.vr * dt; h.life -= dt;
+        if (h.life <= 0 || h.y - h.r > H + 40) G.halves.splice(i, 1);
+    }
+    for (let i = G.particles.length - 1; i >= 0; i--) {
+        const p = G.particles[i];
+        p.vy += H * 1.6 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        if (p.life <= 0) G.particles.splice(i, 1);
+    }
+    for (let i = G.floaters.length - 1; i >= 0; i--) {
+        const f = G.floaters[i];
+        f.y -= 46 * dt; f.life -= dt;
+        if (f.life <= 0) G.floaters.splice(i, 1);
+    }
+
+    // Vệt chém mờ dần
+    const now = G.elapsed;
+    while (G.trail.length && now - G.trail[0].t > CONFIG.TRAIL_LIFE) G.trail.shift();
+
+    // Trả thưởng combo khi chuỗi chém kết thúc
+    if (G.comboCount >= 3 && now - G.comboLast > CONFIG.COMBO_WINDOW) {
+        const bonus = G.comboCount;
+        G.score += bonus;
+        G.maxCombo = Math.max(G.maxCombo, G.comboCount);
+        showCombo('Combo x' + G.comboCount + '  +' + bonus + ' 🔥');
+        audio.playCombo();
+        G.comboCount = 0;
+        syncHud();
+    } else if (G.comboCount > 0 && now - G.comboLast > CONFIG.COMBO_WINDOW) {
+        G.comboCount = 0;
+    }
+
+    if (G.flash > 0) G.flash = Math.max(0, G.flash - dt * 2.2);
+}
+
+/* =========================================================
+   CHÉM
+   ========================================================= */
+function segHitsCircle(ax, ay, bx, by, cx, cy, r) {
+    const dx = bx - ax, dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    let t = len2 ? ((cx - ax) * dx + (cy - ay) * dy) / len2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    const px = ax + t * dx, py = ay + t * dy;
+    const ddx = cx - px, ddy = cy - py;
+    return ddx * ddx + ddy * ddy <= r * r;
+}
+
+function handleSwipe(a, b) {
+    if (!G || G.over || G.paused) return;
+    const dx = b.x - a.x, dy = b.y - a.y;
+    if (dx * dx + dy * dy < 9) return;   // di chuyển quá ngắn thì bỏ qua
+    let any = false;
+    for (const it of G.items) {
+        if (it.sliced) continue;
+        if (segHitsCircle(a.x, a.y, b.x, b.y, it.x, it.y, it.r * 0.9)) {
+            it.sliced = true;
+            any = true;
+            if (it.bomb) hitBomb(it);
+            else sliceFruit(it, dx, dy);
+            if (G.over) return;
+        }
+    }
+    G.items = G.items.filter((it) => !it.sliced);
+    if (!any && (dx * dx + dy * dy) > 900) audio.playSwish();
+}
+
+function sliceFruit(it, dx, dy) {
+    const ang = Math.atan2(dy, dx);
+    const nx = -Math.sin(ang), ny = Math.cos(ang);
+    const clipOff = ang - it.rot;
+    [-1, 1].forEach((side) => {
+        G.halves.push({
+            x: it.x, y: it.y,
+            vx: it.vx * 0.6 + nx * side * 140, vy: it.vy * 0.4 + ny * side * 140 - 60,
+            g: it.g, r: it.r, rot: it.rot, vr: it.vr + side * 3,
+            side, clipOff, emoji: it.type.emoji, life: 1.4
+        });
+    });
+    const pts = it.golden ? CONFIG.GOLDEN_SCORE : 1;
+    G.score += pts;
+    G.sliced++;
+    addJuice(it.x, it.y, it.golden ? '#FDE047' : it.type.color, it.golden ? 22 : 14);
+    G.floaters.push({ x: it.x, y: it.y - it.r * 0.6, text: '+' + pts, life: 0.8, golden: it.golden });
+
+    // Combo
+    G.comboCount = (G.elapsed - G.comboLast <= CONFIG.COMBO_WINDOW) ? G.comboCount + 1 : 1;
+    G.comboLast = G.elapsed;
+    audio.playSlice(Math.min(G.comboCount, 8));
+    syncHud();
+}
+
+function hitBomb(it) {
+    audio.playBomb();
+    addJuice(it.x, it.y, '#FDBA74', 26);
+    addJuice(it.x, it.y, '#475569', 14);
+    G.flash = 1; G.flashColor = '#EF4444';
+    G.comboCount = 0;
+    if (State.mode === 'classic') {
+        G.lives--;
+        G.floaters.push({ x: it.x, y: it.y, text: '-1 ❤️', life: 1, golden: false });
+        syncHud();
+        if (G.lives <= 0) endMatch('bomb');
+    } else {
+        const lost = Math.min(G.score, CONFIG.BOMB_TIME_PENALTY_SCORE);
+        G.score -= lost;
+        G.floaters.push({ x: it.x, y: it.y, text: '-' + lost, life: 1, golden: false });
+        syncHud();
+    }
+}
+
+function onMiss(it) {
+    if (State.mode !== 'classic') return;
+    G.lives--;
+    audio.playMiss();
+    G.flash = 0.6; G.flashColor = '#F59E0B';
+    G.floaters.push({ x: Math.max(30, Math.min(W - 30, it.x)), y: H - 40, text: '-1 ❤️', life: 1, golden: false });
+    syncHud();
+    if (G.lives <= 0) endMatch('miss');
+}
+
+function addJuice(x, y, color, n) {
+    for (let i = 0; i < n; i++) {
+        const a = rand(0, Math.PI * 2), s = rand(60, 260);
+        G.particles.push({
+            x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 80,
+            r: rand(2, 5), color, life: rand(0.35, 0.8), max: 0.8
+        });
+    }
+}
+
+/* =========================================================
+   HUD & KẾT THÚC
+   ========================================================= */
+function syncHud() {
+    if (!G) return;
+    $('hud-score').textContent = G.score;
+    $('hud-lives').textContent = G.lives > 0 ? '❤️'.repeat(G.lives) + '🖤'.repeat(CONFIG.LIVES - G.lives) : '🖤🖤🖤';
+    const best = parseInt(loadSetting(bestKey(), '0'), 10) || 0;
+    $('hud-best').textContent = Math.max(best, G.score);
+}
+
+function showCombo(text) {
+    const el = $('combo-pop');
+    el.textContent = text;
+    el.classList.remove('hidden');
+    el.style.animation = 'none';
+    void el.offsetHeight;
+    el.style.animation = '';
+}
+
+function endMatch() {
+    if (G.over) return;
+    G.over = true;
+    audio.playGameOver();
+    const best = parseInt(loadSetting(bestKey(), '0'), 10) || 0;
+    const isNew = G.score > best;
+    if (isNew) saveSetting(bestKey(), String(G.score));
+
+    $('over-score').textContent = G.score;
+    $('over-sliced').textContent = G.sliced;
+    $('over-combo').textContent = G.maxCombo;
+    $('over-best').textContent = Math.max(best, G.score);
+    $('over-new-best').classList.toggle('hidden', !isNew);
+    $('over-emoji').textContent = isNew ? '🏆' : (G.score >= 30 ? '🎉' : '🍉');
+    $('over-title').textContent = State.mode === 'timed' ? 'Hết Giờ!' : 'Hết Mạng Rồi!';
+
+    // Cho người chơi nhìn thấy khoảnh khắc cuối một chút rồi mới chuyển màn
+    const match = G;
+    setTimeout(() => {
+        if (G !== match) return;   // người chơi đã thoát về menu trong lúc chờ
+        showScreen('screen-over');
+        refreshMenuBest();
+        if (typeof AdsManager !== 'undefined') AdsManager.onGameEnd();
+    }, 700);
+}
+
+function refreshMenuBest() {
+    $('menu-best-classic').textContent = loadSetting('fruit_best_classic', '0');
+    $('menu-best-timed').textContent = loadSetting('fruit_best_timed', '0');
+}
+
+/* =========================================================
+   VẼ
+   ========================================================= */
+function resize() {
+    if (!canvas) return;
+    const stage = $('stage');
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = w; H = h;
+    canvas.width = Math.round(w * DPR);
+    canvas.height = Math.round(h * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+function drawEmoji(emoji, size) {
+    ctx.font = size + 'px ' + EMOJI_FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(emoji, 0, size * 0.06);
+}
+
+function render() {
+    ctx.clearRect(0, 0, W, H);
+    if (!G) return;
+
+    // Vật phẩm
+    for (const it of G.items) {
+        ctx.save();
+        ctx.translate(it.x, it.y);
+        if (it.golden || it.bomb) {
+            const pulse = 0.5 + 0.5 * Math.sin(G.elapsed * 8);
+            const grad = ctx.createRadialGradient(0, 0, it.r * 0.3, 0, 0, it.r * 1.7);
+            const c = it.golden ? '253,224,71' : '239,68,68';
+            grad.addColorStop(0, 'rgba(' + c + ',' + (0.55 + 0.25 * pulse) + ')');
+            grad.addColorStop(1, 'rgba(' + c + ',0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath(); ctx.arc(0, 0, it.r * 1.7, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.rotate(it.rot);
+        drawEmoji(it.type.emoji, it.r * 2);
+        ctx.restore();
+    }
+
+    // Nửa quả đã chém
+    for (const h of G.halves) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, h.life * 2);
+        ctx.translate(h.x, h.y);
+        ctx.rotate(h.rot + h.clipOff);
+        ctx.beginPath();
+        if (h.side < 0) ctx.rect(-h.r * 2, -h.r * 2, h.r * 4, h.r * 2);
+        else ctx.rect(-h.r * 2, 0, h.r * 4, h.r * 2);
+        ctx.clip();
+        ctx.rotate(-h.clipOff);
+        drawEmoji(h.emoji, h.r * 2);
+        ctx.restore();
+    }
+
+    // Hạt nước ép
+    for (const p of G.particles) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.max));
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Chữ điểm bay
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const f of G.floaters) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, f.life * 1.6));
+        ctx.font = '900 ' + (f.golden ? 26 : 20) + 'px Nunito, sans-serif';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(0,0,0,.55)';
+        ctx.strokeText(f.text, f.x, f.y);
+        ctx.fillStyle = f.golden ? '#FDE047' : '#FFFFFF';
+        ctx.fillText(f.text, f.x, f.y);
+    }
+    ctx.globalAlpha = 1;
+
+    // Vệt chém
+    if (G.trail.length > 1) {
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let i = 1; i < G.trail.length; i++) {
+            const a = G.trail[i - 1], b = G.trail[i];
+            const age = 1 - (G.elapsed - b.t) / CONFIG.TRAIL_LIFE;
+            if (age <= 0) continue;
+            ctx.strokeStyle = 'rgba(255,255,255,' + age.toFixed(2) + ')';
+            ctx.lineWidth = 2 + 9 * age;
+            ctx.shadowColor = '#7DD3FC';
+            ctx.shadowBlur = 12;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+        ctx.shadowBlur = 0;
+    }
+
+    // Nháy màn hình khi chém bom / rơi mất quả
+    if (G.flash > 0) {
+        ctx.globalAlpha = G.flash * 0.45;
+        ctx.fillStyle = G.flashColor;
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = 1;
+    }
+}
+
+/* =========================================================
+   VÒNG LẶP
+   ========================================================= */
+function loop(ts) {
+    rafId = requestAnimationFrame(loop);
+    const dt = Math.min(0.033, (ts - lastTs) / 1000 || 0);
+    lastTs = ts;
+    if (G) { update(dt); render(); }
+}
+function startLoop() {
+    stopLoop();
+    lastTs = performance.now();
+    rafId = requestAnimationFrame(loop);
+}
+function stopLoop() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+}
+
+/* =========================================================
+   ĐIỀU KHIỂN (chuột / cảm ứng)
+   ========================================================= */
+function pointerPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+function bindPointer() {
+    canvas.addEventListener('pointerdown', (e) => {
+        if (!G || G.over) return;
+        e.preventDefault();
+        audio.resume();
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        G.pointerDown = true;
+        G.lastPt = pointerPos(e);
+        G.trail.push({ x: G.lastPt.x, y: G.lastPt.y, t: G.elapsed });
+    });
+    canvas.addEventListener('pointermove', (e) => {
+        if (!G || !G.pointerDown || G.paused) return;
+        e.preventDefault();
+        // Gom cả các điểm trung gian của cảm ứng nhanh để không bỏ lọt quả
+        const evs = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+        for (const ev of evs) {
+            const p = pointerPos(ev);
+            handleSwipe(G.lastPt, p);
+            G.trail.push({ x: p.x, y: p.y, t: G.elapsed });
+            G.lastPt = p;
+            if (G.over) return;
+        }
+    });
+    const up = () => { if (G) { G.pointerDown = false; G.lastPt = null; } };
+    canvas.addEventListener('pointerup', up);
+    canvas.addEventListener('pointercancel', up);
+    canvas.addEventListener('lostpointercapture', up);
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
+/* =========================================================
+   LUỒNG GAME
+   ========================================================= */
+function startMatch() {
+    audio.resume();
+    State.name = ($('input-name').value || '').trim().slice(0, 14);
+    saveSetting('fruit_name', State.name);
+    saveSetting('fruit_mode', State.mode);
+    saveSetting('fruit_diff', State.diff);
+
+    $('hud-name').textContent = State.name ? '🙂 ' + State.name : '🙂 Bạn';
+    $('hud-lives').classList.toggle('hidden', State.mode !== 'classic');
+    $('hud-time').classList.toggle('hidden', State.mode !== 'timed');
+    $('hud-time').textContent = CONFIG.TIMED_SECONDS;
+    $('overlay-pause').classList.add('hidden');
+    $('combo-pop').classList.add('hidden');
+
+    showScreen('screen-game');
+    resize();
+    newMatch();
+    startLoop();
+}
+
+function setPaused(p) {
+    if (!G || G.over) return;
+    G.paused = p;
+    $('overlay-pause').classList.toggle('hidden', !p);
+    if (p) { G.pointerDown = false; G.lastPt = null; }
+}
+
+function goMenu() {
+    G = null;
+    showScreen('screen-menu');
+    refreshMenuBest();
+}
+
+function leaveToPortal() {
+    G = null;
+    stopLoop();
+    let portal = null;
+    try {
+        if (window.top && window.top.portalApp) portal = window.top.portalApp;
+        else if (window.parent && window.parent.portalApp) portal = window.parent.portalApp;
+    } catch (e) { /* khác origin */ }
+
+    if (portal && typeof portal.returnToLobby === 'function') {
+        portal.returnToLobby();
+    } else if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'PORTAL_BACK' }, '*');
+    } else {
+        window.location.href = '../GamePortal/index.html';
+    }
+}
+
+function bindUI() {
+    const btnSound = $('btn-sound');
+    const syncSound = () => { btnSound.textContent = audio.isMuted ? '🔇' : '🔊'; };
+    syncSound();
+    btnSound.addEventListener('click', () => { audio.toggleMute(); syncSound(); audio.playClick(); });
+
+    // Trong Cổng Game đã có nút "Về Sảnh" ở thanh trên → ẩn nút này để khỏi trùng lặp
+    if (window.parent && window.parent !== window) $('btn-portal-back').classList.add('hidden');
+    $('btn-portal-back').addEventListener('click', () => { audio.playClick(); leaveToPortal(); });
+
+    document.querySelectorAll('.mode-card').forEach((card) => {
+        card.classList.toggle('active', card.dataset.mode === State.mode);
+        card.addEventListener('click', () => {
+            audio.playClick();
+            document.querySelectorAll('.mode-card').forEach((c) => c.classList.remove('active'));
+            card.classList.add('active');
+            State.mode = card.dataset.mode;
+        });
+    });
+    document.querySelectorAll('.diff-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.diff === State.diff);
+        btn.addEventListener('click', () => {
+            audio.playClick();
+            document.querySelectorAll('.diff-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            State.diff = btn.dataset.diff;
+        });
+    });
+
+    $('btn-start').addEventListener('click', () => { audio.playClick(); startMatch(); });
+    $('btn-again').addEventListener('click', () => { audio.playClick(); startMatch(); });
+    $('btn-menu').addEventListener('click', () => { audio.playClick(); goMenu(); });
+    $('btn-pause').addEventListener('click', () => { audio.playClick(); setPaused(true); });
+    $('btn-resume').addEventListener('click', () => { audio.playClick(); setPaused(false); });
+    $('btn-quit').addEventListener('click', () => { audio.playClick(); goMenu(); });
+
+    $('input-name').value = loadSetting('fruit_name', '');
+    $('input-name').addEventListener('input', () => {
+        saveSetting('fruit_name', ($('input-name').value || '').trim().slice(0, 14));
+    });
+
+    // Tự tạm dừng khi chuyển tab / ẩn trang
+    document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+            if (G && !G.over && !$('screen-game').classList.contains('hidden')) setPaused(!G.paused);
+        }
+    });
+}
+
+function init() {
+    canvas = $('game-canvas');
+    ctx = canvas.getContext('2d');
+    bindUI();
+    bindPointer();
+    refreshMenuBest();
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe($('stage'));
+    window.addEventListener('resize', resize);
+    showScreen('screen-menu');
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+  </script>
+</body>
+</html>

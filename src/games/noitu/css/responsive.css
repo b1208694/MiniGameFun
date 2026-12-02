@@ -1,0 +1,38 @@
+/* =========================================================
+   NỐI TỪ VUI - RESPONSIVE.CSS  (Mobile-first tweaks)
+   ========================================================= */
+
+@media (max-width: 720px) {
+    .app-header { padding: 10px 14px; }
+    .logo-icon { width: 40px; height: 40px; font-size: 22px; }
+    .app-title { font-size: 17px; }
+    .app-subtitle { display: none; }
+    .pill-text { display: none; }
+
+    .main-wrapper { padding: 12px 12px 32px; }
+    .modes-container, .seo-grid { grid-template-columns: 1fr; }
+    .mode-card { display: grid; grid-template-columns: 52px 1fr; text-align: left; align-items: center; column-gap: 10px; padding: 14px 12px; }
+    .mode-emoji { grid-row: span 2; text-align: center; }
+    .mode-badge { left: auto; right: 10px; transform: none; top: -9px; }
+
+    .current-word { font-size: 30px; }
+    .welcome-text h2 { font-size: 18px; }
+    .mascot { font-size: 34px; }
+    .rule-btn { font-size: 13px; }
+    .chain-log { max-height: 96px; }
+    .room-code-value { font-size: 32px; }
+}
+
+@media (max-width: 380px) {
+    .pc-name { font-size: 12px; }
+    .pc-lives { font-size: 13px; }
+    .current-word { font-size: 26px; }
+    .word-input { font-size: 17px; padding: 12px; }
+}
+
+/* Khi đang chơi trên màn hình thấp (điện thoại ngang): gọn lại để vừa khung hình */
+@media (max-height: 560px) and (orientation: landscape) {
+    .chain-log { display: none; }
+    .current-word { font-size: 26px; margin: 2px 0; }
+    .word-stage { padding: 8px; margin: 4px 0; }
+}

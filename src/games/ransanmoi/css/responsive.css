@@ -1,0 +1,129 @@
+/* =========================================================
+   RẮN SĂN MỒI 1V1 - RESPONSIVE.CSS
+   Tối ưu Mobile-first (320px -> 1920px) & Màn hình ngang
+   ========================================================= */
+
+@media (max-width: 720px) {
+    .app-header {
+        padding: 10px 14px;
+    }
+
+    .logo-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 22px;
+    }
+
+    .app-title {
+        font-size: 17px;
+    }
+
+    .pill-text {
+        display: none;
+    }
+
+    .modes-container,
+    .seo-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .skin-selector-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .arena-container {
+        height: 76vh;
+        min-height: 420px;
+    }
+
+    body.in-arena {
+        overflow: hidden;
+        height: 100dvh;
+        overscroll-behavior: none;
+    }
+
+    body.in-arena .app-header,
+    body.in-arena .seo-content {
+        display: none;
+    }
+
+    body.in-arena .main-wrapper {
+        padding: 4px;
+    }
+
+    body.in-arena .arena-container {
+        height: calc(100dvh - 8px);
+        min-height: 0;
+        max-height: none;
+        border-radius: 12px;
+    }
+
+    .stage1-banner {
+        display: none;
+    }
+
+    .hud-scoreboard {
+        min-width: 155px;
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .minimap-canvas {
+        width: 84px;
+        height: 84px;
+    }
+}
+
+@media (max-width: 440px) {
+    .welcome-text h2 {
+        font-size: 18px;
+    }
+
+    .mascot {
+        font-size: 32px;
+    }
+
+    .rule-row {
+        grid-template-columns: 1fr;
+    }
+
+    .join-input-row {
+        flex-direction: column;
+    }
+
+    .joystick-zone {
+        width: 96px;
+        height: 96px;
+    }
+
+    .joystick-base {
+        width: 88px;
+        height: 88px;
+    }
+
+    .joystick-knob {
+        width: 38px;
+        height: 38px;
+    }
+
+    .btn-boost {
+        width: 74px;
+        height: 74px;
+    }
+}
+
+/* Chế độ xoay ngang trên điện thoại khi đang chơi */
+@media (max-height: 520px) and (orientation: landscape) {
+    .app-header {
+        padding: 6px 14px;
+    }
+
+    .main-wrapper {
+        padding: 8px 12px 24px;
+    }
+
+    .arena-container {
+        height: 84vh;
+        min-height: 300px;
+    }
+}

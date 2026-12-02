@@ -1,0 +1,447 @@
+/* candy.css - Ghép Thẻ theo phong cách Candy Pop 3D của Portal.
+   Nạp SAU style.css, responsive-base.css và ../shared/game-theme.css. Chỉ chứa giao diện & bố cục. */
+
+:root {
+    --cp-accent: #FF8A3D;
+    --cp-accent-ink: #2A1B5D;
+    --tile-w: 50px;   /* khớp this.tileWidth/tileHeight trong game.js */
+    --tile-h: 56px;
+    --tray-bg: #E6DDFF;
+    --slot-border: #2A1B5D;
+    --gt-pad-l: calc(var(--g-safe-left) + 10px);
+    --gt-pad-r: calc(var(--g-safe-right) + 10px);
+}
+
+* { font-family: var(--cp-font-body); }
+h2, h3, h4, .level-badge, .btn-primary, .btn-secondary, .theme-pill-btn, .powerup-label,
+.timer-digits, .stat-chip, .stat-value, .modal-header h3 { font-family: var(--cp-font-display); }
+
+html, body { height: 100%; overflow: hidden; }
+body {
+    padding: 0;
+    min-height: 100dvh;
+    display: block;
+}
+
+.app-layout {
+    display: block;
+    max-width: none;
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+}
+
+/* ───── Khung game: edge-to-edge ───── */
+.game-container,
+html.in-portal .game-container {
+    max-width: none;
+    width: 100%;
+    height: 100dvh;
+    background-color: var(--cp-cream);
+    background-image:
+        radial-gradient(circle at 10% 4%, rgba(255, 92, 157, 0.18) 0 90px, transparent 91px),
+        radial-gradient(circle at 96% 10%, rgba(52, 195, 255, 0.20) 0 110px, transparent 111px),
+        radial-gradient(circle at 84% 96%, rgba(47, 224, 160, 0.18) 0 130px, transparent 131px),
+        radial-gradient(rgba(42, 27, 93, 0.08) 2px, transparent 2.5px);
+    background-size: auto, auto, auto, 26px 26px;
+    box-shadow: none;
+    padding-top: var(--g-safe-top);
+    padding-bottom: var(--g-safe-bottom);
+    color: var(--cp-ink);
+}
+
+/* ───── Khu thông tin đầu trang ───── */
+.game-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "info info" "theme icons";
+    align-items: center;
+    gap: 6px 8px;
+    padding: 8px var(--gt-pad-r) 4px var(--gt-pad-l);
+    background: transparent;
+    box-shadow: none;
+}
+.header-left { grid-area: theme; min-width: 0; }
+.header-right { grid-area: icons; gap: 6px; }
+.header-center { grid-area: info; min-height: 52px; margin-left: calc(var(--portal-hud-offset) + 26px); flex-direction: row; justify-content: flex-start; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.theme-pill-btn {
+    max-width: 100%;
+    min-height: 44px;
+    padding: 6px 14px;
+    background: var(--cp-paper);
+    color: var(--cp-ink);
+    border: var(--cp-border);
+    border-radius: var(--cp-radius-pill);
+    box-shadow: 0 4px 0 var(--cp-ink);
+    font-size: 0.95rem;
+    font-weight: 800;
+    transition: transform var(--cp-t-fast) ease, box-shadow var(--cp-t-fast) ease;
+}
+.theme-pill-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: inherit; }
+.theme-pill-btn:hover { background: var(--cp-yellow); color: var(--cp-ink); }
+.theme-pill-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cp-ink); }
+
+.btn-icon {
+    width: 42px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0;
+    background: var(--cp-paper);
+    border: var(--cp-border);
+    box-shadow: 0 4px 0 var(--cp-ink);
+    font-size: 1.05rem;
+    transition: transform var(--cp-t-fast) ease, box-shadow var(--cp-t-fast) ease;
+}
+.btn-icon:hover { background: var(--cp-yellow); transform: translateY(-1px); }
+.btn-icon:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cp-ink); }
+#btn-share-modal { background: var(--cp-sky) !important; color: var(--cp-ink) !important; font-size: 1.05rem !important; }
+.btn-icon.muted { opacity: 0.6; }
+
+.level-badge {
+    min-height: 34px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 14px;
+    border: var(--cp-border);
+    border-radius: var(--cp-radius-pill);
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 1px 0 rgba(42, 27, 93, 0.5);
+    box-shadow: 0 3px 0 var(--cp-ink);
+}
+.header-stats { display: flex; gap: 6px; margin: 0; color: var(--cp-ink); font-size: 0.85rem; }
+.stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 32px;
+    padding: 2px 12px;
+    background: var(--cp-paper);
+    border: 2.5px solid var(--cp-ink);
+    border-radius: var(--cp-radius-pill);
+    box-shadow: 0 3px 0 var(--cp-ink);
+    font-weight: 800;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    color: var(--cp-ink);
+}
+.stat-chip > span { font-family: var(--cp-font-display); color: var(--cp-accent-ink); font-variant-numeric: tabular-nums; }
+
+/* ───── Thanh thời gian ───── */
+.timer-bar-strip,
+.timer-bar-strip.warning,
+.timer-bar-strip.urgent {
+    background: transparent;
+    border: 0;
+    animation: none;
+    padding: 6px var(--gt-pad-r) 6px var(--gt-pad-l);
+    gap: 8px;
+}
+.timer-strip-left {
+    min-width: 0;
+    gap: 4px;
+    padding: 2px 10px;
+    background: var(--cp-yellow);
+    border: 2.5px solid var(--cp-ink);
+    border-radius: var(--cp-radius-pill);
+    box-shadow: 0 3px 0 var(--cp-ink);
+}
+.timer-icon-animate { font-size: 15px; }
+.timer-digits { font-size: 1rem; font-weight: 800; color: var(--cp-ink); }
+.timer-bar-strip.warning .timer-digits,
+.timer-bar-strip.urgent .timer-digits { color: var(--cp-ink); }
+.timer-progress-track {
+    height: 16px;
+    background: var(--cp-paper);
+    border: 3px solid var(--cp-ink);
+    border-radius: var(--cp-radius-pill);
+    box-shadow: 0 3px 0 var(--cp-ink);
+    overflow: hidden;
+}
+.timer-progress-fill { border-radius: var(--cp-radius-pill); background: linear-gradient(180deg, #5CF0B8, var(--cp-mint)); }
+.timer-bar-strip.warning .timer-progress-fill { background: linear-gradient(180deg, #FFD97A, var(--cp-yellow)); }
+.timer-bar-strip.urgent .timer-progress-fill { background: linear-gradient(180deg, #FF8A8A, var(--cp-red)); }
+.timer-hurry-text { display: none; }
+
+/* ───── Vùng chơi ───── */
+.game-play-area { min-height: 0; overflow: hidden; }
+
+.board-wrapper {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+    margin: 2px var(--gt-pad-r) 0 var(--gt-pad-l);
+    width: auto;
+    background: rgba(255, 255, 255, 0.55);
+    border: var(--cp-border);
+    border-radius: var(--cp-radius-lg);
+    box-shadow: var(--cp-shadow);
+}
+/* Bàn thiết kế cố định 330x380 (JS đo 1 lần khi startLevel), phóng bằng --board-scale */
+#game-board {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 330px;
+    height: 380px;
+    min-height: 0;
+    transform: translate(-50%, -50%) scale(var(--board-scale, 1));
+    transform-origin: center center;
+}
+
+/* ───── Thẻ bài 3D ───── */
+.game-tile { transition: transform 0.12s ease, opacity 0.15s ease, filter 0.15s ease; }
+.tile-inner {
+    background: var(--cp-paper);
+    border: 2.5px solid var(--cp-ink);
+    border-bottom-width: 2.5px;
+    border-radius: 12px;
+    font-size: 28px;
+    box-shadow: 0 4px 0 var(--cp-ink), inset 0 -5px 0 rgba(124, 92, 255, 0.14);
+}
+.game-tile.free:hover .tile-inner {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 0 var(--cp-ink), inset 0 -5px 0 rgba(255, 138, 61, 0.22);
+    border-color: var(--cp-ink);
+    background: #FFF9EC;
+}
+.game-tile.free:active .tile-inner { transform: translateY(3px); box-shadow: 0 1px 0 var(--cp-ink); }
+.game-tile.blocked { filter: brightness(0.82) saturate(0.75); }
+.game-tile.blocked .tile-inner {
+    background: #D6CEF0;
+    border: 2.5px solid #5A4A8C;
+    border-bottom: 2.5px solid #5A4A8C;
+    box-shadow: 0 4px 0 #5A4A8C;
+}
+.game-tile.blocked .tile-icon { opacity: 0.55; }
+
+/* ───── Bục chờ ───── */
+.stash-wrapper { padding: 6px var(--gt-pad-r) 0 var(--gt-pad-l); }
+.stash-hint-bar { max-width: none; color: var(--cp-ink); font-family: var(--cp-font-display); font-size: 0.85rem; font-weight: 800; padding: 0 4px 4px; }
+#stash-scroll-hint { color: var(--cp-text-soft) !important; font-size: 0.78rem !important; }
+.stash-container {
+    max-width: none;
+    min-height: 68px;
+    background: var(--cp-paper);
+    border: 3px dashed var(--cp-ink);
+    border-radius: var(--cp-radius);
+    box-shadow: 0 4px 0 var(--cp-ink);
+}
+.stash-container::-webkit-scrollbar-thumb { background: var(--cp-orange); }
+.game-tile.in-stash .tile-inner { border-color: var(--cp-ink); border-bottom-width: 2.5px; background: #FFF4DC; box-shadow: 0 3px 0 var(--cp-ink); }
+
+/* ───── Khay 7 ô (cố định đáy) ───── */
+.tray-wrapper { padding: 10px var(--gt-pad-r) 4px var(--gt-pad-l); }
+.game-tray {
+    max-width: 560px;
+    height: 74px;
+    background: var(--tray-bg);
+    border: var(--cp-border);
+    border-radius: var(--cp-radius);
+    box-shadow: var(--cp-shadow), inset 0 5px 0 rgba(124, 92, 255, 0.25);
+    padding: 4px 8px;
+}
+.tray-slot {
+    width: min(48px, 12.5%);
+    height: 56px;
+    border: 2px dashed rgba(42, 27, 93, 0.35);
+    border-radius: 10px;
+}
+.game-tile.in-tray { width: 44px; height: 52px; }
+.game-tile.in-tray .tile-inner { border-radius: 10px; border-bottom-width: 2.5px; box-shadow: 0 3px 0 var(--cp-ink); }
+
+/* ───── Power-up ───── */
+.powerups-bar {
+    background: transparent;
+    padding: 6px var(--gt-pad-r) 10px var(--gt-pad-l);
+    justify-content: center;
+    gap: clamp(14px, 6vw, 40px);
+}
+.powerup-btn { min-height: 44px; }
+.powerup-btn:active { transform: none; }
+.powerup-icon-box {
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    background: var(--cp-yellow);
+    border: var(--cp-border);
+    box-shadow: 0 5px 0 var(--cp-ink);
+    font-size: 24px;
+    transition: transform var(--cp-t-fast) ease, box-shadow var(--cp-t-fast) ease;
+}
+.powerup-btn:hover .powerup-icon-box { background: #FFD660; border-color: var(--cp-ink); }
+.powerup-btn:active .powerup-icon-box { transform: translateY(4px); box-shadow: 0 1px 0 var(--cp-ink); }
+.powerup-btn:nth-child(2) .powerup-icon-box { background: var(--cp-sky); }
+.powerup-btn:nth-child(3) .powerup-icon-box { background: var(--cp-pink); }
+.powerup-label { font-size: 0.8rem; font-weight: 800; color: var(--cp-ink); margin-top: 8px; }
+.powerup-badge {
+    top: -9px;
+    right: -9px;
+    min-width: 22px;
+    text-align: center;
+    border: 2px solid var(--cp-ink);
+    font-family: var(--cp-font-display);
+    font-size: 0.72rem;
+    padding: 0 5px;
+    line-height: 1.35;
+    box-shadow: 0 2px 0 var(--cp-ink);
+}
+.free-badge { background: var(--cp-mint); color: var(--cp-ink); }
+.gift-badge { background: var(--cp-orange); color: var(--cp-ink); }
+.ad-badge { background: var(--cp-red); color: #fff; }
+.lock-badge { background: #C9C0E6; color: var(--cp-ink); }
+
+/* Banner mẹo: bỏ để nhường chiều cao cho bàn chơi */
+.mobile-ad-banner { display: none; }
+
+/* ───── Modal kiểu kẹo ───── */
+.modal-backdrop {
+    width: 100%;
+    height: 100dvh;
+    inset: 0;
+    background: rgba(42, 27, 93, 0.55);
+    padding: calc(var(--g-safe-top) + 12px) calc(var(--g-safe-right) + 12px) calc(var(--g-safe-bottom) + 12px) calc(var(--g-safe-left) + 12px);
+}
+.modal-card {
+    display: flex;
+    flex-direction: column;
+    max-width: 400px;
+    max-height: 100%;
+    background: var(--cp-paper);
+    color: var(--cp-ink);
+    border: 4px solid var(--cp-ink);
+    border-radius: 28px;
+    box-shadow: 0 9px 0 var(--cp-ink);
+    overflow: hidden;
+    margin-bottom: 9px;
+}
+.modal-header { border-bottom: 3px solid var(--cp-ink); background: var(--cp-yellow); padding: 12px 16px; flex: 0 0 auto; }
+.modal-header h3 { font-size: 1.1rem; font-weight: 800; color: var(--cp-ink); }
+.modal-close-btn:not(.btn-primary):not(.btn-secondary) {
+    width: 40px; height: 40px; min-height: 40px;
+    border: 3px solid var(--cp-ink);
+    border-radius: 50%;
+    background: var(--cp-paper);
+    color: var(--cp-ink);
+    font-size: 1.4rem;
+    box-shadow: 0 3px 0 var(--cp-ink);
+}
+.modal-close-btn:not(.btn-primary):not(.btn-secondary):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--cp-ink); }
+.modal-body { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.modal-footer { flex: 0 0 auto; }
+
+/* Nút kẹo trong modal */
+.btn-primary, .btn-secondary, .share-social-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 10px 18px;
+    border: var(--cp-border) !important;
+    border-radius: var(--cp-radius-pill);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    box-shadow: var(--cp-shadow);
+    transition: transform var(--cp-t-fast) ease, box-shadow var(--cp-t-fast) ease;
+}
+.btn-primary { background: var(--cp-accent) !important; color: var(--cp-accent-ink) !important; }
+.btn-secondary { background: var(--cp-paper) !important; color: var(--cp-ink) !important; border-style: solid !important; }
+.btn-primary:hover, .btn-secondary:hover, .share-social-btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--cp-ink); }
+.btn-primary:active, .btn-secondary:active, .share-social-btn:active { transform: translateY(4px); box-shadow: var(--cp-shadow-press); }
+.btn-primary[disabled] { opacity: 0.55; filter: grayscale(0.4); pointer-events: none; }
+#btn-revive-game { background: var(--cp-mint) !important; color: var(--cp-ink) !important; }
+#btn-share-win { background: var(--cp-sky) !important; color: var(--cp-ink) !important; }
+#btn-share-gameover { border-style: solid !important; font-weight: 800 !important; }
+.native-share-btn { background: var(--cp-mint) !important; color: var(--cp-ink) !important; }
+.fb-btn { background: var(--cp-sky) !important; color: var(--cp-ink) !important; }
+.zalo-btn { background: var(--cp-violet) !important; color: #fff !important; }
+.copy-btn { background: var(--cp-paper) !important; color: var(--cp-ink) !important; }
+#btn-download-share-img { background: var(--cp-pink) !important; color: var(--cp-ink) !important; }
+.share-social-btn span { font-family: inherit; }
+
+/* Màu chữ phụ trong modal đủ tương phản */
+.modal-body p, .modal-body h4 { color: var(--cp-text-soft); }
+#game-over-desc, #win-desc { color: var(--cp-text-soft) !important; font-weight: 700; }
+#game-over-title { color: var(--cp-red) !important; font-size: 1.5rem !important; font-weight: 800; }
+#win-title { color: #0E9F6E !important; font-size: 1.5rem !important; font-weight: 800; }
+
+.theme-option-card {
+    background: var(--cp-paper);
+    border: 3px solid var(--cp-ink);
+    border-radius: var(--cp-radius);
+    box-shadow: 0 4px 0 var(--cp-ink);
+    transition: transform var(--cp-t-fast) ease, box-shadow var(--cp-t-fast) ease;
+}
+.theme-option-card:hover { background: #FFF4DC; border-color: var(--cp-ink); }
+.theme-option-card:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cp-ink); }
+.theme-option-card.active { background: #FFE3CC; border-color: var(--cp-ink); box-shadow: 0 4px 0 var(--cp-orange), 0 0 0 3px var(--cp-orange); }
+.theme-card-info p { color: var(--cp-text-soft); }
+.theme-options-list { gap: 14px; padding-bottom: 4px; }
+
+.share-trophy-card { background: #FFF4DC; border: 3px solid var(--cp-ink); border-radius: var(--cp-radius); box-shadow: 0 4px 0 var(--cp-ink); }
+#share-card-subtitle { color: var(--cp-text-soft) !important; }
+.share-stats-grid { border: 2.5px solid var(--cp-ink); border-radius: 16px; }
+.stat-label { color: var(--cp-text-soft); }
+.stat-value { color: var(--cp-ink); }
+.share-quote-box { background: #FFF4DC; border: 2.5px solid var(--cp-ink); border-left-width: 6px; border-radius: 14px; }
+#share-quote-text { color: var(--cp-ink) !important; }
+#share-image-preview-wrap { border: 3px solid var(--cp-ink); border-radius: 16px; box-shadow: 0 4px 0 var(--cp-ink) !important; }
+
+.ad-video-mock { background: var(--cp-ink); border-radius: 18px; border: 3px solid var(--cp-ink); }
+.ad-progress-wrapper { height: 12px; border: 2.5px solid var(--cp-ink); border-radius: 999px; background: var(--cp-paper); }
+.ad-progress-bar { background: var(--cp-mint); }
+
+.toast {
+    background: var(--cp-ink);
+    border: 3px solid var(--cp-ink);
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+    font-family: var(--cp-font-display);
+    top: calc(var(--g-safe-top) + 24px);
+}
+
+/* ───── Điện thoại ngang / màn thấp: cột thông tin bên trái, bàn + khay bên phải ───── */
+@media (orientation: landscape) and (max-height: 820px) {
+    .game-container,
+    html.in-portal .game-container {
+        display: grid;
+        grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr auto auto;
+        padding-left: 0;
+        padding-right: 0;
+    }
+    .game-play-area { display: contents; }
+    .game-header { grid-column: 1; grid-row: 1; grid-template-areas: "info" "theme" "icons"; grid-template-columns: minmax(0, 1fr); padding-top: 6px; }
+    .header-center { margin-left: calc(var(--portal-hud-offset) + 26px); min-height: 52px; }
+    .header-left { margin-left: 0; }
+    .header-right { justify-content: flex-start; gap: 5px; }
+    .btn-icon { width: 40px; height: 40px; min-height: 40px; }
+    .timer-bar-strip { grid-column: 1; grid-row: 2; padding-top: 2px; padding-bottom: 4px; }
+    .powerups-bar { grid-column: 1; grid-row: 3 / 6; align-self: end; padding-bottom: 8px; gap: 10px; justify-content: space-around; }
+    .powerup-icon-box { width: 50px; height: 50px; font-size: 22px; }
+    .board-wrapper { grid-column: 2; grid-row: 1 / 4; margin: 8px calc(var(--g-safe-right) + 10px) 0 6px; }
+    .stash-wrapper { grid-column: 2; grid-row: 4; padding-left: 6px; padding-right: calc(var(--g-safe-right) + 10px); }
+    .tray-wrapper { grid-column: 2; grid-row: 5; padding-left: 6px; padding-right: calc(var(--g-safe-right) + 10px); }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+    .game-tray { height: 62px; }
+    .tray-slot { height: 48px; }
+    .tray-wrapper { padding-top: 6px; }
+    .theme-pill-btn { min-height: 38px; padding: 3px 12px; font-size: 0.85rem; }
+    .level-badge { min-height: 30px; font-size: 0.85rem; }
+    .stat-chip { min-height: 28px; font-size: 0.8rem; }
+    .header-stats { flex-wrap: wrap; }
+}
+
+/* ───── Animation mới: tôn trọng giảm chuyển động ───── */
+@media (prefers-reduced-motion: reduce) {
+    .btn-icon, .theme-pill-btn, .powerup-icon-box, .btn-primary, .btn-secondary, .share-social-btn,
+    .theme-option-card, .game-tile, .tile-inner { transition: none; }
+    .level-badge, .timer-icon-animate, .timer-digits, .trophy-badge, .powerup-badge,
+    .modal-card, .match-explode { animation: none !important; }
+}

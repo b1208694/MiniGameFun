@@ -1,0 +1,229 @@
+/**
+ * responsive.css - Tối ưu hiển thị cho Mobile, iPad/Tablet và Desktop
+ */
+
+@media (max-width: 600px) {
+    .app-header {
+        padding: 8px 12px;
+        margin-top: 5px;
+        gap: 6px;
+    }
+
+    .header-actions {
+        gap: 6px;
+    }
+
+    .header-action-pill {
+        padding: 5px 10px;
+        font-size: 0.78rem;
+        gap: 4px;
+    }
+
+    .icon-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 1.1rem;
+    }
+
+    .app-title {
+        font-size: 1.1rem;
+    }
+
+    .app-subtitle {
+        display: none;
+    }
+
+    .main-wrapper {
+        padding: 8px;
+    }
+
+    .game-screen {
+        padding: 16px 12px;
+        border-radius: 18px;
+    }
+
+    .theme-list {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .theme-card {
+        padding: 8px;
+    }
+
+    .theme-icon {
+        font-size: 1.8rem;
+    }
+
+    .modes-container {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .mode-btn {
+        padding: 12px;
+    }
+
+    .mode-icon {
+        font-size: 2rem;
+    }
+
+    .speaker-big-btn {
+        width: 76px;
+        height: 76px;
+        font-size: 2.2rem;
+    }
+
+    .prompt-hint-text {
+        font-size: 1.3rem;
+    }
+
+    .cards-grid {
+        gap: 10px;
+    }
+
+    .game-card {
+        padding: 12px 6px;
+    }
+
+    .card-emoji {
+        font-size: 2.6rem;
+    }
+
+    .card-word {
+        font-size: 1.05rem;
+    }
+
+    .player-scoreboard {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+    }
+
+    .player-score {
+        font-size: 1.1rem;
+    }
+
+    .flashcard-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* Khi ở màn hình dọc điện thoại, chia đôi trên - dưới */
+    .split-layout-horizontal {
+        flex-direction: column;
+    }
+
+    .split-center-hub {
+        min-width: unset;
+        width: 100%;
+        padding: 6px;
+    }
+
+    .split-center-hub .speaker-big-btn {
+        width: 60px;
+        height: 60px;
+        font-size: 1.8rem;
+    }
+}
+
+/* TỐI ƯU HÓA HOÀN HẢO KHI XOAY MÀN HÌNH NGANG (LANDSCAPE) TRÊN MOBILE & TABLET */
+@media (orientation: landscape) and (max-height: 600px) {
+    .app-header {
+        padding: 4px 12px;
+        margin-top: 2px;
+        gap: 8px;
+    }
+
+    .header-actions {
+        gap: 6px;
+    }
+
+    .header-action-pill {
+        padding: 4px 10px;
+        font-size: 0.8rem;
+        gap: 4px;
+    }
+
+    .app-title {
+        font-size: 1.05rem;
+    }
+
+    .logo-icon {
+        font-size: 1.3rem;
+    }
+
+    .icon-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+    }
+
+    .main-wrapper {
+        padding: 4px;
+        max-width: 100%;
+    }
+
+    .game-screen {
+        padding: 8px 12px;
+    }
+
+    .split-landscape-hint {
+        display: none; /* Đã xoay ngang rồi thì ẩn gợi ý */
+    }
+
+    .split-layout-horizontal {
+        flex-direction: row !important;
+        gap: 10px;
+    }
+
+    .split-player-zone {
+        padding: 8px;
+    }
+
+    .split-player-header {
+        margin-bottom: 6px;
+        font-size: 0.9rem;
+    }
+
+    .split-cards-grid {
+        gap: 6px;
+    }
+
+    .split-cards-grid .game-card {
+        padding: 6px 4px;
+    }
+
+    .split-cards-grid .card-emoji {
+        font-size: 2rem;
+        margin-bottom: 2px;
+    }
+
+    .split-cards-grid .card-word {
+        font-size: 0.9rem;
+    }
+
+    .split-cards-grid .card-vi {
+        font-size: 0.7rem;
+    }
+
+    .split-center-hub {
+        min-width: 110px;
+        padding: 6px;
+    }
+
+    .split-center-hub .speaker-big-btn {
+        width: 64px;
+        height: 64px;
+        font-size: 2rem;
+    }
+
+    .split-word-hint {
+        font-size: 1.1rem;
+        margin: 4px 0;
+    }
+}
+
+@media (min-width: 601px) and (max-width: 1024px) {
+    .cards-grid {
+        max-width: 500px;
+    }
+}

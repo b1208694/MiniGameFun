@@ -1,0 +1,397 @@
+/* =========================================================
+   NỐI TỪ VUI - CANDY.CSS  ("Candy Pop 3D", accent vàng)
+   Nạp SAU style.css / responsive.css / game-theme.css
+   ========================================================= */
+:root {
+    --cp-accent: #FFC93C;
+    --cp-accent-ink: #2A1B5D;
+    --ink: #2A1B5D;
+    --p0: #E0357F;
+    --p0-soft: #FFE0EE;
+    --p1: #0A7FB8;
+    --p1-soft: #D9F3FF;
+    --primary: #7C5CFF;
+    --primary-dark: #2A1B5D;
+    --primary-soft: #F1ECFF;
+    --accent: #FFC93C;
+    --accent-dark: #8A5A00;
+    --border-soft: #2A1B5D;
+    --text-main: #2A1B5D;
+    --text-muted: #5A4A8C;
+    --shadow-sm: 0 4px 0 #2A1B5D;
+    --shadow-md: 0 6px 0 #2A1B5D;
+    --radius-lg: 24px;
+    --radius-md: 18px;
+    --nt-hud: var(--portal-hud-offset, 0px);
+    --nt-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html, body { font-family: 'Nunito', system-ui, sans-serif; }
+body {
+    background-color: #FFF4DC;
+    background-image:
+        radial-gradient(circle at 12% 8%, rgba(255, 92, 157, 0.20) 0 110px, transparent 111px),
+        radial-gradient(circle at 92% 14%, rgba(52, 195, 255, 0.22) 0 140px, transparent 141px),
+        radial-gradient(circle at 80% 92%, rgba(47, 224, 160, 0.20) 0 160px, transparent 161px),
+        radial-gradient(rgba(42, 27, 93, 0.08) 2px, transparent 2.5px);
+    background-size: auto, auto, auto, 26px 26px;
+    background-attachment: fixed;
+}
+h1, h2, h3, .app-title, .current-word, .chain-count, .timer-text, .mode-title, .section-label,
+.result-title, .stat-value, .btn-start, .btn-primary, .btn-submit, .turn-label {
+    font-family: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+}
+
+/* ───── Header ───── */
+.app-header {
+    background: #fff; backdrop-filter: none;
+    border-bottom: 3px solid var(--ink);
+    padding: 8px 16px;
+}
+.logo-icon {
+    background: #FFC93C; border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink);
+    width: 44px; height: 44px; font-size: 24px;
+}
+.app-title { color: var(--ink); font-weight: 800; font-size: 22px; }
+.app-subtitle { color: var(--text-muted); }
+.header-pill, .icon-btn {
+    border: 3px solid var(--ink); background: #fff; color: var(--ink);
+    box-shadow: 0 3px 0 var(--ink); min-height: 44px;
+    transition: transform .12s, box-shadow .12s;
+}
+.icon-btn { width: 44px; height: 44px; }
+.header-pill:hover { background: #FFF1B8; }
+.header-pill:active, .icon-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+
+.main-wrapper { max-width: 880px; }
+
+/* ───── Nạp từ điển ───── */
+.loading-card {
+    background: #fff; border: 4px solid var(--ink); border-radius: 28px; box-shadow: 0 8px 0 var(--ink);
+    padding: 28px 20px; max-width: 460px; margin: 24px auto 0;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.loading-emoji { font-size: 60px; filter: drop-shadow(0 4px 0 rgba(42,27,93,.25)); }
+.loading-text { color: var(--ink); margin: 0; font-size: 15px; line-height: 1.35; }
+.loading-track {
+    width: 100%; max-width: 340px; height: 24px; border: 3px solid var(--ink); border-radius: 999px;
+    background: #fff; overflow: hidden; margin: 4px 0;
+}
+.loading-bar {
+    background: repeating-linear-gradient(-45deg, #FF5C9D 0 12px, #FFC93C 12px 24px);
+    background-size: 34px 34px; border-radius: 999px; animation: ntStripe .8s linear infinite;
+}
+@keyframes ntStripe { to { background-position: 34px 0; } }
+.loading-card .btn-primary, .loading-card .btn-back-small { width: 100%; max-width: 280px; margin-top: 4px; }
+
+/* ───── Nút chung ───── */
+.btn-primary, .btn-start, .btn-submit, .btn-secondary, .btn-copy, .btn-back-small, .btn-hint, .btn-exit {
+    border: 3px solid var(--ink); border-radius: 999px; color: var(--ink);
+    font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; box-shadow: 0 4px 0 var(--ink);
+    min-height: 44px; transition: transform .12s, box-shadow .12s; -webkit-user-select: none; user-select: none;
+}
+.btn-primary { background: #FFC93C; font-size: 16px; padding: 8px 20px; }
+.btn-primary:hover { background: #FFD25E; }
+.btn-start {
+    background: #FFC93C; font-size: 20px; padding: 10px 16px; margin-top: 14px; border-radius: 999px;
+}
+.btn-start:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+.btn-secondary, .btn-back-small { background: #fff; font-size: 15px; padding: 8px 16px; }
+.btn-copy { background: #2FE0A0; padding: 8px 18px; }
+.btn-submit { background: #FF5C9D; color: #fff; padding: 0 22px; font-size: 18px; border-radius: 18px; }
+.btn-submit:disabled { background: #D9D2EE; color: #7D6FAA; box-shadow: 0 2px 0 var(--ink); }
+.btn-hint { background: #FFF1B8; padding: 6px 14px; font-size: 14px; }
+.btn-exit { background: #fff; color: #C0182E; padding: 6px 14px; font-size: 14px; }
+.btn-primary:active, .btn-start:active, .btn-submit:active, .btn-secondary:active, .btn-copy:active,
+.btn-back-small:active, .btn-hint:active, .btn-exit:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ink); }
+.btn-hint:disabled { box-shadow: 0 2px 0 var(--ink); }
+button:focus-visible, input:focus-visible { outline: 3px solid #7C5CFF; outline-offset: 2px; }
+
+/* ───── Menu ───── */
+.welcome-banner {
+    background-color: #fff; color: var(--ink); border: 3px solid var(--ink); box-shadow: 0 6px 0 var(--ink);
+    border-radius: var(--radius-lg); padding: 12px 14px;
+    background-image: radial-gradient(rgba(255,201,60,.35) 2px, transparent 2.5px); background-size: 18px 18px;
+}
+.welcome-text h2 { font-size: 22px; font-weight: 800; line-height: 1.15; }
+.welcome-text p { font-size: 14px; }
+.best-row {
+    background: #FFF1B8; border: 2px solid var(--ink); border-radius: 999px; color: var(--ink);
+    padding: 3px 12px; margin-top: 8px;
+}
+.section-label { color: var(--ink); font-size: 16px; font-weight: 800; margin: 14px 0 6px; }
+.name-input, .join-input-row input, .word-input {
+    border: 3px solid var(--ink); border-radius: var(--radius-md); background: #fff; color: var(--ink);
+    box-shadow: 0 4px 0 var(--ink); min-height: 48px;
+}
+.name-input:focus, .join-input-row input:focus, .word-input:focus {
+    border-color: var(--ink); box-shadow: 0 4px 0 var(--ink), 0 0 0 4px rgba(255, 201, 60, .7);
+}
+.mode-card, .diff-btn, .rule-btn, .room-tab {
+    border: 3px solid var(--ink); background: #fff; color: var(--ink); box-shadow: 0 4px 0 var(--ink);
+    border-radius: var(--radius-md); transition: transform .12s, box-shadow .12s, background .12s;
+}
+.mode-card:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+.mode-card:active, .diff-btn:active, .rule-btn:active, .room-tab:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.mode-card.active { background: #FFF1B8; border-color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
+.diff-btn.active, .rule-btn.active, .room-tab.active { background: #FFC93C; border-color: var(--ink); color: var(--ink); }
+.mode-badge { background: #7C5CFF; border: 2px solid var(--ink); font-family: 'Baloo 2', sans-serif; }
+.badge-hot { background: #FF5C9D; }
+.mode-desc, .diff-desc { color: var(--text-muted); }
+.diff-btn, .rule-btn, .mode-card { min-height: 44px; }
+
+/* ───── Phòng online ───── */
+.room-card { background: #fff; border: 4px solid var(--ink); border-radius: 28px; box-shadow: 0 8px 0 var(--ink); }
+.room-header h2 { color: var(--ink); font-size: 18px; }
+.room-hint { color: var(--text-muted); }
+.room-created-box { background: #FFF1B8; border: 3px solid var(--ink); border-radius: var(--radius-lg); }
+.room-code-value { color: var(--ink); font-family: 'Baloo 2', sans-serif; }
+.join-status { color: var(--ink); }
+
+/* ───── Màn chơi ───── */
+.players-bar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
+.player-card { min-width: 0; }
+.player-card {
+    border: 3px solid var(--ink); border-radius: var(--radius-md); box-shadow: 0 4px 0 var(--ink);
+    padding: 6px 10px; background: #fff;
+}
+.player-card.p0 { background: var(--p0-soft); }
+.player-card.p1 { background: var(--p1-soft); }
+.player-card.p0 .pc-name { color: var(--p0); }
+.player-card.p1 .pc-name { color: var(--p1); }
+.player-card.active { transform: translateY(-2px) scale(1.03); box-shadow: 0 7px 0 var(--ink); }
+.player-card.p0.active, .player-card.p1.active { border-color: var(--ink); }
+.player-card.active::after {
+    content: ''; display: block; height: 4px; margin: 4px auto 0; width: 44%; border-radius: 999px; background: var(--ink);
+}
+.pc-name { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 15px; line-height: 1.2; }
+.pc-lives {
+    display: inline-block; font-size: 13px; line-height: 1.2; padding: 0 6px; white-space: nowrap; margin: 2px 0;
+    background: #fff; border: 2px solid var(--ink); border-radius: 999px;
+}
+.pc-score { color: var(--text-muted); font-weight: 800; }
+.chain-count {
+    font-size: 30px; color: var(--ink); background: #FFC93C; border: 3px solid var(--ink); border-radius: 50%;
+    min-width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 0 var(--ink); padding: 0 4px;
+}
+.vs-center small { color: var(--text-muted); }
+
+.timer-wrap { margin: 10px 0 4px; }
+.timer-track {
+    height: 22px; border: 3px solid var(--ink); border-radius: 999px; background: #fff; overflow: hidden;
+    box-shadow: 0 3px 0 var(--ink);
+}
+.timer-bar { background: linear-gradient(90deg, #FFC93C, #2FE0A0 65%); border-radius: 999px; }
+.timer-bar.danger { background: linear-gradient(90deg, #FF4D4D, #FF8A3D); animation: pulseBar .45s infinite alternate; }
+.timer-text {
+    min-width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+    background: #fff; border: 3px solid var(--ink); border-radius: 50%; box-shadow: 0 3px 0 var(--ink);
+    color: var(--ink); font-size: 20px; text-align: center; line-height: 1;
+}
+
+.word-stage {
+    background-color: #fff; border: 3px solid var(--ink); border-radius: var(--radius-lg); box-shadow: 0 6px 0 var(--ink);
+    padding: 10px 12px; margin: 8px 0 10px;
+    background-image: radial-gradient(rgba(255,201,60,.35) 2px, transparent 2.5px); background-size: 18px 18px;
+}
+.turn-label {
+    display: inline-block; background: #7C5CFF; color: #fff; border: 2px solid var(--ink); border-radius: 999px;
+    padding: 0 14px; font-size: 15px; font-weight: 700;
+}
+.current-word { font-weight: 800; font-size: 42px; line-height: 1.1; margin: 4px 0 2px; }
+.current-word.pop { animation: ntPop .35s var(--nt-pop); }
+@keyframes ntPop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.w-rest { color: var(--ink); }
+.w-last { color: #D4156A; text-decoration-color: #FFC93C; }
+.need-hint { color: var(--text-muted); }
+.need-syl {
+    color: var(--ink); background: #FFC93C; border: 2px solid var(--ink); border-radius: 999px; padding: 0 10px;
+    font-family: 'Baloo 2', sans-serif; font-weight: 800;
+}
+
+/* Chuỗi từ: viên kẹo nối nhau */
+.chain-log {
+    gap: 6px 8px; padding: 8px; background: rgba(255,255,255,.85);
+    border: 3px dashed var(--ink); border-radius: var(--radius-md);
+}
+.chain-banner { color: var(--ink); font-family: 'Baloo 2', sans-serif; }
+.chain-chip {
+    position: relative; font-size: 14px; font-weight: 700; padding: 2px 12px; border: 2px solid var(--ink);
+    box-shadow: 0 2px 0 var(--ink); animation: ntChip .3s var(--nt-pop);
+}
+.chain-chip + .chain-chip::before {
+    content: ''; position: absolute; left: -9px; top: 50%; width: 8px; height: 3px; background: var(--ink); transform: translateY(-50%);
+}
+.chain-chip.p0 { background: #FFC2DC; color: #8A0B49; }
+.chain-chip.p1 { background: #BDEBFF; color: #04587F; }
+.chain-chip.start { background: #FFF1B8; color: var(--ink); }
+@keyframes ntChip { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+.word-form { gap: 8px; margin-top: 10px; }
+.word-input { font-size: 20px; font-weight: 800; padding: 10px 14px; }
+.word-input:disabled { background: #EDE7DA; }
+
+/* Phản hồi: bong bóng kẹo */
+.feedback { min-height: 36px; margin-top: 8px; display: flex; align-items: center; justify-content: center; }
+.feedback:not(:empty) {
+    align-self: center; padding: 4px 16px; border: 3px solid var(--ink); border-radius: 999px; background: #fff;
+    box-shadow: 0 3px 0 var(--ink); animation: ntChip .25s var(--nt-pop);
+    font-size: 14px; line-height: 1.25;
+}
+.feedback.error { background: #FFD9DE; color: #A80F25; }
+.feedback.hint { background: #FFF1B8; color: #6B4400; }
+.hud-rule { color: var(--text-muted); }
+.hud-ping { color: #0B7A55; }
+.game-actions { margin-top: 6px; }
+
+/* ───── Kết quả ───── */
+.modal-overlay { background: rgba(42, 27, 93, .55); }
+.result-card {
+    background: #fff; border: 4px solid var(--ink); border-radius: 28px; box-shadow: 0 9px 0 var(--ink);
+    max-height: calc(100dvh - 32px); overflow-y: auto; padding: 18px 16px;
+}
+.result-emoji { font-size: 60px; line-height: 1.1; }
+.result-title { color: var(--ink); font-weight: 800; font-size: 26px; line-height: 1.15; }
+.result-subtitle { color: var(--text-muted); }
+.stat-box { border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); border-radius: var(--radius-md); }
+.result-stats > .stat-box:first-child { background: var(--p0-soft); }
+.result-stats > .stat-box:nth-child(3) { background: var(--p1-soft); }
+.stat-label { color: var(--text-muted); }
+.stat-value { color: var(--ink); }
+.stat-vs { color: var(--ink); font-family: 'Baloo 2', sans-serif; }
+.result-extra { color: var(--ink); }
+.result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.result-actions .btn-start { grid-column: 1 / -1; margin-top: 4px; }
+.result-actions .btn-secondary { padding: 8px 6px; font-size: 14px; }
+
+.toast-msg {
+    background: #fff; color: var(--ink); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); font-family: 'Baloo 2', sans-serif;
+}
+.seo-content { border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
+.seo-card { background: #FFF1B8; border: 2px solid var(--ink); }
+.seo-content h2, .seo-content h3 { color: var(--ink); }
+
+/* ───── Bố cục chơi edge-to-edge (Portal & độc lập) ───── */
+body.in-game {
+    display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden;
+}
+body.in-game .main-wrapper {
+    flex: 1; min-height: 0; max-width: none; width: 100%; padding: 8px 12px; overflow: hidden; display: flex; flex-direction: column;
+}
+body.in-game #screen-game:not(.hidden) {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: 760px; margin: 0 auto;
+}
+body.in-game .players-bar, body.in-game .timer-wrap, body.in-game .word-stage,
+body.in-game .word-form, body.in-game .feedback, body.in-game .game-actions { flex: 0 0 auto; }
+body.in-game .chain-log { flex: 1 1 0; min-height: 40px; max-height: none; overflow-y: auto; }
+/* Ô nhập nằm dưới cùng của vùng chơi */
+body.in-game .word-form { order: 5; }
+body.in-game .feedback { order: 6; min-height: 0; margin-top: 6px; }
+body.in-game .game-actions { order: 7; }
+body.in-game .feedback:empty { display: none; }
+
+/* ───── Trong Portal ───── */
+html.in-portal body { padding-top: var(--g-safe-top, 0px); }
+html.in-portal .app-header {
+    position: static; padding: 6px 12px 6px calc(var(--nt-hud) + 8px + var(--g-safe-left, 0px));
+}
+html.in-portal .logo-icon { display: none; }
+html.in-portal .app-title { font-size: 20px; }
+html.in-portal .app-subtitle { display: none; }
+html.in-portal body.in-game .app-header {
+    position: fixed; top: var(--g-safe-top, 0px); right: calc(8px + var(--g-safe-right, 0px)); left: auto; z-index: 60;
+    background: transparent; border: 0; padding: 0;
+}
+html.in-portal body.in-game .logo-area { display: none; }
+html.in-portal body.in-game .players-bar { margin-left: calc(var(--nt-hud) + 8px); margin-right: 54px; }
+html.in-portal body.in-game .main-wrapper {
+    padding-top: 6px;
+    padding-left: calc(12px + var(--g-safe-left, 0px)); padding-right: calc(12px + var(--g-safe-right, 0px));
+    padding-bottom: calc(8px + var(--g-safe-bottom, 0px));
+}
+html.in-portal body:not(.in-game) { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+html.in-portal body:not(.in-game) .main-wrapper {
+    flex: 1; min-height: 0; max-width: none; overflow-y: auto;
+    padding-bottom: calc(16px + var(--g-safe-bottom, 0px));
+}
+html.in-portal body:not(.in-game) .game-screen { max-width: 760px; margin-left: auto; margin-right: auto; }
+
+/* ───── Điện thoại ───── */
+@media (max-width: 720px) {
+    .app-header { padding: 6px 12px; }
+    .app-title { font-size: 19px; }
+    .mode-card { padding: 8px 10px; min-height: 54px; column-gap: 10px; }
+    .mode-emoji { font-size: 28px; }
+    .mode-title { font-size: 15px; line-height: 1.15; margin-top: 0; }
+    .mode-desc { font-size: 12px; line-height: 1.2; }
+    .modes-container { gap: 10px; }
+    .mode-badge { top: -9px; font-size: 10px; padding: 0 8px; }
+    .diff-btn { padding: 4px 4px; }
+    .diff-emoji { font-size: 22px; line-height: 1.1; }
+    .section-label { margin: 10px 0 5px; font-size: 15px; }
+    .welcome-banner { padding: 8px 10px; }
+    .mascot { font-size: 30px; }
+    .welcome-text h2 { font-size: 18px; }
+    .welcome-text p { font-size: 13px; }
+    .btn-start { margin-top: 12px; font-size: 18px; }
+    .rule-btn { padding: 8px 6px; font-size: 13px; }
+    .current-word { font-size: 36px; }
+    .chain-log { max-height: none; }
+    .result-title { font-size: 22px; }
+}
+@media (max-width: 380px) {
+    .current-word { font-size: 30px; }
+    .pc-name { font-size: 13px; }
+}
+
+/* ───── Ngang thấp: trái = người chơi/thời gian/từ, phải = ô nhập + chuỗi ───── */
+@media (max-height: 560px) and (orientation: landscape) {
+    body.in-game .main-wrapper { padding: 4px 10px; }
+    body.in-game #screen-game:not(.hidden) {
+        max-width: none; display: grid; gap: 4px 12px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto;
+        grid-template-areas: "players form" "timer fb" "stage chain" "act chain";
+    }
+    body.in-game .players-bar { grid-area: players; }
+    body.in-game .timer-wrap { grid-area: timer; margin: 2px 0; }
+    body.in-game .word-stage { grid-area: stage; margin: 0; padding: 4px 8px; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+    body.in-game .word-form { grid-area: form; margin: 0; }
+    body.in-game .feedback { grid-area: fb; margin: 0; min-height: 0; }
+    body.in-game .chain-log { grid-area: chain; display: flex; min-height: 0; padding: 4px 6px; }
+    body.in-game .game-actions { grid-area: act; margin: 0; }
+    .current-word { font-size: 28px; margin: 0; }
+    .turn-label { font-size: 13px; align-self: center; }
+    .need-hint { font-size: 12px; }
+    .player-card { padding: 3px 8px; }
+    .pc-lives { font-size: 12px; }
+    .pc-score { font-size: 11px; }
+    .player-card.active::after { display: none; }
+    .chain-count { min-width: 38px; height: 38px; font-size: 22px; }
+    .vs-center small { display: none; }
+    .timer-track { height: 16px; }
+    .timer-text { min-width: 32px; height: 32px; font-size: 16px; }
+    .word-input { min-height: 44px; font-size: 18px; padding: 6px 12px; }
+    html.in-portal body.in-game .players-bar { margin-left: calc(var(--nt-hud) + 8px); margin-right: 0; }
+    html.in-portal body.in-game .word-form { margin-right: 52px; }
+    .result-card { padding: 10px 14px; }
+    .result-emoji { font-size: 36px; }
+    .result-title { font-size: 20px; }
+    .result-subtitle { margin: 0 0 6px; min-height: 0; }
+    .result-extra { margin: 6px 0; grid-template-columns: repeat(3, auto); font-size: 12px; justify-content: center; gap: 10px; }
+    .stat-box { padding: 4px 12px; }
+    .stat-value { font-size: 22px; }
+    .result-actions { grid-template-columns: repeat(3, 1fr); }
+    .result-actions .btn-start { grid-column: auto; margin-top: 0; font-size: 15px; padding: 6px; }
+    .result-actions .btn-secondary { font-size: 12px; }
+}
+
+/* ───── Máy tính bảng / rộng ───── */
+@media (min-width: 721px) and (min-height: 561px) {
+    body.in-game #screen-game:not(.hidden) { max-width: 820px; }
+    .current-word { font-size: 52px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}

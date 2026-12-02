@@ -1,0 +1,44 @@
+/**
+ * responsive-base.css - Chuẩn hóa không gian chơi Edge-to-Edge, Safe Area & Touch Targets
+ * Dùng chung cho cả 7 game con trên Phone (20:9) và Tablet (4:3)
+ */
+
+html,
+body {
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-top: env(safe-area-inset-top);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+}
+
+canvas {
+    touch-action: none;
+    max-width: 100%;
+}
+
+/* Đảm bảo nút bấm chính đạt chuẩn chạm >= 44px trên điện thoại & máy tính bảng */
+@media (pointer: coarse), (max-width: 1366px) {
+    button:not(.cell):not(.board-cell):not(.tile):not(.card-tile):not(.grid-cell),
+    .btn,
+    .mode-btn,
+    .action-btn {
+        min-height: 44px;
+    }
+}
+
+/* Tối ưu khung chứa trên Tablet (768px - 1366px) cho cả dọc (4:3) và ngang */
+@media (min-width: 768px) and (max-width: 1366px) {
+    .app-container,
+    .game-container,
+    .lobby-container,
+    .container {
+        max-width: min(1100px, 98vw);
+    }
+}

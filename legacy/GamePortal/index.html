@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cổng Web MiniGame - Chơi Miễn Phí Trên Di Động & Máy Tính</title>
+    <meta name="description" content="Cổng trò chơi trực tuyến miễn phí tổng hợp: Game ghép thẻ giải đố, Game học tiếng Anh đối kháng 1v1 cho bé, Cờ Caro... Chơi ngay không cần cài đặt!">
+
+    <!-- Open Graph (Facebook, Zalo) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MiniGame Hub">
+    <meta property="og:title" content="MiniGame Hub - Cổng Game Trực Tuyến Đa Năng">
+    <meta property="og:description" content="Cổng trò chơi trực tuyến miễn phí: Ghép thẻ giải đố 7 cấp độ, Đấu trường tiếng Anh 1v1, Cờ Caro... Chơi ngay không cần cài đặt! 🎮">
+    <meta property="og:image" content="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgxFRrV9eq5dO3JxNZ0iYLeJICjCFoaMyDAF3Br3xExZRAYb0Y5s0anUimqpMuse-RuRPkWJR2D6ylKEVXgSw2KcYPIUNGxytCvU_DmqITyTg-YgdVtcaKB_CXjhY0U4VTqhAf8m48E-BYTzGQoPHtteFqdHg-m_7YgojVUUa6rJUCXkRe26pDQSjhkdR4/s1376/banner_facebook.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Favicon & Icons -->
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="shortcut icon" href="assets/favicon.png">
+    <link rel="apple-touch-icon" href="assets/favicon.png">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <!-- PWA Web App Manifest & Meta -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#4F46E5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MiniGame Hub">
+
+    <!-- Google AdSense Verification & Auto Ads -->
+    <meta name="google-adsense-account" content="ca-pub-7959926217130088" />
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7959926217130088" crossorigin="anonymous"></script>
+</head>
+<body>
+
+    <!-- Header Cổng Game -->
+    <header class="portal-header">
+        <div class="header-container">
+            <a href="#" class="portal-brand" onclick="if(window.portalApp){window.portalApp.returnToLobby();}else{try{history.replaceState(null,'',window.location.pathname);}catch(e){window.location.hash='';}} return false;">
+                <div class="portal-logo-icon">
+                    <svg class="brand-logo-svg" viewBox="0 0 512 512" width="44" height="44" style="display:block; border-radius:12px; filter:drop-shadow(0 4px 8px rgba(79,70,229,0.35));">
+                        <defs>
+                            <linearGradient id="pLogoBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#4F46E5" />
+                                <stop offset="50%" stop-color="#7C3AED" />
+                                <stop offset="100%" stop-color="#EC4899" />
+                            </linearGradient>
+                            <linearGradient id="pLogoCtrl" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#FFFFFF" />
+                                <stop offset="100%" stop-color="#EDE9FE" />
+                            </linearGradient>
+                        </defs>
+                        <rect x="16" y="16" width="480" height="480" rx="112" ry="112" fill="url(#pLogoBg)"/>
+                        <path d="M 115 95 L 122 112 L 139 119 L 122 126 L 115 143 L 108 126 L 91 119 L 108 112 Z" fill="#FDE047"/>
+                        <path d="M 400 115 L 405 128 L 418 133 L 405 138 L 400 151 L 395 138 L 382 133 L 395 128 Z" fill="#67E8F9"/>
+                        <path d="M 160 215 C 200 215, 230 230, 256 245 C 282 230, 312 215, 352 215 C 410 215, 440 260, 425 338 C 414 390, 372 418, 335 395 C 295 370, 280 345, 256 345 C 232 345, 217 370, 177 395 C 140 418, 98 390, 87 338 C 72 260, 102 215, 160 215 Z" fill="url(#pLogoCtrl)"/>
+                        <rect x="156" y="265" width="22" height="58" rx="7" fill="#6366F1"/>
+                        <rect x="138" y="283" width="58" height="22" rx="7" fill="#6366F1"/>
+                        <circle cx="167" cy="294" r="5" fill="#818CF8"/>
+                        <circle cx="348" cy="272" r="12" fill="#EF4444"/>
+                        <circle cx="374" cy="294" r="12" fill="#10B981"/>
+                        <circle cx="322" cy="294" r="12" fill="#F59E0B"/>
+                        <circle cx="348" cy="316" r="12" fill="#06B6D4"/>
+                        <rect x="234" y="264" width="44" height="28" rx="10" fill="#4338CA"/>
+                        <polygon points="251,271 264,278 251,285" fill="#FDE047"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>MiniGame Hub</h1>
+                    <div class="brand-tagline">Cổng Game Trực Tuyến Đa Năng</div>
+                </div>
+            </a>
+
+            <!-- Thanh tìm kiếm game -->
+            <div class="search-box">
+                <span class="search-icon-svg">🔍</span>
+                <input type="text" id="search-game-input" placeholder="Tìm kiếm game (ghép thẻ, tiếng Anh, cờ...)" autocomplete="off" />
+            </div>
+
+            <!-- Nút Cài Đặt App & Toàn màn hình ở Sảnh Game -->
+            <div style="display:flex; align-items:center; gap:8px;">
+                <button id="btn-install-pwa" class="btn-control-tool btn-install-pwa hidden" title="Cài đặt thành ứng dụng" aria-label="Cài đặt thành ứng dụng">
+                    <span>📲</span> <span class="btn-fs-label">Cài App</span>
+                </button>
+                <button id="btn-lobby-fullscreen" class="btn-control-tool btn-lobby-fullscreen" title="Mở toàn màn hình" aria-label="Mở toàn màn hình">
+                    <span>⛶</span> <span class="btn-fs-label">Toàn Màn Hình</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Thanh phân loại thể loại game (Category Pills) -->
+    <nav class="category-nav-bar">
+        <div id="category-pills" class="category-nav-container">
+            <!-- Được render từ games-data.js -->
+        </div>
+    </nav>
+
+    <!-- Nội dung chính -->
+    <main class="portal-main">
+
+        <!-- 1. MÀN HÌNH SẢNH CỔNG GAME (LOBBY) -->
+        <section id="screen-lobby">
+            <!-- Hero Showcase Banner -->
+            <div class="hero-showcase">
+                <div class="hero-info">
+                    <span class="hero-badge">🌟 TỰA GAME NỔI BẬT NHẤT</span>
+                    <h2 class="hero-title">Đấu Trường Học Tiếng Anh 1v1 Cho Bé</h2>
+                    <p class="hero-desc">Vừa chơi vừa học từ vựng tiếng Anh với phát âm chuẩn bản xứ, hình ảnh sinh động và chế độ đối kháng 2 người trên màn hình ngang cực kỳ lôi cuốn!</p>
+                </div>
+                <div class="hero-visual">🎈</div>
+            </div>
+
+            <!-- Danh sách game -->
+            <div class="section-header">
+                <h2 class="section-title">🔥 Kho Game Trực Tuyến Hấp Dẫn</h2>
+            </div>
+            <div id="games-grid" class="games-grid">
+                <!-- Render từ games-data.js -->
+            </div>
+
+            <!-- Vị trí Quảng Cáo AdSense Giữa Trang -->
+            <div class="ads-banner-container">
+                <div class="ad-label-tag">Quảng Cáo Tài Trợ</div>
+                <!-- Vị trí đặt Banner AdSense 728x90 (Desktop) / 320x50 (Mobile) -->
+                <!--
+                <ins class="adsbygoogle"
+                     style="display:inline-block;width:728px;height:90px"
+                     data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                     data-ad-slot="XXXXXXXXXX"></ins>
+                <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+                -->
+            </div>
+
+            <!-- Khu Vực Bài Viết Giới Thiệu & SEO (Chuẩn duyệt Google AdSense) -->
+            <article class="seo-portal-section">
+                <h2>Về Cổng Web MiniGame Hub</h2>
+                <p>Chào mừng bạn đến với <strong>MiniGame Hub</strong> – nền tảng trò chơi giáo dục và giải trí trực tuyến siêu nhẹ, hoàn toàn miễn phí dành cho trẻ em, học sinh và gia đình. Không cần tải ứng dụng, không cần cài đặt phức tạp, mọi tựa game đều hoạt động mượt mà trên điện thoại, máy tính bảng và laptop.</p>
+
+                <h3>💡 Danh mục game giáo dục &amp; trí tuệ nổi bật:</h3>
+                <ul>
+                    <li><strong>🧮 Bé Học Toán Vui Nhộn (Việt – Anh):</strong> Luyện phép tính cộng, trừ, nhân, chia trong phạm vi tùy chỉnh (`0–10`, `0–20`, `0–100`, `0–1000`), có giọng đọc bản xứ, hình minh họa đếm số, đấu Bot AI và chế độ chia đôi màn hình 2 người chơi.</li>
+                    <li><strong>🎈 Đấu Trường Từ Vựng Tiếng Anh 1v1:</strong> Giúp trẻ nhỏ làm quen với hơn 310 từ vựng tiếng Anh thông dụng qua giọng đọc chuẩn, hình ảnh minh họa sinh động và thi đấu cùng Bạn Gấu AI hoặc người thân.</li>
+                    <li><strong>🐑 Siêu Thử Thách Ghép Thẻ 3 Tầng:</strong> Trò chơi Match-3 rèn luyện trí nhớ, khả năng quan sát và tư duy chiến thuật qua 7 màn chơi hấp dẫn.</li>
+                    <li><strong>❌⭕ Cờ Caro Vui 1v1 Online:</strong> Cờ Gomoku bàn 15×15 hỗ trợ đấu Bot AI 3 cấp độ, chơi 2 người trên cùng máy hoặc tạo phòng chơi online P2P.</li>
+                    <li><strong>🔗 Nối Từ Vui (Tiếng Việt):</strong> Nối tiếng cuối của từ trước thành tiếng đầu của từ sau với bộ từ điển hơn 56.000 từ, hỗ trợ gõ không dấu, đấu Bot AI 3 cấp độ, 2 người chung máy hoặc thách đấu bạn bè online. Giúp mở rộng vốn từ và rèn phản xạ ngôn ngữ.</li>
+                    <li><strong>🍉 Chém Trái Cây Vui:</strong> Vuốt ngón tay để chém dưa hấu, cam, dâu... né bom, ăn combo liên hoàn. Chơi chế độ 3 mạng hoặc đua điểm 60 giây với 3 mức độ khó, lưu kỷ lục cá nhân.</li>
+                </ul>
+
+                <h3>❓ Câu hỏi thường gặp (FAQ):</h3>
+                <p><strong>1. Chơi game trên MiniGame Hub có mất phí không?</strong> Hoàn toàn miễn phí 100%, không yêu cầu đăng ký tài khoản hay nạp tiền.</p>
+                <p><strong>2. Trẻ nhỏ chơi có an toàn không?</strong> Tất cả trò chơi đều được thiết kế theo tiêu chuẩn thân thiện với gia đình (Family-Friendly), không có nội dung bạo lực, giúp bé vừa chơi vừa học toán và tiếng Anh hiệu quả.</p>
+
+                <hr style="border:none;border-top:1px solid #e2e8f0;margin:22px 0;" />
+
+                <div id="about" style="margin-bottom:18px;">
+                    <h3>🏠 Giới Thiệu (About Us)</h3>
+                    <p><strong>MiniGame Hub</strong> được xây dựng với mục tiêu tạo ra một không gian web game thuần túy, tốc độ tải tức thì và giàu giá trị giáo dục cho cộng đồng người dùng Việt Nam và quốc tế. Chúng tôi tập trung vào các trò chơi rèn luyện tư duy logic, phản xạ ngôn ngữ và kỹ năng tính toán cho trẻ em.</p>
+                </div>
+
+                <div id="privacy" style="margin-bottom:18px;">
+                    <h3>🔒 Chính Sách Bảo Mật (Privacy Policy)</h3>
+                    <p>MiniGame Hub tôn trọng tuyệt đối quyền riêng tư của người dùng và trẻ em:</p>
+                    <ul>
+                        <li><strong>Dữ liệu trò chơi:</strong> Điểm số, số sao tích lũy và tùy chọn nhân vật chỉ được lưu cục bộ trên trình duyệt của bạn thông qua <code>localStorage</code>. Chúng tôi không thu thập tên thật, số điện thoại hay thông tin cá nhân nhạy cảm.</li>
+                        <li><strong>Cookie &amp; Google AdSense:</strong> Trang web sử dụng dịch vụ quảng cáo của bên thứ ba (Google AdSense) để duy trì hoạt động miễn phí. Google có thể sử dụng cookie để phân phối quảng cáo phù hợp và an toàn theo chính sách gia đình. Người dùng có thể quản lý hoặc tắt tùy chọn quảng cáo cá nhân hóa tại <a href="https://adssettings.google.com" target="_blank" rel="noopener">Cài đặt quảng cáo của Google</a>.</li>
+                    </ul>
+                </div>
+
+                <div id="terms" style="margin-bottom:18px;">
+                    <h3>📜 Điều Khoản Dịch Vụ (Terms of Service)</h3>
+                    <p>Khi truy cập và sử dụng MiniGame Hub, bạn đồng ý sử dụng các trò chơi cho mục đích giải trí và học tập cá nhân lành mạnh. Nghiêm cấm các hành vi sao chép trái phép, can thiệp vào mã nguồn hệ thống hoặc thực hiện hành vi gian lận lượt nhấp quảng cáo.</p>
+                </div>
+
+                <div id="contact">
+                    <h3>📩 Liên Hệ Hợp Tác &amp; Góp Ý (Contact)</h3>
+                    <p>Mọi ý kiến đóng góp tính năng mới, báo lỗi trò chơi hoặc liên hệ hợp tác xin gửi về ban quản trị MiniGame Hub qua email: <strong>minigamehubvn@gmail.com</strong> hoặc để lại bình luận trực tiếp trên trang blog chính thức.</p>
+                </div>
+            </article>
+        </section>
+
+        <!-- 2. MÀN HÌNH CHƠI GAME (GAME PLAYER) -->
+        <section id="screen-player" class="player-screen-container hidden">
+            <!-- Thanh điều khiển trên cùng khi đang chơi -->
+            <div class="player-control-bar">
+                <div class="player-bar-left">
+                    <button id="btn-back-lobby" class="btn-action-back" title="Quay về Sảnh Game">
+                        <span>⬅️</span> <span>Về Sảnh</span>
+                    </button>
+                    <div class="player-current-info">
+                        <span id="player-game-icon">🎮</span>
+                        <span id="player-game-title">Tên Game</span>
+                    </div>
+                </div>
+
+                <div class="player-bar-right">
+                    <button id="btn-player-reload" class="btn-control-tool" title="Nạp lại ván chơi" aria-label="Chơi lại">
+                        <span>🔄</span> <span class="btn-tool-label">Chơi Lại</span>
+                    </button>
+                    <button id="btn-player-share" class="btn-control-tool" title="Chia sẻ liên kết game này" aria-label="Chia sẻ">
+                        <span>🔗</span> <span class="btn-tool-label">Chia Sẻ</span>
+                    </button>
+                    <button id="btn-player-fullscreen" class="btn-control-tool" title="Mở toàn màn hình" aria-label="Toàn màn hình">
+                        <span>⛶</span> <span class="btn-tool-label">Toàn Màn Hình</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khung hiển thị game (Iframe Viewport) -->
+            <div class="game-viewport-card">
+                <div id="frame-loader" class="frame-loader-overlay">
+                    <div class="spinner"></div>
+                    <div style="font-weight: 800; color: #475569;">Đang tải trò chơi, vui lòng đợi giây lát...</div>
+                </div>
+                <iframe id="game-frame" src="about:blank" allow="autoplay; fullscreen" loading="lazy"></iframe>
+            </div>
+
+            <!-- Vị trí Quảng Cáo Dưới Khung Game -->
+            <div class="ads-banner-container">
+                <div class="ad-label-tag">Quảng Cáo Tài Trợ</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Cổng Game -->
+    <footer class="portal-footer">
+        <div class="footer-container">
+            <div class="footer-links">
+                <a href="#" onclick="window.location.hash=''; return false;">Trang Chủ</a>
+                <a href="#about">Giới Thiệu</a>
+                <a href="#privacy">Chính Sách Bảo Mật</a>
+                <a href="#terms">Điều Khoản Dịch Vụ</a>
+                <a href="#contact">Liên Hệ Hợp Tác</a>
+            </div>
+            <div class="footer-copy">
+                &copy; 2026 MiniGame Hub. Toàn bộ bản quyền trò chơi được bảo lưu. Tối ưu cho Google AdSense.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScripts -->
+    <script src="js/games-data.js"></script>
+    <script src="js/portal.js"></script>
+</body>
+</html>

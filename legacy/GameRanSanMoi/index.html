@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rắn Săn Mồi 1v1 Online – Sweet Snake Arena Miễn Phí</title>
+    <meta name="description" content="Game Rắn Săn Mồi 1v1 đồ họa dễ thương: tạo phòng mời bạn bè vào chơi đối kháng 2 người hoặc luyện tập cùng Bot AI 3 cấp độ. Chơi ngay không cần cài đặt!">
+    <meta property="og:title" content="Rắn Săn Mồi 1v1 Online – Đấu Trường Kẹo Ngọt">
+    <meta property="og:description" content="Tạo phòng 2 người mời bạn qua link hoặc đấu với Bot AI siêu mượt trên cả điện thoại và máy tính!">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+
+    <!-- Google AdSense -->
+    <meta name="google-adsense-account" content="ca-pub-7959926217130088" />
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7959926217130088" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════ -->
+<header class="app-header">
+    <div class="logo-area">
+        <div class="logo-icon">🐍🍬</div>
+        <div>
+            <h1 class="app-title">Rắn Săn Mồi 1v1</h1>
+            <div class="app-subtitle">Đấu Trường Kẹo Ngọt 2 Người 🏆</div>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button id="btn-portal-back" class="header-pill btn-portal" title="Về Sảnh Game">
+            ⬅️ <span class="pill-text">Sảnh Game</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" title="Bật/Tắt âm thanh">🔊</button>
+    </div>
+</header>
+
+<div class="main-wrapper">
+
+    <!-- ═══════════════════════════════════════════
+         MÀN HÌNH 1: MENU CHÍNH (LOBBY)
+    ═══════════════════════════════════════════ -->
+    <section id="screen-menu" class="game-screen">
+
+        <!-- Banner chào mừng -->
+        <div class="welcome-banner">
+            <div class="mascot-row">
+                <span class="mascot mascot-left">🐳</span>
+                <div class="welcome-text">
+                    <h2>Đấu Trường 1v1 Vui Nhộn! 👋</h2>
+                    <p>Ăn thật nhiều kẹo ngọt, cắt đầu đối thủ để giành chiến thắng!</p>
+                </div>
+                <span class="mascot mascot-right">🍭</span>
+            </div>
+        </div>
+
+        <!-- Nhập tên người chơi -->
+        <div class="section-label">🙂 Tên Của Bạn:</div>
+        <input id="input-name" class="name-input" data-name-input type="text" maxlength="14" placeholder="Nhập tên (tối đa 14 ký tự)" autocomplete="off">
+
+        <!-- Chọn chế độ chơi (2 chế độ chính) -->
+        <div class="section-label">🎮 Chọn Chế Độ Chơi (1 Phòng 2 Người):</div>
+        <div class="modes-container">
+            <div class="mode-card mode-bot active" data-mode="vs_bot">
+                <div class="mode-badge">Luyện Tập</div>
+                <div class="mode-emoji">🤖</div>
+                <div class="mode-title">Chơi Với Bot AI</div>
+                <div class="mode-desc">Đấu 1v1 cùng Bot thông minh 3 cấp độ</div>
+            </div>
+
+            <div class="mode-card mode-online" data-mode="online_p2p">
+                <div class="mode-badge badge-hot">1v1 Bạn Bè</div>
+                <div class="mode-emoji">🌐</div>
+                <div class="mode-title">Tạo Room Mời Bạn</div>
+                <div class="mode-desc">Gửi link hoặc mã phòng cho bạn vào chơi</div>
+            </div>
+        </div>
+
+        <!-- Chọn độ khó Bot (hiện khi chọn vs_bot) -->
+        <div id="difficulty-section" class="difficulty-section">
+            <div class="section-label">🧠 Chọn Độ Khó Bot AI:</div>
+            <div class="diff-row">
+                <button class="diff-btn diff-easy" data-diff="easy">
+                    <span class="diff-emoji">🐌</span>
+                    <span class="diff-name">Ốc Sên</span>
+                    <span class="diff-desc">Thư giãn</span>
+                </button>
+                <button class="diff-btn diff-medium active" data-diff="medium">
+                    <span class="diff-emoji">🦊</span>
+                    <span class="diff-name">Cáo Ranh</span>
+                    <span class="diff-desc">Cân bằng</span>
+                </button>
+                <button class="diff-btn diff-hard" data-diff="hard">
+                    <span class="diff-emoji">🐉</span>
+                    <span class="diff-name">Rồng Lửa</span>
+                    <span class="diff-desc">Cao thủ!</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Chọn Luật Thắng -->
+        <div class="section-label">⚖️ Luật Thắng 1v1:</div>
+        <div class="rule-row">
+            <button class="rule-btn active" data-rule="survival">
+                <span>💥</span> Sinh Tử (Chạm là thua)
+            </button>
+            <button class="rule-btn" data-rule="timed">
+                <span>⏱️</span> Đua Điểm (2 Phút)
+            </button>
+        </div>
+
+        <!-- Chọn Skin Rắn -->
+        <div class="section-label">🎨 Chọn Nhân Vật Rắn Yêu Thích:</div>
+        <div id="skin-selector" class="skin-selector-row">
+            <div class="skin-chip active" data-skin="whale">
+                <span class="skin-preview">🐳</span>
+                <span class="skin-name">Cá Voi Xanh</span>
+            </div>
+            <div class="skin-chip" data-skin="candy">
+                <span class="skin-preview">🐛</span>
+                <span class="skin-name">Sâu Kẹo Ngọt</span>
+            </div>
+            <div class="skin-chip" data-skin="panda">
+                <span class="skin-preview">🐼</span>
+                <span class="skin-name">Gấu Trúc</span>
+            </div>
+            <div class="skin-chip" data-skin="dragon">
+                <span class="skin-preview">🐲</span>
+                <span class="skin-name">Rồng Lửa</span>
+            </div>
+        </div>
+
+        <!-- Nút Bắt Đầu -->
+        <button id="btn-start-game" class="btn-start">
+            🚀 Bắt Đầu Chơi Ngay!
+        </button>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         MÀN HÌNH 2: PHÒNG CHỜ ONLINE 1v1 (PEERJS)
+    ═══════════════════════════════════════════ -->
+    <section id="screen-room" class="game-screen hidden">
+        <div class="room-card">
+            <div class="room-header">
+                <button id="btn-room-back" class="btn-back-small">⬅️ Quay lại</button>
+                <h2>🌐 Phòng Đấu 1v1 (Tối đa 2 người)</h2>
+            </div>
+
+            <input id="input-name-room" class="name-input" data-name-input type="text" maxlength="14" placeholder="🙂 Tên của bạn (tối đa 14 ký tự)" autocomplete="off">
+
+            <div class="room-tabs">
+                <button class="room-tab active" data-tab="create">✨ Tạo Phòng Mới</button>
+                <button class="room-tab" data-tab="join">🔑 Nhập Mã Phòng</button>
+            </div>
+
+            <!-- Tab Tạo Phòng -->
+            <div id="tab-create" class="room-tab-body">
+                <p class="room-hint">Bấm tạo mã phòng rồi gửi link cho 1 người bạn để bắt đầu đấu trường!</p>
+                <button id="btn-create-room" class="btn-primary">🎲 Tạo Mã Phòng Ngay</button>
+
+                <div id="room-created-box" class="room-created-box hidden">
+                    <div class="room-code-label">Mã Phòng Của Bạn:</div>
+                    <div id="room-code-display" class="room-code-value">------</div>
+                    <div class="room-players-status">
+                        <span class="status-dot waiting"></span>
+                        <span id="room-status-text">Đang chờ bạn bè vào phòng (1/2)...</span>
+                    </div>
+                    <div class="room-share-actions">
+                        <button id="btn-copy-link" class="btn-copy">📋 Copy Link Mời</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Nhập Mã Phòng -->
+            <div id="tab-join" class="room-tab-body hidden">
+                <p class="room-hint">Nhập mã phòng 6 chữ số bạn bè gửi cho bạn:</p>
+                <div class="join-input-row">
+                    <input id="input-room-code" type="text" maxlength="6" placeholder="VD: 123456" inputmode="numeric">
+                    <button id="btn-join-room" class="btn-primary">Vào Phòng 🚀</button>
+                </div>
+                <div id="join-status-text" class="join-status"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         MÀN HÌNH 3: ĐẤU TRƯỜNG GAME (CANVAS)
+    ═══════════════════════════════════════════ -->
+    <section id="screen-game" class="game-screen hidden">
+        <div id="arena-container" class="arena-container">
+            <canvas id="game-canvas"></canvas>
+
+            <!-- HUD Góc Trên Trái: Bảng điểm 2 người -->
+            <div class="hud-scoreboard">
+                <div class="hud-title">
+                    <span>🏆 Đấu Trường 1v1</span>
+                    <span id="hud-timer" class="hud-timer hidden">02:00</span>
+                </div>
+                <div class="hud-player-row you">
+                    <span class="hud-rank">1</span>
+                    <span id="hud-p1-name" class="hud-name">🐳 Bạn</span>
+                    <span id="hud-p1-score" class="hud-score">0</span>
+                </div>
+                <div class="hud-player-row opponent">
+                    <span class="hud-rank">2</span>
+                    <span id="hud-p2-name" class="hud-name">🤖 Bot AI</span>
+                    <span id="hud-p2-score" class="hud-score">0</span>
+                </div>
+            </div>
+
+            <!-- HUD Góc Trên Phải: Minimap + Ping + Nút thoát -->
+            <div class="hud-top-right">
+                <div class="hud-right-bar">
+                    <span id="hud-ping" class="hud-ping hidden">24ms</span>
+                    <button id="btn-exit-arena" class="btn-exit-arena" title="Rời trận">✖ Thoát</button>
+                </div>
+                <canvas id="minimap-canvas" class="minimap-canvas" width="110" height="110"></canvas>
+            </div>
+
+            <!-- Đếm ngược bắt đầu trận (3 - 2 - 1) -->
+            <div id="countdown-overlay" class="countdown-overlay hidden">3</div>
+
+            <!-- Điều khiển Mobile: Virtual Joystick (Trái) & Boost (Phải) -->
+            <div id="mobile-controls" class="mobile-controls">
+                <div id="joystick-zone" class="joystick-zone">
+                    <div class="joystick-base">
+                        <div id="joystick-knob" class="joystick-knob"></div>
+                    </div>
+                </div>
+                <button id="btn-boost" class="btn-boost" title="Tăng tốc (Space)">
+                    <span class="boost-icon">⚡</span>
+                    <span class="boost-text">TĂNG TỐC</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         MODAL KẾT QUẢ VÁN ĐẤU
+    ═══════════════════════════════════════════ -->
+    <div id="modal-result" class="modal-overlay hidden">
+        <div class="result-card">
+            <div id="result-emoji" class="result-emoji">🏆</div>
+            <h2 id="result-title" class="result-title">Chiến Thắng Tuyệt Đối!</h2>
+            <p id="result-subtitle" class="result-subtitle">Bạn đã đánh bại đối thủ trên đấu trường kẹo ngọt.</p>
+
+            <div class="result-stats">
+                <div class="stat-box">
+                    <div class="stat-label" id="res-p1-label">🐳 Bạn</div>
+                    <div class="stat-value" id="res-p1-score">125</div>
+                </div>
+                <div class="stat-vs">VS</div>
+                <div class="stat-box">
+                    <div class="stat-label" id="res-p2-label">🤖 Đối Thủ</div>
+                    <div class="stat-value" id="res-p2-score">80</div>
+                </div>
+            </div>
+
+            <div class="result-actions">
+                <button id="btn-play-again" class="btn-start">🔄 Chơi Lại Ngay</button>
+                <button id="btn-back-menu" class="btn-secondary">🏠 Về Sảnh Chính</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast thông báo nổi -->
+    <div id="toast-msg" class="toast-msg hidden"></div>
+
+    <!-- ═══════════════════════════════════════════
+         PHẦN NỘI DUNG HƯỚNG DẪN & SEO (ADSENSE)
+    ═══════════════════════════════════════════ -->
+    <article class="seo-content">
+        <h2>📖 Hướng Dẫn Chơi Rắn Săn Mồi 1v1 Online</h2>
+        <p><strong>Rắn Săn Mồi 1v1 (Sweet Snake Arena)</strong> là phiên bản đấu trường đối kháng 2 người siêu nhẹ, đồ họa hoạt hình dễ thương. Thay vì hàng trăm người gây giật lag, mỗi phòng chỉ có đúng <strong>2 người chơi đấu trực tiếp với nhau</strong> hoặc luyện tập cùng <strong>Bot AI thông minh</strong>.</p>
+
+        <div class="seo-grid">
+            <div class="seo-card">
+                <h3>🕹️ Cách Điều Khiển</h3>
+                <ul>
+                    <li><strong>Trên Điện Thoại:</strong> Dùng cần gạt (Joystick) góc trái để lái rắn 360°, chạm giữ nút <strong>⚡ Tăng Tốc</strong> bên phải để bứt tốc.</li>
+                    <li><strong>Trên Máy Tính:</strong> Di chuyển con trỏ chuột (hoặc phím WASD / Mũi tên) để đổi hướng, giữ phím <strong>Space</strong> hoặc chuột trái để tăng tốc.</li>
+                </ul>
+            </div>
+            <div class="seo-card">
+                <h3>💡 Mẹo Thắng Nhanh 1v1</h3>
+                <ul>
+                    <li>Thu thập thật nhiều kẹo ngọt lúc đầu để kéo dài thân rắn.</li>
+                    <li>Dùng nút <strong>Tăng Tốc (⚡)</strong> đúng lúc để tạt ngang đầu đối thủ, khiến đối thủ đâm vào thân bạn.</li>
+                    <li>Luôn quan sát <strong>Minimap</strong> góc trên phải để biết vị trí đối thủ và tránh đi sát tường biên đỏ.</li>
+                </ul>
+            </div>
+        </div>
+    </article>
+
+</div>
+
+<!-- Scripts (thứ tự nạp chuẩn) -->
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ads.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/ai-bot.js"></script>
+<script src="js/network.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

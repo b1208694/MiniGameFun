@@ -1,0 +1,153 @@
+/**
+ * game-theme.css - Candy Pop Arcade dùng chung cho 7 game (khớp giao diện Portal).
+ * Nạp SAU css riêng của game và responsive-base.css, TRƯỚC css/candy.css của từng game.
+ * Chỉ chứa token + thành phần tiện ích (.cp-*) + nền chung. Mỗi game ghi đè bằng css/candy.css.
+ */
+@import url("../../assets/fonts/fonts.css");
+
+:root {
+    /* Bảng màu Candy Pop (giống Portal) */
+    --cp-ink: #2A1B5D;
+    --cp-cream: #FFF4DC;
+    --cp-paper: #FFFFFF;
+    --cp-pink: #FF5C9D;
+    --cp-yellow: #FFC93C;
+    --cp-sky: #34C3FF;
+    --cp-mint: #2FE0A0;
+    --cp-violet: #7C5CFF;
+    --cp-orange: #FF8A3D;
+    --cp-red: #FF4D4D;
+    --cp-text: var(--cp-ink);
+    --cp-text-soft: #5A4A8C;
+    --cp-text-mute: #7D6FAA;
+
+    /* Màu nhấn riêng từng game: candy.css của game đặt lại biến này */
+    --cp-accent: var(--cp-violet);
+    --cp-accent-ink: #FFFFFF;   /* màu chữ đặt trên nền accent */
+
+    /* Hình khối 3D: viền mực dày + bóng cứng */
+    --cp-border: 3px solid var(--cp-ink);
+    --cp-shadow: 0 5px 0 var(--cp-ink);
+    --cp-shadow-lg: 0 8px 0 var(--cp-ink);
+    --cp-shadow-press: 0 1px 0 var(--cp-ink);
+    --cp-radius: 20px;
+    --cp-radius-lg: 26px;
+    --cp-radius-pill: 999px;
+
+    /* Chuyển động */
+    --cp-t-fast: 120ms;
+    --cp-t-mid: 220ms;
+    --cp-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* Safe-area & HUD nổi của Portal (bridge sẽ đặt --portal-hud-offset khi chạy trong Portal) */
+    --g-safe-top: env(safe-area-inset-top, 0px);
+    --g-safe-right: env(safe-area-inset-right, 0px);
+    --g-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --g-safe-left: env(safe-area-inset-left, 0px);
+    --portal-hud-offset: 0px;
+
+    --cp-font-display: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+    --cp-font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+}
+
+/* Nền kem chấm bi + mảng màu mờ (giống sảnh Portal) */
+.cp-bg {
+    background-color: var(--cp-cream);
+    background-image:
+        radial-gradient(circle at 12% 8%, rgba(255, 92, 157, 0.20) 0 110px, transparent 111px),
+        radial-gradient(circle at 92% 14%, rgba(52, 195, 255, 0.22) 0 140px, transparent 141px),
+        radial-gradient(circle at 80% 92%, rgba(47, 224, 160, 0.20) 0 160px, transparent 161px),
+        radial-gradient(rgba(42, 27, 93, 0.08) 2px, transparent 2.5px);
+    background-size: auto, auto, auto, 26px 26px;
+}
+
+/* ───── Nút kẹo 3D ───── */
+.cp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 10px 22px;
+    border: var(--cp-border);
+    border-radius: var(--cp-radius-pill);
+    background: var(--cp-accent);
+    color: var(--cp-accent-ink);
+    font-family: var(--cp-font-display);
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    box-shadow: var(--cp-shadow);
+    transition: transform var(--cp-t-fast) ease, box-shadow var(--cp-t-fast) ease;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.cp-btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--cp-ink); }
+.cp-btn:active { transform: translateY(4px); box-shadow: var(--cp-shadow-press); }
+.cp-btn:focus-visible { outline: 3px solid var(--cp-violet); outline-offset: 3px; }
+.cp-btn--ghost { background: var(--cp-paper); color: var(--cp-ink); }
+.cp-btn--yellow { background: var(--cp-yellow); color: var(--cp-ink); }
+.cp-btn--danger { background: var(--cp-red); color: #fff; }
+.cp-btn[disabled], .cp-btn.is-disabled { opacity: 0.55; pointer-events: none; filter: grayscale(0.4); }
+
+/* ───── Thẻ, chip, ô tròn icon ───── */
+.cp-card {
+    background: var(--cp-paper);
+    color: var(--cp-ink);
+    border: var(--cp-border);
+    border-radius: var(--cp-radius-lg);
+    box-shadow: var(--cp-shadow);
+}
+.cp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border: 2px solid var(--cp-ink);
+    border-radius: var(--cp-radius-pill);
+    background: var(--cp-paper);
+    color: var(--cp-ink);
+    font-family: var(--cp-font-display);
+    font-weight: 800;
+    font-size: 0.85rem;
+}
+.cp-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border: var(--cp-border);
+    border-radius: 50%;
+    background: var(--cp-paper);
+    color: var(--cp-ink);
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--cp-ink);
+    transition: transform var(--cp-t-fast) ease, box-shadow var(--cp-t-fast) ease;
+}
+.cp-icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cp-ink); }
+.cp-title { font-family: var(--cp-font-display); font-weight: 800; color: var(--cp-ink); }
+
+/* Modal kết quả kiểu kẹo */
+.cp-modal-card {
+    background: var(--cp-paper);
+    color: var(--cp-ink);
+    border: 4px solid var(--cp-ink);
+    border-radius: 28px;
+    box-shadow: 0 9px 0 var(--cp-ink);
+}
+
+/* ───── Khi chạy trong Portal (bridge thêm class vào <html>) ─────
+   Portal đã có HUD điều hướng nổi, nên ẩn các khối chỉ dành cho bản web độc lập (SEO, footer dài). */
+html.in-portal body { padding-top: var(--g-safe-top); }
+html.in-portal .seo-section,
+html.in-portal .seo-content,
+html.in-portal #section-seo,
+html.in-portal .game-seo,
+html.in-portal .page-footer { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    .cp-btn, .cp-icon-btn { transition: none; }
+}

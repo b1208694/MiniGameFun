@@ -1,0 +1,617 @@
+/**
+ * portal.js - Bộ điều khiển trung tâm MiniGame Hub 3D (Phase 2)
+ */
+
+const INFO_CONTENT = {
+    about: `
+        <h3>🏠 Giới Thiệu MiniGame Hub 3D</h3>
+        <p><strong>MiniGame Hub 3D</strong> là nền tảng trò chơi giáo dục và giải trí trực tuyến siêu nhẹ, hoạt động mượt mà trên điện thoại, máy tính bảng và máy tính.</p>
+        <ul>
+            <li><strong>🧮 Bé Học Toán Vui Nhộn:</strong> Luyện cộng, trừ, nhân, chia song ngữ Việt – Anh, đấu Bot AI &amp; 2 người.</li>
+            <li><strong>🎈 Đấu Trường Từ Vựng Tiếng Anh 1v1:</strong> Hơn 310 từ vựng phát âm chuẩn bản xứ.</li>
+            <li><strong>🐑 Siêu Thử Thách Ghép Thẻ 3 Tầng:</strong> 7 màn chơi rèn luyện trí nhớ &amp; tư duy chiến thuật.</li>
+            <li><strong>❌⭕ Cờ Caro Vui 1v1 Online:</strong> Bàn 15×15 đấu Bot AI 3 cấp độ hoặc P2P với bạn bè.</li>
+            <li><strong>🐍 Rắn Săn Mồi 1v1 Online:</strong> Đấu trường sinh tồn ăn kẹo ngọt 2 người.</li>
+            <li><strong>🔗 Nối Từ Vui:</strong> Từ điển 56.000+ từ tiếng Việt, hỗ trợ gõ không dấu.</li>
+            <li><strong>🍉 Chém Trái Cây Vui:</strong> Phản xạ vuốt chém, né bom và ăn combo.</li>
+        </ul>
+    `,
+    privacy: `
+        <h3>🔒 Chính Sách Bảo Mật (Privacy Policy)</h3>
+        <p>MiniGame Hub tôn trọng tuyệt đối quyền riêng tư của người dùng và trẻ em:</p>
+        <ul>
+            <li><strong>Dữ liệu trò chơi:</strong> Hiện tại điểm số và tùy chọn cá nhân được lưu cục bộ trên trình duyệt qua <code>localStorage</code>. Khi tính năng tài khoản &amp; đua top ra mắt ở Phase 3, dữ liệu sẽ được bảo vệ theo chuẩn phân quyền RLS.</li>
+            <li><strong>Môi trường thân thiện gia đình:</strong> Không thu thập thông tin nhạy cảm, không chứa nội dung bạo lực.</li>
+        </ul>
+    `,
+    terms: `
+        <h3>📜 Điều Khoản Dịch Vụ (Terms of Service)</h3>
+        <p>Khi truy cập và sử dụng MiniGame Hub, bạn đồng ý sử dụng các trò chơi cho mục đích giải trí và học tập lành mạnh. Nghiêm cấm hành vi can thiệp mã nguồn, gửi điểm giả mạo hoặc phá hoại trải nghiệm người chơi khác.</p>
+    `,
+    contact: `
+        <h3>📩 Liên Hệ Hợp Tác &amp; Góp Ý</h3>
+        <p>Mọi ý kiến đóng góp tính năng mới, báo lỗi trò chơi hoặc liên hệ hợp tác xin gửi về email: <strong>minigamehubvn@gmail.com</strong>.</p>
+    `
+};
+
+class GamePortal {
+    constructor() {
+        this.currentCategory = "all";
+        this.currentTab = "lobby";
+        this.searchQuery = "";
+        this.activeGame = null;
+        this.hudAutoCollapseTimer = null;
+
+        this.initDOM();
+        this.initSubModules();
+        this.bindEvents();
+        this.renderCategories();
+        this.renderGames();
+        this.handleInitialRoute();
+    }
+
+    initDOM() {
+        this.tabScreens = {
+            lobby: document.getElementById("screen-lobby"),
+            leaderboard: document.getElementById("screen-leaderboard"),
+            achievements: document.getElementById("screen-achievements"),
+            profile: document.getElementById("screen-profile")
+        };
+        this.categoryNavBar = document.getElementById("category-nav-bar");
+        this.playerScreen = document.getElementById("screen-player");
+        this.gamesGrid = document.getElementById("games-grid");
+        this.categoryPills = document.getElementById("category-pills");
+        this.searchInput = document.getElementById("search-game-input");
+
+        this.gameIframe = document.getElementById("game-frame");
+        this.playerHud = document.getElementById("player-hud");
+        this.btnHudToggle = document.getElementById("btn-hud-toggle");
+        this.playerTitle = document.getElementById("player-game-title");
+        this.playerIcon = document.getElementById("player-game-icon");
+        this.btnBackLobby = document.getElementById("btn-back-lobby");
+        this.btnLobbyFullscreen = document.getElementById("btn-lobby-fullscreen");
+        this.btnFullscreen = document.getElementById("btn-player-fullscreen");
+        this.btnReload = document.getElementById("btn-player-reload");
+        this.btnShare = document.getElementById("btn-player-share");
+        this.btnHeroPlay = document.getElementById("btn-hero-play");
+        this.frameLoader = document.getElementById("frame-loader");
+
+        this.infoModal = document.getElementById("info-modal");
+        this.infoModalBody = document.getElementById("info-modal-body");
+        this.btnCloseInfoModal = document.getElementById("btn-close-info-modal");
+    }
+
+    initSubModules() {
+        this.stage3d = typeof HeroStage3D === "function" ? new HeroStage3D("hero-3d-canvas") : null;
+        window.authUI = typeof AuthUI === "function" ? new AuthUI() : null;
+        if (window.MiniGameAPI) {
+            window.MiniGameAPI.onChange((evt, data) => {
+                if (evt === "unlock" && data && window.Toast3D) {
+                    window.Toast3D.show({ icon: data.icon, kind: "gold", title: "Mở khóa chiến tích!", text: data.title, duration: 4800 });
+                    if (window.Sfx) { window.Sfx.play("level"); window.Sfx.vibrate([30, 40, 30]); }
+                    if (window.FX) window.FX.preset("unlock", window.innerWidth - 60, 60);
+                }
+                if (evt === "score" || evt === "profile") this.renderGames();
+                if ((evt === "score" || evt === "auth") && window.leaderboardUI) window.leaderboardUI.render();
+            });
+            window.MiniGameAPI.init();
+        }
+        if (typeof BridgeHost === "function") {
+            this.bridgeHost = new BridgeHost(() => this.gameIframe, () => this.activeGame);
+        }
+        window.leaderboardUI = typeof LeaderboardUI === "function" ? new LeaderboardUI() : null;
+        if (window.Emoji3D) window.Emoji3D.upgradeAll();
+        this.bindUiSounds();
+        window.achievementsUI = typeof AchievementsAndProfileUI === "function"
+            ? new AchievementsAndProfileUI(this.stage3d)
+            : null;
+    }
+
+    // Âm thanh giao diện Portal (CC0, xem public/ASSETS.md). Chỉ phát khi người dùng bật âm thanh.
+    bindUiSounds() {
+        if (!window.Sfx) return;
+        const selector = ".btn-3d, .btn-3d-ghost, .category-pill, .nav-tab-btn, .dock-item, .portal-modal-tab, .avatar-choice, .card-hero, .hud-action-btn, .hud-pill-toggle, .player-hud-pill";
+        document.addEventListener("click", (e) => {
+            const el = e.target.closest && e.target.closest(selector);
+            if (!el || el.classList.contains("disabled")) return;
+            window.Sfx.play(el.classList.contains("avatar-choice") || el.classList.contains("category-pill") ? "select" : "click");
+        }, true);
+        // Tải sẵn vài âm hay dùng sau lần tương tác đầu tiên
+        window.addEventListener("pointerdown", () => window.Sfx.preload(["click", "select", "whoosh", "back", "coin", "level", "record"]), { once: true });
+    }
+
+    bindEvents() {
+        window.addEventListener("message", (e) => {
+            if (!e.data || e.origin !== window.location.origin) return;
+            if (this.gameIframe && e.source !== this.gameIframe.contentWindow) return;
+            if (e.data.type === "PORTAL_BACK") {
+                this.returnToLobby();
+            }
+        });
+
+        window.addEventListener("hashchange", () => this.handleHashChange());
+        window.addEventListener("popstate", () => {
+            const hash = window.location.hash.replace("#", "").trim();
+            if (!hash) this.showLobbyScreen();
+        });
+
+        document.querySelectorAll("[data-nav-tab]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const tab = btn.getAttribute("data-nav-tab");
+                if (this.activeGame) this.returnToLobby();
+                this.switchTab(tab);
+            });
+        });
+
+        if (this.searchInput) {
+            this.searchInput.addEventListener("input", (e) => {
+                this.searchQuery = e.target.value.trim().toLowerCase();
+                if (this.currentTab !== "lobby") this.switchTab("lobby");
+                this.renderGames();
+            });
+        }
+
+        if (this.btnHeroPlay) {
+            this.btnHeroPlay.addEventListener("click", () => {
+                const featured = PORTAL_GAMES.find((g) => g.id === "tienganh1v1") || PORTAL_GAMES[0];
+                if (featured) this.launchGame(featured);
+            });
+        }
+
+        if (this.btnHudToggle && this.playerHud) {
+            this.btnHudToggle.addEventListener("click", () => {
+                const isCollapsed = this.playerHud.classList.contains("is-collapsed");
+                this.setHudCollapsed(!isCollapsed);
+                if (isCollapsed) this.scheduleHudAutoCollapse(5000);
+            });
+        }
+
+        if (this.btnBackLobby) {
+            this.btnBackLobby.addEventListener("click", () => this.returnToLobby());
+        }
+
+        if (this.btnLobbyFullscreen) {
+            this.btnLobbyFullscreen.addEventListener("click", () => {
+                this.toggleFullscreen(document.documentElement);
+            });
+        }
+
+        if (this.btnFullscreen) {
+            this.btnFullscreen.addEventListener("click", () => {
+                this.toggleFullscreen(this.playerScreen);
+            });
+        }
+
+        const onFullscreenChange = () => this.updateFullscreenButtons();
+        document.addEventListener("fullscreenchange", onFullscreenChange);
+        document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+
+        if (this.btnReload) {
+            this.btnReload.addEventListener("click", () => {
+                if (this.gameIframe && this.activeGame) {
+                    this.frameLoader.classList.remove("hidden");
+                    this.gameIframe.src = this.activeGame.url;
+                }
+            });
+        }
+
+        if (this.btnShare) {
+            this.btnShare.addEventListener("click", () => this.shareCurrentGame());
+        }
+
+        if (this.gameIframe) {
+            this.gameIframe.addEventListener("load", () => {
+                setTimeout(() => this.frameLoader.classList.add("hidden"), 250);
+            });
+        }
+
+        document.querySelectorAll("[data-info-tab]").forEach((el) => {
+            el.addEventListener("click", (e) => {
+                e.preventDefault();
+                this.openInfoModal(el.getAttribute("data-info-tab"));
+            });
+        });
+
+        if (this.btnCloseInfoModal) {
+            this.btnCloseInfoModal.addEventListener("click", () => this.closeInfoModal());
+        }
+
+        if (this.infoModal) {
+            this.infoModal.addEventListener("click", (e) => {
+                if (e.target === this.infoModal) this.closeInfoModal();
+            });
+        }
+    }
+
+    switchTab(tabId) {
+        const target = this.tabScreens[tabId] ? tabId : "lobby";
+        this.currentTab = target;
+
+        Object.entries(this.tabScreens).forEach(([key, el]) => {
+            if (el) el.classList.toggle("hidden", key !== target);
+        });
+
+        if (this.categoryNavBar) {
+            this.categoryNavBar.classList.toggle("hidden", target !== "lobby");
+        }
+
+        document.querySelectorAll("[data-nav-tab]").forEach((btn) => {
+            btn.classList.toggle("active", btn.getAttribute("data-nav-tab") === target);
+        });
+    }
+
+    openInfoModal(tab = "about") {
+        const key = INFO_CONTENT[tab] ? tab : "about";
+        if (this.infoModalBody) this.infoModalBody.innerHTML = INFO_CONTENT[key];
+        document.querySelectorAll(".portal-modal-tab").forEach((btn) => {
+            btn.classList.toggle("active", btn.getAttribute("data-info-tab") === key);
+        });
+        if (this.infoModal) this.infoModal.classList.remove("hidden");
+    }
+
+    closeInfoModal() {
+        if (this.infoModal) this.infoModal.classList.add("hidden");
+    }
+
+    renderCategories() {
+        if (!this.categoryPills) return;
+        this.categoryPills.innerHTML = "";
+
+        PORTAL_CATEGORIES.forEach((cat) => {
+            const pill = document.createElement("button");
+            pill.className = `category-pill ${this.currentCategory === cat.id ? "active" : ""}`;
+            pill.innerHTML = `<span>${cat.icon}</span> <span>${cat.name}</span>`;
+            pill.addEventListener("click", () => {
+                this.currentCategory = cat.id;
+                document.querySelectorAll(".category-pill[data-lb-time]").length; // no-op
+                this.categoryPills.querySelectorAll(".category-pill").forEach((p) => p.classList.remove("active"));
+                pill.classList.add("active");
+                this.renderGames();
+            });
+            this.categoryPills.appendChild(pill);
+        });
+    }
+
+    getLocalBestScore(gameId) {
+        const best = window.MiniGameAPI ? window.MiniGameAPI.getBestScore(gameId) : 0;
+        return best ? `${best} điểm` : "Chưa có kỷ lục";
+    }
+
+    renderGames() {
+        if (!this.gamesGrid) return;
+        this.gamesGrid.innerHTML = "";
+
+        const filtered = PORTAL_GAMES.filter((g) => {
+            const matchCategory = this.currentCategory === "all" || g.category === this.currentCategory;
+            const matchSearch = !this.searchQuery ||
+                g.title.toLowerCase().includes(this.searchQuery) ||
+                g.desc.toLowerCase().includes(this.searchQuery) ||
+                g.tags.some((t) => t.toLowerCase().includes(this.searchQuery));
+            return matchCategory && matchSearch;
+        });
+
+        if (filtered.length === 0) {
+            this.gamesGrid.innerHTML = `
+                <div class="empty-state" style="grid-column:1/-1;text-align:center;padding:40px 16px;">
+                    <div style="font-size: 3rem;">🔍</div>
+                    <h3>Không tìm thấy tựa game nào phù hợp!</h3>
+                    <p style="color:var(--text-muted);">Hãy thử tìm bằng từ khóa khác hoặc bấm chọn Tất Cả Game.</p>
+                </div>
+            `;
+            return;
+        }
+
+        const allowTilt = window.matchMedia("(pointer: fine)").matches &&
+            !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        filtered.forEach((game) => {
+            const card = document.createElement("div");
+            card.className = "game-portal-card";
+            card.innerHTML = `
+                <div class="card-hero" style="background: ${game.gradient}">
+                    <div class="card-badge" style="background: ${game.badgeColor}">${game.badge}</div>
+                    <div class="card-big-icon">${Emoji3D.render(game.icon)}</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-category-label">${game.categoryName}</div>
+                    <h3 class="card-title">${game.title}</h3>
+                    <p class="card-desc">${game.desc}</p>
+                    <div class="card-personal-stats">
+                        <span>🏆 Kỷ lục: ${this.getLocalBestScore(game.id)}</span>
+                        <span>⭐ ${game.rating}</span>
+                    </div>
+                    <div class="card-tags">
+                        ${game.tags.map((t) => `<span class="game-tag">#${t}</span>`).join("")}
+                    </div>
+                    <div class="card-footer-meta">
+                        <div class="card-stats">
+                            <span class="plays">👥 ${game.plays}</span>
+                        </div>
+                        <button class="btn-3d btn-play-game ${game.isComingSoon ? "disabled" : ""}">
+                            ${game.isComingSoon ? "Sắp Ra Mắt" : "Chơi Ngay 🎮"}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            if (allowTilt) {
+                card.addEventListener("mousemove", (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width - 0.5;
+                    const y = (e.clientY - rect.top) / rect.height - 0.5;
+                    card.style.setProperty("--tilt-x", `${(-y * 6).toFixed(2)}deg`);
+                    card.style.setProperty("--tilt-y", `${(x * 6).toFixed(2)}deg`);
+                });
+                card.addEventListener("mouseleave", () => {
+                    card.style.setProperty("--tilt-x", "0deg");
+                    card.style.setProperty("--tilt-y", "0deg");
+                });
+            }
+
+            if (!game.isComingSoon) {
+                card.querySelector(".btn-play-game").addEventListener("click", () => this.launchGame(game));
+                card.querySelector(".card-hero").addEventListener("click", () => this.launchGame(game));
+            }
+
+            this.gamesGrid.appendChild(card);
+        });
+    }
+
+    launchGame(game) {
+        this.activeGame = game;
+        if (window.Sfx) window.Sfx.play("whoosh");
+        try {
+            history.pushState(null, "", `${window.location.pathname}#${game.hash}`);
+            this.showPlayerScreen(game);
+        } catch (e) {
+            window.location.hash = `#${game.hash}`;
+        }
+        this.enterMobileFullscreen();
+    }
+
+    enterMobileFullscreen() {
+        try {
+            const isMobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 900;
+            const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+            if (!isMobile || fsEl || !this.playerScreen) return;
+            if (this.playerScreen.requestFullscreen) {
+                this.playerScreen.requestFullscreen().catch(() => {});
+            } else if (this.playerScreen.webkitRequestFullscreen) {
+                this.playerScreen.webkitRequestFullscreen();
+            }
+        } catch (e) {}
+    }
+
+    handleInitialRoute() {
+        const hash = window.location.hash.replace("#", "").trim();
+        let targetId = hash.split("?")[0];
+
+        try {
+            const urlParams = new URLSearchParams(window.location.search);
+            const gameParam = urlParams.get("game");
+            if (gameParam) targetId = gameParam;
+        } catch (e) {}
+
+        if (targetId && INFO_CONTENT[targetId]) {
+            this.showLobbyScreen();
+            this.openInfoModal(targetId);
+            return;
+        }
+
+        if (targetId && this.tabScreens[targetId]) {
+            this.showLobbyScreen();
+            this.switchTab(targetId);
+            return;
+        }
+
+        if (targetId) {
+            const targetGame = PORTAL_GAMES.find((g) => (g.hash === targetId || g.id === targetId) && !g.isComingSoon);
+            if (targetGame) {
+                this.showPlayerScreen(targetGame);
+                return;
+            }
+        }
+        this.showLobbyScreen();
+    }
+
+    handleHashChange() {
+        const rawHash = window.location.hash.replace("#", "").trim();
+        const hash = rawHash.split("?")[0];
+        if (!hash) {
+            this.showLobbyScreen();
+            return;
+        }
+
+        if (INFO_CONTENT[hash]) {
+            this.showLobbyScreen();
+            this.openInfoModal(hash);
+            return;
+        }
+
+        const targetGame = PORTAL_GAMES.find((g) => (g.hash === hash || g.id === hash) && !g.isComingSoon);
+        if (targetGame) {
+            this.showPlayerScreen(targetGame);
+        } else {
+            this.showLobbyScreen();
+        }
+    }
+
+    showPlayerScreen(game) {
+        this.activeGame = game;
+        document.body.classList.add("is-playing");
+        Object.values(this.tabScreens).forEach((el) => el && el.classList.add("hidden"));
+        this.playerScreen.classList.remove("hidden");
+
+        this.playerTitle.textContent = game.title;
+        this.playerIcon.innerHTML = Emoji3D.render(game.icon);
+        document.title = `${game.title} - MiniGame Hub 3D`;
+
+        this.frameLoader.classList.remove("hidden");
+        this.gameIframe.removeAttribute("srcdoc");
+        this.gameIframe.src = game.url;
+
+        this.setHudCollapsed(false);
+        this.scheduleHudAutoCollapse(2800);
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    setHudCollapsed(collapsed) {
+        if (!this.playerHud || !this.btnHudToggle) return;
+        this.playerHud.classList.toggle("is-collapsed", collapsed);
+        this.btnHudToggle.setAttribute("aria-expanded", String(!collapsed));
+    }
+
+    scheduleHudAutoCollapse(delayMs = 2800) {
+        clearTimeout(this.hudAutoCollapseTimer);
+        this.hudAutoCollapseTimer = setTimeout(() => {
+            if (this.activeGame) this.setHudCollapsed(true);
+        }, delayMs);
+    }
+
+    returnToLobby() {
+        if (window.Sfx) window.Sfx.play("back");
+        try {
+            const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+            if (fsEl && fsEl !== document.documentElement) {
+                this.exitFullscreen();
+            }
+            if (screen.orientation && screen.orientation.unlock) {
+                screen.orientation.unlock();
+            }
+        } catch (e) {}
+        this.cleanUrlToLobby();
+        this.showLobbyScreen();
+    }
+
+    cleanUrlToLobby() {
+        try {
+            if (window.location.search || window.location.hash) {
+                history.replaceState(null, "", window.location.pathname);
+            }
+        } catch (e) {
+            window.location.hash = "";
+        }
+    }
+
+    showLobbyScreen() {
+        try {
+            const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+            if (fsEl && fsEl !== document.documentElement) {
+                this.exitFullscreen();
+            }
+        } catch (e) {}
+        clearTimeout(this.hudAutoCollapseTimer);
+        this.activeGame = null;
+        document.body.classList.remove("is-playing");
+        this.playerScreen.classList.add("hidden");
+        this.switchTab(this.currentTab || "lobby");
+        document.title = "MiniGame Hub 3D - Cổng Game Trực Tuyến Đa Năng";
+        this.cleanUrlToLobby();
+
+        if (this.gameIframe) {
+            this.gameIframe.removeAttribute("srcdoc");
+            this.gameIframe.src = "about:blank";
+        }
+    }
+
+    exitFullscreen() {
+        if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+        } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+        }
+    }
+
+    updateFullscreenButtons() {
+        const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        if (this.btnLobbyFullscreen) {
+            this.btnLobbyFullscreen.innerHTML = isFs
+                ? '<span>↙️</span> <span class="btn-fs-label">Thu Nhỏ</span>'
+                : '<span>⛶</span> <span class="btn-fs-label">Toàn MH</span>';
+        }
+        if (this.btnFullscreen) {
+            this.btnFullscreen.innerHTML = isFs
+                ? '<span>↙️</span> <span class="btn-tool-label">Thu Nhỏ</span>'
+                : '<span>⛶</span> <span class="btn-tool-label">Toàn MH</span>';
+        }
+    }
+
+    toggleFullscreen(target = this.playerScreen) {
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!fsEl) {
+            if (target.requestFullscreen) {
+                target.requestFullscreen().catch(() => {});
+            } else if (target.webkitRequestFullscreen) {
+                target.webkitRequestFullscreen();
+            }
+        } else {
+            this.exitFullscreen();
+        }
+    }
+
+    shareCurrentGame() {
+        const shareUrl = window.location.href;
+        const shareData = {
+            title: this.activeGame ? this.activeGame.title : "MiniGame Hub 3D",
+            text: "Cùng chơi game vui vẻ không cần cài đặt tại đây nhé!",
+            url: shareUrl
+        };
+
+        if (navigator.share) {
+            navigator.share(shareData).catch(() => {});
+        } else {
+            navigator.clipboard.writeText(shareUrl).then(() => {
+                alert("🎉 Đã sao chép liên kết game vào bộ nhớ tạm!");
+            }).catch(() => {
+                prompt("Sao chép link này để chia sẻ:", shareUrl);
+            });
+        }
+    }
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+        window.portalApp = new GamePortal();
+        initPWAInstall();
+    });
+} else {
+    window.portalApp = new GamePortal();
+    initPWAInstall();
+}
+
+function initPWAInstall() {
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const btnInstall = document.getElementById("btn-install-pwa");
+
+    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    if (isStandalone || !btnInstall) return;
+
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        btnInstall.classList.remove("hidden");
+    });
+
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (isIOS) btnInstall.classList.remove("hidden");
+
+    btnInstall.addEventListener("click", async () => {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const choice = await deferredPrompt.userChoice;
+            if (choice.outcome === "accepted") btnInstall.classList.add("hidden");
+            deferredPrompt = null;
+        } else if (isIOS) {
+            alert("📲 Để cài thành App trên iPhone/iPad:\n1. Bấm nút Chia sẻ.\n2. Chọn 'Thêm vào Màn hình chính' (Add to Home Screen).");
+        }
+    });
+
+    window.addEventListener("appinstalled", () => {
+        btnInstall.classList.add("hidden");
+    });
+}

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <script src="../shared/safe-storage.js"></script>
+    <script src="../shared/sfx.js"></script>
+    <script src="../shared/fx.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Chém Trái Cây Vui – Game Vuốt Chém Hoa Quả Online Miễn Phí</title>
+    <meta name="description" content="Game chém trái cây vui nhộn: vuốt ngón tay hoặc kéo chuột để chém dưa hấu, cam, dâu... tránh bom, ăn combo liên hoàn. Chơi ngay trên điện thoại và máy tính, không cần cài đặt!">
+    <meta property="og:title" content="Chém Trái Cây Vui – Vuốt Chém Hoa Quả">
+    <meta property="og:description" content="Vuốt để chém trái cây, né bom, ăn combo! Phá kỷ lục của bạn nào.">
+
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+
+        <link rel="stylesheet" href="../shared/responsive-base.css">
+    <link rel="stylesheet" href="../shared/game-theme.css">
+    <link rel="stylesheet" href="css/candy.css">
+</head>
+<body class="cp-bg">
+
+<header class="app-header">
+    <div class="logo-area">
+        <div class="logo-icon">🍉</div>
+        <div>
+            <h1 class="app-title">Chém Trái Cây Vui</h1>
+            <div class="app-subtitle">Vuốt thật nhanh – Né bom thật khéo! 🗡️</div>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button id="btn-portal-back" class="header-pill btn-portal cp-btn cp-btn--ghost" title="Về Sảnh Game">
+            ⬅️ <span class="pill-text">Sảnh Game</span>
+        </button>
+        <button id="btn-sound" class="icon-btn cp-icon-btn" title="Bật/Tắt âm thanh">🔊</button>
+    </div>
+</header>
+
+<div class="main-wrapper">
+
+    <!-- MENU CHÍNH -->
+    <section id="screen-menu" class="game-screen">
+
+        <div class="welcome-banner cp-card">
+            <div class="mascot-row">
+                <span class="mascot">🍓</span>
+                <div class="welcome-text">
+                    <h2>Sẵn Sàng Chém Chưa? 👋</h2>
+                    <p>Vuốt qua trái cây để chém. <b>Đừng chạm bom 💣</b> và đừng để rơi mất trái cây nhé!</p>
+                </div>
+                <span class="mascot">🍊</span>
+            </div>
+            <div class="best-row">
+                🏅 Kỷ lục Cổ Điển: <b id="menu-best-classic">0</b>
+                &nbsp;•&nbsp;
+                ⏱️ Kỷ lục 60 Giây: <b id="menu-best-timed">0</b>
+            </div>
+        </div>
+
+        <div class="section-label">🙂 Tên của bạn:</div>
+        <input id="input-name" class="name-input" type="text" maxlength="14" placeholder="Nhập tên (tối đa 14 ký tự)" autocomplete="off">
+
+        <div class="section-label">🎮 Chọn Chế Độ Chơi:</div>
+        <div class="modes-container">
+            <div class="mode-card cp-card active" data-mode="classic">
+                <div class="mode-badge">Phổ Biến</div>
+                <div class="mode-emoji">❤️</div>
+                <div class="mode-title">Cổ Điển</div>
+                <div class="mode-desc">3 mạng • rơi mất trái cây hoặc chém bom là mất mạng</div>
+            </div>
+            <div class="mode-card cp-card" data-mode="timed">
+                <div class="mode-badge">Tốc Độ</div>
+                <div class="mode-emoji">⏱️</div>
+                <div class="mode-title">Đua 60 Giây</div>
+                <div class="mode-desc">Chém thật nhiều trong 60 giây • chém bom bị trừ 10 điểm</div>
+            </div>
+        </div>
+
+        <div class="section-label">🎚️ Độ Khó:</div>
+        <div class="diff-container">
+            <button class="diff-btn cp-card" data-diff="easy"><span class="diff-emoji">🐌</span><span class="diff-name">Dễ</span><span class="diff-desc">Ít bom</span></button>
+            <button class="diff-btn cp-card active" data-diff="medium"><span class="diff-emoji">🦊</span><span class="diff-name">Vừa</span><span class="diff-desc">Cân bằng</span></button>
+            <button class="diff-btn cp-card" data-diff="hard"><span class="diff-emoji">🐉</span><span class="diff-name">Khó</span><span class="diff-desc">Nhanh &amp; nhiều bom</span></button>
+        </div>
+
+        <button id="btn-start" class="btn-primary cp-btn">🗡️ Bắt Đầu Chém!</button>
+
+        <div class="howto cp-card">
+            <b>Cách chơi:</b> Trên điện thoại dùng ngón tay vuốt, trên máy tính giữ chuột trái và kéo qua trái cây.
+            Chém liên tiếp 3 quả trở lên trong một nhát sẽ được thưởng <b>Combo</b>. Quả có vầng sáng vàng ✨ được 5 điểm.
+        </div>
+    </section>
+
+    <!-- MÀN HÌNH CHƠI -->
+    <section id="screen-game" class="game-screen hidden">
+        <div class="hud">
+            <div class="hud-box"><span class="hud-label">Điểm</span><b id="hud-score">0</b></div>
+            <div class="hud-box hud-center">
+                <span id="hud-name" class="hud-label">Bạn</span>
+                <b id="hud-lives" class="hud-lives">❤️❤️❤️</b>
+                <b id="hud-time" class="hud-time hidden">60</b>
+            </div>
+            <div class="hud-box"><span class="hud-label">Kỷ lục</span><b id="hud-best">0</b></div>
+            <button id="btn-pause" class="icon-btn cp-icon-btn hud-pause" title="Tạm dừng">⏸️</button>
+        </div>
+
+        <div id="stage" class="stage">
+            <canvas id="game-canvas"></canvas>
+            <div id="combo-pop" class="combo-pop hidden"></div>
+
+            <div id="overlay-pause" class="overlay hidden">
+                <div class="overlay-card cp-modal-card">
+                    <div class="overlay-emoji">⏸️</div>
+                    <h3>Tạm Dừng</h3>
+                    <button id="btn-resume" class="btn-primary cp-btn">▶️ Chơi Tiếp</button>
+                    <button id="btn-quit" class="btn-secondary cp-btn cp-btn--ghost">🏠 Về Menu</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KẾT THÚC VÁN -->
+    <section id="screen-over" class="game-screen hidden">
+        <div class="result-card cp-modal-card">
+            <div id="over-emoji" class="overlay-emoji">🎉</div>
+            <h2 id="over-title">Kết Thúc Ván!</h2>
+            <div id="over-new-best" class="new-best hidden">🏆 Kỷ lục mới!</div>
+            <div class="result-grid">
+                <div class="result-item"><span>Điểm</span><b id="over-score">0</b></div>
+                <div class="result-item"><span>Đã chém</span><b id="over-sliced">0</b></div>
+                <div class="result-item"><span>Combo cao nhất</span><b id="over-combo">0</b></div>
+                <div class="result-item"><span>Kỷ lục</span><b id="over-best">0</b></div>
+            </div>
+            <button id="btn-again" class="btn-primary cp-btn">🔁 Chơi Lại</button>
+            <button id="btn-menu" class="btn-secondary cp-btn cp-btn--ghost">🏠 Về Menu</button>
+        </div>
+    </section>
+
+    <!-- NỘI DUNG SEO -->
+    <article class="seo-content">
+        <h2>📖 Hướng Dẫn Chơi Chém Trái Cây Vui</h2>
+        <p><strong>Chém Trái Cây Vui</strong> là game vuốt chém hoa quả miễn phí, chơi được ngay trên trình duyệt điện thoại lẫn máy tính. Dưa hấu, cam, dâu tây, nho... bay lên từ phía dưới màn hình, nhiệm vụ của bạn là vuốt thật nhanh để chém chúng làm đôi trước khi rơi xuống.</p>
+        <div class="seo-grid">
+            <div class="seo-card">
+                <h3>🕹️ Cách Điều Khiển</h3>
+                <ul>
+                    <li><strong>Điện thoại:</strong> dùng ngón tay vuốt qua trái cây.</li>
+                    <li><strong>Máy tính:</strong> giữ chuột trái và kéo qua trái cây.</li>
+                    <li>Quả bay càng cao càng nhiều thời gian để chém.</li>
+                </ul>
+            </div>
+            <div class="seo-card">
+                <h3>💡 Mẹo Lên Điểm</h3>
+                <ul>
+                    <li>Một nhát vuốt chém được 3 quả trở lên sẽ có điểm thưởng Combo.</li>
+                    <li>Tuyệt đối tránh bom 💣, chém bom sẽ mất mạng (hoặc trừ điểm ở chế độ 60 giây).</li>
+                    <li>Chế độ Cổ Điển không bỏ lỡ quả nào để giữ đủ 3 mạng.</li>
+                </ul>
+            </div>
+        </div>
+    </article>
+
+</div>
+
+<script src="js/audio.js"></script>
+<script src="js/ads.js"></script>
+<script src="js/game.js"></script>
+    <script src="../shared/mini-game-bridge.js"></script>
+</body>
+</html>

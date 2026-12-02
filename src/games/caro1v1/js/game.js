@@ -1,0 +1,1409 @@
+/**
+ * game.js – Logic chính Game Cờ Caro Vui
+ * - Bàn cờ 15x15, gomoku 5-in-a-row
+ * - 3 chế độ: Đấu với Bot AI 3 cấp độ / 2 người 1 máy / Đấu Online P2P (PeerJS)
+ * - Hệ thống Skin quân cờ (Cổ điển, Kẹo ngọt, Thú cưng, Ngọc bi)
+ * - Tích hợp Rewarded Ads mở khóa skin & Âm thanh Web Audio
+ */
+
+/* ═══════════════════════════════════════════
+   CẤU HÌNH SKIN QUÂN CỜ
+═══════════════════════════════════════════ */
+const SKINS = {
+    classic: { id: 'classic', x: '❌', o: '⭕', name: 'Cổ Điển', isFree: true },
+    candy:   { id: 'candy',   x: '❤️', o: '⭐', name: 'Kẹo Ngọt', isFree: true },
+    pets:    { id: 'pets',    x: '🐱', o: '🐶', name: 'Thú Cưng', isFree: false },
+    gems:    { id: 'gems',    x: '🔴', o: '🔵', name: 'Ngọc Bi',  isFree: false },
+};
+
+/* ═══════════════════════════════════════════
+   TRẠNG THÁI TOÀN CỤC (STATE)
+═══════════════════════════════════════════ */
+// TURN credentials are supplied by deployment; never commit real secrets.
+// Example: { urls: 'turn:turn.example.com:3478', username: '', credential: '' }
+const CARO_TURN_SERVERS = [];
+
+const State = {
+    board:         Array.from({ length: 15 }, () => Array(15).fill(0)),
+    currentPlayer: 1,         // 1 = X, 2 = O
+    gameMode:      'vs_bot',  // 'vs_bot' | 'local_1v1' | 'online_p2p'
+    difficulty:    'medium',  // 'easy' | 'medium' | 'hard'
+    moveHistory:   [],        // [{row, col, player}]
+    scoreX:        0,
+    scoreO:        0,
+    isGameOver:    false,
+    isThinking:    false,     // Bot đang tính toán
+    p1Name:        'Bé',
+    p2Name:        'Robot 🤖',
+    selectedSkin:  (() => {
+        // Đọc skin đã lưu; bọc try/catch vì storage có thể bị chặn
+        try {
+            const sk = localStorage.getItem('caro_selected_skin');
+            return (sk && Object.hasOwn(SKINS, sk)) ? sk : 'classic';
+        } catch (e) { return 'classic'; }
+    })(),
+    botTimer:      null,      // id setTimeout của Bot (để hủy khi reset/thoát ván)
+    gameOverTimer: null,      // id setTimeout mở màn Game Over
+    usedUndo:      false,     // Đã dùng Hoàn tác trong ván này -> không tính điểm
+    roundSent:     false,     // Đã gửi điểm ván này (mỗi ván chỉ gửi 1 lần)
+
+    // Trạng thái Đấu Online P2P
+    online: {
+        peer:     null,
+        conn:     null,
+        roomCode: '',
+        isHost:   false,
+        myRole:   1, // 1 = X (Host), 2 = O (Guest)
+        isConnected: false,
+        oppName: '',
+        rematchSent: false, // Mình đã gửi lời mời ván mới, đang chờ đối thủ đồng ý
+        lastRecv: 0,        // Mốc thời gian nhận gói tin gần nhất (heartbeat)
+        pingTimer: null
+    }
+};
+
+/* ═══════════════════════════════════════════
+   TIỆN ÍCH HIỂN THỊ
+═══════════════════════════════════════════ */
+
+/** Hiện 1 màn hình, ẩn các màn còn lại bằng class hidden */
+function showScreen(id) {
+    document.querySelectorAll('.game-screen').forEach(s => {
+        s.classList.add('hidden');
+    });
+    const target = document.getElementById(id);
+    if (target) {
+        target.classList.remove('hidden');
+    }
+}
+
+/** Toast thông báo nhanh */
+function showToast(msg, duration = 2200) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => {
+        t.classList.remove('show');
+        setTimeout(() => t.classList.add('hidden'), 300);
+    }, duration);
+}
+
+/* ═══════════════════════════════════════════
+   KHỞI TẠO BÀN CỜ
+═══════════════════════════════════════════ */
+
+/** Sinh 225 ô .cell vào #game-board */
+function buildBoardDOM() {
+    const boardEl = document.getElementById('game-board');
+    if (!boardEl) return;
+    boardEl.innerHTML = '';
+    for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.dataset.row = r;
+            cell.dataset.col = c;
+            cell.addEventListener('click', onCellClick);
+            boardEl.appendChild(cell);
+        }
+    }
+}
+
+/** Hủy timer Bot và timer mở màn Game Over (tránh Bot đánh 2 nước / popup bật sau khi đã rời ván) */
+function cancelPendingTimers() {
+    if (State.botTimer) { clearTimeout(State.botTimer); State.botTimer = null; }
+    if (State.gameOverTimer) { clearTimeout(State.gameOverTimer); State.gameOverTimer = null; }
+    State.isThinking = false;
+}
+
+/** Reset trạng thái ván đấu */
+function resetBoard() {
+    State.board         = Array.from({ length: 15 }, () => Array(15).fill(0));
+    State.moveHistory   = [];
+    State.currentPlayer = 1;
+    State.isGameOver    = false;
+    State.isThinking    = false;
+    State.usedUndo      = false;
+    State.roundSent     = false;
+    cancelPendingTimers();
+
+    // Bắt đầu ván mới: báo Portal để tính đúng thời lượng ván
+    try { if (window.MiniGameBridge && MiniGameBridge.startRound) MiniGameBridge.startRound(); } catch (e) {}
+
+    clearConfetti();
+    renderBoard();
+    updateTurnUI();
+    applySkinToBoard();
+}
+
+/** Vẽ lại toàn bộ bàn cờ từ State.board */
+function renderBoard() {
+    const cells = document.querySelectorAll('.cell');
+    cells.forEach(cell => {
+        const r = +cell.dataset.row;
+        const c = +cell.dataset.col;
+        cell.className = 'cell';
+
+        const val = State.board[r][c];
+        if (val === 1) cell.classList.add('stone-x');
+        if (val === 2) cell.classList.add('stone-o');
+    });
+
+    if (State.moveHistory.length > 0) {
+        const last = State.moveHistory[State.moveHistory.length - 1];
+        const lastCell = document.querySelector(`.cell[data-row="${last.row}"][data-col="${last.col}"]`);
+        if (lastCell) lastCell.classList.add('last-move');
+    }
+}
+
+/** Áp dụng Skin cờ hiện tại vào giao diện */
+function applySkinToBoard() {
+    const skin = SKINS[State.selectedSkin] || SKINS.classic;
+    const boardEl = document.getElementById('game-board');
+    if (boardEl) boardEl.dataset.skin = skin.id;
+
+    // Cập nhật icon trên thanh topbar
+    const p1StoneEl = document.querySelector('#p1-panel .player-stone');
+    const p2StoneEl = document.querySelector('#p2-panel .player-stone');
+    if (p1StoneEl) p1StoneEl.textContent = skin.x;
+    if (p2StoneEl) p2StoneEl.textContent = skin.o;
+
+    updateTurnUI();
+}
+
+/* ═══════════════════════════════════════════
+   LOGIC ĐẶT QUÂN & THẮNG THUA
+═══════════════════════════════════════════ */
+
+function onCellClick(e) {
+    if (State.isGameOver || State.isThinking) return;
+
+    // Nếu chơi Online P2P: kiểm tra có phải lượt của mình không
+    if (State.gameMode === 'online_p2p') {
+        if (!State.online.isConnected) {
+            showToast('⚠️ Đang chờ đối thủ vào phòng...');
+            return;
+        }
+        if (State.currentPlayer !== State.online.myRole) {
+            showToast('⏳ Đang đợi đối thủ đánh...');
+            return;
+        }
+    }
+
+    const r = +e.currentTarget.dataset.row;
+    const c = +e.currentTarget.dataset.col;
+    if (State.board[r][c] !== 0) return;
+
+    placeStone(r, c, State.currentPlayer, true);
+}
+
+/**
+ * Đặt quân cờ vào ô (row, col)
+ * @param {boolean} isLocal - True nếu do người chơi trên máy bấm (để gửi qua P2P nếu cần)
+ */
+function placeStone(row, col, player, isLocal = true) {
+    if (!Number.isInteger(row) || !Number.isInteger(col) || row < 0 || row > 14 || col < 0 || col > 14) return;
+    if (State.board[row][col] !== 0 || State.isGameOver) return;
+
+    // Online: gửi nước đi TRƯỚC khi cập nhật bàn; gửi thất bại thì không đổi bàn/lượt
+    if (State.gameMode === 'online_p2p' && isLocal) {
+        const c = State.online.conn;
+        if (!c || !State.online.isConnected) { showToast('⚠️ Chưa kết nối với đối thủ!'); return; }
+        const payload = { type: 'move', row: row, col: col, player: player };
+        if (State.online.isHost) payload.skin = State.selectedSkin;
+        try {
+            c.send(payload);
+        } catch (e) {
+            showToast('⚠️ Gửi nước đi thất bại, hãy thử lại!');
+            return;
+        }
+    }
+
+    State.board[row][col] = player;
+    State.moveHistory.push({ row, col, player });
+
+    audioMgr.playPlace();
+
+    // Cập nhật DOM ô cờ
+    const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+    if (cell) {
+        document.querySelectorAll('.cell.last-move').forEach(c => c.classList.remove('last-move'));
+        cell.classList.add(player === 1 ? 'stone-x' : 'stone-o');
+        cell.classList.add('last-move');
+    }
+
+    // 1. Kiểm tra Thắng
+    const winCells = checkWin(row, col, player);
+    if (winCells) {
+        highlightWinLine(winCells);
+        endGame(player, winCells);
+        return;
+    }
+
+    // 2. Kiểm tra Hòa
+    if (checkDraw()) {
+        endGame(0);
+        return;
+    }
+
+    // 3. Đổi lượt chơi
+    State.currentPlayer = State.currentPlayer === 1 ? 2 : 1;
+    updateTurnUI();
+
+    // 4. Nếu đấu với Bot và đến lượt Bot
+    if (State.gameMode === 'vs_bot' && State.currentPlayer === 2 && !State.isGameOver) {
+        scheduleBotMove();
+    }
+}
+
+/** Kiểm tra 5 quân liên tiếp */
+function checkWin(row, col, player) {
+    const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
+
+    for (const [dr, dc] of directions) {
+        const line = [{ row, col }];
+
+        for (let i = 1; i < 5; i++) {
+            const r = row + dr * i, c = col + dc * i;
+            if (r < 0 || r >= 15 || c < 0 || c >= 15 || State.board[r][c] !== player) break;
+            line.push({ row: r, col: c });
+        }
+
+        for (let i = 1; i < 5; i++) {
+            const r = row - dr * i, c = col - dc * i;
+            if (r < 0 || r >= 15 || c < 0 || c >= 15 || State.board[r][c] !== player) break;
+            line.unshift({ row: r, col: c });
+        }
+
+        if (line.length >= 5) {
+            return line;
+        }
+    }
+    return null;
+}
+
+function checkDraw() {
+    return State.moveHistory.length >= 225;
+}
+
+function highlightWinLine(winningCells) {
+    winningCells.forEach(pos => {
+        const cell = document.querySelector(`.cell[data-row="${pos.row}"][data-col="${pos.col}"]`);
+        if (cell) cell.classList.add('win-cell');
+    });
+}
+
+function scheduleBotMove() {
+    State.isThinking = true;
+    const cfg = window.caroAI ? window.caroAI.getInfo() : { delay: [400, 700] };
+    const delay = Math.floor(Math.random() * (cfg.delay[1] - cfg.delay[0])) + cfg.delay[0];
+
+    if (State.botTimer) clearTimeout(State.botTimer);
+    State.botTimer = setTimeout(() => {
+        State.botTimer = null;
+        if (State.isGameOver || State.gameMode !== 'vs_bot') {
+            State.isThinking = false;
+            return;
+        }
+        const move = window.caroAI ? window.caroAI.getMove(State.board, 2) : null;
+        if (move) {
+            placeStone(move.row, move.col, 2, false);
+        }
+        State.isThinking = false;
+    }, delay);
+}
+
+/* ═══════════════════════════════════════════
+   KẾT THÚC VÁN & PHÁO HOA
+═══════════════════════════════════════════ */
+
+/**
+ * Điểm gửi Portal (số nguyên, TRẦN 100):
+ *  - vs_bot : thắng easy 20 / medium 50 / hard 100; hòa 10; thua 0. Đã dùng Hoàn tác -> điểm 0, isWin=false.
+ *  - online_p2p: thắng 100, hòa 30, thua 10.
+ * Mỗi ván chỉ gửi 1 lần; thắng do đối thủ rời/mất kết nối thì KHÔNG gọi hàm này.
+ */
+function reportMatchToPortal(winner) {
+    try {
+        if (State.roundSent) return;
+        const mode = State.gameMode;
+        // Chỉ tính điểm khi đấu Bot hoặc Online; 2 người chung 1 máy không tính để tránh farm điểm
+        if (mode !== 'vs_bot' && mode !== 'online_p2p') return;
+        State.roundSent = true;
+        if (!window.MiniGameBridge) return;
+        let isWin = mode === 'online_p2p' ? winner === State.online.myRole : winner === 1;
+        let score;
+        const diff = State.difficulty;
+        if (mode === 'vs_bot') {
+            const winPts = { easy: 20, medium: 50, hard: 100 };
+            score = isWin ? (winPts[diff] || 50) : (winner === 0 ? 10 : 0);
+            if (State.usedUndo) { score = 0; isWin = false; }
+        } else {
+            score = isWin ? 100 : (winner === 0 ? 30 : 10);
+        }
+        MiniGameBridge.submitScore({
+            mode, score, isWin,
+            meta: { diff: mode === 'vs_bot' ? diff : 'online', usedUndo: !!State.usedUndo, usedHint: false, byForfeit: false }
+        });
+    } catch (e) {}
+}
+
+function endGame(winner, winningCells = null) {
+    State.isGameOver = true;
+    reportMatchToPortal(winner);
+
+    const emojiEl   = document.getElementById('gameover-emoji');
+    const titleEl   = document.getElementById('gameover-title');
+    const subEl     = document.getElementById('gameover-subtitle');
+    const starsEl   = document.getElementById('gameover-stars');
+    const p1ScoreEl = document.getElementById('final-score-x');
+    const p2ScoreEl = document.getElementById('final-score-o');
+
+    // Cập nhật điểm số bàn cờ
+    if (winner === 1) {
+        State.scoreX++;
+    } else if (winner === 2) {
+        State.scoreO++;
+    }
+
+    if (winner === 0) {
+        // Ván cờ hòa
+        audioMgr.playDraw();
+        if (emojiEl) emojiEl.textContent = '🤝';
+        if (titleEl) titleEl.textContent = 'VÁN CỜ HÒA!';
+        if (subEl)   subEl.textContent   = 'Cả hai bên đều bất phân thắng bại!';
+        if (starsEl) starsEl.textContent = '⭐⭐';
+    } else if (State.gameMode === 'local_1v1') {
+        // 2 bạn cùng chơi trên 1 máy
+        audioMgr.playWin();
+        triggerConfetti();
+        if (emojiEl) emojiEl.textContent = '🏆';
+        if (starsEl) starsEl.textContent = '⭐⭐⭐';
+        if (winner === 1) {
+            if (titleEl) titleEl.textContent = `${State.p1Name.toUpperCase()} (X) THẮNG!`;
+            if (subEl)   subEl.textContent   = 'Nối 5 quân liên tiếp thật siêu phàm! ⭐';
+        } else {
+            if (titleEl) titleEl.textContent = `${State.p2Name.toUpperCase()} (O) THẮNG!`;
+            if (subEl)   subEl.textContent   = 'Nối 5 quân liên tiếp thật siêu phàm! ⭐';
+        }
+    } else if (State.gameMode === 'online_p2p') {
+        // Đấu Online qua mạng P2P: phân biệt máy người dùng thắng hay thua dựa theo State.online.myRole
+        const isMyWin = (winner === State.online.myRole);
+
+        if (isMyWin) {
+            audioMgr.playWin();
+            triggerConfetti();
+            if (emojiEl) emojiEl.textContent = '🏆';
+            if (titleEl) titleEl.textContent = 'BẠN ĐÃ CHIẾN THẮNG!';
+            if (subEl)   subEl.textContent   = 'Nước cờ quá xuất sắc, bạn đã nối 5 quân trước! 🌟';
+            if (starsEl) starsEl.textContent = '⭐⭐⭐';
+        } else {
+            audioMgr.playLose();
+            if (emojiEl) emojiEl.textContent = '😢';
+            if (titleEl) titleEl.textContent = 'BẠN ĐÃ THUA CUỘC!';
+            if (subEl)   subEl.textContent   = `${State.online.myRole === 1 ? State.p2Name : State.p1Name} đã nối được 5 quân. Hãy phục thù ở ván sau nhé! 💪`;
+            if (starsEl) starsEl.textContent = '⭐';
+        }
+    } else {
+        // vs_bot (Người chơi luôn là Player 1 X, Bot luôn là Player 2 O)
+        if (winner === 1) {
+            audioMgr.playWin();
+            triggerConfetti();
+            if (emojiEl) emojiEl.textContent = '🏆';
+            if (titleEl) titleEl.textContent = `${State.p1Name.toUpperCase()} THẮNG RỒI!`;
+            if (subEl)   subEl.textContent   = 'Nối 5 quân liên tiếp thật siêu phàm! ⭐';
+            if (starsEl) starsEl.textContent = '⭐⭐⭐';
+        } else {
+            audioMgr.playLose();
+            if (emojiEl) emojiEl.textContent = '🤖';
+            if (titleEl) titleEl.textContent = `${State.p2Name.toUpperCase()} CHIẾN THẮNG!`;
+            if (subEl)   subEl.textContent   = 'Không sao cả, hãy thử sức lại ván mới nhé! 💪';
+            if (starsEl) starsEl.textContent = '⭐';
+        }
+    }
+
+    updateScoreUI();
+    if (p1ScoreEl) p1ScoreEl.textContent = State.scoreX;
+    if (p2ScoreEl) p2ScoreEl.textContent = State.scoreO;
+
+    // Hook cũ (stub, không còn quảng cáo)
+    if (window.adsMgr && typeof window.adsMgr.onGameEnd === 'function') {
+        window.adsMgr.onGameEnd();
+    }
+
+    // Delay 1.2s rồi mở popup Game Over
+    if (State.gameOverTimer) clearTimeout(State.gameOverTimer);
+    State.gameOverTimer = setTimeout(() => {
+        State.gameOverTimer = null;
+        // Chỉ mở popup nếu người chơi vẫn đang ở màn bàn cờ và ván vẫn là ván vừa kết thúc
+        const gs = document.getElementById('screen-game');
+        if (State.isGameOver && gs && !gs.classList.contains('hidden')) showScreen('screen-gameover');
+    }, 1200);
+}
+
+function triggerConfetti() {
+    if (typeof FX !== 'undefined' && typeof FX.preset === 'function') FX.preset('win');
+}
+
+function clearConfetti() {
+    // FX owns its shared canvas and clears it when particles finish.
+}
+
+/* ═══════════════════════════════════════════
+   CẬP NHẬT UI
+═══════════════════════════════════════════ */
+
+function updateTurnUI() {
+    const skin   = SKINS[State.selectedSkin] || SKINS.classic;
+    const stone  = State.currentPlayer === 1 ? skin.x : skin.o;
+    const name   = State.currentPlayer === 1 ? State.p1Name : State.p2Name;
+    const el     = document.getElementById('turn-stone');
+    const nameEl = document.getElementById('turn-name');
+    if (el) el.textContent = stone;
+    if (nameEl) nameEl.textContent = name;
+
+    document.getElementById('p1-panel')?.classList.toggle('active-player', State.currentPlayer === 1);
+    document.getElementById('p2-panel')?.classList.toggle('active-player', State.currentPlayer === 2);
+}
+
+function updateScoreUI() {
+    const sx = document.getElementById('score-x');
+    const so = document.getElementById('score-o');
+    if (sx) sx.textContent = State.scoreX;
+    if (so) so.textContent = State.scoreO;
+}
+
+/** Tên người chơi (lưu localStorage, tối đa 14 ký tự) */
+function cleanName(v, fallback) {
+    return String(v || '').trim().slice(0, 14) || fallback;
+}
+function getMyName() {
+    const el = document.getElementById('input-name');
+    const v = cleanName(el ? el.value : '', '');
+    try { if (el) localStorage.setItem('caro_player_name', v); } catch (e) {}
+    return v;
+}
+function getName2() {
+    const el = document.getElementById('input-name2');
+    const v = cleanName(el ? el.value : '', '');
+    try { if (el) localStorage.setItem('caro_player_name2', v); } catch (e) {}
+    return v;
+}
+/** Cập nhật tên theo chế độ offline trước khi vào ván */
+function applyOfflineNames() {
+    const me = getMyName();
+    if (State.gameMode === 'vs_bot') {
+        State.p1Name = me || 'Bé';
+        State.p2Name = window.caroAI ? `${window.caroAI.getInfo().name}` : 'Robot 🤖';
+    } else if (State.gameMode === 'local_1v1') {
+        State.p1Name = me || 'Bạn 1';
+        State.p2Name = getName2() || 'Bạn 2 👫';
+    }
+}
+
+function updatePlayerNames() {
+    ['p1-name', 'p2-name', 'final-p1-name', 'final-p2-name'].forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = i % 2 === 0 ? State.p1Name : State.p2Name;
+    });
+}
+
+function onUndo() {
+    if (State.isGameOver || State.moveHistory.length === 0 || State.isThinking || State.gameMode === 'online_p2p') return;
+
+    State.usedUndo = true; // Đã hoàn tác -> ván này không được tính điểm
+    const toUndo = (State.gameMode === 'vs_bot' && State.moveHistory.length >= 2) ? 2 : 1;
+
+    for (let i = 0; i < toUndo && State.moveHistory.length > 0; i++) {
+        const last = State.moveHistory.pop();
+        State.board[last.row][last.col] = 0;
+        State.currentPlayer = last.player;
+    }
+
+    renderBoard();
+    updateTurnUI();
+    audioMgr.playUndo();
+    showToast('↩️ Đã hoàn tác nước đi!');
+}
+
+/* ═══════════════════════════════════════════
+   HỆ THỐNG ĐẤU ONLINE P2P (PEERJS)
+═══════════════════════════════════════════ */
+
+/** Khởi tạo đối tượng PeerJS khi cần kết nối */
+function initPeerConnection(onReady) {
+    if (State.online.peer && !State.online.peer.destroyed) {
+        if (onReady) onReady();
+        return;
+    }
+
+    if (typeof Peer === 'undefined') {
+        showToast('⚠️ Đang tải thư viện P2P, thử lại sau 2 giây...');
+        return;
+    }
+
+    showToast('🌐 Đang kết nối máy chủ ghép phòng...', 2000);
+
+    // Tiền tố cố định để phân biệt phòng game Caro
+    const peerPrefix = 'caro-vui-';
+    // Mã phòng 8 chữ số (an toàn hơn 6 số)
+    let rnd = Math.floor(Math.random() * 900000000);
+    try {
+        const arr = new Uint32Array(1);
+        crypto.getRandomValues(arr);
+        rnd = arr[0] % 900000000;
+    } catch (e) {}
+    const randomId = peerPrefix + (100000000 + rnd);
+
+    State.online.peer = new Peer(randomId, {
+        debug: 1,
+        config: {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' },
+                { urls: 'stun:stun2.l.google.com:19302' },
+                { urls: 'stun:global.stun.twilio.com:3478' },
+                ...CARO_TURN_SERVERS
+            ]
+        }
+    });
+
+    State.online.peer.on('open', (id) => {
+        console.log('[P2P] Peer ID đã sẵn sàng:', id);
+        if (onReady) onReady();
+    });
+
+    // Lắng nghe khi có người chơi khác kết nối vào phòng mình tạo
+    State.online.peer.on('connection', (conn) => {
+        // Chỉ nhận 1 đối thủ: nếu đã có kết nối thì đóng người thứ 3, không đụng tới ván đang chơi
+        if (State.online.conn) {
+            try { conn.close(); } catch (e) {}
+            return;
+        }
+        console.log('[P2P] Có đối thủ kết nối vào!');
+        State.online.conn = conn;
+        State.online.isHost = true;
+        State.online.myRole = 1; // Host là X
+        State.online.isConnected = false; // Chưa connected thực sự, chờ conn.open
+        State.gameMode = 'online_p2p';
+
+        // Gắn listener data/close/error ngay lập tức để không bỏ lỡ gói tin đến sớm
+        setupDataConnection(conn);
+
+        let hostStarted = false;
+        const onHostOpen = () => {
+            if (hostStarted) return;
+            hostStarted = true;
+            console.log('[P2P] Host: DataChannel đã mở thực sự!');
+            State.online.isConnected = true;
+
+            audioMgr.playConnect();
+            showToast('🎉 Đối thủ đã vào phòng! Trận đấu bắt đầu!', 2500);
+
+            State.p1Name = getMyName() || 'Chủ Phòng';
+            State.p2Name = State.online.oppName || 'Bạn Online';
+            startGame();
+
+            try {
+                conn.send({ type: 'hello', name: State.p1Name });
+                conn.send({ type: 'skin_sync', skin: State.selectedSkin });
+            } catch (e) {}
+        };
+
+        if (conn.open) {
+            onHostOpen();
+        } else {
+            conn.on('open', onHostOpen);
+        }
+    });
+
+    State.online.peer.on('error', (err) => {
+        console.error('[P2P] Lỗi Peer:', err);
+        if (err.type === 'unavailable-id') {
+            State.online.peer = null;
+            setTimeout(() => initPeerConnection(onReady), 500);
+            return;
+        }
+        if (err.type === 'peer-unavailable') {
+            State.online.conn = null;
+            State.online.isConnected = false;
+            showToast('⚠️ Không tìm thấy phòng này, hãy kiểm tra lại mã!');
+            return;
+        }
+        showToast(`⚠️ Lỗi kết nối P2P: ${err.type || 'Thử lại'}`);
+    });
+}
+
+/** Thiết lập kênh truyền dữ liệu (data/close/error listeners) */
+function setupDataConnection(connArg) {
+    const conn = connArg || State.online.conn;
+    if (!conn || conn._setupDone) return;
+    conn._setupDone = true;
+
+    State.online.lastRecv = Date.now();
+    startHeartbeat(conn);
+
+    conn.on('data', (data) => {
+        // Chỉ xử lý dữ liệu của kết nối hiện tại, trong chế độ online, và đúng kiểu object
+        if (State.gameMode !== 'online_p2p' || conn !== State.online.conn) return;
+        if (!data || typeof data !== 'object') return;
+        State.online.lastRecv = Date.now();
+
+        if (data.type === 'ping') {
+            return;
+        } else if (data.type === 'away') {
+            State.online.peerAway = data.away === true;
+            showToast(State.online.peerAway ? '\u23f8\ufe0f đ\u1ed1i th\u1ee7 t\u1ea1m v\u1eafng (đang chuy\u1ec3n tab)...' : '\u25b6\ufe0f đ\u1ed1i th\u1ee7 đ\u00e3 quay l\u1ea1i!');
+            return;
+        } else if (data.type === 'move') {
+            // Kiểm tra chặt nước đi của đối thủ; KHÔNG tin data.player (suy ra từ vai của mình)
+            if (!State.online.isConnected || State.isGameOver) return;
+            const oppRole = 3 - State.online.myRole;
+            if (State.currentPlayer !== oppRole) return;
+            const r = data.row, c = data.col;
+            if (!Number.isInteger(r) || !Number.isInteger(c) || r < 0 || r > 14 || c < 0 || c > 14) return;
+            if (State.board[r][c] !== 0) return;
+            if (!State.online.isHost && typeof data.skin === 'string' && Object.hasOwn(SKINS, data.skin) && State.selectedSkin !== data.skin) {
+                State.selectedSkin = data.skin;
+                applySkinToBoard();
+            }
+            placeStone(r, c, oppRole, false);
+        } else if (data.type === 'hello') {
+            const nm = cleanName(data.name, '');
+            if (nm) {
+                State.online.oppName = nm;
+                if (State.online.isHost) State.p2Name = nm; else State.p1Name = nm;
+                updatePlayerNames();
+                updateTurnUI();
+            }
+        } else if (data.type === 'skin_sync') {
+            // Đồng bộ skin từ Host: Guest áp dụng cùng skin để 2 bên nhìn giống nhau
+            if (!State.online.isHost && typeof data.skin === 'string' && Object.hasOwn(SKINS, data.skin)) {
+                State.selectedSkin = data.skin;
+                applySkinToBoard();
+            }
+        } else if (data.type === 'request_skin') {
+            // Guest yêu cầu skin → Host gửi lại skin hiện tại
+            if (State.online.isHost) safeSend({ type: 'skin_sync', skin: State.selectedSkin });
+        } else if (data.type === 'rematch_req') {
+            onRematchRequest();
+        } else if (data.type === 'rematch_ack') {
+            // Chỉ hợp lệ khi mình đã gửi lời mời
+            if (State.online.rematchSent) doRematch();
+        } else if (data.type === 'rematch_decline') {
+            if (State.online.rematchSent) {
+                State.online.rematchSent = false;
+                showToast('🙅 Đối thủ chưa muốn chơi ván mới.');
+            }
+        } else if (data.type === 'leave') {
+            onOpponentLeave(conn);
+        }
+    });
+
+    conn.on('close', () => {
+        if (conn !== State.online.conn) return;
+        onOpponentLeave(conn);
+    });
+
+    conn.on('error', (err) => {
+        console.error('[P2P] Lỗi DataConnection:', err);
+        if (conn !== State.online.conn) return;
+        showToast('⚠️ Mất kết nối với đối thủ!');
+    });
+}
+
+/** Gửi gói tin an toàn; trả về true nếu gửi được */
+function safeSend(obj) {
+    try {
+        if (!State.online.conn) return false;
+        State.online.conn.send(obj);
+        return true;
+    } catch (e) { return false; }
+}
+
+/** Ping 5s/lần; quá 15s không nhận gì thì coi là đối thủ mất kết nối */
+function startHeartbeat(conn) {
+    stopHeartbeat();
+    State.online.pingTimer = setInterval(() => {
+        if (conn !== State.online.conn) { stopHeartbeat(); return; }
+        if (!State.online.isConnected) { State.online.lastRecv = Date.now(); return; } // Chưa vào phòng xong: đã có timeout riêng khi join
+        if (Date.now() - State.online.lastRecv > 15000) {
+            onOpponentLeave(conn, true);
+            return;
+        }
+        safeSend({ type: 'ping' });
+    }, 5000);
+}
+function stopHeartbeat() {
+    if (State.online.pingTimer) { clearInterval(State.online.pingTimer); State.online.pingTimer = null; }
+}
+
+/* ── Ván mới Online: cần cả hai bên đồng ý ── */
+function hideRematchPrompt() {
+    document.getElementById('rematch-prompt')?.remove();
+}
+function requestRematch() {
+    if (!State.online.isConnected || !State.online.conn) { showToast('⚠️ Chưa kết nối với đối thủ!'); return; }
+    if (!safeSend({ type: 'rematch_req' })) { showToast('⚠️ Gửi lời mời thất bại!'); return; }
+    State.online.rematchSent = true;
+    showToast('📨 Đã gửi lời mời ván mới, đang chờ đối thủ đồng ý...', 3000);
+}
+function onRematchRequest() {
+    // Hai bên cùng bấm một lúc -> coi như đồng ý
+    if (State.online.rematchSent) {
+        safeSend({ type: 'rematch_ack' });
+        doRematch();
+        return;
+    }
+    hideRematchPrompt();
+    const box = document.createElement('div');
+    box.id = 'rematch-prompt';
+    box.style.cssText = 'position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#fff;color:#333;padding:12px 16px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-weight:700;text-align:center;max-width:92vw';
+    const msg = document.createElement('div');
+    msg.textContent = '🔄 Đối thủ muốn chơi ván mới. Đồng ý không?';
+    msg.style.marginBottom = '8px';
+    const yes = document.createElement('button');
+    yes.textContent = '✅ Đồng ý';
+    const no = document.createElement('button');
+    no.textContent = '❌ Từ chối';
+    [yes, no].forEach(b => { b.style.cssText = 'margin:0 6px;padding:8px 14px;min-height:44px;border:0;border-radius:10px;font-weight:700;cursor:pointer'; });
+    yes.addEventListener('click', () => {
+        if (safeSend({ type: 'rematch_ack' })) doRematch(); else hideRematchPrompt();
+    });
+    no.addEventListener('click', () => { safeSend({ type: 'rematch_decline' }); hideRematchPrompt(); });
+    box.append(msg, yes, no);
+    document.body.appendChild(box);
+}
+function doRematch() {
+    State.online.rematchSent = false;
+    hideRematchPrompt();
+    resetBoard();
+    showScreen('screen-game');
+    audioMgr.playPlace();
+    showToast('🔄 Ván mới bắt đầu!');
+}
+
+/** Xử lý khi đối thủ rời phòng */
+function onOpponentLeave(fromConn, timedOut = false) {
+    if (!State.online.isConnected && !State.online.conn) return;
+    if (fromConn && fromConn !== State.online.conn) return;
+
+    const oldConn = State.online.conn;
+    stopHeartbeat();
+    hideRematchPrompt();
+    State.online.rematchSent = false;
+    State.online.isConnected = false;
+    State.online.conn = null;
+    if (timedOut) { try { oldConn && oldConn.close(); } catch (e) {} }
+
+    // Thắng do đối thủ bỏ cuộc/mất kết nối: KHÔNG gửi điểm lên Portal
+    State.roundSent = true;
+    State.isGameOver = true;
+    cancelPendingTimers();
+
+    showToast(timedOut ? '❌ Đối thủ mất kết nối! Ván đấu kết thúc.' : '❌ Đối thủ đã rời phòng! Ván đấu kết thúc.', 3500);
+    updateResumeButtonUI();
+
+    // Nếu đang ở màn hình bàn cờ hoặc gameover, tự động đưa về menu sau 1.5 giây
+    const gameScreen = document.getElementById('screen-game');
+    const gameOverScreen = document.getElementById('screen-gameover');
+    const isPlaying = (gameScreen && !gameScreen.classList.contains('hidden')) ||
+                      (gameOverScreen && !gameOverScreen.classList.contains('hidden'));
+    if (isPlaying) {
+        setTimeout(() => {
+            showScreen('screen-menu');
+        }, 1500);
+    }
+}
+
+/** Cập nhật nút Tiếp Tục Ván Đấu trên Menu */
+function updateResumeButtonUI() {
+    const resumeBtn = document.getElementById('btn-resume-game');
+    if (!resumeBtn) return;
+    if (State.gameMode === 'online_p2p' && State.online.isConnected && State.online.conn) {
+        resumeBtn.classList.remove('hidden');
+    } else {
+        resumeBtn.classList.add('hidden');
+    }
+}
+
+/** Tạo phòng P2P mới */
+function createOnlineRoom() {
+    State.gameMode = 'online_p2p';
+    State.online.oppName = '';
+    State.online.conn = null;
+    State.online.isConnected = false;
+
+    initPeerConnection(() => {
+        const fullId = State.online.peer.id;
+        // Lấy các số cuối làm mã phòng ngắn gọn cho người chơi
+        const shortCode = fullId.replace('caro-vui-', '').toUpperCase();
+        State.online.roomCode = shortCode;
+
+        const display = document.getElementById('room-display');
+        const codeEl  = document.getElementById('room-code');
+        if (display) display.classList.remove('hidden');
+        if (codeEl) {
+            codeEl.textContent = shortCode;
+            codeEl.title = 'Bấm để sao chép mã phòng';
+            codeEl.style.cursor = 'pointer';
+        }
+
+        audioMgr.playConnect();
+        showToast(`📋 Đã tạo phòng: ${shortCode}`);
+    });
+}
+
+/** Vào phòng P2P đã có mã */
+function joinOnlineRoom(code) {
+    code = String(code || '').trim();
+    // Mã phòng là chuỗi số (8 số mới, vẫn đọc được mã 6 số cũ)
+    if (!/^\d{6,8}$/.test(code)) {
+        showToast('⚠️ Vui lòng nhập mã phòng hợp lệ (6–8 chữ số)!');
+        return;
+    }
+
+    State.gameMode = 'online_p2p';
+    State.online.oppName = '';
+
+    initPeerConnection(() => {
+        const targetId = `caro-vui-${code.toLowerCase().trim()}`;
+        showToast(`🔄 Đang kết nối tới phòng ${code}...`, 3000);
+
+        // Đang có kết nối khác thì đóng trước khi vào phòng mới
+        if (State.online.conn) { try { State.online.conn.close(); } catch (e) {} }
+        stopHeartbeat();
+        const conn = State.online.peer.connect(targetId, { reliable: true });
+        State.online.conn = conn;
+        State.online.isHost = false;
+        State.online.myRole = 2; // Khách vào là O
+        State.online.isConnected = false;
+
+        // Gắn listener ngay lập tức để không bỏ lỡ skin_sync nếu Host gửi sớm
+        setupDataConnection(conn);
+
+        let guestStarted = false;
+        const onGuestOpen = () => {
+            if (guestStarted) return;
+            guestStarted = true;
+            State.online.isConnected = true;
+            audioMgr.playConnect();
+            showToast('🎉 Kết nối phòng thành công!', 2000);
+
+            State.p1Name = State.online.oppName || 'Chủ Phòng';
+            State.p2Name = getMyName() || 'Bạn Online';
+            const skinBeforeStart = State.selectedSkin;
+            startGame();
+
+            // Nếu đã nhận được skin_sync từ Host trước/trong lúc mở, giữ nguyên; đồng thời gửi request_skin dự phòng
+            if (State.selectedSkin !== skinBeforeStart) {
+                applySkinToBoard();
+            }
+            try {
+                conn.send({ type: 'hello', name: State.p2Name });
+                conn.send({ type: 'request_skin' });
+            } catch (e) {}
+            setTimeout(() => {
+                if (State.online.isConnected && State.online.conn === conn) {
+                    try {
+                        conn.send({ type: 'request_skin' });
+                    } catch (e) {}
+                }
+            }, 300);
+        };
+
+        if (conn.open) {
+            onGuestOpen();
+        } else {
+            conn.on('open', onGuestOpen);
+            // Timeout 15s nếu không vào được phòng
+            setTimeout(() => {
+                if (!guestStarted && State.online.conn === conn) {
+                    try { conn.close(); } catch (e) {}
+                    State.online.conn = null;
+                    State.online.isConnected = false;
+                    stopHeartbeat();
+                    showToast('⚠️ Không kết nối được phòng (quá 15 giây). Kiểm tra mã hoặc mạng!', 3500);
+                }
+            }, 15000);
+        }
+    });
+}
+
+/* ═══════════════════════════════════════════
+   HỆ THỐNG SKIN QUÂN CỜ
+═══════════════════════════════════════════ */
+
+function initSkinSelector() {
+    updateSkinLocksUI();
+
+    document.querySelectorAll('.skin-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            const skinId = chip.dataset.skin;
+            const isUnlocked = window.adsMgr ? window.adsMgr.isSkinUnlocked(skinId) : true;
+
+            if (!isUnlocked) {
+                // Nhắc người dùng xem video ngắn để mở khóa
+                const skin = SKINS[skinId];
+                if (confirm(`Bộ quân cờ "${skin.name}" đang bị khóa. Bạn có muốn xem video ngắn để mở khóa vĩnh viễn không?`)) {
+                    if (window.adsMgr) {
+                        window.adsMgr.showRewarded(skinId, () => {
+                            audioMgr.playWin();
+                            showToast(`🎉 Chúc mừng bạn đã mở khóa Skin ${skin.name}!`);
+                            selectSkin(skinId);
+                            updateSkinLocksUI();
+                        });
+                    }
+                }
+                return;
+            }
+
+            selectSkin(skinId);
+        });
+    });
+}
+
+function selectSkin(skinId) {
+    if (!Object.hasOwn(SKINS, skinId)) return;
+    State.selectedSkin = skinId;
+    try { localStorage.setItem('caro_selected_skin', skinId); } catch (e) {}
+
+    document.querySelectorAll('.skin-chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.skin === skinId);
+    });
+
+    audioMgr.playPlace();
+    applySkinToBoard();
+}
+
+function updateSkinLocksUI() {
+    document.querySelectorAll('.skin-chip').forEach(chip => {
+        const skinId = chip.dataset.skin;
+        const isUnlocked = window.adsMgr ? window.adsMgr.isSkinUnlocked(skinId) : true;
+        const lockBadge = chip.querySelector('.skin-lock-badge');
+
+        if (lockBadge) {
+            lockBadge.classList.toggle('hidden', isUnlocked);
+        }
+        chip.classList.toggle('active', skinId === State.selectedSkin);
+    });
+}
+
+/* ═══════════════════════════════════════════
+   EVENT LISTENERS
+═══════════════════════════════════════════ */
+
+// ── Các hàm tiện ích chia sẻ link & P2P ──
+function copyToClipboard(text, onSuccess, onError) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+            .then(() => { if (onSuccess) onSuccess(); })
+            .catch(() => { fallbackCopy(text, onSuccess, onError); });
+    } else {
+        fallbackCopy(text, onSuccess, onError);
+    }
+}
+
+function fallbackCopy(text, onSuccess, onError) {
+    try {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-999999px";
+        textArea.style.top = "-999999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        const successful = document.execCommand('copy');
+        document.body.removeChild(textArea);
+        if (successful) {
+            if (onSuccess) onSuccess();
+        } else {
+            if (onError) onError();
+        }
+    } catch (err) {
+        if (onError) onError();
+    }
+}
+
+function getShareUrl(code) {
+    try {
+        if (window.parent && window.parent !== window && window.parent.location) {
+            const pLoc = window.parent.location;
+            if (pLoc.origin && pLoc.origin !== 'null' && !pLoc.origin.startsWith('file:')) {
+                const pathname = pLoc.pathname || '';
+                if (pathname.includes('/p/')) {
+                    return `${pLoc.origin}${pathname}?room=${code}`;
+                }
+                return `${pLoc.origin}${pathname}?game=caro1v1&room=${code}#caro1v1`;
+            }
+        }
+    } catch (e) {}
+
+    try {
+        if (window.location.origin && window.location.origin !== 'null' && !window.location.origin.startsWith('file:') && window.location.pathname !== 'srcdoc') {
+            const pathname = window.location.pathname || '';
+            if (pathname.includes('caro')) {
+                return `${window.location.origin}${pathname}?room=${code}`;
+            }
+            return `${window.location.origin}${pathname}?game=caro1v1&room=${code}#caro1v1`;
+        }
+    } catch (e) {}
+
+    return `${window.location.href.split(/[?#]/)[0]}?room=${code}`;
+}
+
+function getRoomFromUrl() {
+    try {
+        const localParams = new URLSearchParams(window.location.search);
+        const r = localParams.get('room');
+        if (r) return r.trim();
+    } catch (e) {}
+
+    try {
+        if (window.parent && window.parent !== window && window.parent.location) {
+            const parentParams = new URLSearchParams(window.parent.location.search);
+            const r = parentParams.get('room');
+            if (r) return r.trim();
+
+            const hash = window.parent.location.hash || '';
+            const match = hash.match(/room=([a-zA-Z0-9]+)/i);
+            if (match) return match[1];
+        }
+    } catch (e) {}
+
+    try {
+        const hash = window.location.hash || '';
+        const match = hash.match(/room=([a-zA-Z0-9]+)/i);
+        if (match) return match[1];
+    } catch (e) {}
+
+    return null;
+}
+
+function initMenuListeners() {
+    // 1. Chọn chế độ chơi
+    document.querySelectorAll('.mode-card').forEach(card => {
+        card.addEventListener('click', () => {
+            document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            State.gameMode = card.dataset.mode;
+
+            audioMgr.resume();
+            audioMgr.playPlace();
+
+            const diffSection = document.getElementById('difficulty-section');
+            const onlinePanel = document.getElementById('online-panel');
+            const startBtn    = document.getElementById('btn-start-game');
+
+            diffSection.classList.add('hidden');
+            onlinePanel.classList.add('hidden');
+            startBtn.classList.add('hidden');
+
+            document.getElementById('input-name2')?.classList.toggle('hidden', State.gameMode !== 'local_1v1');
+            if (State.gameMode === 'vs_bot') {
+                diffSection.classList.remove('hidden');
+                startBtn.classList.remove('hidden');
+                State.p2Name = window.caroAI ? `${window.caroAI.getInfo().name}` : 'Robot 🤖';
+            } else if (State.gameMode === 'local_1v1') {
+                startBtn.classList.remove('hidden');
+                State.p2Name = 'Bạn 2 👫';
+            } else if (State.gameMode === 'online_p2p') {
+                onlinePanel.classList.remove('hidden');
+                State.p2Name = 'Bạn Online 🌐';
+            }
+        });
+    });
+
+    // 2. Chọn độ khó Bot
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            State.difficulty = btn.dataset.diff;
+            if (window.caroAI) {
+                window.caroAI.setDifficulty(State.difficulty);
+                State.p2Name = `${window.caroAI.getInfo().name}`;
+            }
+            audioMgr.resume();
+            audioMgr.playPlace();
+        });
+    });
+
+    // 3. Nút Bắt đầu chơi Offline
+    document.getElementById('btn-start-game')?.addEventListener('click', () => { applyOfflineNames(); startGame(); });
+
+    // Khôi phục tên đã lưu
+    try {
+        const n1 = document.getElementById('input-name');
+        const n2 = document.getElementById('input-name2');
+        if (n1) n1.value = localStorage.getItem('caro_player_name') || '';
+        if (n2) n2.value = localStorage.getItem('caro_player_name2') || '';
+    } catch (e) {}
+
+    // Nút Tiếp tục ván đấu Online đang chơi dở
+    document.getElementById('btn-resume-game')?.addEventListener('click', () => {
+        audioMgr.playPlace();
+        showScreen('screen-game');
+        showToast('🎮 Đã quay lại bàn cờ cùng đối thủ!');
+    });
+
+    // 4. Online tabs
+    document.querySelectorAll('.online-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.online-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            document.querySelectorAll('.online-tab-content').forEach(c => {
+                c.classList.remove('active');
+                c.classList.add('hidden');
+            });
+            const target = document.getElementById(`tab-${tab.dataset.tab}`);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.add('active');
+            }
+            audioMgr.playPlace();
+        });
+    });
+
+    // 5. Nút Tạo phòng Online
+    document.getElementById('btn-create-room')?.addEventListener('click', createOnlineRoom);
+
+    // Chạm vào mã phòng để sao chép mã
+    document.getElementById('room-code')?.addEventListener('click', () => {
+        const code = State.online.roomCode;
+        if (!code) return;
+        copyToClipboard(code, () => {
+            showToast(`✅ Đã sao chép mã phòng: ${code}`);
+        });
+    });
+
+    // 6. Nút Sao chép link mời
+    document.getElementById('btn-copy-link')?.addEventListener('click', () => {
+        const code = State.online.roomCode;
+        if (!code) return;
+        const shareUrl = getShareUrl(code);
+        copyToClipboard(shareUrl, () => {
+            showToast(`✅ Đã sao chép link mời bạn bè! (Mã: ${code})`);
+        }, () => {
+            showToast(`Mã phòng của bé: ${code}`);
+        });
+    });
+
+    // 7. Nút Vào phòng Online
+    const joinBtn = document.getElementById('btn-join-room');
+    const joinInput = document.getElementById('room-input');
+    joinBtn?.addEventListener('click', () => {
+        const input = joinInput?.value.trim();
+        joinOnlineRoom(input);
+    });
+    joinInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            const input = joinInput?.value.trim();
+            joinOnlineRoom(input);
+        }
+    });
+
+    // 8. Tự động nhận diện URL param ?room=CODE
+    document.addEventListener('visibilitychange', () => {
+        if (State.gameMode === 'online_p2p' && State.online.isConnected) safeSend({ type: 'away', away: document.hidden });
+    });
+
+    const roomParam = getRoomFromUrl();
+    if (roomParam) {
+        State.gameMode = 'online_p2p';
+        const onlineCard = document.querySelector('.mode-card[data-mode="online_p2p"]');
+        if (onlineCard) {
+            document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+            onlineCard.classList.add('selected');
+        }
+
+        const diffSection = document.getElementById('difficulty-section');
+        const onlinePanel = document.getElementById('online-panel');
+        const startBtn    = document.getElementById('btn-start-game');
+        if (diffSection) diffSection.classList.add('hidden');
+        if (startBtn) startBtn.classList.add('hidden');
+        if (onlinePanel) onlinePanel.classList.remove('hidden');
+
+        const joinTab = document.querySelector('.online-tab[data-tab="join"]');
+        if (joinTab) {
+            document.querySelectorAll('.online-tab').forEach(t => t.classList.remove('active'));
+            joinTab.classList.add('active');
+            document.querySelectorAll('.online-tab-content').forEach(c => {
+                c.classList.remove('active');
+                c.classList.add('hidden');
+            });
+            const tabJoin = document.getElementById('tab-join');
+            if (tabJoin) {
+                tabJoin.classList.remove('hidden');
+                tabJoin.classList.add('active');
+            }
+        }
+
+        const input = document.getElementById('room-input');
+        if (input) input.value = roomParam.toUpperCase();
+
+        // Không tự vào phòng: để khách nhập tên rồi tự bấm "Vào Phòng"
+        showToast(`🔑 Đã nhận mã phòng ${roomParam.toUpperCase()} – hãy nhập tên rồi bấm Vào Phòng!`, 4000);
+        document.getElementById('input-name')?.focus();
+    }
+}
+
+function handleMenuClick() {
+    if (State.gameMode === 'online_p2p' && State.online.isConnected && State.online.conn) {
+        const confirmLeave = confirm('Bạn đang trong phòng đấu Online cùng bạn bè.\n\nBạn có chắc muốn rời phòng và kết thúc ván đấu không?');
+        if (!confirmLeave) {
+            return; // Ở lại ván đấu
+        }
+
+        // Người chơi xác nhận rời phòng
+        try {
+            State.online.conn.send({ type: 'leave' });
+        } catch (e) {}
+
+        setTimeout(() => {
+            try {
+                if (State.online.conn) State.online.conn.close();
+            } catch (e) {}
+            State.online.isConnected = false;
+            State.online.conn = null;
+            updateResumeButtonUI();
+        }, 100);
+
+        showToast('🚪 Bạn đã rời phòng đấu Online.');
+    }
+
+    audioMgr.playPlace();
+    cancelPendingTimers();
+    showScreen('screen-menu');
+    updateResumeButtonUI();
+}
+
+function initGameListeners() {
+    document.getElementById('btn-undo')?.addEventListener('click', onUndo);
+    document.getElementById('btn-new-game')?.addEventListener('click', () => {
+        audioMgr.playPlace();
+        if (State.gameMode === 'online_p2p') {
+            // Online: phải được đối thủ đồng ý mới reset
+            requestRematch();
+            return;
+        }
+        resetBoard();
+        showToast('🔄 Ván mới bắt đầu!');
+    });
+    document.getElementById('btn-menu')?.addEventListener('click', handleMenuClick);
+}
+
+function initGameOverListeners() {
+    document.getElementById('btn-play-again')?.addEventListener('click', () => {
+        if (State.gameMode === 'online_p2p') {
+            requestRematch();
+            return;
+        }
+        resetBoard();
+        showScreen('screen-game');
+    });
+    document.getElementById('btn-back-menu')?.addEventListener('click', () => {
+        if (State.gameMode === 'online_p2p' && State.online.conn) {
+            try {
+                State.online.conn.send({ type: 'leave' });
+                State.online.conn.close();
+            } catch (e) {}
+            State.online.isConnected = false;
+            State.online.conn = null;
+            stopHeartbeat();
+        }
+        cancelPendingTimers();
+        showScreen('screen-menu');
+        updateResumeButtonUI();
+    });
+    document.getElementById('btn-rewarded-ad')?.addEventListener('click', () => {
+        if (window.adsMgr) {
+            window.adsMgr.showRewarded('pets', () => {
+                showToast('🎉 Đã mở khóa Skin Thú Cưng!');
+                updateSkinLocksUI();
+            });
+        }
+    });
+}
+
+function initSoundToggle() {
+    const btn = document.getElementById('btn-sound');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+        const muted = audioMgr.toggleMute();
+        btn.textContent = muted ? '🔇' : '🔊';
+        showToast(muted ? '🔇 Tắt âm thanh' : '🔊 Bật âm thanh');
+    });
+}
+
+function initPortalBack() {
+    document.getElementById('btn-portal-back')?.addEventListener('click', () => {
+        if (State.gameMode === 'online_p2p' && State.online.isConnected && State.online.conn) {
+            const confirmLeave = confirm('Bạn đang trong ván đấu Online. Bạn có muốn thoát về Sảnh Game không?');
+            if (!confirmLeave) return;
+            try {
+                State.online.conn.send({ type: 'leave' });
+                State.online.conn.close();
+            } catch (e) {}
+            State.online.isConnected = false;
+            State.online.conn = null;
+        }
+
+        if (window.top && window.top.portalApp && typeof window.top.portalApp.returnToLobby === 'function') {
+            window.top.portalApp.returnToLobby();
+        } else if (window.parent && window.parent !== window && window.parent.portalApp && typeof window.parent.portalApp.returnToLobby === 'function') {
+            window.parent.portalApp.returnToLobby();
+        } else {
+            window.location.href = '/';
+        }
+    });
+}
+
+/* ═══════════════════════════════════════════
+   BẮT ĐẦU VÁN CHƠI
+═══════════════════════════════════════════ */
+
+function startGame() {
+    updatePlayerNames();
+    updateScoreUI();
+    resetBoard();
+    showScreen('screen-game');
+
+    const p1El = document.getElementById('p1-name');
+    const p2El = document.getElementById('p2-name');
+    if (p1El) p1El.textContent = State.p1Name;
+    if (p2El) p2El.textContent = State.p2Name;
+
+    audioMgr.resume();
+    audioMgr.playPlace();
+    showToast('🎮 Trận đấu bắt đầu! Chúc bạn chơi vui!', 1500);
+}
+
+/* ═══════════════════════════════════════════
+   MAIN INITIALIZATION
+═══════════════════════════════════════════ */
+
+function initApp() {
+    buildBoardDOM();
+    initSkinSelector();
+    initMenuListeners();
+    initGameListeners();
+    initGameOverListeners();
+    initSoundToggle();
+    initPortalBack();
+
+    applySkinToBoard();
+    showScreen('screen-menu');
+
+    console.log('🎮 Cờ Caro Vui – Khởi tạo thành công đầy đủ tính năng!');
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
+} else {
+    initApp();
+}

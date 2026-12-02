@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>English Kids Duel 1v1 - Đấu Trường Từ Vựng Tiếng Anh Cho Bé</title>
+    <meta name="description" content="Trò chơi học từ vựng tiếng Anh vui nhộn dành cho trẻ em với phát âm chuẩn bản xứ, hình ảnh sinh động và chế độ thi đấu 1v1 kích thích phản xạ.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+
+    <!-- Google AdSense -->
+    <meta name="google-adsense-account" content="ca-pub-7959926217130088" />
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7959926217130088" crossorigin="anonymous"></script>
+</head>
+<body>
+
+    <!-- Header ứng dụng -->
+    <header class="app-header">
+        <div class="logo-area">
+            <div class="logo-icon">🎈</div>
+            <div>
+                <h1 class="app-title">Kids Duel 1v1</h1>
+                <div class="app-subtitle">Học Tiếng Anh Qua Âm Thanh & Hình Ảnh</div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button id="btn-portal-back" class="header-action-pill btn-portal" title="Quay về Sảnh Game MiniGame Hub">
+                <span>⬅️</span> <span class="action-text">Sảnh Game</span>
+            </button>
+            <button id="btn-toggle-orientation" class="header-action-pill btn-orient" title="Màn hình dọc / Thoát xoay ngang">
+                <span>📱</span> <span class="action-text">Màn Dọc</span>
+            </button>
+            <button id="btn-sound" class="icon-btn" title="Bật/Tắt âm thanh">🔊</button>
+            <button id="btn-home" class="icon-btn" title="Về menu chính">🏠</button>
+        </div>
+    </header>
+
+    <div class="main-wrapper">
+        <!-- 1. MÀN HÌNH MENU CHÍNH -->
+        <section id="screen-menu" class="game-screen">
+            <div class="menu-welcome">
+                <h2>🎉 Chào mừng bé đến với Đấu Trường Từ Vựng!</h2>
+                <p>Nghe giọng đọc tiếng Anh chuẩn bản xứ và chạm thật nhanh vào hình đúng nhé!</p>
+            </div>
+
+            <!-- Nhập tên người chơi -->
+            <div class="section-label">🙂 Tên Của Các Bạn Nhỏ:</div>
+            <div class="name-row">
+                <input id="input-name1" class="name-input" type="text" maxlength="14" placeholder="👦 Tên Bé 1" autocomplete="off">
+                <input id="input-name2" class="name-input" type="text" maxlength="14" placeholder="👧 Tên Bé 2 (đấu 2 người)" autocomplete="off">
+            </div>
+
+            <!-- Chọn chủ đề -->
+            <div class="section-label">🌈 1. Chọn Chủ Đề Yêu Thích:</div>
+            <div id="theme-list" class="theme-list">
+                <!-- Được render tự động từ vocabulary.js -->
+            </div>
+
+            <!-- Chọn độ khó cho Bạn Gấu AI -->
+            <div class="section-label">🤖 2. Chọn Cấp Độ Bạn Gấu AI:</div>
+            <div class="bot-diff-row">
+                <button class="diff-badge" data-diff="easy">🐢 Rùa Chậm (Dễ)</button>
+                <button class="diff-badge active" data-diff="medium">🐱 Mèo Vui (Vừa)</button>
+                <button class="diff-badge" data-diff="hard">🐰 Thỏ Nhanh (Khó)</button>
+            </div>
+
+            <!-- Chọn chế độ thi đấu -->
+            <div class="section-label">🎮 3. Bấm Chọn Chế Độ Chơi:</div>
+            <div class="modes-container">
+                <div class="mode-btn" data-mode="vs_bot">
+                    <div class="mode-icon">🤖</div>
+                    <div>
+                        <div class="mode-title">Chơi Với Bạn Gấu AI</div>
+                        <div class="mode-desc">Bé tự luyện tập phản xạ cùng đối thủ máy thông minh</div>
+                    </div>
+                </div>
+
+                <div class="mode-btn" data-mode="split_screen">
+                    <div class="mode-icon">📱</div>
+                    <div>
+                        <div class="mode-title">Đấu 2 Người Trên 1 Màn Hình</div>
+                        <div class="mode-desc">Màn hình chia đôi: Ba mẹ cùng chơi với bé hoặc 2 anh em thi tài</div>
+                    </div>
+                </div>
+
+                <div class="mode-btn" data-mode="flashcard">
+                    <div class="mode-icon">📖</div>
+                    <div>
+                        <div class="mode-title">Khám Phá Từ Điển Nhí</div>
+                        <div class="mode-desc">Bấm nghe phát âm từng từ tự do không bị áp lực thời gian</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. MÀN HÌNH ĐẤU TRƯỜNG GAME -->
+        <section id="screen-game" class="game-screen hidden">
+            <!-- Thanh trạng thái và điểm số -->
+            <div class="arena-header">
+                <div class="player-scoreboard p1">
+                    <span class="player-avatar">👦</span>
+                    <span id="p1-name">Bé: </span>
+                    <span id="p1-score" class="player-score">0</span>
+                </div>
+
+                <div id="round-indicator" class="round-badge">1/10</div>
+
+                <div class="player-scoreboard p2">
+                    <span id="p2-avatar" class="player-avatar">🐱</span>
+                    <span id="p2-name">Mèo Vui: </span>
+                    <span id="p2-score" class="player-score">0</span>
+                </div>
+            </div>
+
+            <!-- Thanh đếm ngược thời gian -->
+            <div class="timer-container">
+                <div id="timer-bar" class="timer-bar"></div>
+            </div>
+
+            <!-- Khung phát âm từ vựng -->
+            <div class="audio-prompt-box">
+                <button id="prompt-speaker-btn" class="speaker-big-btn pulse" title="Bấm để nghe lại">
+                    🔊
+                </button>
+                <div id="prompt-word-hint" class="prompt-hint-text">Loading...</div>
+                <div class="prompt-subhint">Chạm vào nút loa nếu bé muốn nghe lại</div>
+            </div>
+
+            <!-- Đấu trường Đơn / Chơi với Bot -->
+            <div id="single-arena" class="cards-grid-container">
+                <div id="cards-grid-p1" class="cards-grid">
+                    <!-- 4 thẻ hình ảnh -->
+                </div>
+            </div>
+
+            <!-- Đấu trường Chia đôi màn hình (Split-screen 1v1 Màn Hình Ngang & Đối Diện) -->
+            <div id="split-arena" class="split-arena-container hidden">
+                <div class="split-controls-bar">
+                    <button id="btn-split-rotate" class="split-control-btn" title="Xoay ngược 180 độ cho người ngồi đối diện">
+                        🔄 Xoay Đối Diện (180°)
+                    </button>
+                    <button id="btn-split-fullscreen" class="split-control-btn" title="Mở toàn màn hình để chơi ngang">
+                        ⛶ Chế Độ Màn Hình Ngang
+                    </button>
+                </div>
+                <div id="split-landscape-hint" class="split-landscape-hint">
+                    📱 <em>Mẹo: Xoay ngang điện thoại hoặc máy tính bảng để 2 người chơi thoải mái nhất!</em>
+                </div>
+
+                <div class="split-layout-horizontal">
+                    <!-- Nửa của Người Chơi 1 (Bên Trái / Dưới) -->
+                    <div class="split-player-zone p1-zone">
+                        <div class="split-player-header">
+                            <span class="player-avatar">👦</span>
+                            <span id="split-p1-name" class="player-label">Bé 1</span>
+                            <span id="split-p1-score" class="split-score-badge">0 ⭐</span>
+                        </div>
+                        <div id="split-grid-p1" class="split-cards-grid"></div>
+                    </div>
+
+                    <!-- Trọng Tài Trung Tâm (Dành cho màn hình ngang) -->
+                    <div class="split-center-hub">
+                        <div class="split-round-label" id="split-round-badge">1/10</div>
+                        <button id="split-speaker-btn" class="speaker-big-btn pulse" title="Bấm để nghe lại">
+                            🔊
+                        </button>
+                        <div id="split-word-hint" class="split-word-hint">Loading...</div>
+                        <div class="split-timer-container">
+                            <div id="split-timer-bar" class="timer-bar"></div>
+                        </div>
+                    </div>
+
+                    <!-- Nửa của Người Chơi 2 (Bên Phải / Trên) -->
+                    <div id="p2-zone" class="split-player-zone p2-zone">
+                        <div class="split-player-header">
+                            <span class="player-avatar">👧</span>
+                            <span id="split-p2-name" class="player-label">Bé 2</span>
+                            <span id="split-p2-score" class="split-score-badge">0 ⭐</span>
+                        </div>
+                        <div id="split-grid-p2" class="split-cards-grid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thông báo điểm nhanh (Toast) -->
+            <div id="round-toast" class="round-toast hidden"></div>
+        </section>
+
+        <!-- 3. MÀN HÌNH KẾT THÚC (GAME OVER) -->
+        <section id="screen-gameover" class="game-screen hidden">
+            <div class="gameover-box">
+                <div class="trophy-icon">🏆</div>
+                <h2 id="gameover-title" class="gameover-title">CHÚC MỪNG BÉ CHIẾN THẮNG!</h2>
+                <div id="gameover-banner" class="gameover-banner">Bé nghe tiếng Anh thật siêu phàm!</div>
+                <div id="gameover-stars" class="gameover-stars">⭐⭐⭐</div>
+
+                <div class="final-scores-card">
+                    <div>
+                        <div id="final-p1-title" class="score-item-title">Điểm Của Bé</div>
+                        <div id="final-p1-score" class="score-item-val">0</div>
+                    </div>
+                    <div>
+                        <div id="final-p2-title" class="score-item-title">Điểm Đối Thủ</div>
+                        <div id="final-p2-score" class="score-item-val" style="color: #FF5722;">0</div>
+                    </div>
+                </div>
+
+                <div class="actions-row">
+                    <button id="btn-restart" class="action-btn primary">🔄 Chơi Ván Mới</button>
+                    <button id="btn-menu-back" class="action-btn secondary">🏠 Về Trang Chủ</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. KHU VỰC TỪ ĐIỂN FLASHCARD & BÀI HỌC CHO PHỤ HUYNH (SEO ADSENSE) -->
+        <section id="screen-flashcard" class="flashcard-section">
+            <h3 class="flashcard-title">📖 Từ Điển Nhí & Học Phát Âm Chuẩn</h3>
+            <p class="flashcard-subtitle">Phụ huynh có thể bấm vào từng loa để cùng bé luyện đọc chuẩn bản xứ trước khi thi đấu:</p>
+            <div id="flashcard-grid" class="flashcard-grid">
+                <!-- Render từ vocabulary.js -->
+            </div>
+
+            <div style="margin-top: 30px; line-height: 1.6; color: #546E7A; font-size: 0.95rem;">
+                <h4 style="color: #2C3E50; margin-bottom: 8px;">💡 Hướng dẫn phụ huynh cùng bé chơi hiệu quả:</h4>
+                <ul style="padding-left: 20px;">
+                    <li><strong>Lắng nghe trước, bấm sau:</strong> Khuyến khích bé lắng nghe trọn vẹn từ vựng trước khi chọn hình.</li>
+                    <li><strong>Nhắc lại từ vựng:</strong> Mỗi khi chọn đúng, ba mẹ hãy cùng bé đọc to từ tiếng Anh đó lên 1 - 2 lần để khắc sâu trí nhớ.</li>
+                    <li><strong>Bắt đầu từ cấp độ Rùa con:</strong> Cho bé làm quen với tốc độ của Rùa Chậm trước khi tăng lên Mèo Vui hoặc Thỏ Nhanh.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- VỊ TRÍ QUẢNG CÁO ADSENSE FOOTER BANNER -->
+        <div class="ads-banner-footer">
+            <!-- Vị trí đặt mã Google AdSense Banner 728x90 (Desktop) / 320x50 (Mobile) -->
+            <div class="ad-label">Quảng Cáo Tài Trợ Trò Chơi</div>
+            <!--
+            <ins class="adsbygoogle"
+                 style="display:inline-block;width:320px;height:50px"
+                 data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                 data-ad-slot="XXXXXXXXXX"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            -->
+        </div>
+    </div>
+
+    <!-- JavaScripts -->
+    <script src="js/vocabulary.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/ai-bot.js"></script>
+    <script src="js/ads.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

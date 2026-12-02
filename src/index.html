@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>MiniGame Hub 3D - Cổng Game Trực Tuyến Đa Năng</title>
+    <meta name="description" content="Cổng trò chơi 3D trực tuyến miễn phí tổng hợp: Ghép thẻ giải đố, Học tiếng Anh 1v1, Cờ Caro, Học Toán, Rắn Săn Mồi, Nối Từ, Chém Trái Cây.">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MiniGame Hub 3D">
+    <meta property="og:title" content="MiniGame Hub 3D - Cổng Game Trực Tuyến Đa Năng">
+    <meta property="og:description" content="Cổng trò chơi 3D trực tuyến miễn phí cho điện thoại, máy tính bảng và máy tính.">
+
+    <!-- Google Fonts -->
+    <link rel="stylesheet" href="assets/fonts/fonts.css">
+
+    <!-- 3D Design System CSS -->
+    <link rel="stylesheet" href="css/tokens-3d.css">
+    <link rel="stylesheet" href="css/components-3d.css">
+    <link rel="stylesheet" href="css/layout-3d.css">
+    <link rel="stylesheet" href="css/theme-candy.css">
+
+    <!-- Favicon & Icons -->
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="shortcut icon" href="assets/favicon.png">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-180.png">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <!-- PWA Web App Manifest & Meta -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#FFF4DC">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MiniGame Hub">
+</head>
+<body>
+
+    <!-- Floating 3D Header -->
+    <header class="portal-header">
+        <div class="header-container">
+            <a href="#" class="portal-brand" onclick="if(window.portalApp){window.portalApp.returnToLobby();} return false;">
+                <div class="portal-logo-icon">
+                    <svg class="brand-logo-svg" viewBox="0 0 512 512" width="42" height="42" style="display:block; border-radius:12px; filter:drop-shadow(0 4px 10px rgba(99,102,241,0.45));">
+                        <defs>
+                            <linearGradient id="pLogoBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#4F46E5" />
+                                <stop offset="50%" stop-color="#7C3AED" />
+                                <stop offset="100%" stop-color="#EC4899" />
+                            </linearGradient>
+                            <linearGradient id="pLogoCtrl" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#FFFFFF" />
+                                <stop offset="100%" stop-color="#EDE9FE" />
+                            </linearGradient>
+                        </defs>
+                        <rect x="16" y="16" width="480" height="480" rx="112" ry="112" fill="url(#pLogoBg)"/>
+                        <path d="M 115 95 L 122 112 L 139 119 L 122 126 L 115 143 L 108 126 L 91 119 L 108 112 Z" fill="#FDE047"/>
+                        <path d="M 400 115 L 405 128 L 418 133 L 405 138 L 400 151 L 395 138 L 382 133 L 395 128 Z" fill="#67E8F9"/>
+                        <path d="M 160 215 C 200 215, 230 230, 256 245 C 282 230, 312 215, 352 215 C 410 215, 440 260, 425 338 C 414 390, 372 418, 335 395 C 295 370, 280 345, 256 345 C 232 345, 217 370, 177 395 C 140 418, 98 390, 87 338 C 72 260, 102 215, 160 215 Z" fill="url(#pLogoCtrl)"/>
+                        <rect x="156" y="265" width="22" height="58" rx="7" fill="#6366F1"/>
+                        <rect x="138" y="283" width="58" height="22" rx="7" fill="#6366F1"/>
+                        <circle cx="167" cy="294" r="5" fill="#818CF8"/>
+                        <circle cx="348" cy="272" r="12" fill="#EF4444"/>
+                        <circle cx="374" cy="294" r="12" fill="#10B981"/>
+                        <circle cx="322" cy="294" r="12" fill="#F59E0B"/>
+                        <circle cx="348" cy="316" r="12" fill="#06B6D4"/>
+                        <rect x="234" y="264" width="44" height="28" rx="10" fill="#4338CA"/>
+                        <polygon points="251,271 264,278 251,285" fill="#FDE047"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>MiniGame Hub 3D</h1>
+                    <div class="brand-tagline">Arcade Đa Nền Tảng</div>
+                </div>
+            </a>
+
+            <!-- Thanh tìm kiếm -->
+            <div class="search-box">
+                <span class="search-icon-svg">🔍</span>
+                <input type="text" id="search-game-input" placeholder="Tìm game (ghép thẻ, tiếng Anh, caro...)" autocomplete="off" />
+            </div>
+
+            <!-- Player HUD Pill + Nút Cài App / Fullscreen -->
+            <div class="header-actions">
+                <button id="btn-hud-profile" class="player-hud-pill" data-nav-tab="profile" title="Hồ sơ người chơi">
+                    <span id="hud-player-avatar" class="hud-pill-avatar" data-e3d="🧑‍🚀">🧑‍🚀</span>
+                    <span class="hud-pill-meta">
+                        <span id="hud-player-name" class="hud-pill-name">Khách</span>
+                        <span id="hud-player-xp" class="hud-pill-xp">0 XP</span>
+                    </span>
+                </button>
+                <button id="btn-install-pwa" class="btn-3d hidden" title="Cài đặt thành ứng dụng" aria-label="Cài App">
+                    <span>📲</span> <span class="btn-fs-label">Cài App</span>
+                </button>
+                <button id="btn-lobby-fullscreen" class="btn-3d-ghost btn-lobby-fullscreen" title="Mở toàn màn hình" aria-label="Toàn màn hình">
+                    <span>⛶</span> <span class="btn-fs-label">Toàn MH</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Desktop Navigation Tabs -->
+    <nav id="desktop-nav-tabs" class="desktop-nav-tabs" aria-label="Điều hướng chính">
+        <button class="nav-tab-btn active" data-nav-tab="lobby">🎮 Sảnh Game</button>
+        <button class="nav-tab-btn" data-nav-tab="leaderboard">🏆 Đua Top</button>
+        <button class="nav-tab-btn" data-nav-tab="achievements">🎖️ Chiến Tích</button>
+        <button class="nav-tab-btn" data-nav-tab="profile">👤 Hồ Sơ</button>
+    </nav>
+
+    <!-- Thanh phân loại thể loại game (chỉ hiện ở tab Sảnh Game) -->
+    <nav id="category-nav-bar" class="category-nav-bar">
+        <div id="category-pills" class="category-nav-container"></div>
+    </nav>
+
+    <!-- Nội dung chính -->
+    <main class="portal-main">
+
+        <!-- 1. SẢNH GAME 3D -->
+        <section id="screen-lobby" class="tab-screen">
+            <div class="hero-showcase">
+                <canvas id="hero-3d-canvas" aria-hidden="true"></canvas>
+                <div class="hero-info">
+                    <span class="hero-badge">🌟 SÂN KHẤU 3D NỔI BẬT</span>
+                    <h2 class="hero-title">Đấu Trường Học Tiếng Anh 1v1 Cho Bé</h2>
+                    <p class="hero-desc">Vừa chơi vừa học từ vựng tiếng Anh với phát âm chuẩn bản xứ và đối kháng 2 người trên cùng màn hình!</p>
+                    <div class="hero-actions">
+                        <button id="btn-hero-play" class="btn-3d">🎮 Chơi Ngay</button>
+                        <button class="btn-3d-ghost" data-nav-tab="leaderboard">🏆 Xem BXH</button>
+                    </div>
+                </div>
+                <div class="hero-visual-3d" data-e3d="🎈">🎈</div>
+            </div>
+
+            <div class="section-header">
+                <h2 class="section-title">🔥 Kho Game 3D Trực Tuyến</h2>
+            </div>
+            <div id="games-grid" class="games-grid"></div>
+        </section>
+
+        <!-- 2. BẢNG XẾP HẠNG 3D -->
+        <section id="screen-leaderboard" class="tab-screen hidden">
+            <div class="section-header">
+                <h2 class="section-title">🏆 Bục Vinh Quang Đua Top</h2>
+                <div class="leaderboard-filters" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <select id="lb-game-filter" class="btn-3d-ghost" aria-label="Lọc theo game">
+                        <option value="all">🎮 Tất cả game</option>
+                    </select>
+                    <select id="lb-difficulty-filter" class="btn-3d-ghost" aria-label="Lọc theo độ khó" hidden>
+                        <option value="all">Tất cả độ khó</option>
+                        <option value="easy">Dễ</option>
+                        <option value="medium">Vừa</option>
+                        <option value="hard">Khó</option>
+                    </select>
+                    <button class="category-pill active" data-lb-time="week">Tuần Này</button>
+                    <button class="category-pill" data-lb-time="all">Mọi Thời Đại</button>
+                </div>
+            </div>
+            <div id="leaderboard-podium" class="podium-stage"></div>
+            <div id="leaderboard-list" class="leaderboard-list"></div>
+        </section>
+
+        <!-- 3. TỦ CHIẾN TÍCH 3D -->
+        <section id="screen-achievements" class="tab-screen hidden">
+            <div class="section-header">
+                <h2 class="section-title">🎖️ Tủ Chiến Tích &amp; Huy Hiệu</h2>
+            </div>
+            <div id="achievements-grid" class="trophy-grid"></div>
+        </section>
+
+        <!-- 4. HỒ SƠ NGƯỜI CHƠI -->
+        <section id="screen-profile" class="tab-screen hidden">
+            <div class="section-header">
+                <h2 class="section-title">👤 Hồ Sơ &amp; Cài Đặt 3D</h2>
+            </div>
+            <div id="profile-view"></div>
+        </section>
+
+        <!-- 5. MÀN HÌNH CHƠI GAME (EDGE-TO-EDGE + FLOATING HUD) -->
+        <section id="screen-player" class="player-screen-container hidden">
+            <div id="player-hud" class="player-floating-hud">
+                <button id="btn-hud-toggle" class="hud-pill-toggle" title="Mở menu điều khiển game" aria-label="Mở menu điều khiển game" aria-expanded="true">
+                    <span id="player-game-icon" class="hud-game-icon">🎮</span>
+                    <span id="player-game-title" class="hud-game-title">Tên Game</span>
+                    <span class="hud-chevron">▾</span>
+                </button>
+                <div id="player-hud-actions" class="hud-actions-drawer">
+                    <button id="btn-back-lobby" class="hud-action-btn hud-btn-back" title="Quay về Sảnh Game" aria-label="Về Sảnh">
+                        <span>⬅️</span> <span class="hud-btn-label">Về Sảnh</span>
+                    </button>
+                    <button id="btn-player-reload" class="hud-action-btn" title="Nạp lại ván chơi" aria-label="Chơi lại">
+                        <span>🔄</span> <span class="hud-btn-label">Chơi Lại</span>
+                    </button>
+                    <button id="btn-player-share" class="hud-action-btn" title="Chia sẻ liên kết game này" aria-label="Chia sẻ">
+                        <span>🔗</span> <span class="hud-btn-label">Chia Sẻ</span>
+                    </button>
+                    <button id="btn-player-fullscreen" class="hud-action-btn" title="Mở toàn màn hình" aria-label="Toàn màn hình">
+                        <span>⛶</span> <span class="btn-tool-label">Toàn MH</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="game-viewport-card">
+                <div id="frame-loader" class="frame-loader-overlay">
+                    <div class="spinner"></div>
+                    <div style="font-weight: 800; color: var(--text-secondary);">Đang tải trò chơi, vui lòng đợi giây lát...</div>
+                </div>
+                <iframe id="game-frame" src="about:blank" allow="autoplay; fullscreen"></iframe>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom 3D Dock (Mobile & Tablet <= 1366px) -->
+    <nav id="bottom-dock" class="bottom-3d-dock" aria-label="Thanh điều hướng nhanh">
+        <button class="dock-item active" data-nav-tab="lobby">
+            <span class="dock-item-icon" data-e3d="🎮">🎮</span>
+            <span>Sảnh</span>
+        </button>
+        <button class="dock-item" data-nav-tab="leaderboard">
+            <span class="dock-item-icon" data-e3d="🏆">🏆</span>
+            <span>Đua Top</span>
+        </button>
+        <button class="dock-item" data-nav-tab="achievements">
+            <span class="dock-item-icon" data-e3d="🎖️">🎖️</span>
+            <span>Chiến Tích</span>
+        </button>
+        <button class="dock-item" data-nav-tab="profile">
+            <span class="dock-item-icon" data-e3d="🧑‍🚀">👤</span>
+            <span>Hồ Sơ</span>
+        </button>
+    </nav>
+
+    <!-- Footer gọn -->
+    <footer class="portal-footer">
+        <div class="footer-links">
+            <a href="#" onclick="if(window.portalApp){window.portalApp.returnToLobby();} return false;">Trang Chủ</a>
+            <a href="#about" data-info-tab="about">Giới Thiệu</a>
+            <a href="#privacy" data-info-tab="privacy">Bảo Mật</a>
+            <a href="#terms" data-info-tab="terms">Điều Khoản</a>
+            <a href="#contact" data-info-tab="contact">Liên Hệ</a>
+        </div>
+        <div>&copy; 2026 MiniGame Hub 3D. Nền tảng giải trí &amp; giáo dục đa thiết bị.</div>
+    </footer>
+
+    <!-- Modal Thông Tin & Pháp Lý -->
+    <div id="info-modal" class="portal-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Thông tin MiniGame Hub">
+        <div class="portal-modal-card">
+            <div class="portal-modal-header">
+                <div class="portal-modal-tabs">
+                    <button class="portal-modal-tab" data-info-tab="about">🏠 Giới Thiệu</button>
+                    <button class="portal-modal-tab" data-info-tab="privacy">🔒 Bảo Mật</button>
+                    <button class="portal-modal-tab" data-info-tab="terms">📜 Điều Khoản</button>
+                    <button class="portal-modal-tab" data-info-tab="contact">📩 Liên Hệ</button>
+                </div>
+                <button id="btn-close-info-modal" class="portal-modal-close" aria-label="Đóng">✕</button>
+            </div>
+            <div id="info-modal-body" class="portal-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- JavaScripts -->
+    <script src="js/config.js"></script>
+    <script src="js/games-data.js"></script>
+    <script src="js/stage-3d.js"></script>
+    <script src="js/api-client.js"></script>
+    <script src="js/emoji3d.js"></script>
+    <script src="games/shared/sfx.js"></script>
+    <script src="games/shared/fx.js"></script>
+    <script src="js/toast-3d.js"></script>
+    <script src="js/auth-ui.js"></script>
+    <script src="js/bridge-host.js"></script>
+    <script src="js/leaderboard-ui.js"></script>
+    <script src="js/achievements-ui.js"></script>
+    <script src="js/portal.js"></script>
+</body>
+</html>

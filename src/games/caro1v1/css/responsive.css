@@ -1,0 +1,309 @@
+/**
+ * responsive.css – Game Cờ Caro Vui
+ * Mobile-first: 320px → Tablet 768px → Desktop 1200px
+ */
+
+/* ───────────────────────────────────────────
+   MOBILE: 320px – 479px (iPhone SE, Android nhỏ)
+─────────────────────────────────────────── */
+@media (max-width: 479px) {
+
+    body { font-size: 14px; }
+
+    .app-header {
+        margin: 6px 6px 0;
+        padding: 8px 12px;
+        border-radius: 16px;
+    }
+
+    .logo-icon { font-size: 1.4rem; }
+    .app-title { font-size: 1.1rem; }
+    .app-subtitle { display: none; }
+
+    .pill-text { display: none; }
+    .header-pill { padding: 7px 10px; }
+
+    .main-wrapper { padding: 8px 6px 16px; gap: 10px; }
+
+    /* Mascot nhỏ hơn */
+    .mascot { font-size: 2.4rem; }
+    .welcome-text h2 { font-size: 1.1rem; }
+
+    /* Chế độ chơi – 1 cột trên mobile nhỏ */
+    .modes-container {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .mode-card {
+        display: flex;
+        align-items: center;
+        padding: 14px 16px;
+        text-align: left;
+        gap: 14px;
+    }
+
+    .mode-emoji {
+        font-size: 2rem;
+        margin-bottom: 0;
+        flex-shrink: 0;
+        animation: none;
+    }
+
+    /* Độ khó – 3 cột nhưng nhỏ */
+    .diff-row { gap: 6px; }
+
+    .diff-btn { padding: 10px 6px; }
+    .diff-emoji { font-size: 1.5rem; }
+    .diff-name { font-size: 0.75rem; }
+    .diff-desc { display: none; }
+
+    /* Bàn cờ – chiếm hết width */
+    .game-board {
+        width: calc(100vw - 24px);
+        height: calc(100vw - 24px);
+        padding: 4px;
+        gap: 1.5px;
+        border-width: 3px;
+        border-radius: 10px;
+    }
+
+    .cell { border-radius: 2px; border-width: 1px; }
+
+    /* Topbar */
+    .game-topbar { padding: 8px 10px; gap: 6px; }
+    .player-stone { font-size: 1.5rem; }
+    .player-score { font-size: 1.4rem; }
+    .turn-indicator { padding: 6px 10px; min-width: 80px; }
+    .turn-stone { font-size: 1.3rem; }
+
+    /* Controls – icon only trên mobile nhỏ */
+    .game-controls { gap: 6px; }
+    .ctrl-btn { padding: 10px 14px; font-size: 0.82rem; min-width: 70px; }
+    .ctrl-btn span:last-child { display: none; }
+
+    /* Gameover */
+    .gameover-box { padding: 24px 16px; }
+    .gameover-emoji { font-size: 3.5rem; }
+    .gameover-title { font-size: 1.5rem; }
+    .final-score { font-size: 2rem; }
+
+    /* SEO content */
+    .seo-content { padding: 16px 14px; }
+    .seo-content h2 { font-size: 1.1rem; }
+
+    /* Toast */
+    .toast { font-size: 0.85rem; padding: 8px 16px; top: 60px; }
+}
+
+/* ───────────────────────────────────────────
+   MOBILE: 480px – 767px (iPhone 12/13/14, Android lớn)
+─────────────────────────────────────────── */
+@media (min-width: 480px) and (max-width: 767px) {
+
+    .app-title { font-size: 1.2rem; }
+    .pill-text { display: inline; }
+
+    /* 2 cột cho mode cards */
+    .modes-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .mode-card:last-child {
+        grid-column: 1 / -1; /* Online card full width */
+    }
+
+    /* Bàn cờ */
+    .game-board {
+        width: calc(100vw - 32px);
+        height: calc(100vw - 32px);
+        max-width: 460px;
+        max-height: 460px;
+    }
+
+    /* Controls hiện text */
+    .ctrl-btn span:last-child { display: inline; }
+}
+
+/* ───────────────────────────────────────────
+   TABLET: 768px – 1023px
+─────────────────────────────────────────── */
+@media (min-width: 768px) {
+
+    .app-header { padding: 12px 24px; }
+    .app-title  { font-size: 1.4rem; }
+
+    /* 3 cột đầy đủ */
+    .modes-container { grid-template-columns: repeat(3, 1fr); }
+    .mode-card:last-child { grid-column: auto; }
+
+    .mode-emoji { font-size: 2.8rem; }
+    .mode-title { font-size: 1rem; }
+
+    .diff-desc { display: block; }
+
+    /* Bàn cờ tablet */
+    .game-board {
+        width: 500px;
+        height: 500px;
+        padding: 6px;
+        gap: 2px;
+    }
+
+    /* Topbar tablet */
+    .player-score { font-size: 2rem; }
+    .turn-stone { font-size: 1.8rem; }
+
+    /* Controls text hiện đầy đủ */
+    .ctrl-btn {
+        padding: 12px 24px;
+        font-size: 0.95rem;
+        min-width: 110px;
+    }
+
+    .ctrl-btn span:last-child { display: inline; }
+
+    /* Gameover */
+    .gameover-title { font-size: 2.2rem; }
+    .gameover-emoji { font-size: 5rem; }
+
+    /* SEO hai cột */
+    .seo-content { padding: 28px 24px; }
+}
+
+/* ───────────────────────────────────────────
+   DESKTOP: 1024px+
+─────────────────────────────────────────── */
+@media (min-width: 1024px) {
+
+    /* Bàn cờ căn giữa đẹp mắt trên Desktop */
+    #screen-game:not(.hidden) {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        max-width: 640px;
+        margin: 0 auto;
+    }
+
+    .game-topbar {
+        width: 100%;
+    }
+
+    .board-wrapper {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+
+    .game-controls {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    /* Bàn cờ desktop cố định 540px */
+    .game-board {
+        width: 540px;
+        height: 540px;
+        padding: 8px;
+        gap: 2px;
+    }
+
+    /* Hiệu ứng hover bàn cờ */
+    .cell:hover::before {
+        content: '';
+        position: absolute;
+        inset: 2px;
+        border-radius: 3px;
+        background: rgba(255,255,255,0.4);
+    }
+
+    /* Gameover box rộng hơn */
+    .gameover-box { max-width: 500px; margin: 0 auto; }
+
+    /* Header pill text */
+    .pill-text { display: inline; }
+}
+
+/* ───────────────────────────────────────────
+   DESKTOP LỚN: 1280px+
+─────────────────────────────────────────── */
+@media (min-width: 1280px) {
+
+    .game-board {
+        width: 570px;
+        height: 570px;
+    }
+
+    .main-wrapper { max-width: 960px; }
+
+    /* SEO 2 cột */
+    .seo-content {
+        column-count: 2;
+        column-gap: 32px;
+    }
+
+    .seo-content h2 { column-span: all; }
+}
+
+/* ───────────────────────────────────────────
+   LANDSCAPE MOBILE (xoay ngang điện thoại)
+─────────────────────────────────────────── */
+@media (max-height: 500px) and (orientation: landscape) {
+
+    .app-header { margin-top: 4px; padding: 6px 12px; }
+    .main-wrapper { padding: 6px 8px 10px; gap: 8px; }
+
+    /* Layout ngang: menu 2 cột */
+    #screen-menu:not(.hidden) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .welcome-banner { grid-column: 1 / -1; padding: 10px; }
+    .mascot { font-size: 2rem; }
+    .welcome-text h2 { font-size: 1rem; }
+
+    .modes-container {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+    }
+
+    .mode-card { padding: 10px 8px; }
+    .mode-emoji { font-size: 1.8rem; margin-bottom: 4px; }
+    .mode-title { font-size: 0.82rem; }
+    .mode-desc  { font-size: 0.7rem; }
+
+    /* Game topbar compact */
+    .game-topbar { padding: 6px 10px; }
+    .player-score { font-size: 1.3rem; }
+
+    /* Bàn cờ landscape */
+    .game-board {
+        width: calc(100vh - 100px);
+        height: calc(100vh - 100px);
+        max-width: 380px;
+        max-height: 380px;
+    }
+
+    /* Controls horizontal compact */
+    .game-controls { margin-top: 6px; }
+    .ctrl-btn { padding: 8px 14px; font-size: 0.8rem; }
+}
+
+/* ───────────────────────────────────────────
+   PRINT (ẩn game, chỉ in nội dung SEO)
+─────────────────────────────────────────── */
+@media print {
+    .app-header,
+    #screen-menu,
+    #screen-game,
+    #screen-gameover,
+    .ads-in-article,
+    .ads-banner-footer { display: none !important; }
+
+    .seo-content { column-count: 1; padding: 0; }
+}

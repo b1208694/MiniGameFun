@@ -1,0 +1,12 @@
+{
+  "name": "minigame-hub-3d",
+  "version": "2.0.0",
+  "private": true,
+  "description": "MiniGame Hub 3D - Web Game Portal, PWA & Capacitor Android App",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/dev.mjs --dist"
+  }
+}

@@ -1,0 +1,403 @@
+/**
+ * theme-candy.css - "Candy Pop Arcade": phong cách sáng, vui, sticker 3D (viền mực dày + bóng cứng)
+ * Nạp SAU tokens/components/layout để ghi đè token và các thành phần. Xóa thẻ <link> này là về lại giao diện tối.
+ */
+:root {
+    --ink: #2A1B5D;
+    --cream: #FFF4DC;
+    --pink: #FF5C9D;
+    --yellow: #FFC93C;
+    --sky: #34C3FF;
+    --mint: #2FE0A0;
+    --violet: #7C5CFF;
+    --orange: #FF8A3D;
+
+    --bg-space-top: #FFF4DC;
+    --bg-space-mid: #FFEFD0;
+    --bg-space-bot: #FFE7C2;
+    --surface-glass: #FFFFFF;
+    --surface-card: #FFFFFF;
+    --surface-card-top: #FFFFFF;
+    --surface-elevated: #FFF1F7;
+
+    --neon-indigo: var(--violet);
+    --neon-indigo-deep: #4B33C9;
+    --neon-cyan: #0A8FCB;      /* chữ phụ nhấn (đủ tương phản trên nền trắng) */
+    --neon-amber: #B85C00;
+    --neon-emerald: var(--mint);
+    --neon-rose: var(--pink);
+
+    --text-primary: var(--ink);
+    --text-secondary: #5A4A8C;
+    --text-muted: #7D6FAA;
+    --border-glass: rgba(42, 27, 93, 0.2);
+    --border-highlight: var(--ink);
+
+    --shadow-3d-card: 0 6px 0 var(--ink);
+    --shadow-3d-card-hover: 0 10px 0 var(--ink);
+    --shadow-3d-btn: 0 4px 0 var(--ink);
+    --shadow-3d-btn-pressed: 0 1px 0 var(--ink);
+
+    --radius-xl: 26px;
+    --radius-lg: 20px;
+    --radius-md: 16px;
+}
+
+html, body {
+    font-family: 'Nunito', system-ui, sans-serif;
+    color: var(--ink);
+    background-color: var(--cream);
+    background-image:
+        radial-gradient(circle at 12% 8%, rgba(255, 92, 157, 0.22) 0 120px, transparent 121px),
+        radial-gradient(circle at 92% 14%, rgba(52, 195, 255, 0.25) 0 150px, transparent 151px),
+        radial-gradient(circle at 80% 92%, rgba(47, 224, 160, 0.22) 0 170px, transparent 171px),
+        radial-gradient(rgba(42, 27, 93, 0.09) 2px, transparent 2.5px);
+    background-size: auto, auto, auto, 26px 26px;
+    background-attachment: fixed;
+}
+
+h1, h2, h3, .btn-3d, .btn-3d-ghost, .nav-tab-btn, .category-pill, .card-title, .hero-title, .section-title, .dock-item {
+    font-family: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+}
+
+/* ───── Header ───── */
+.portal-header {
+    background: #FFFFFF;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 3px solid var(--ink);
+    box-shadow: 0 6px 0 var(--ink);
+}
+.brand-text h1 {
+    background: linear-gradient(90deg, var(--pink), var(--orange) 45%, var(--violet));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 1.45rem;
+    letter-spacing: 0.2px;
+}
+.brand-tagline { color: var(--text-muted); }
+.search-box input {
+    background: #FFF7E8;
+    border: 3px solid var(--ink);
+    color: var(--ink);
+}
+.search-box input:focus {
+    border-color: var(--violet);
+    box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.25);
+}
+.player-hud-pill {
+    background: var(--yellow);
+    border: 3px solid var(--ink);
+    color: var(--ink);
+    box-shadow: 0 4px 0 var(--ink);
+}
+.hud-pill-avatar { background: #FFFFFF; border: 2px solid var(--ink); }
+.hud-pill-xp { color: var(--ink); opacity: 0.8; }
+
+/* ───── Nút ───── */
+.btn-3d {
+    background: var(--pink);
+    color: #FFFFFF;
+    border: 3px solid var(--ink);
+    text-shadow: 0 2px 0 rgba(42, 27, 93, 0.45);
+    box-shadow: 0 5px 0 var(--ink);
+}
+.btn-3d:hover { filter: none; transform: translateY(-2px); box-shadow: 0 7px 0 var(--ink); }
+.btn-3d:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.btn-3d-ghost {
+    background: #FFFFFF;
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink);
+}
+.btn-3d-ghost:hover { background: #FFF1B8; }
+.btn-3d-ghost:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+select.btn-3d-ghost { padding-right: 10px; }
+
+/* ───── Tab & pill ───── */
+.nav-tab-btn {
+    background: #FFFFFF;
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink);
+}
+.nav-tab-btn:hover { transform: translateY(-2px); }
+.nav-tab-btn.active {
+    background: var(--violet);
+    color: #FFFFFF;
+    border-color: var(--ink);
+    text-shadow: 0 2px 0 rgba(42, 27, 93, 0.45);
+    box-shadow: 0 4px 0 var(--ink);
+}
+.category-pill {
+    background: #FFFFFF;
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+}
+.category-pill:hover { background: #FFF1B8; }
+.category-pill.active {
+    background: var(--sky);
+    color: var(--ink);
+    border-color: var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+}
+
+/* ───── Hero ───── */
+.hero-showcase {
+    background:
+        radial-gradient(circle at 90% 15%, rgba(255, 201, 60, 0.95) 0 70px, transparent 71px),
+        radial-gradient(circle at 70% 110%, rgba(52, 195, 255, 0.75) 0 140px, transparent 141px),
+        linear-gradient(120deg, var(--violet) 0%, var(--pink) 62%, var(--orange) 100%);
+    border: 4px solid var(--ink);
+    box-shadow: 0 9px 0 var(--ink);
+    color: #FFFFFF;
+}
+.hero-badge {
+    background: var(--yellow);
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+    transform: rotate(-2deg);
+}
+.hero-title {
+    font-size: 2.1rem;
+    line-height: 1.1;
+    color: #FFFFFF;
+    text-shadow: 0 4px 0 var(--ink), 2px 2px 0 var(--ink), -2px 2px 0 var(--ink);
+}
+.hero-desc { color: #FFFFFF; font-weight: 700; text-shadow: 0 2px 0 rgba(42, 27, 93, 0.55); }
+.hero-visual-3d {
+    background: #FFFFFF;
+    border: 4px solid var(--ink);
+    box-shadow: 0 9px 0 var(--ink);
+}
+.hero-showcase .btn-3d { background: var(--yellow); color: var(--ink); text-shadow: none; }
+.hero-showcase .btn-3d-ghost { background: #FFFFFF; }
+
+.section-title {
+    font-size: 1.55rem;
+    color: var(--ink);
+}
+
+/* ───── Thẻ game (sticker) ───── */
+.games-grid { gap: 26px; }
+.game-portal-card {
+    background: #FFFFFF;
+    border: 3px solid var(--ink);
+    box-shadow: 0 7px 0 var(--ink);
+}
+.game-portal-card:nth-child(4n + 1) { --accent: var(--pink); }
+.game-portal-card:nth-child(4n + 2) { --accent: var(--sky); }
+.game-portal-card:nth-child(4n + 3) { --accent: var(--yellow); }
+.game-portal-card:nth-child(4n + 4) { --accent: var(--mint); }
+.game-portal-card:hover {
+    transform: translateY(-8px) rotate(-0.8deg) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    border-color: var(--ink);
+    box-shadow: 0 13px 0 var(--ink);
+}
+.card-hero {
+    height: 160px;
+    border-bottom: 3px solid var(--ink);
+    background-image: none;
+}
+.card-hero::after {
+    background:
+        radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.55) 0 26px, transparent 27px),
+        radial-gradient(circle at 86% 80%, rgba(255, 255, 255, 0.3) 0 42px, transparent 43px);
+}
+.card-badge {
+    border: 3px solid var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+    transform: rotate(-3deg);
+    text-shadow: 0 1px 0 rgba(42, 27, 93, 0.5);
+}
+.card-big-icon { font-size: 4.8rem; filter: drop-shadow(0 6px 0 rgba(42, 27, 93, 0.35)); }
+.card-category-label {
+    align-self: flex-start;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--accent, var(--sky));
+    color: var(--ink);
+    border: 2px solid var(--ink);
+}
+.card-title { color: var(--ink); font-size: 1.28rem; line-height: 1.15; }
+.card-desc { color: var(--text-secondary); }
+.card-personal-stats {
+    background: #FFF4DC;
+    border: 2px dashed var(--ink);
+    color: var(--ink);
+}
+.game-tag {
+    background: #F1ECFF;
+    color: #4B33C9;
+    border: 2px solid rgba(42, 27, 93, 0.25);
+}
+.card-stats { color: var(--text-muted); }
+.game-portal-card .btn-3d { background: var(--accent, var(--pink)); color: var(--ink); text-shadow: none; }
+.game-portal-card:nth-child(4n + 1) .btn-3d { color: #FFFFFF; text-shadow: 0 2px 0 rgba(42, 27, 93, 0.45); }
+
+/* ───── Đua top / Chiến tích / Hồ sơ ───── */
+.podium-avatar {
+    background: #FFFFFF;
+    border: 4px solid var(--ink);
+    box-shadow: 0 5px 0 var(--ink);
+}
+.podium-slot.rank-1 .podium-avatar { border-color: var(--ink); background: var(--yellow); box-shadow: 0 6px 0 var(--ink), 0 0 0 6px rgba(255, 201, 60, 0.5); }
+.podium-name { color: var(--ink); }
+.podium-score { color: var(--neon-cyan); }
+.podium-block { border: 3px solid var(--ink); box-shadow: 0 6px 0 var(--ink); text-shadow: 0 2px 0 rgba(42, 27, 93, 0.5); }
+.podium-slot.rank-1 .podium-block { background: var(--yellow); color: var(--ink); text-shadow: none; }
+.podium-slot.rank-2 .podium-block { background: var(--sky); }
+.podium-slot.rank-3 .podium-block { background: var(--orange); }
+
+.leaderboard-row {
+    background: #FFFFFF;
+    border: 3px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink);
+}
+.leaderboard-row.is-me { background: #E9F8FF; border-color: var(--ink); box-shadow: 0 4px 0 var(--sky); }
+
+.trophy-card {
+    background: #FFFFFF;
+    border: 3px solid var(--ink);
+    box-shadow: 0 5px 0 var(--ink);
+}
+.trophy-card.locked { opacity: 0.75; filter: grayscale(0.6); background: #F6F2FF; }
+.trophy-icon-3d { background: #FFF1B8; border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.trophy-progress-bar { background: #EFE8FF; border: 2px solid var(--ink); height: 12px; }
+.trophy-progress-fill { background: linear-gradient(90deg, var(--mint), var(--sky)); }
+
+.profile-card-3d { background: #FFFFFF; border: 3px solid var(--ink); box-shadow: 0 7px 0 var(--ink); }
+.profile-avatar-big { background: var(--yellow); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
+.avatar-choice { background: #FFF4DC; border: 3px solid var(--ink); }
+.avatar-choice.active { background: var(--yellow); border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.stat-box-3d { background: #FFF4DC; border: 3px solid var(--ink); }
+.stat-box-val { color: var(--pink); font-family: 'Baloo 2', sans-serif; }
+.stat-box-lbl { color: var(--text-muted); }
+
+/* ───── Dock mobile ───── */
+.bottom-3d-dock {
+    background: #FFFFFF;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 3px solid var(--ink);
+    box-shadow: 0 5px 0 var(--ink);
+}
+.dock-item { color: var(--text-muted); }
+.dock-item.active {
+    background: var(--yellow);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: 0 2px 0 var(--ink);
+}
+
+/* ───── Footer, modal, toast, auth ───── */
+.portal-footer, .footer-links a { color: var(--text-secondary); }
+.portal-modal-backdrop { background: rgba(42, 27, 93, 0.55); }
+.portal-modal-card { background: #FFFFFF; color: var(--ink); border: 4px solid var(--ink); box-shadow: 0 9px 0 var(--ink); }
+.portal-modal-header { border-bottom: 3px solid var(--ink); background: #FFF4DC; }
+.portal-modal-tab { background: #FFFFFF; color: var(--ink); border: 2px solid var(--ink); }
+.portal-modal-tab.active { background: var(--violet); color: #FFFFFF; }
+.portal-modal-close { background: var(--pink); color: #FFFFFF; border: 3px solid var(--ink); }
+.portal-modal-body { color: var(--text-secondary); }
+.portal-modal-body h3 { color: var(--ink); }
+.auth-input { background: #FFF7E8; border: 3px solid var(--ink); color: var(--ink); }
+.auth-input:focus { outline: 3px solid var(--violet); }
+.auth-note { background: #FFF1B8; border: 2px solid var(--ink); color: var(--ink); }
+.auth-msg { color: #C0194F; }
+.auth-msg.ok { color: #0B8A5B; }
+
+.toast-3d { background: #FFFFFF; color: var(--ink); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
+.toast-3d.toast-gold { background: var(--yellow); border-color: var(--ink); box-shadow: 0 5px 0 var(--ink); }
+.toast-3d.toast-warn { background: #FFE0EC; border-color: var(--ink); }
+
+/* ───── Màn chơi: giữ khung tối để game nổi bật ───── */
+.game-viewport-card { border: 4px solid var(--ink); box-shadow: 0 7px 0 var(--ink); }
+.frame-loader-overlay { background: var(--cream); color: var(--ink); }
+.spinner { border-color: rgba(42, 27, 93, 0.15); border-top-color: var(--pink); }
+.player-floating-hud { background: var(--ink); border: 3px solid #FFFFFF; box-shadow: 0 5px 0 rgba(42, 27, 93, 0.5); }
+
+@media (max-width: 768px) {
+    .hero-title { font-size: 1.5rem; }
+    .section-title { font-size: 1.3rem; }
+    .card-hero { height: 140px; }
+}
+
+@media (max-width: 1366px), (pointer: coarse) {
+    body.is-playing .game-viewport-card { border: none; box-shadow: none; }
+}
+
+/* ───── HUD nổi khi chơi: hiện đủ 4 nút trên điện thoại (xuống dòng thay vì cuộn ngang) ───── */
+@media (max-width: 700px) {
+    .player-floating-hud {
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 6px;
+        padding: 6px;
+        width: min(360px, calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+        border-radius: 26px;
+    }
+    /* Hàng 1: tên game + mũi tên thu gọn */
+    .player-floating-hud .hud-pill-toggle {
+        flex: 1 1 100%;
+        max-width: none;
+        justify-content: flex-start;
+        gap: 8px;
+    }
+    .player-floating-hud .hud-game-title { flex: 1; text-align: left; }
+    .player-floating-hud .hud-chevron { margin-left: auto; }
+    /* Hàng 2: 4 nút chia đều, icon trên - nhãn dưới, không còn bị cắt */
+    .player-floating-hud .hud-actions-drawer {
+        flex: 1 1 100%;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        overflow: visible;
+    }
+    .player-floating-hud .hud-action-btn {
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        min-height: 54px;
+        padding: 6px 2px;
+        border-radius: 16px;
+        font-size: 1.15rem;
+        line-height: 1;
+    }
+    .player-floating-hud .hud-action-btn .hud-btn-label,
+    .player-floating-hud .hud-action-btn .btn-tool-label {
+        display: block;
+        font-size: 0.68rem;
+        line-height: 1.1;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+    /* Thu gọn: chỉ còn một nút tròn nhỏ */
+    .player-floating-hud.is-collapsed {
+        flex-wrap: nowrap;
+        width: auto;
+        border-radius: 999px;
+        padding: 4px;
+    }
+    .player-floating-hud.is-collapsed .hud-pill-toggle { flex: 0 0 auto; }
+}
+.leaderboard-filters select {
+    min-height: 44px;
+    padding: 8px 36px 8px 14px;
+    border-radius: 14px;
+    border: 2px solid var(--cp-ink, #362345);
+    background: var(--cp-card, #fff7fb);
+    color: var(--cp-ink, #362345);
+    font: inherit;
+    font-weight: 800;
+    box-shadow: 0 4px 0 rgba(54, 35, 69, 0.18);
+}
+
+.leaderboard-filters select[hidden] { display: none !important; }
+
+.leaderboard-filters select:focus-visible {
+    outline: 3px solid var(--cp-pink, #ff77a8);
+    outline-offset: 2px;
+}

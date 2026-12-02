@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nối Từ Vui – Game Nối Từ Tiếng Việt Online Miễn Phí</title>
+    <meta name="description" content="Game nối từ tiếng Việt vui nhộn: đấu với Bot AI 3 cấp độ, chơi 2 người cùng máy hoặc tạo phòng thách đấu bạn bè online. Từ điển hơn 56.000 từ, chơi ngay không cần cài đặt!">
+    <meta property="og:title" content="Nối Từ Vui – Thách Đấu Nối Từ Tiếng Việt">
+    <meta property="og:description" content="Nối tiếng cuối thành tiếng đầu, 3 mạng, hết giờ là mất mạng! Đấu Bot hoặc bạn bè qua link.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+
+    <!-- Google AdSense -->
+    <meta name="google-adsense-account" content="ca-pub-7959926217130088" />
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7959926217130088" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="app-header">
+    <div class="logo-area">
+        <div class="logo-icon">🔗</div>
+        <div>
+            <h1 class="app-title">Nối Từ Vui</h1>
+            <div class="app-subtitle">Nối tiếng cuối – Giữ mạng đến cùng! 📝</div>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button id="btn-portal-back" class="header-pill btn-portal" title="Về Sảnh Game">
+            ⬅️ <span class="pill-text">Sảnh Game</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" title="Bật/Tắt âm thanh">🔊</button>
+    </div>
+</header>
+
+<div class="main-wrapper">
+
+    <!-- MÀN HÌNH NẠP TỪ ĐIỂN -->
+    <section id="screen-loading" class="game-screen">
+        <div class="loading-card">
+            <div class="loading-emoji">📚</div>
+            <div id="loading-text" class="loading-text">Đang nạp từ điển... 0%</div>
+            <div class="loading-track"><div id="loading-bar" class="loading-bar"></div></div>
+        </div>
+    </section>
+
+    <!-- MENU CHÍNH -->
+    <section id="screen-menu" class="game-screen hidden">
+
+        <div class="welcome-banner">
+            <div class="mascot-row">
+                <span class="mascot">📖</span>
+                <div class="welcome-text">
+                    <h2>Thử Thách Nối Từ! 👋</h2>
+                    <p>Ví dụ: <b>học sinh</b> → <b>sinh nhật</b> → <b>nhật ký</b> → <b>ký ức</b>…</p>
+                </div>
+                <span class="mascot">✏️</span>
+            </div>
+            <div class="best-row">🏅 Kỷ lục của bạn: <b id="menu-best">0</b> từ trong một ván</div>
+        </div>
+
+        <div class="section-label">🙂 Tên của bạn:</div>
+        <input id="input-name" class="name-input" type="text" maxlength="14" placeholder="Nhập tên (tối đa 14 ký tự)" autocomplete="off">
+
+        <div class="section-label">🎮 Chọn Chế Độ Chơi:</div>
+        <div class="modes-container">
+            <div class="mode-card active" data-mode="vs_bot">
+                <div class="mode-badge">Luyện Tập</div>
+                <div class="mode-emoji">🤖</div>
+                <div class="mode-title">Đấu Với Bot</div>
+                <div class="mode-desc">3 cấp độ từ dễ đến "khóa từ"</div>
+            </div>
+            <div class="mode-card" data-mode="local">
+                <div class="mode-badge">Cùng Máy</div>
+                <div class="mode-emoji">👫</div>
+                <div class="mode-title">2 Người 1 Máy</div>
+                <div class="mode-desc">Chuyền điện thoại cho nhau</div>
+            </div>
+            <div class="mode-card mode-online" data-mode="online">
+                <div class="mode-badge badge-hot">Online</div>
+                <div class="mode-emoji">🌐</div>
+                <div class="mode-title">Tạo Phòng Mời Bạn</div>
+                <div class="mode-desc">Gửi link hoặc mã phòng 6 số</div>
+            </div>
+        </div>
+
+        <div id="difficulty-section" class="difficulty-section">
+            <div class="section-label">🧠 Độ Khó Của Bot:</div>
+            <div class="diff-row">
+                <button class="diff-btn diff-easy" data-diff="easy">
+                    <span class="diff-emoji">🐌</span><span class="diff-name">Ốc Sên</span><span class="diff-desc">Thư giãn</span>
+                </button>
+                <button class="diff-btn diff-medium active" data-diff="medium">
+                    <span class="diff-emoji">🦊</span><span class="diff-name">Cáo Ranh</span><span class="diff-desc">Cân bằng</span>
+                </button>
+                <button class="diff-btn diff-hard" data-diff="hard">
+                    <span class="diff-emoji">🐉</span><span class="diff-name">Rồng Lửa</span><span class="diff-desc">Khóa từ!</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="section-label">⚖️ Luật Nối:</div>
+        <div class="rule-row">
+            <button class="rule-btn active" data-rule="easy">🌈 Dễ: bỏ qua dấu thanh</button>
+            <button class="rule-btn" data-rule="hard">🎯 Khó: khớp cả dấu thanh</button>
+        </div>
+
+        <button id="btn-start-game" class="btn-start">🚀 Bắt Đầu Chơi Ngay!</button>
+    </section>
+
+    <!-- PHÒNG CHỜ ONLINE -->
+    <section id="screen-room" class="game-screen hidden">
+        <div class="room-card">
+            <div class="room-header">
+                <button id="btn-room-back" class="btn-back-small">⬅️ Quay lại</button>
+                <h2>🌐 Phòng Đấu 1v1 (Tối đa 2 người)</h2>
+            </div>
+
+            <input id="input-name-room" class="name-input" type="text" maxlength="14" placeholder="🙂 Tên của bạn (tối đa 14 ký tự)" autocomplete="off" style="margin-bottom:12px">
+
+            <div class="room-tabs">
+                <button class="room-tab active" data-tab="create">✨ Tạo Phòng Mới</button>
+                <button class="room-tab" data-tab="join">🔑 Nhập Mã Phòng</button>
+            </div>
+
+            <div id="tab-create" class="room-tab-body">
+                <p class="room-hint">Bấm tạo mã phòng rồi gửi link cho 1 người bạn để bắt đầu thách đấu!</p>
+                <button id="btn-create-room" class="btn-primary">🎲 Tạo Mã Phòng Ngay</button>
+                <div id="room-created-box" class="room-created-box hidden">
+                    <div class="room-code-label">Mã Phòng Của Bạn:</div>
+                    <div id="room-code-display" class="room-code-value">------</div>
+                    <div class="room-players-status">
+                        <span class="status-dot waiting"></span>
+                        <span id="room-status-text">Đang chờ bạn bè vào phòng (1/2)...</span>
+                    </div>
+                    <div class="room-share-actions">
+                        <button id="btn-copy-link" class="btn-copy">📋 Copy Link Mời</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-join" class="room-tab-body hidden">
+                <p class="room-hint">Nhập mã phòng 6 chữ số bạn bè gửi cho bạn:</p>
+                <div class="join-input-row">
+                    <input id="input-room-code" type="text" maxlength="6" placeholder="VD: 123456" inputmode="numeric" autocomplete="off">
+                    <button id="btn-join-room" class="btn-primary">Vào Phòng 🚀</button>
+                </div>
+                <div id="join-status-text" class="join-status"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MÀN HÌNH CHƠI -->
+    <section id="screen-game" class="game-screen hidden">
+        <div class="players-bar">
+            <div id="pc-0" class="player-card p0">
+                <div id="pc-0-name" class="pc-name">🙂 Bạn</div>
+                <div id="pc-0-lives" class="pc-lives">❤️❤️❤️</div>
+                <div class="pc-score"><span id="pc-0-score">0</span> điểm</div>
+            </div>
+            <div class="vs-center">
+                <div id="chain-count" class="chain-count">0</div>
+                <small>từ nối</small>
+            </div>
+            <div id="pc-1" class="player-card p1">
+                <div id="pc-1-name" class="pc-name">🤖 Bot</div>
+                <div id="pc-1-lives" class="pc-lives">❤️❤️❤️</div>
+                <div class="pc-score"><span id="pc-1-score">0</span> điểm</div>
+            </div>
+        </div>
+
+        <div class="timer-wrap">
+            <div class="timer-track"><div id="timer-bar" class="timer-bar"></div></div>
+            <span id="timer-text" class="timer-text">20</span>
+        </div>
+
+        <div class="word-stage">
+            <div id="turn-label" class="turn-label">✏️ Đến lượt bạn!</div>
+            <div id="current-word" class="current-word"></div>
+            <div class="need-hint">Nối tiếp bằng tiếng <b id="need-syl" class="need-syl">...</b></div>
+        </div>
+
+        <div id="chain-log" class="chain-log"></div>
+
+        <form id="word-form" class="word-form" autocomplete="off">
+            <input id="word-input" class="word-input" type="text" autocomplete="off" autocapitalize="off"
+                   autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Gõ từ nối tiếp...">
+            <button id="btn-submit" class="btn-submit" type="submit">Gửi ➤</button>
+        </form>
+        <div id="feedback" class="feedback"></div>
+
+        <div class="game-actions">
+            <button id="btn-hint" class="btn-hint" type="button">💡 Gợi ý (2)</button>
+            <span id="hud-rule" class="hud-rule"></span>
+            <span id="hud-ping" class="hud-ping hidden">24ms</span>
+            <button id="btn-exit-game" class="btn-exit" type="button">✖ Thoát</button>
+        </div>
+    </section>
+
+    <!-- KẾT QUẢ -->
+    <div id="modal-result" class="modal-overlay hidden">
+        <div class="result-card">
+            <div id="result-emoji" class="result-emoji">🏆</div>
+            <h2 id="result-title" class="result-title">Chiến Thắng Tuyệt Đối!</h2>
+            <p id="result-subtitle" class="result-subtitle"></p>
+
+            <div class="result-stats">
+                <div class="stat-box">
+                    <div class="stat-label" id="res-p1-label">🙂 Bạn</div>
+                    <div class="stat-value" id="res-p1-score">0</div>
+                </div>
+                <div class="stat-vs">VS</div>
+                <div class="stat-box">
+                    <div class="stat-label" id="res-p2-label">🤖 Bot</div>
+                    <div class="stat-value" id="res-p2-score">0</div>
+                </div>
+            </div>
+            <div class="result-extra">
+                <div>🔗 Số từ nối: <b id="res-words">0</b></div>
+                <div>🔥 Vòng dài nhất: <b id="res-longest">0</b></div>
+                <div>🏅 Kỷ lục: <b id="res-best">0</b></div>
+            </div>
+
+            <div class="result-actions">
+                <button id="btn-play-again" class="btn-start">🔄 Chơi Lại Ngay</button>
+                <button id="btn-share" class="btn-secondary">📤 Khoe Thành Tích</button>
+                <button id="btn-back-menu" class="btn-secondary">🏠 Về Sảnh Chính</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-msg" class="toast-msg hidden"></div>
+
+    <!-- NỘI DUNG HƯỚNG DẪN & SEO -->
+    <article class="seo-content">
+        <h2>📖 Hướng Dẫn Chơi Nối Từ Tiếng Việt Online</h2>
+        <p><strong>Nối Từ Vui</strong> là trò chơi nối từ tiếng Việt miễn phí ngay trên trình duyệt. Mỗi từ gồm 2 đến 4 tiếng; <strong>tiếng cuối của từ trước</strong> sẽ trở thành <strong>tiếng đầu của từ sau</strong>. Ví dụ: <em>học sinh → sinh nhật → nhật ký → ký ức → ức chế</em>. Bạn có thể chơi với Bot AI, chơi 2 người chung một máy hoặc tạo phòng để thách đấu bạn bè từ xa.</p>
+
+        <div class="seo-grid">
+            <div class="seo-card">
+                <h3>🎯 Luật Chơi Cơ Bản</h3>
+                <ul>
+                    <li>Mỗi người có <strong>3 mạng ❤️</strong>. Hết giờ ở lượt của mình là mất 1 mạng.</li>
+                    <li>Thời gian mỗi lượt bắt đầu từ <strong>20 giây</strong> và rút dần xuống tối thiểu 8 giây khi chuỗi từ dài ra.</li>
+                    <li>Không được dùng lại từ đã xuất hiện trong ván.</li>
+                    <li>Từ khiến đối thủ <strong>hết đường nối</strong> bị cấm để trận đấu công bằng.</li>
+                    <li>Hết mạng trước là thua. Mất mạng thì mở vòng mới với từ khởi đầu khác.</li>
+                </ul>
+            </div>
+            <div class="seo-card">
+                <h3>⚖️ Hai Luật Nối</h3>
+                <ul>
+                    <li><strong>Dễ – bỏ qua dấu thanh:</strong> "sinh" nối được với "sính", "sinh", "sình"… (vẫn phân biệt â, ă, ê, ô, ơ, ư, đ).</li>
+                    <li><strong>Khó – khớp cả dấu thanh:</strong> tiếng nối phải giống hệt cả dấu sắc, huyền, hỏi, ngã, nặng.</li>
+                    <li>Bạn có thể gõ <strong>không dấu</strong> ("hoc sinh") — game tự nhận dạng và hiển thị từ có dấu đúng.</li>
+                </ul>
+            </div>
+            <div class="seo-card">
+                <h3>💡 Mẹo Nối Từ Thắng Nhanh</h3>
+                <ul>
+                    <li>Chọn từ có tiếng cuối <strong>ít người dùng làm tiếng đầu</strong> để đối thủ khó nối (nhưng vẫn phải còn ít nhất một đường).</li>
+                    <li>Nhớ các tiếng "khó nối" như <em>nghiêng, quắc, khuỷu…</em> để gài bẫy.</li>
+                    <li>Dùng nút <strong>💡 Gợi ý</strong> khi bí (mỗi ván có 2 lượt, trừ 5 điểm mỗi lần).</li>
+                    <li>Luyện với Bot <strong>Ốc Sên</strong> trước khi thử sức với <strong>Rồng Lửa</strong> chuyên khóa từ.</li>
+                </ul>
+            </div>
+            <div class="seo-card">
+                <h3>🧠 Lợi Ích Khi Chơi Nối Từ</h3>
+                <ul>
+                    <li>Mở rộng vốn từ vựng, làm quen từ ghép, từ láy, thành ngữ tiếng Việt.</li>
+                    <li>Rèn phản xạ ngôn ngữ và trí nhớ nhanh.</li>
+                    <li>Hoạt động vui cho cả gia đình, bạn bè hay lớp học.</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3>❓ Câu Hỏi Thường Gặp</h3>
+        <p><strong>Vì sao từ của tôi bị báo "không có trong từ điển"?</strong> Trò chơi dùng bộ từ điển hơn 56.000 từ ghép phổ thông nên có thể thiếu một số từ mới hoặc từ địa phương. Hãy thử một từ đồng nghĩa nhé.</p>
+        <p><strong>Chơi online có cần tài khoản không?</strong> Không. Bạn chỉ cần tạo phòng, gửi link hoặc mã 6 số cho bạn bè. Dữ liệu trận đấu truyền trực tiếp giữa hai thiết bị.</p>
+        <p class="seo-credit">Dữ liệu từ điển được lọc từ danh sách từ tiếng Việt <em>Viet74K</em> của Hồ Ngọc Đức, phát hành theo giấy phép GNU GPL.</p>
+    </article>
+
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/dict-fallback.js"></script>
+<script src="js/dictionary.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ads.js"></script>
+<script src="js/ai-bot.js"></script>
+<script src="js/network.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

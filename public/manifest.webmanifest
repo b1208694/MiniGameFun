@@ -1,0 +1,20 @@
+{
+  "name": "MiniGame Hub - Cổng Game Vui",
+  "short_name": "MiniGame Hub",
+  "description": "Cổng trò chơi 3D miễn phí: Rắn Săn Mồi 1v1, Cờ Caro, Ghép Thẻ, Nối Từ, Học Tiếng Anh & Toán.",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "vi",
+  "background_color": "#0B1021",
+  "theme_color": "#0F1631",
+  "categories": ["games", "education", "entertainment"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

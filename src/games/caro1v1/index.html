@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <script src="../shared/safe-storage.js"></script>
+    <script src="../shared/sfx.js"></script>
+    <script src="../shared/fx.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Cờ Caro Vui – Chơi Cùng Bé | Gomoku Online Miễn Phí</title>
+    <meta name="description" content="Trò chơi Cờ Caro (Gomoku) vui nhộn dành cho bé và gia đình. Chơi với Bot AI thông minh 3 cấp độ hoặc đấu 1v1 với bạn bè. Miễn phí 100%!">
+    <meta property="og:title" content="Cờ Caro Vui – Trò Chơi Cho Bé & Gia Đình">
+    <meta property="og:description" content="Game Cờ Caro (Gomoku) nhẹ siêu tốc, chơi ngay trên điện thoại, không cần cài đặt!">
+
+    <!-- Google Fonts -->
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+
+    <link rel="stylesheet" href="../shared/responsive-base.css">
+    <link rel="stylesheet" href="../shared/game-theme.css">
+    <link rel="stylesheet" href="css/candy.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════ -->
+<header class="app-header">
+    <div class="logo-area">
+        <div class="logo-icon">⬜❌</div>
+        <div>
+            <h1 class="app-title">Cờ Caro Vui</h1>
+            <div class="app-subtitle">Nối 5 Thắng Ngay! 🏆</div>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button id="btn-portal-back" class="header-pill btn-portal" title="Về Sảnh Game">
+            ⬅️ <span class="pill-text">Sảnh Game</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" title="Bật/Tắt âm thanh">🔊</button>
+    </div>
+</header>
+
+<div class="main-wrapper">
+
+    <!-- ═══════════════════════════════════════════
+         MÀN HÌNH 1: MENU CHÍNH
+    ═══════════════════════════════════════════ -->
+    <section id="screen-menu" class="game-screen">
+
+        <!-- Nhân vật chào đón -->
+        <div class="welcome-banner">
+            <div class="mascot-row">
+                <span class="mascot mascot-x">❌</span>
+                <div class="welcome-text">
+                    <h2>Chào Mừng Bé! 👋</h2>
+                    <p>Nối 5 quân liên tiếp là chiến thắng nhé!</p>
+                </div>
+                <span class="mascot mascot-o">⭕</span>
+            </div>
+        </div>
+
+        <!-- Nút quay lại ván cờ đang chơi dở (Online) -->
+        <button id="btn-resume-game" class="btn-start hidden" style="background: linear-gradient(135deg, #10B981, #059669); margin-bottom: 14px;">
+            🎮 Tiếp Tục Ván Đấu Đang Chơi
+        </button>
+
+        <!-- Nhập tên người chơi -->
+        <div class="section-label">🙂 Tên Của Bạn:</div>
+        <input id="input-name" class="name-input" type="text" maxlength="14" placeholder="Nhập tên (tối đa 14 ký tự)" autocomplete="off">
+        <input id="input-name2" class="name-input hidden" type="text" maxlength="14" placeholder="Tên Bạn 2 (cùng máy)" autocomplete="off">
+
+        <!-- Chọn chế độ chơi -->
+        <div class="section-label">🎮 Chọn Cách Chơi:</div>
+        <div class="modes-container">
+
+            <div class="mode-card mode-bot" data-mode="vs_bot">
+                <div class="mode-emoji">🤖</div>
+                <div class="mode-title">Chơi Với Bạn Robot</div>
+                <div class="mode-desc">Thách đấu trí tuệ máy tính!</div>
+            </div>
+
+            <div class="mode-card mode-local" data-mode="local_1v1">
+                <div class="mode-emoji">👫</div>
+                <div class="mode-title">2 Bạn Cùng Máy</div>
+                <div class="mode-desc">Chuyền tay nhau, ai tài hơn?</div>
+            </div>
+
+            <div class="mode-card mode-online" data-mode="online_p2p">
+                <div class="mode-emoji">🌐</div>
+                <div class="mode-title">Đấu Online</div>
+                <div class="mode-desc">Mời bạn qua Zalo/Facebook!</div>
+            </div>
+
+        </div>
+
+        <!-- Chọn cấp độ Bot (chỉ hiện khi chọn vs_bot) -->
+        <div id="difficulty-section" class="difficulty-section hidden">
+            <div class="section-label">🧠 Chọn Độ Khó Robot:</div>
+            <div class="diff-row">
+                <button class="diff-btn diff-easy" data-diff="easy">
+                    <span class="diff-emoji">🐌</span>
+                    <span class="diff-name">Ốc Sên</span>
+                    <span class="diff-desc">Siêu dễ</span>
+                </button>
+                <button class="diff-btn diff-medium active" data-diff="medium">
+                    <span class="diff-emoji">🦊</span>
+                    <span class="diff-name">Cáo Ranh</span>
+                    <span class="diff-desc">Vừa phải</span>
+                </button>
+                <button class="diff-btn diff-hard" data-diff="hard">
+                    <span class="diff-emoji">🐉</span>
+                    <span class="diff-name">Rồng Lửa</span>
+                    <span class="diff-desc">Siêu khó!</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Chọn Skin quân cờ yêu thích -->
+        <div class="section-label">🎨 Chọn Quân Cờ Yêu Thích:</div>
+        <div id="skin-selector" class="skin-selector-row">
+            <div class="skin-chip active" data-skin="classic">
+                <span class="skin-preview">❌ ⭕</span>
+                <span class="skin-name">Cổ Điển</span>
+            </div>
+            <div class="skin-chip" data-skin="candy">
+                <span class="skin-preview">❤️ ⭐</span>
+                <span class="skin-name">Kẹo Ngọt</span>
+            </div>
+            <div class="skin-chip" data-skin="pets">
+                <span class="skin-preview">🐱 🐶</span>
+                <span class="skin-name">Thú Cưng</span>
+                <span class="skin-lock-badge hidden">🔒</span>
+            </div>
+            <div class="skin-chip" data-skin="gems">
+                <span class="skin-preview">🔴 🔵</span>
+                <span class="skin-name">Ngọc Bi</span>
+                <span class="skin-lock-badge hidden">🔒</span>
+            </div>
+        </div>
+
+        <!-- Nút bắt đầu -->
+        <button id="btn-start-game" class="btn-start hidden">
+            🚀 Bắt Đầu Chơi Ngay!
+        </button>
+
+        <!-- Panel Online P2P (chỉ hiện khi chọn online) -->
+        <div id="online-panel" class="online-panel hidden">
+            <div class="online-tabs">
+                <button class="online-tab active" data-tab="create">➕ Tạo Phòng</button>
+                <button class="online-tab" data-tab="join">🔑 Vào Phòng</button>
+            </div>
+            <div id="tab-create" class="online-tab-content active">
+                <button id="btn-create-room" class="btn-start">🎲 Tạo Phòng Mới</button>
+                <div id="room-display" class="room-display hidden">
+                    <p>Mã phòng của bạn (Bấm để copy mã):</p>
+                    <div id="room-code" class="room-code" title="Bấm để sao chép mã">------</div>
+                    <button id="btn-copy-link" class="btn-secondary">📋 Sao Chép Link Mời</button>
+                    <p class="room-hint">Chờ bạn vào phòng... 🕐</p>
+                </div>
+            </div>
+            <div id="tab-join" class="online-tab-content">
+                <input id="room-input" class="room-input" type="text" maxlength="8" inputmode="numeric"
+                       placeholder="Nhập mã phòng (6–8 chữ số)..." autocomplete="off">
+                <button id="btn-join-room" class="btn-start">🚀 Vào Phòng!</button>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         MÀN HÌNH 2: BÀN CỜ
+    ═══════════════════════════════════════════ -->
+    <section id="screen-game" class="game-screen hidden">
+
+        <!-- Thanh thông tin trận đấu -->
+        <div class="game-topbar">
+            <!-- Người chơi X -->
+            <div class="player-info player-x" id="p1-panel">
+                <div class="player-stone stone-x">❌</div>
+                <div class="player-details">
+                    <div class="player-name" id="p1-name">Bé</div>
+                    <div class="player-score" id="score-x">0</div>
+                </div>
+            </div>
+
+            <!-- Lượt chơi / Đồng hồ -->
+            <div class="turn-indicator" id="turn-indicator">
+                <div class="turn-stone" id="turn-stone">❌</div>
+                <div class="turn-label">Lượt của</div>
+                <div class="turn-name" id="turn-name">Bé</div>
+            </div>
+
+            <!-- Người chơi O -->
+            <div class="player-info player-o" id="p2-panel">
+                <div class="player-details" style="text-align:right">
+                    <div class="player-name" id="p2-name">Robot</div>
+                    <div class="player-score" id="score-o">0</div>
+                </div>
+                <div class="player-stone stone-o">⭕</div>
+            </div>
+        </div>
+
+        <!-- Bàn cờ 15×15 -->
+        <div class="board-wrapper">
+            <div id="game-board" class="game-board">
+                <!-- 225 ô .cell được sinh bởi JS -->
+            </div>
+        </div>
+
+        <!-- Thanh điều khiển -->
+        <div class="game-controls">
+            <button id="btn-undo" class="ctrl-btn btn-undo" title="Hoàn tác nước vừa đánh">
+                ↩️ <span>Hoàn Tác</span>
+            </button>
+            <button id="btn-new-game" class="ctrl-btn btn-new" title="Ván mới">
+                🔄 <span>Ván Mới</span>
+            </button>
+            <button id="btn-menu" class="ctrl-btn btn-menu" title="Về menu">
+                🏠 <span>Menu</span>
+            </button>
+        </div>
+
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         MÀN HÌNH 3: KẾT THÚC VÁN (OVERLAY)
+    ═══════════════════════════════════════════ -->
+    <section id="screen-gameover" class="game-screen hidden">
+        <!-- Pháo hoa confetti -->
+        <div id="confetti-container" class="confetti-container"></div>
+
+        <div class="gameover-box">
+            <div class="gameover-emoji" id="gameover-emoji">🏆</div>
+            <h2 id="gameover-title" class="gameover-title">BÉ THẮNG RỒI!</h2>
+            <div id="gameover-subtitle" class="gameover-subtitle">Bé đánh cờ thật siêu phàm! ⭐</div>
+
+            <!-- Sao thưởng -->
+            <div id="gameover-stars" class="gameover-stars">⭐⭐⭐</div>
+
+            <!-- Bảng điểm -->
+            <div class="final-scores">
+                <div class="final-score-item">
+                    <div class="final-stone">❌</div>
+                    <div class="final-name" id="final-p1-name">Bé</div>
+                    <div class="final-score" id="final-score-x">0</div>
+                </div>
+                <div class="final-vs">VS</div>
+                <div class="final-score-item">
+                    <div class="final-stone">⭕</div>
+                    <div class="final-name" id="final-p2-name">Robot</div>
+                    <div class="final-score" id="final-score-o">0</div>
+                </div>
+            </div>
+
+            <!-- Hành động -->
+            <div class="gameover-actions">
+                <button id="btn-play-again" class="btn-start">
+                    🔄 Chơi Lại Ngay!
+                </button>
+                <button id="btn-back-menu" class="btn-secondary">
+                    🏠 Về Menu
+                </button>
+            </div>
+
+            <!-- Rewarded Ad placeholder -->
+            <div class="rewarded-offer">
+                <button id="btn-rewarded-ad" class="btn-rewarded hidden">
+                    🎬 Xem video → Mở khóa skin ❤️🩵
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         SECTION SEO: LUẬT CHƠI & MẸO (ADSENSE)
+    ═══════════════════════════════════════════ -->
+    <section id="section-seo" class="seo-section">
+            <!--
+            -->
+        </div>
+
+        <div class="seo-content">
+            <h2>📋 Luật Chơi Cờ Caro (Gomoku) Cho Bé</h2>
+            <p>
+                Cờ Caro (hay còn gọi là Gomoku, Five in a Row) là một trò chơi chiến thuật cực kỳ đơn giản nhưng lại vô cùng hấp dẫn, phù hợp cho mọi lứa tuổi từ bé 5 tuổi đến người lớn. Trò chơi được chơi trên bàn cờ 15×15 ô vuông, với hai người chơi lần lượt đặt quân cờ của mình vào các ô trống.
+            </p>
+            <h3>Cách Chơi Cơ Bản:</h3>
+            <ul>
+                <li><strong>Người chơi 1</strong> dùng quân ❌ (màu đen), <strong>Người chơi 2</strong> dùng quân ⭕ (màu trắng).</li>
+                <li>Hai người <strong>lần lượt đặt quân</strong> vào bất kỳ ô trống nào trên bàn 15×15.</li>
+                <li>Người nào tạo được <strong>5 quân cờ liên tiếp</strong> theo hàng ngang, hàng dọc, hoặc đường chéo trước sẽ <strong>THẮNG</strong>!</li>
+                <li>Nếu bàn cờ đầy mà không ai thắng, kết quả là <strong>Hòa</strong>.</li>
+            </ul>
+            <h3>Lưu Ý Quan Trọng:</h3>
+            <ul>
+                <li>Nối được <strong>5 quân trở lên</strong> liên tiếp (6, 7 quân... cũng vẫn tính là thắng) – luật tự do.</li>
+                <li>Không được đánh quân lên ô đã có quân cờ.</li>
+                <li>Mỗi lượt chỉ được đặt <strong>đúng 1 quân</strong>.</li>
+            </ul>
+
+            <h2>🧠 Mẹo Chiến Thuật Cờ Caro Cho Bé</h2>
+            <p>
+                Cờ Caro không chỉ là trò chơi may rủi — đây là trò chơi trí tuệ đòi hỏi tư duy chiến lược. Dưới đây là những mẹo cơ bản giúp bé nhanh chóng trở thành cao thủ:
+            </p>
+            <h3>5 Thế Cờ Kinh Điển:</h3>
+            <ol>
+                <li><strong>Nối 3 Hở Hai Đầu:</strong> Luôn ưu tiên tạo chuỗi 3 quân với cả hai đầu còn trống. Đối thủ sẽ rất khó chặn!</li>
+                <li><strong>Nối 4 Liên Tiếp:</strong> Khi có 4 quân thẳng hàng, lượt sau chỉ cần điền 1 ô là thắng. Đối thủ BUỘC phải chặn.</li>
+                <li><strong>Đánh Trung Tâm:</strong> Những nước đánh ở gần trung tâm bàn cờ cho nhiều hướng mở rộng hơn các góc.</li>
+                <li><strong>Tấn Công Đôi:</strong> Tạo đồng thời 2 mối đe dọa (nối 4) ở 2 hướng khác nhau → Đối thủ chỉ chặn được 1!</li>
+                <li><strong>Phòng Thủ Chủ Động:</strong> Đừng chỉ lo tấn công — hãy quan sát và chặn ngay khi đối thủ có 3 quân liên tiếp.</li>
+            </ol>
+
+            <h2>🌍 Lịch Sử Trò Chơi Gomoku (Cờ Caro)</h2>
+            <p>
+                Gomoku (五目並べ) có nguồn gốc từ Nhật Bản, xuất phát từ trò chơi cờ Vây (Go). Tên "Gomoku" trong tiếng Nhật có nghĩa là "năm điểm". Trò chơi đã có lịch sử hơn 4.000 năm tại châu Á.
+            </p>
+            <p>
+                Tại Việt Nam, Cờ Caro (đọc từ chữ "carreau" trong tiếng Pháp – nghĩa là ô vuông) là một trong những trò chơi dân gian phổ biến nhất trong trường học. Thế hệ 8X, 9X Việt Nam ai cũng từng ngồi vẽ ô và chơi Cờ Caro trên giấy kẻ ô ly trong giờ ra chơi!
+            </p>
+        </div>
+            <!--
+            -->
+        </div>
+    </section>
+
+</div><!-- /.main-wrapper -->
+
+<!-- Toast thông báo nhanh -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- Scripts -->
+<script src="../../vendor/peerjs-1.5.4.min.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ai-bot.js"></script>
+<script src="js/ads.js"></script>
+<script src="js/game.js"></script>
+    <script src="../shared/mini-game-bridge.js"></script>
+</body>
+</html>

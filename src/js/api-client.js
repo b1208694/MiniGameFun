@@ -1,0 +1,363 @@
+/**
+ * api-client.js - Adapter dữ liệu cho MiniGame Hub (Phase 3)
+ *  - Chế độ Khách: lưu LocalStorage (luôn chạy được, kể cả offline).
+ *  - Chế độ Tài khoản: Supabase (Auth + RPC) qua fetch thuần, không cần thư viện ngoài.
+ * Mọi module UI chỉ gọi window.MiniGameAPI, không gọi Supabase trực tiếp.
+ * Chỉ dùng ANON KEY; ghi điểm đi qua RPC submit_game_score (kiểm tra ở server).
+ */
+(function (global) {
+    const LS_PROFILE = "mg_guest_profile";
+    const LS_BEST = "mg_local_best_scores";
+    const LS_SESSION = "mg_sb_session";
+
+    const ACHIEVEMENTS = [
+        { id: "first_play", icon: "🎮", title: "Khởi Động", desc: "Chơi ván đầu tiên trên MiniGame Hub 3D.", target: 1, kind: "plays" },
+        { id: "caro_master", icon: "❌", title: "Kỳ Thủ Caro", desc: "Thắng 10 ván Cờ Caro 1v1.", target: 10, kind: "wins", gameId: "caro1v1" },
+        { id: "word_chain", icon: "🔗", title: "Vua Nối Từ", desc: "Nối được 20 từ trong một ván Nối Từ Vui.", target: 20, kind: "metric", gameId: "noitu" },
+        { id: "sheep_clear", icon: "🐑", title: "Bậc Thầy Ghép Thẻ", desc: "Vượt qua Màn 2 Siêu Thử Thách Ghép Thẻ.", target: 2, kind: "metric", gameId: "ghepthe" },
+        { id: "fruit_combo", icon: "🍉", title: "Kiếm Khách Hoa Quả", desc: "Đạt Combo x10 trong Chém Trái Cây.", target: 10, kind: "metric", gameId: "chemtraicay" },
+        { id: "math_genius", icon: "🧮", title: "Thần Đồng Toán Học", desc: "Trả lời đúng 30 phép tính liên tiếp.", target: 30, kind: "metric", gameId: "hoctoan" }
+    ];
+
+    // Giới hạn điểm hợp lệ mỗi game (phải khớp bảng game_limits ở server)
+    const MAX_SCORE = { ghepthe: 4830, tienganh1v1: 1600, caro1v1: 100, hoctoan: 1200, ransanmoi: 1200, noitu: 120, chemtraicay: 1500 };
+
+    const listeners = new Set();
+    function emit(evt, data) { listeners.forEach((fn) => { try { fn(evt, data); } catch (_) {} }); }
+
+    function readJSON(key, fallback) {
+        try { return JSON.parse(localStorage.getItem(key) || "null") || fallback; } catch (_) { return fallback; }
+    }
+    function writeJSON(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+    }
+
+    const cfg = () => (global.APP_CONFIG && global.APP_CONFIG.supabase) || {};
+    const isConfigured = () => Boolean(cfg().url && cfg().anonKey);
+    const levelFromXp = (xp) => 1 + Math.floor(Math.sqrt(Math.max(xp, 0) / 100));
+    const xpForResult = (score, isWin) => 10 + (isWin ? 20 : 0) + Math.min(Math.floor(score / 10), 100);
+
+    /* ───────────── Phiên đăng nhập ───────────── */
+    let session = readJSON(LS_SESSION, null);
+    let remoteProfile = null; // { displayName, avatar, xp, level, wins, plays, progress, best }
+
+    function saveSession(s) {
+        session = s;
+        if (s) writeJSON(LS_SESSION, s); else { try { localStorage.removeItem(LS_SESSION); } catch (_) {} }
+    }
+
+    function sessionFromTokenResponse(r) {
+        return {
+            access_token: r.access_token,
+            refresh_token: r.refresh_token,
+            expires_at: Date.now() + (Number(r.expires_in || 3600) * 1000),
+            user: r.user || (session && session.user) || null
+        };
+    }
+
+    // Đăng nhập Google (OAuth implicit) trả token trên URL hash -> xử lý sớm, trước khi router của Portal chạy.
+    let oauthFresh = false;
+    function consumeOAuthHash() {
+        const h = global.location.hash || "";
+        if (!/access_token=/.test(h)) return;
+        oauthFresh = true;
+        const params = new URLSearchParams(h.replace(/^#/, ""));
+        const access = params.get("access_token");
+        const refresh = params.get("refresh_token");
+        if (access) {
+            saveSession({
+                access_token: access,
+                refresh_token: refresh,
+                expires_at: Date.now() + Number(params.get("expires_in") || 3600) * 1000,
+                user: null
+            });
+        }
+        try { history.replaceState(null, "", global.location.pathname); } catch (_) {}
+    }
+    consumeOAuthHash();
+
+    async function sbFetch(path, { method = "GET", body, auth = true, headers = {} } = {}) {
+        const { url, anonKey } = cfg();
+        const h = { apikey: anonKey, "Content-Type": "application/json", ...headers };
+        h.Authorization = "Bearer " + ((auth && session && session.access_token) || anonKey);
+        const res = await fetch(url.replace(/\/$/, "") + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
+        let data = null;
+        try { data = await res.json(); } catch (_) {}
+        if (!res.ok) {
+            const msg = (data && (data.message || data.msg || data.error_description || data.error)) || ("HTTP " + res.status);
+            const err = new Error(msg);
+            err.status = res.status;
+            throw err;
+        }
+        return data;
+    }
+
+    async function ensureFreshSession() {
+        if (!session) return false;
+        if (session.expires_at - Date.now() > 60000) return true;
+        if (!session.refresh_token) { saveSession(null); return false; }
+        try {
+            const r = await sbFetch("/auth/v1/token?grant_type=refresh_token", { method: "POST", auth: false, body: { refresh_token: session.refresh_token } });
+            saveSession(sessionFromTokenResponse(r));
+            return true;
+        } catch (_) {
+            saveSession(null);
+            emit("auth", null);
+            return false;
+        }
+    }
+
+    const rpc = (name, args) => sbFetch("/rest/v1/rpc/" + name, { method: "POST", body: args || {} });
+
+    /* ───────────── Hồ sơ Khách (LocalStorage) ───────────── */
+    function getGuestProfile() {
+        const s = readJSON(LS_PROFILE, {});
+        return {
+            displayName: s.displayName || "Người Chơi Khách",
+            avatar: s.avatar || "🧑‍🚀",
+            xp: Number(s.xp || 0),
+            wins: Number(s.wins || 0),
+            plays: Number(s.plays || 0),
+            progress: s.progress || {},
+            gameWins: s.gameWins || {}
+        };
+    }
+    function saveGuestProfile(p) { writeJSON(LS_PROFILE, p); }
+    function getLocalBest() { return readJSON(LS_BEST, {}); }
+
+    /* ───────────── Hồ sơ từ server ───────────── */
+    async function refreshRemoteProfile() {
+        if (!(await ensureFreshSession())) { remoteProfile = null; return null; }
+        const uid = session.user && session.user.id;
+        try {
+            if (!uid) {
+                session.user = await sbFetch("/auth/v1/user");
+                saveSession(session);
+            }
+            const id = session.user.id;
+            const [prof, ach, stats] = await Promise.all([
+                sbFetch(`/rest/v1/profiles?id=eq.${id}&select=display_name,avatar_id,xp,level,coins`),
+                sbFetch(`/rest/v1/user_achievements?user_id=eq.${id}&select=achievement_id,progress`),
+                sbFetch(`/rest/v1/user_game_stats?user_id=eq.${id}&select=game_id,best_score,total_wins,total_plays`)
+            ]);
+            const p = (prof && prof[0]) || {};
+            const progress = {};
+            (ach || []).forEach((a) => { progress[a.achievement_id] = a.progress; });
+            const best = {};
+            let wins = 0, plays = 0;
+            (stats || []).forEach((s) => { best[s.game_id] = s.best_score; wins += s.total_wins; plays += s.total_plays; });
+            remoteProfile = {
+                displayName: p.display_name || "Người Chơi",
+                avatar: p.avatar_id || "🧑‍🚀",
+                xp: p.xp || 0, level: p.level || 1, coins: p.coins || 0,
+                wins, plays, progress, best
+            };
+            writeJSON(LS_BEST, { ...getLocalBest(), ...best });
+            return remoteProfile;
+        } catch (err) {
+            if (err.status === 401) { saveSession(null); remoteProfile = null; emit("auth", null); }
+            return remoteProfile;
+        }
+    }
+
+    /* ───────────── API công khai ───────────── */
+    const API = {
+        ACHIEVEMENTS,
+        isConfigured,
+        isSignedIn: () => Boolean(session && session.access_token),
+        getUser: () => (session && session.user) || null,
+        onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+
+        getProfile() {
+            if (API.isSignedIn() && remoteProfile) {
+                return { ...remoteProfile, isGuest: false };
+            }
+            return { ...getGuestProfile(), level: levelFromXp(getGuestProfile().xp), isGuest: true };
+        },
+
+        getBestScore(gameId) {
+            const b = getLocalBest()[gameId];
+            return b ? Number(b) : 0;
+        },
+
+        async updateProfile(patch) {
+            if (API.isSignedIn() && (await ensureFreshSession())) {
+                const body = {};
+                if (patch.displayName) body.display_name = String(patch.displayName).slice(0, 24);
+                if (patch.avatar) body.avatar_id = patch.avatar;
+                await sbFetch(`/rest/v1/profiles?id=eq.${session.user.id}`, { method: "PATCH", body, headers: { Prefer: "return=minimal" } });
+                await refreshRemoteProfile();
+            } else {
+                saveGuestProfile({ ...getGuestProfile(), ...patch });
+            }
+            emit("profile", API.getProfile());
+        },
+
+        /** Ghi điểm một ván. Trả về { xpGained, newBest, unlocked:[achievementId], bestScore, offlineQueued } */
+        async submitScore(data) {
+            const gameId = String(data.gameId || "");
+            const max = MAX_SCORE[gameId];
+            if (!max) return null;
+            const score = Math.max(0, Math.min(max, Math.round(Number(data.score) || 0)));
+            const isWin = Boolean(data.isWin);
+            const mode = String(data.mode || "default").slice(0, 32);
+            const durationSec = Math.max(0, Math.min(3600, Math.round(Number(data.durationSec) || 0)));
+            const m = data.meta && typeof data.meta === "object" ? data.meta : {};
+            // Chỉ cho qua các khóa meta đã biết, giá trị ngắn gọn (server cũng kiểm tra lại)
+            const meta = {
+                diff: String(m.diff || "").slice(0, 16),
+                usedUndo: Boolean(m.usedUndo),
+                usedHint: Boolean(m.usedHint),
+                byForfeit: Boolean(m.byForfeit)
+            };
+
+            const prevBest = API.getBestScore(gameId);
+            const newBest = score > prevBest;
+            if (newBest) writeJSON(LS_BEST, { ...getLocalBest(), [gameId]: score });
+
+            let result = { xpGained: xpForResult(score, isWin), newBest, unlocked: [], bestScore: Math.max(prevBest, score) };
+
+            if (API.isSignedIn() && (await ensureFreshSession())) {
+                try {
+                    const r = await rpc("submit_game_score", {
+                        p_game_id: gameId, p_mode: mode, p_score: score, p_is_win: isWin,
+                        p_duration_sec: durationSec, p_meta: meta
+                    });
+                    result = { xpGained: r.xp_gained, newBest: r.new_best, unlocked: r.unlocked || [], bestScore: r.best_score };
+                    await refreshRemoteProfile();
+                } catch (err) {
+                    result.error = err.message;
+                    if (/rate_limited/.test(err.message)) result.xpGained = 0;
+                }
+            } else {
+                const p = getGuestProfile();
+                p.xp += result.xpGained;
+                p.plays += 1;
+                if (isWin) { p.wins += 1; p.gameWins[gameId] = (p.gameWins[gameId] || 0) + 1; }
+                if (!p.progress.first_play) { p.progress.first_play = 1; result.unlocked.push("first_play"); }
+                ACHIEVEMENTS.filter((a) => a.kind === "wins" && a.gameId === gameId).forEach((a) => {
+                    const before = p.progress[a.id] || 0;
+                    p.progress[a.id] = Math.min(a.target, p.gameWins[gameId] || 0);
+                    if (before < a.target && p.progress[a.id] >= a.target) result.unlocked.push(a.id);
+                });
+                saveGuestProfile(p);
+            }
+            emit("score", { gameId, score, ...result });
+            emit("profile", API.getProfile());
+            result.unlocked.forEach((id) => emit("unlock", ACHIEVEMENTS.find((a) => a.id === id)));
+            return result;
+        },
+
+        /** Báo tiến độ chiến tích dạng metric (combo, chuỗi từ, màn đã qua...). Lấy giá trị lớn nhất. */
+        async reportAchievement(key, value) {
+            const a = ACHIEVEMENTS.find((x) => x.id === key && x.kind === "metric");
+            if (!a) return null;
+            const v = Math.max(0, Math.min(a.target * 3, Math.round(Number(value) || 0)));
+            let unlocked = false;
+            if (API.isSignedIn() && (await ensureFreshSession())) {
+                try {
+                    const r = await rpc("report_achievement", { p_key: key, p_value: v });
+                    unlocked = Boolean(r && r.unlocked);
+                    await refreshRemoteProfile();
+                } catch (_) {}
+            } else {
+                const p = getGuestProfile();
+                const before = p.progress[key] || 0;
+                p.progress[key] = Math.min(a.target, Math.max(before, v));
+                unlocked = before < a.target && p.progress[key] >= a.target;
+                saveGuestProfile(p);
+            }
+            emit("profile", API.getProfile());
+            if (unlocked) emit("unlock", a);
+            return { unlocked };
+        },
+
+        /**
+         * Bảng xếp hạng. Khách/chưa cấu hình: chỉ có chính mình (không có người chơi giả).
+         * @returns {Promise<{source:"server"|"local", entries:Array<{rank,name,avatar,value,wins,isMe}>}>}
+         */
+        async getLeaderboard({ gameId = "all", period = "week", difficulty = "all" } = {}) {
+            if (isConfigured()) {
+                try {
+                    await ensureFreshSession();
+                    const rows = await rpc("get_leaderboard_by_difficulty", {
+                        p_game_id: gameId, p_period: period, p_diff: difficulty === "all" ? null : difficulty, p_limit: 20
+                    });
+                    const myId = session && session.user && session.user.id;
+                    return {
+                        source: "server",
+                        entries: (rows || []).map((r) => ({
+                            rank: Number(r.rank), name: r.display_name, avatar: r.avatar_id,
+                            value: Number(r.value), wins: Number(r.wins), isMe: Boolean(myId && r.user_id === myId)
+                        }))
+                    };
+                } catch (_) { /* rơi xuống chế độ local */ }
+            }
+            const p = API.getProfile();
+            const value = gameId === "all" ? p.xp : API.getBestScore(gameId);
+            return {
+                source: "local",
+                entries: value > 0 ? [{ rank: 1, name: p.displayName, avatar: p.avatar, value, wins: p.wins, isMe: true }] : []
+            };
+        },
+
+        /* ───────────── Xác thực ───────────── */
+        async signUp(email, password, displayName) {
+            if (!isConfigured()) throw new Error("Chưa cấu hình Supabase.");
+            const r = await sbFetch("/auth/v1/signup", { method: "POST", auth: false, body: { email, password, data: { display_name: displayName || undefined } } });
+            if (r && r.access_token) {
+                saveSession(sessionFromTokenResponse(r));
+                await API._afterSignIn();
+                return { needsConfirm: false };
+            }
+            return { needsConfirm: true };
+        },
+
+        async signIn(email, password) {
+            if (!isConfigured()) throw new Error("Chưa cấu hình Supabase.");
+            const r = await sbFetch("/auth/v1/token?grant_type=password", { method: "POST", auth: false, body: { email, password } });
+            saveSession(sessionFromTokenResponse(r));
+            await API._afterSignIn();
+        },
+
+        signInWithGoogle() {
+            if (!isConfigured()) throw new Error("Chưa cấu hình Supabase.");
+            const redirect = encodeURIComponent(global.location.origin + global.location.pathname);
+            global.location.href = `${cfg().url.replace(/\/$/, "")}/auth/v1/authorize?provider=google&redirect_to=${redirect}`;
+        },
+
+        async signOut() {
+            try { if (session) await sbFetch("/auth/v1/logout", { method: "POST" }); } catch (_) {}
+            saveSession(null);
+            remoteProfile = null;
+            emit("auth", null);
+            emit("profile", API.getProfile());
+        },
+
+        // Nâng cấp từ Khách: đẩy kỷ lục + XP cục bộ lên tài khoản (một lần, server tự giới hạn).
+        async _afterSignIn() {
+            await refreshRemoteProfile();
+            try {
+                const g = getGuestProfile();
+                const best = getLocalBest();
+                if (g.xp > 0 || Object.keys(best).length) {
+                    await rpc("import_guest_progress", { p_best: best, p_xp: g.xp });
+                    await refreshRemoteProfile();
+                }
+            } catch (_) {}
+            emit("auth", API.getUser());
+            emit("profile", API.getProfile());
+        },
+
+        async init() {
+            if (isConfigured() && session) {
+                if (oauthFresh) { oauthFresh = false; await API._afterSignIn(); return; }
+                await refreshRemoteProfile();
+                emit("auth", API.getUser());
+                emit("profile", API.getProfile());
+            }
+        }
+    };
+
+    global.MiniGameAPI = API;
+})(window);

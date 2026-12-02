@@ -1,0 +1,37 @@
+/**
+ * config.js - Cấu hình trung tâm cho MiniGame Hub 3D
+ * Tách biệt cấu hình Web / PWA / Capacitor APK và cờ AdSense.
+ */
+(function (global) {
+    const isCapacitorNative = Boolean(
+        global.Capacitor &&
+        typeof global.Capacitor.isNativePlatform === "function" &&
+        global.Capacitor.isNativePlatform()
+    );
+
+    const isPWAStandalone = Boolean(
+        (global.matchMedia && global.matchMedia("(display-mode: standalone)").matches) ||
+        (global.navigator && global.navigator.standalone === true)
+    );
+
+    const APP_CONFIG = {
+        appName: "MiniGame Hub",
+        version: "2.0.0-alpha",
+        // Tạm thời gỡ bỏ hoàn toàn AdSense để tối ưu giao diện 3D & App
+        adsEnabled: false,
+        environment: isCapacitorNative ? "capacitor" : (isPWAStandalone ? "pwa" : "web"),
+        isNativeApp: () => isCapacitorNative,
+        isPWA: () => isPWAStandalone,
+        graphics: {
+            enableWebGLStage: true,
+            respectReducedMotion: true
+        },
+        supabase: {
+            url: "",
+            anonKey: ""
+        },
+        contactEmail: "minigamehubvn@gmail.com"
+    };
+
+    global.APP_CONFIG = Object.freeze(APP_CONFIG);
+})(window);

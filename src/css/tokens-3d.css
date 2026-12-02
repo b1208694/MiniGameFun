@@ -1,0 +1,85 @@
+/**
+ * tokens-3d.css - Hệ thống biến thiết kế 3D Tactile Arcade
+ */
+:root {
+    /* Không gian tối sâu hiện đại */
+    --bg-space-top: #070B19;
+    --bg-space-mid: #0F1631;
+    --bg-space-bot: #161F45;
+    --surface-glass: rgba(20, 29, 63, 0.72);
+    --surface-card: #18224B;
+    --surface-card-top: #212E63;
+    --surface-elevated: #263570;
+
+    /* Màu nhấn Neon dịu */
+    --neon-indigo: #6366F1;
+    --neon-indigo-deep: #4338CA;
+    --neon-cyan: #22D3EE;
+    --neon-amber: #FBBF24;
+    --neon-emerald: #34D399;
+    --neon-rose: #FB7185;
+
+    /* Chữ & Viền */
+    --text-primary: #F8FAFC;
+    --text-secondary: #CBD5E1;
+    --text-muted: #94A3B8;
+    --border-glass: rgba(255, 255, 255, 0.14);
+    --border-highlight: rgba(255, 255, 255, 0.28);
+
+    /* Độ dày & Đổ bóng 3D Tactile */
+    --shadow-3d-card:
+        0 6px 0 #0B1026,
+        0 14px 28px rgba(3, 7, 18, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    --shadow-3d-card-hover:
+        0 10px 0 #0B1026,
+        0 24px 40px rgba(34, 211, 238, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    --shadow-3d-btn:
+        0 4px 0 var(--neon-indigo-deep),
+        0 8px 18px rgba(79, 70, 229, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    --shadow-3d-btn-pressed:
+        0 1px 0 var(--neon-indigo-deep),
+        0 3px 8px rgba(79, 70, 229, 0.3);
+
+    --radius-xl: 24px;
+    --radius-lg: 18px;
+    --radius-md: 14px;
+    --radius-pill: 999px;
+
+    --dock-height: 68px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    font-family: 'Nunito', 'Quicksand', system-ui, -apple-system, sans-serif;
+    color: var(--text-primary);
+    background:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.22), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.16), transparent 38%),
+        linear-gradient(160deg, var(--bg-space-top) 0%, var(--bg-space-mid) 52%, var(--bg-space-bot) 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Chế độ giảm chuyển động cho máy yếu hoặc accessibility */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

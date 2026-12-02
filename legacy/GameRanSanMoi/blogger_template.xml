@@ -1,0 +1,3564 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css="false" b:defaultmessages="false" b:layoutsVersion="3" b:responsive="true" b:templateVersion="1.3.0" expr:dir="data:blog.languageDirection" xmlns="http://www.w3.org/1999/xhtml" xmlns:b="http://www.google.com/2005/gml/b" xmlns:data="http://www.google.com/2005/gml/data" xmlns:expr="http://www.google.com/2005/gml/expr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+  <meta name="google-adsense-account" content="ca-pub-7959926217130088"/>
+  <title><data:blog.pageTitle/></title>
+  <b:include data="blog" name="all-head-content"/>
+  <script async="async" crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7959926217130088"></script>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="crossorigin" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&amp;display=swap" rel="stylesheet"/>
+
+  <!-- Thư viện PeerJS cho chế độ Đấu Online 1v1 P2P -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <b:skin><![CDATA[
+
+/* --- style.css --- */
+/* =========================================================
+   RẮN SĂN MỒI 1V1 - STYLE.CSS
+   Giao diện tươi sáng, nhẹ nhàng, tối ưu cho Mobile & Desktop
+   ========================================================= */
+
+:root {
+    --bg-page: #F0FDF4;
+    --bg-card: #FFFFFF;
+    --primary: #16A34A;
+    --primary-dark: #15803D;
+    --accent: #F59E0B;
+    --accent-dark: #D97706;
+    --blue: #2563EB;
+    --danger: #EF4444;
+    --text-main: #1E293B;
+    --text-muted: #64748B;
+    --border-soft: #DCFCE7;
+    --shadow-sm: 0 4px 12px rgba(22, 163, 74, 0.08);
+    --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.12);
+    --radius-lg: 20px;
+    --radius-md: 14px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg, #DCFCE7 0%, #F0FDF4 45%, #FFFFFF 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    line-height: 1.5;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid var(--border-soft);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.logo-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-icon {
+    font-size: 28px;
+    background: #DCFCE7;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+}
+
+.app-title {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--primary-dark);
+    line-height: 1.15;
+}
+
+.app-subtitle {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-pill {
+    border: none;
+    background: #F1F5F9;
+    color: var(--text-main);
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+}
+
+.header-pill:hover {
+    background: #E2E8F0;
+    transform: translateY(-1px);
+}
+
+.icon-btn {
+    border: none;
+    background: #DCFCE7;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s;
+}
+
+.icon-btn:active {
+    transform: scale(0.92);
+}
+
+/* =========================================================
+   MAIN WRAPPER & LOBBY
+   ========================================================= */
+.main-wrapper {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 18px 16px 40px;
+}
+
+.game-screen {
+    animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.welcome-banner {
+    background: linear-gradient(135deg, #22C55E, #15803D);
+    color: #FFFFFF;
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-md);
+}
+
+.mascot-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.mascot {
+    font-size: 42px;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.18));
+}
+
+.welcome-text h2 {
+    font-size: 22px;
+    font-weight: 900;
+    margin-bottom: 4px;
+}
+
+.welcome-text p {
+    font-size: 14px;
+    opacity: 0.94;
+}
+
+.section-label {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--text-main);
+    margin: 16px 0 10px;
+}
+
+/* Chế độ chơi */
+.modes-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+.mode-card {
+    position: relative;
+    background: var(--bg-card);
+    border: 3px solid #E2E8F0;
+    border-radius: var(--radius-lg);
+    padding: 18px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    box-shadow: var(--shadow-sm);
+}
+
+.mode-card:hover {
+    transform: translateY(-3px);
+}
+
+.mode-card.active {
+    border-color: var(--primary);
+    background: #F0FDF4;
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.2);
+}
+
+.mode-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #E2E8F0;
+    color: #334155;
+}
+
+.mode-badge.badge-hot {
+    background: #DBEAFE;
+    color: #1D4ED8;
+}
+
+.mode-emoji {
+    font-size: 38px;
+    margin-bottom: 6px;
+}
+
+.mode-title {
+    font-size: 17px;
+    font-weight: 900;
+    margin-bottom: 4px;
+}
+
+.mode-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* Độ khó Bot */
+.diff-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.diff-btn {
+    font-family: inherit;
+    background: #FFFFFF;
+    border: 2px solid #E2E8F0;
+    border-radius: var(--radius-md);
+    padding: 12px 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: all 0.15s;
+}
+
+.diff-btn.active {
+    border-color: var(--accent);
+    background: #FFFBEB;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+}
+
+.diff-emoji { font-size: 24px; }
+.diff-name { font-weight: 900; font-size: 14px; color: var(--text-main); }
+.diff-desc { font-size: 12px; color: var(--text-muted); }
+
+/* Luật thắng */
+.rule-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.rule-btn {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    border: 2px solid #E2E8F0;
+    background: #FFFFFF;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.rule-btn.active {
+    border-color: var(--primary);
+    background: #DCFCE7;
+    color: var(--primary-dark);
+}
+
+/* Chọn Skin */
+.skin-selector-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.skin-chip {
+    background: #FFFFFF;
+    border: 2px solid #E2E8F0;
+    border-radius: var(--radius-md);
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.skin-chip.active {
+    border-color: var(--primary);
+    background: #F0FDF4;
+    transform: translateY(-2px);
+}
+
+.skin-preview { font-size: 26px; }
+.skin-name { font-size: 12px; font-weight: 800; text-align: center; }
+
+/* Nút bắt đầu chính */
+.btn-start {
+    width: 100%;
+    margin-top: 22px;
+    padding: 16px 20px;
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 900;
+    color: #FFFFFF;
+    background: linear-gradient(135deg, #22C55E, #16A34A);
+    border: none;
+    border-bottom: 5px solid var(--primary-dark);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.12s;
+}
+
+.btn-start:active {
+    transform: translateY(3px);
+    border-bottom-width: 2px;
+}
+
+/* =========================================================
+   PHÒNG CHỜ ONLINE
+   ========================================================= */
+.room-card {
+    background: #FFFFFF;
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    box-shadow: var(--shadow-md);
+    border: 2px solid var(--border-soft);
+}
+
+.room-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.room-header h2 {
+    font-size: 19px;
+    font-weight: 900;
+}
+
+.btn-back-small {
+    border: none;
+    background: #F1F5F9;
+    font-family: inherit;
+    font-weight: 800;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.room-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.room-tab {
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 10px;
+    border-radius: 12px;
+    border: 2px solid #E2E8F0;
+    background: #F8FAFC;
+    cursor: pointer;
+}
+
+.room-tab.active {
+    border-color: var(--blue);
+    background: #EFF6FF;
+    color: var(--blue);
+}
+
+.room-hint {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+}
+
+.btn-primary {
+    font-family: inherit;
+    font-weight: 900;
+    font-size: 15px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    background: var(--blue);
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+.btn-secondary {
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 11px 16px;
+    border: 2px solid #CBD5E1;
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: var(--text-main);
+    cursor: pointer;
+}
+
+.room-created-box {
+    margin-top: 18px;
+    padding: 18px;
+    border-radius: var(--radius-md);
+    background: #F0FDF4;
+    border: 2px dashed #4ADE80;
+    text-align: center;
+}
+
+.room-code-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-muted);
+}
+
+.room-code-value {
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: var(--primary-dark);
+    margin: 6px 0 10px;
+}
+
+.room-players-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.6; }
+}
+
+.room-share-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-copy {
+    font-family: inherit;
+    font-weight: 800;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+.join-input-row {
+    display: flex;
+    gap: 10px;
+}
+
+.join-input-row input {
+    flex: 1;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-align: center;
+    padding: 10px 14px;
+    border: 2px solid #CBD5E1;
+    border-radius: 12px;
+}
+
+.join-status {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+/* =========================================================
+   MÀN HÌNH ĐẤU TRƯỜNG GAME (CANVAS + HUD)
+   ========================================================= */
+.arena-container {
+    position: relative;
+    width: 100%;
+    height: 74vh;
+    min-height: 460px;
+    max-height: 760px;
+    background: #5FA732;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    border: 4px solid #15803D;
+    user-select: none;
+    touch-action: none;
+}
+
+#game-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* HUD Bảng điểm 2 người */
+.hud-scoreboard {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    min-width: 195px;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(4px);
+    color: #FFFFFF;
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 13px;
+    pointer-events: none;
+}
+
+.hud-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 900;
+    font-size: 12px;
+    color: #FDE047;
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    padding-bottom: 4px;
+}
+
+.hud-timer {
+    background: rgba(255, 255, 255, 0.16);
+    padding: 1px 6px;
+    border-radius: 6px;
+    color: #FFFFFF;
+}
+
+.hud-player-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 0;
+    font-weight: 800;
+}
+
+.hud-player-row.you {
+    color: #86EFAC;
+}
+
+.hud-rank {
+    width: 16px;
+    text-align: center;
+    opacity: 0.85;
+}
+
+.hud-name {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hud-score {
+    font-weight: 900;
+}
+
+/* HUD Góc Trên Phải */
+.hud-top-right {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.hud-right-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.hud-ping {
+    font-size: 11px;
+    font-weight: 900;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.65);
+    color: #86EFAC;
+}
+
+.countdown-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.35);
+    color: #FFFFFF;
+    font-size: 72px;
+    font-weight: 900;
+    text-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    z-index: 20;
+}
+
+.btn-exit-arena {
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.9);
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+.minimap-canvas {
+    background: rgba(15, 23, 42, 0.52);
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-radius: 12px;
+    pointer-events: none;
+}
+
+/* Banner tạm Giai đoạn 1 */
+.stage1-banner {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--text-main);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+}
+
+.btn-mini {
+    border: none;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-weight: 900;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+/* Điều khiển Mobile: Joystick & Boost */
+.mobile-controls {
+    position: absolute;
+    inset: auto 0 16px 0;
+    padding: 0 20px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.joystick-zone {
+    pointer-events: auto;
+    width: 116px;
+    height: 116px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.joystick-base {
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+    border: 2px solid rgba(255, 255, 255, 0.42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.joystick-knob {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    transition: transform 0.06s linear;
+}
+
+.btn-boost {
+    pointer-events: auto;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.6);
+    background: rgba(245, 158, 11, 0.78);
+    color: #FFFFFF;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    transition: transform 0.1s, background 0.1s;
+}
+
+.btn-boost:active,
+.btn-boost.active {
+    transform: scale(0.92);
+    background: rgba(234, 88, 12, 0.95);
+}
+
+.boost-icon { font-size: 26px; line-height: 1; }
+.boost-text { font-size: 10px; font-weight: 900; margin-top: 2px; }
+
+/* =========================================================
+   MODAL KẾT QUẢ & TOAST
+   ========================================================= */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+}
+
+.result-card {
+    background: #FFFFFF;
+    width: 100%;
+    max-width: 420px;
+    border-radius: var(--radius-lg);
+    padding: 26px 22px;
+    text-align: center;
+    box-shadow: var(--shadow-md);
+    animation: fadeIn 0.2s ease;
+}
+
+.result-emoji { font-size: 56px; margin-bottom: 6px; }
+.result-title { font-size: 24px; font-weight: 900; color: var(--primary-dark); }
+.result-subtitle { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+
+.result-stats {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 18px 0;
+    background: #F8FAFC;
+    padding: 14px;
+    border-radius: var(--radius-md);
+}
+
+.stat-box { flex: 1; }
+.stat-label { font-size: 13px; font-weight: 800; color: var(--text-muted); }
+.stat-value { font-size: 28px; font-weight: 900; color: var(--text-main); }
+.stat-vs { font-weight: 900; color: var(--accent-dark); }
+
+.result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.result-actions .btn-start {
+    margin-top: 0;
+}
+
+.toast-msg {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1E293B;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 18px;
+    border-radius: 999px;
+    z-index: 200;
+    box-shadow: var(--shadow-md);
+}
+
+/* =========================================================
+   SEO CONTENT (ADSENSE)
+   ========================================================= */
+.seo-content {
+    margin-top: 32px;
+    background: #FFFFFF;
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-sm);
+}
+
+.seo-content h2 {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--primary-dark);
+    margin-bottom: 10px;
+}
+
+.seo-content p {
+    font-size: 14px;
+    color: #334155;
+    margin-bottom: 14px;
+}
+
+.seo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+.seo-card {
+    background: #F8FAFC;
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+}
+
+.seo-card h3 {
+    font-size: 15px;
+    font-weight: 900;
+    margin-bottom: 8px;
+}
+
+.seo-card ul {
+    padding-left: 18px;
+    font-size: 13px;
+    color: #475569;
+}
+
+.seo-card li + li {
+    margin-top: 6px;
+}
+
+/* Ô nhập tên người chơi */
+.name-input {
+    display: block; width: 100%; padding: 12px 14px; margin-bottom: 12px;
+    border: 2px solid #E2E8F0; border-radius: 14px;
+    font-family: inherit; font-size: 15px; font-weight: 800; background: #fff; box-sizing: border-box;
+}
+.name-input:focus { outline: none; border-color: #38BDF8; box-shadow: 0 0 0 4px rgba(56,189,248,0.18); }
+
+/* --- responsive.css --- */
+/* =========================================================
+   RẮN SĂN MỒI 1V1 - RESPONSIVE.CSS
+   Tối ưu Mobile-first (320px -> 1920px) & Màn hình ngang
+   ========================================================= */
+
+@media (max-width: 720px) {
+    .app-header {
+        padding: 10px 14px;
+    }
+
+    .logo-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 22px;
+    }
+
+    .app-title {
+        font-size: 17px;
+    }
+
+    .pill-text {
+        display: none;
+    }
+
+    .modes-container,
+    .seo-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .skin-selector-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .arena-container {
+        height: 76vh;
+        min-height: 420px;
+    }
+
+    body.in-arena {
+        overflow: hidden;
+        height: 100dvh;
+        overscroll-behavior: none;
+    }
+
+    body.in-arena .app-header,
+    body.in-arena .seo-content {
+        display: none;
+    }
+
+    body.in-arena .main-wrapper {
+        padding: 4px;
+    }
+
+    body.in-arena .arena-container {
+        height: calc(100dvh - 8px);
+        min-height: 0;
+        max-height: none;
+        border-radius: 12px;
+    }
+
+    .stage1-banner {
+        display: none;
+    }
+
+    .hud-scoreboard {
+        min-width: 155px;
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .minimap-canvas {
+        width: 84px;
+        height: 84px;
+    }
+}
+
+@media (max-width: 440px) {
+    .welcome-text h2 {
+        font-size: 18px;
+    }
+
+    .mascot {
+        font-size: 32px;
+    }
+
+    .rule-row {
+        grid-template-columns: 1fr;
+    }
+
+    .join-input-row {
+        flex-direction: column;
+    }
+
+    .joystick-zone {
+        width: 96px;
+        height: 96px;
+    }
+
+    .joystick-base {
+        width: 88px;
+        height: 88px;
+    }
+
+    .joystick-knob {
+        width: 38px;
+        height: 38px;
+    }
+
+    .btn-boost {
+        width: 74px;
+        height: 74px;
+    }
+}
+
+/* Chế độ xoay ngang trên điện thoại khi đang chơi */
+@media (max-height: 520px) and (orientation: landscape) {
+    .app-header {
+        padding: 6px 14px;
+    }
+
+    .main-wrapper {
+        padding: 8px 12px 24px;
+    }
+
+    .arena-container {
+        height: 84vh;
+        min-height: 300px;
+    }
+}
+
+  ]]></b:skin>
+</head>
+<body>
+  <b:section id="main-game" showaddelement="false">
+    <b:widget id="Blog1" locked="true" title="Game Rắn Săn Mồi 1v1" type="Blog" version="2">
+      <b:includable id="main">
+<!-- ═══════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════ -->
+<header class="app-header">
+    <div class="logo-area">
+        <div class="logo-icon">🐍🍬</div>
+        <div>
+            <h1 class="app-title">Rắn Săn Mồi 1v1</h1>
+            <div class="app-subtitle">Đấu Trường Kẹo Ngọt 2 Người 🏆</div>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button id="btn-portal-back" class="header-pill btn-portal" title="Về Sảnh Game">
+            ⬅️ <span class="pill-text">Sảnh Game</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" title="Bật/Tắt âm thanh">🔊</button>
+    </div>
+</header>
+
+<div class="main-wrapper">
+
+    <!-- ═══════════════════════════════════════════
+         MÀN HÌNH 1: MENU CHÍNH (LOBBY)
+    ═══════════════════════════════════════════ -->
+    <section id="screen-menu" class="game-screen">
+
+        <!-- Banner chào mừng -->
+        <div class="welcome-banner">
+            <div class="mascot-row">
+                <span class="mascot mascot-left">🐳</span>
+                <div class="welcome-text">
+                    <h2>Đấu Trường 1v1 Vui Nhộn! 👋</h2>
+                    <p>Ăn thật nhiều kẹo ngọt, cắt đầu đối thủ để giành chiến thắng!</p>
+                </div>
+                <span class="mascot mascot-right">🍭</span>
+            </div>
+        </div>
+
+        <!-- Nhập tên người chơi -->
+        <div class="section-label">🙂 Tên Của Bạn:</div>
+        <input id="input-name" class="name-input" data-name-input type="text" maxlength="14" placeholder="Nhập tên (tối đa 14 ký tự)" autocomplete="off" />
+
+        <!-- Chọn chế độ chơi (2 chế độ chính) -->
+        <div class="section-label">🎮 Chọn Chế Độ Chơi (1 Phòng 2 Người):</div>
+        <div class="modes-container">
+            <div class="mode-card mode-bot active" data-mode="vs_bot">
+                <div class="mode-badge">Luyện Tập</div>
+                <div class="mode-emoji">🤖</div>
+                <div class="mode-title">Chơi Với Bot AI</div>
+                <div class="mode-desc">Đấu 1v1 cùng Bot thông minh 3 cấp độ</div>
+            </div>
+
+            <div class="mode-card mode-online" data-mode="online_p2p">
+                <div class="mode-badge badge-hot">1v1 Bạn Bè</div>
+                <div class="mode-emoji">🌐</div>
+                <div class="mode-title">Tạo Room Mời Bạn</div>
+                <div class="mode-desc">Gửi link hoặc mã phòng cho bạn vào chơi</div>
+            </div>
+        </div>
+
+        <!-- Chọn độ khó Bot (hiện khi chọn vs_bot) -->
+        <div id="difficulty-section" class="difficulty-section">
+            <div class="section-label">🧠 Chọn Độ Khó Bot AI:</div>
+            <div class="diff-row">
+                <button class="diff-btn diff-easy" data-diff="easy">
+                    <span class="diff-emoji">🐌</span>
+                    <span class="diff-name">Ốc Sên</span>
+                    <span class="diff-desc">Thư giãn</span>
+                </button>
+                <button class="diff-btn diff-medium active" data-diff="medium">
+                    <span class="diff-emoji">🦊</span>
+                    <span class="diff-name">Cáo Ranh</span>
+                    <span class="diff-desc">Cân bằng</span>
+                </button>
+                <button class="diff-btn diff-hard" data-diff="hard">
+                    <span class="diff-emoji">🐉</span>
+                    <span class="diff-name">Rồng Lửa</span>
+                    <span class="diff-desc">Cao thủ!</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Chọn Luật Thắng -->
+        <div class="section-label">⚖️ Luật Thắng 1v1:</div>
+        <div class="rule-row">
+            <button class="rule-btn active" data-rule="survival">
+                <span>💥</span> Sinh Tử (Chạm là thua)
+            </button>
+            <button class="rule-btn" data-rule="timed">
+                <span>⏱️</span> Đua Điểm (2 Phút)
+            </button>
+        </div>
+
+        <!-- Chọn Skin Rắn -->
+        <div class="section-label">🎨 Chọn Nhân Vật Rắn Yêu Thích:</div>
+        <div id="skin-selector" class="skin-selector-row">
+            <div class="skin-chip active" data-skin="whale">
+                <span class="skin-preview">🐳</span>
+                <span class="skin-name">Cá Voi Xanh</span>
+            </div>
+            <div class="skin-chip" data-skin="candy">
+                <span class="skin-preview">🐛</span>
+                <span class="skin-name">Sâu Kẹo Ngọt</span>
+            </div>
+            <div class="skin-chip" data-skin="panda">
+                <span class="skin-preview">🐼</span>
+                <span class="skin-name">Gấu Trúc</span>
+            </div>
+            <div class="skin-chip" data-skin="dragon">
+                <span class="skin-preview">🐲</span>
+                <span class="skin-name">Rồng Lửa</span>
+            </div>
+        </div>
+
+        <!-- Nút Bắt Đầu -->
+        <button id="btn-start-game" class="btn-start">
+            🚀 Bắt Đầu Chơi Ngay!
+        </button>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         MÀN HÌNH 2: PHÒNG CHỜ ONLINE 1v1 (PEERJS)
+    ═══════════════════════════════════════════ -->
+    <section id="screen-room" class="game-screen hidden">
+        <div class="room-card">
+            <div class="room-header">
+                <button id="btn-room-back" class="btn-back-small">⬅️ Quay lại</button>
+                <h2>🌐 Phòng Đấu 1v1 (Tối đa 2 người)</h2>
+            </div>
+
+            <input id="input-name-room" class="name-input" data-name-input type="text" maxlength="14" placeholder="🙂 Tên của bạn (tối đa 14 ký tự)" autocomplete="off" />
+
+            <div class="room-tabs">
+                <button class="room-tab active" data-tab="create">✨ Tạo Phòng Mới</button>
+                <button class="room-tab" data-tab="join">🔑 Nhập Mã Phòng</button>
+            </div>
+
+            <!-- Tab Tạo Phòng -->
+            <div id="tab-create" class="room-tab-body">
+                <p class="room-hint">Bấm tạo mã phòng rồi gửi link cho 1 người bạn để bắt đầu đấu trường!</p>
+                <button id="btn-create-room" class="btn-primary">🎲 Tạo Mã Phòng Ngay</button>
+
+                <div id="room-created-box" class="room-created-box hidden">
+                    <div class="room-code-label">Mã Phòng Của Bạn:</div>
+                    <div id="room-code-display" class="room-code-value">------</div>
+                    <div class="room-players-status">
+                        <span class="status-dot waiting"></span>
+                        <span id="room-status-text">Đang chờ bạn bè vào phòng (1/2)...</span>
+                    </div>
+                    <div class="room-share-actions">
+                        <button id="btn-copy-link" class="btn-copy">📋 Copy Link Mời</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Nhập Mã Phòng -->
+            <div id="tab-join" class="room-tab-body hidden">
+                <p class="room-hint">Nhập mã phòng 6 chữ số bạn bè gửi cho bạn:</p>
+                <div class="join-input-row">
+                    <input id="input-room-code" type="text" maxlength="6" placeholder="VD: 123456" inputmode="numeric" />
+                    <button id="btn-join-room" class="btn-primary">Vào Phòng 🚀</button>
+                </div>
+                <div id="join-status-text" class="join-status"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         MÀN HÌNH 3: ĐẤU TRƯỜNG GAME (CANVAS)
+    ═══════════════════════════════════════════ -->
+    <section id="screen-game" class="game-screen hidden">
+        <div id="arena-container" class="arena-container">
+            <canvas id="game-canvas"></canvas>
+
+            <!-- HUD Góc Trên Trái: Bảng điểm 2 người -->
+            <div class="hud-scoreboard">
+                <div class="hud-title">
+                    <span>🏆 Đấu Trường 1v1</span>
+                    <span id="hud-timer" class="hud-timer hidden">02:00</span>
+                </div>
+                <div class="hud-player-row you">
+                    <span class="hud-rank">1</span>
+                    <span id="hud-p1-name" class="hud-name">🐳 Bạn</span>
+                    <span id="hud-p1-score" class="hud-score">0</span>
+                </div>
+                <div class="hud-player-row opponent">
+                    <span class="hud-rank">2</span>
+                    <span id="hud-p2-name" class="hud-name">🤖 Bot AI</span>
+                    <span id="hud-p2-score" class="hud-score">0</span>
+                </div>
+            </div>
+
+            <!-- HUD Góc Trên Phải: Minimap + Ping + Nút thoát -->
+            <div class="hud-top-right">
+                <div class="hud-right-bar">
+                    <span id="hud-ping" class="hud-ping hidden">24ms</span>
+                    <button id="btn-exit-arena" class="btn-exit-arena" title="Rời trận">✖ Thoát</button>
+                </div>
+                <canvas id="minimap-canvas" class="minimap-canvas" width="110" height="110"></canvas>
+            </div>
+
+            <!-- Đếm ngược bắt đầu trận (3 - 2 - 1) -->
+            <div id="countdown-overlay" class="countdown-overlay hidden">3</div>
+
+            <!-- Điều khiển Mobile: Virtual Joystick (Trái) &amp; Boost (Phải) -->
+            <div id="mobile-controls" class="mobile-controls">
+                <div id="joystick-zone" class="joystick-zone">
+                    <div class="joystick-base">
+                        <div id="joystick-knob" class="joystick-knob"></div>
+                    </div>
+                </div>
+                <button id="btn-boost" class="btn-boost" title="Tăng tốc (Space)">
+                    <span class="boost-icon">⚡</span>
+                    <span class="boost-text">TĂNG TỐC</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         MODAL KẾT QUẢ VÁN ĐẤU
+    ═══════════════════════════════════════════ -->
+    <div id="modal-result" class="modal-overlay hidden">
+        <div class="result-card">
+            <div id="result-emoji" class="result-emoji">🏆</div>
+            <h2 id="result-title" class="result-title">Chiến Thắng Tuyệt Đối!</h2>
+            <p id="result-subtitle" class="result-subtitle">Bạn đã đánh bại đối thủ trên đấu trường kẹo ngọt.</p>
+
+            <div class="result-stats">
+                <div class="stat-box">
+                    <div class="stat-label" id="res-p1-label">🐳 Bạn</div>
+                    <div class="stat-value" id="res-p1-score">125</div>
+                </div>
+                <div class="stat-vs">VS</div>
+                <div class="stat-box">
+                    <div class="stat-label" id="res-p2-label">🤖 Đối Thủ</div>
+                    <div class="stat-value" id="res-p2-score">80</div>
+                </div>
+            </div>
+
+            <div class="result-actions">
+                <button id="btn-play-again" class="btn-start">🔄 Chơi Lại Ngay</button>
+                <button id="btn-back-menu" class="btn-secondary">🏠 Về Sảnh Chính</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast thông báo nổi -->
+    <div id="toast-msg" class="toast-msg hidden"></div>
+
+    <!-- ═══════════════════════════════════════════
+         PHẦN NỘI DUNG HƯỚNG DẪN &amp; SEO (ADSENSE)
+    ═══════════════════════════════════════════ -->
+    <article class="seo-content">
+        <h2>📖 Hướng Dẫn Chơi Rắn Săn Mồi 1v1 Online</h2>
+        <p><strong>Rắn Săn Mồi 1v1 (Sweet Snake Arena)</strong> là phiên bản đấu trường đối kháng 2 người siêu nhẹ, đồ họa hoạt hình dễ thương. Thay vì hàng trăm người gây giật lag, mỗi phòng chỉ có đúng <strong>2 người chơi đấu trực tiếp với nhau</strong> hoặc luyện tập cùng <strong>Bot AI thông minh</strong>.</p>
+
+        <div class="seo-grid">
+            <div class="seo-card">
+                <h3>🕹️ Cách Điều Khiển</h3>
+                <ul>
+                    <li><strong>Trên Điện Thoại:</strong> Dùng cần gạt (Joystick) góc trái để lái rắn 360°, chạm giữ nút <strong>⚡ Tăng Tốc</strong> bên phải để bứt tốc.</li>
+                    <li><strong>Trên Máy Tính:</strong> Di chuyển con trỏ chuột (hoặc phím WASD / Mũi tên) để đổi hướng, giữ phím <strong>Space</strong> hoặc chuột trái để tăng tốc.</li>
+                </ul>
+            </div>
+            <div class="seo-card">
+                <h3>💡 Mẹo Thắng Nhanh 1v1</h3>
+                <ul>
+                    <li>Thu thập thật nhiều kẹo ngọt lúc đầu để kéo dài thân rắn.</li>
+                    <li>Dùng nút <strong>Tăng Tốc (⚡)</strong> đúng lúc để tạt ngang đầu đối thủ, khiến đối thủ đâm vào thân bạn.</li>
+                    <li>Luôn quan sát <strong>Minimap</strong> góc trên phải để biết vị trí đối thủ và tránh đi sát tường biên đỏ.</li>
+                </ul>
+            </div>
+        </div>
+    </article>
+
+</div>
+      </b:includable>
+    </b:widget>
+  </b:section>
+
+  <script type="text/javascript">
+  //<![CDATA[
+
+/* --- audio.js --- */
+/**
+ * audio.js – Hệ thống âm thanh Web Audio API cho Game Rắn Săn Mồi 1v1
+ * 0 KB file MP3, tổng hợp âm thanh trực tiếp bằng code.
+ */
+
+class AudioManager {
+    constructor() {
+        this.ctx = null;
+        this.isMuted = localStorage.getItem('snake_muted') === 'true';
+        this.initAudioContext();
+    }
+
+    initAudioContext() {
+        try {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) {
+                this.ctx = new AudioContext();
+            }
+        } catch (e) {
+            console.warn('Web Audio API không được hỗ trợ:', e);
+        }
+    }
+
+    resume() {
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    toggleMute() {
+        this.resume();
+        this.isMuted = !this.isMuted;
+        localStorage.setItem('snake_muted', this.isMuted.toString());
+        return this.isMuted;
+    }
+
+    /** Tiếng click nút bấm UI */
+    playClick() {
+        if (this.isMuted || !this.ctx) return;
+        this.resume();
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.05);
+
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+    }
+
+    /** Tiếng ăn kẹo/mồi ("pop" vui tai) */
+    playEat() {
+        if (this.isMuted || !this.ctx) return;
+        this.resume();
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.07);
+
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+    }
+
+    /** Tiếng kích hoạt tăng tốc (Boost) */
+    playBoost() {
+        if (this.isMuted || !this.ctx) return;
+        this.resume();
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(560, now + 0.14);
+
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+    }
+
+    /** Tiếng va chạm / bị hạ */
+    playCrash() {
+        if (this.isMuted || !this.ctx) return;
+        this.resume();
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.28);
+
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+    }
+
+    /** Khúc nhạc chiến thắng */
+    playWin() {
+        if (this.isMuted || !this.ctx) return;
+        this.resume();
+
+        const now = this.ctx.currentTime;
+        const notes = [
+            { f: 523.25, d: 0.12 },
+            { f: 659.25, d: 0.12 },
+            { f: 783.99, d: 0.14 },
+            { f: 1046.5, d: 0.38 }
+        ];
+
+        let offset = 0;
+        notes.forEach((note, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = idx === notes.length - 1 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(note.f, now + offset);
+
+            gain.gain.setValueAtTime(0, now + offset);
+            gain.gain.linearRampToValueAtTime(0.24, now + offset + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + note.d);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + note.d + 0.04);
+
+            offset += note.d * 0.85;
+        });
+    }
+
+    /** Nhạc báo thua nhẹ nhàng */
+    playLose() {
+        if (this.isMuted || !this.ctx) return;
+        this.resume();
+
+        const now = this.ctx.currentTime;
+        const notes = [
+            { f: 392.0, d: 0.16 },
+            { f: 349.23, d: 0.16 },
+            { f: 293.66, d: 0.32 }
+        ];
+
+        let offset = 0;
+        notes.forEach((note) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(note.f, now + offset);
+
+            gain.gain.setValueAtTime(0.18, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + note.d);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + note.d + 0.04);
+
+            offset += note.d * 0.9;
+        });
+    }
+}
+
+const audio = new AudioManager();
+
+/* --- ads.js --- */
+/**
+ * ads.js – Quản lý Quảng Cáo Google AdSense cho Game Rắn Săn Mồi 1v1
+ */
+
+const AdsManager = {
+    gameCount: 0,
+    INTERSTITIAL_EVERY: 3,
+
+    onGameEnd() {
+        this.gameCount++;
+        if (this.gameCount % this.INTERSTITIAL_EVERY === 0) {
+            this.showInterstitial();
+        }
+    },
+
+    showInterstitial() {
+        if (typeof window.adBreak === 'function') {
+            window.adBreak({
+                type: 'next',
+                name: 'snake_next_game'
+            });
+        }
+    }
+};
+
+/* --- renderer.js --- */
+/**
+ * renderer.js – Vẽ Đấu Trường Canvas 2D, Rắn 360°, Thức Ăn, Hiệu Ứng & Minimap
+ */
+
+const Renderer = {
+    /**
+     * Vẽ toàn bộ khung hình đấu trường theo camera bám đầu rắn người chơi
+     */
+    drawArena(ctx, width, height, gameState) {
+        const { worldSize, snakes, foods, particles, floatingTexts, camera, time } = gameState;
+
+        ctx.save();
+        // Nền ngoài biên đấu trường
+        ctx.fillStyle = '#365314';
+        ctx.fillRect(0, 0, width, height);
+
+        // Dịch chuyển theo camera (tâm màn hình = camera.x, camera.y)
+        const offsetX = width / 2 - camera.x;
+        const offsetY = height / 2 - camera.y;
+        ctx.translate(offsetX, offsetY);
+
+        this.drawGrassGrid(ctx, width, height, camera, worldSize);
+        this.drawWorldBorder(ctx, worldSize);
+        this.drawFoods(ctx, foods, camera, width, height, time);
+        this.drawParticles(ctx, particles);
+
+        // Vẽ từng rắn còn sống
+        snakes.forEach((snake) => {
+            if (snake.alive) {
+                this.drawSnake(ctx, snake, time);
+            }
+        });
+
+        this.drawFloatingTexts(ctx, floatingTexts);
+        ctx.restore();
+    },
+
+    /**
+     * Chỉ vẽ các ô cỏ caro nằm trong vùng nhìn thấy của Camera để đạt 60fps
+     */
+    drawGrassGrid(ctx, width, height, camera, worldSize) {
+        const tile = 48;
+        const startX = Math.max(0, Math.floor((camera.x - width / 2) / tile) * tile);
+        const endX = Math.min(worldSize, Math.ceil((camera.x + width / 2) / tile) * tile);
+        const startY = Math.max(0, Math.floor((camera.y - height / 2) / tile) * tile);
+        const endY = Math.min(worldSize, Math.ceil((camera.y + height / 2) / tile) * tile);
+
+        for (let y = startY; y < endY; y += tile) {
+            for (let x = startX; x < endX; x += tile) {
+                const isEven = (Math.round(x / tile) + Math.round(y / tile)) % 2 === 0;
+                ctx.fillStyle = isEven ? '#68B937' : '#5EA830';
+                const w = Math.min(tile, worldSize - x);
+                const h = Math.min(tile, worldSize - y);
+                ctx.fillRect(x, y, w, h);
+            }
+        }
+    },
+
+    /**
+     * Viền đỏ cảnh báo biên đấu trường
+     */
+    drawWorldBorder(ctx, worldSize) {
+        ctx.save();
+        ctx.strokeStyle = '#EF4444';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(0, 0, worldSize, worldSize);
+
+        ctx.strokeStyle = 'rgba(254, 202, 202, 0.55)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([18, 14]);
+        ctx.strokeRect(12, 12, worldSize - 24, worldSize - 24);
+        ctx.restore();
+    },
+
+    /**
+     * Vẽ các viên kẹo / thức ăn trong tầm nhìn
+     */
+    drawFoods(ctx, foods, camera, width, height, time) {
+        const halfW = width / 2 + 50;
+        const halfH = height / 2 + 50;
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        for (let i = 0; i < foods.length; i++) {
+            const f = foods[i];
+            if (Math.abs(f.x - camera.x) > halfW || Math.abs(f.y - camera.y) > halfH) {
+                continue;
+            }
+
+            const bob = Math.sin(time * 4 + f.phase) * 2.2;
+
+            // Hào quang nhẹ cho mồi lớn / mồi rơi khi rắn chết
+            if (f.value >= 5) {
+                ctx.beginPath();
+                ctx.arc(f.x, f.y + bob, f.radius + 6, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
+                ctx.fill();
+            }
+
+            if (f.icon) {
+                ctx.font = `${Math.round(f.radius * 2.1)}px sans-serif`;
+                ctx.fillText(f.icon, f.x, f.y + bob);
+            } else {
+                // Hạt năng lượng nhỏ (rớt khi boost)
+                ctx.beginPath();
+                ctx.arc(f.x, f.y + bob, f.radius, 0, Math.PI * 2);
+                ctx.fillStyle = f.color || '#FDE047';
+                ctx.fill();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+                ctx.stroke();
+            }
+        }
+    },
+
+    /**
+     * Vẽ rắn 360 độ với thân nối đốt & đầu có mắt hướng theo góc chạy
+     */
+    drawSnake(ctx, snake, time) {
+        const skin = SKINS[snake.skin] || SKINS.whale;
+        const segs = snake.segments;
+        if (!segs.length) return;
+
+        // Hiệu ứng vầng sáng khi đang Boost
+        if (snake.boosting) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(253, 224, 71, 0.35)';
+            ctx.lineWidth = snake.radius * 2 + 12;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(segs[0].x, segs[0].y);
+            for (let i = 1; i < segs.length; i += 2) {
+                ctx.lineTo(segs[i].x, segs[i].y);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Vẽ thân từ đuôi lên đầu
+        for (let i = segs.length - 1; i >= 1; i--) {
+            const seg = segs[i];
+            // Đuôi thu nhỏ nhẹ ở 4 đốt cuối
+            const tailRatio = i > segs.length - 5 ? (segs.length - i) / 5 : 1;
+            const r = Math.max(8, snake.radius * (0.62 + 0.38 * tailRatio));
+
+            ctx.beginPath();
+            ctx.arc(seg.x, seg.y, r, 0, Math.PI * 2);
+            ctx.fillStyle = i % 2 === 0 ? skin.color : skin.body;
+            ctx.fill();
+
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.stroke();
+        }
+
+        // Vẽ đầu rắn
+        const head = segs[0];
+        ctx.save();
+        ctx.translate(head.x, head.y);
+        ctx.rotate(snake.angle);
+
+        // Khối đầu tròn lớn hơn thân một chút
+        const headR = snake.radius + 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, headR, 0, Math.PI * 2);
+        ctx.fillStyle = skin.color;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+
+        // Đôi mắt dễ thương hướng về phía trước
+        const eyeX = headR * 0.38;
+        const eyeY = headR * 0.44;
+        const eyeR = Math.max(4.5, headR * 0.28);
+
+        [-eyeY, eyeY].forEach((ey) => {
+            ctx.beginPath();
+            ctx.arc(eyeX, ey, eyeR, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(eyeX + eyeR * 0.28, ey, eyeR * 0.52, 0, Math.PI * 2);
+            ctx.fillStyle = '#0F172A';
+            ctx.fill();
+        });
+
+        // Má hồng nhẹ
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.55)';
+        [-headR * 0.58, headR * 0.58].forEach((cy) => {
+            ctx.beginPath();
+            ctx.arc(0, cy, 3.6, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        ctx.restore();
+
+        // Tên người chơi phía trên đầu
+        ctx.save();
+        ctx.font = '800 13px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.fillText(snake.name, head.x + 1, head.y - snake.radius - 13);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(snake.name, head.x, head.y - snake.radius - 14);
+        ctx.restore();
+
+        // Nhấp nháy nhẹ nếu đang bất tử đầu ván
+        if (snake.invulnerable > 0 && Math.floor(time * 10) % 2 === 0) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(head.x, head.y, snake.radius + 10, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+        }
+    },
+
+    drawParticles(ctx, particles) {
+        for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+    },
+
+    drawFloatingTexts(ctx, texts) {
+        ctx.save();
+        ctx.font = '900 15px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        for (let i = 0; i < texts.length; i++) {
+            const t = texts[i];
+            ctx.globalAlpha = Math.max(0, t.life / t.maxLife);
+            ctx.fillStyle = '#1E293B';
+            ctx.fillText(t.text, t.x + 1, t.y + 1);
+            ctx.fillStyle = t.color || '#FEF08A';
+            ctx.fillText(t.text, t.x, t.y);
+        }
+        ctx.restore();
+    },
+
+    /**
+     * Vẽ Minimap góc trên phải
+     */
+    drawMinimap(mctx, width, height, gameState) {
+        const { worldSize, snakes } = gameState;
+        mctx.clearRect(0, 0, width, height);
+
+        // Lưới chữ thập mờ
+        mctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        mctx.lineWidth = 1;
+        mctx.beginPath();
+        mctx.moveTo(width / 2, 0);
+        mctx.lineTo(width / 2, height);
+        mctx.moveTo(0, height / 2);
+        mctx.lineTo(width, height / 2);
+        mctx.stroke();
+
+        snakes.forEach((snake) => {
+            if (!snake.alive || !snake.segments.length) return;
+            const head = snake.segments[0];
+            const mx = (head.x / worldSize) * width;
+            const my = (head.y / worldSize) * height;
+
+            mctx.beginPath();
+            mctx.arc(mx, my, snake.isPlayer ? 4.5 : 4, 0, Math.PI * 2);
+            mctx.fillStyle = snake.isPlayer ? '#4ADE80' : '#FB7185';
+            mctx.fill();
+            mctx.lineWidth = 1.5;
+            mctx.strokeStyle = '#FFFFFF';
+            mctx.stroke();
+        });
+    }
+};
+
+/* --- ai-bot.js --- */
+/**
+ * ai-bot.js – Trí tuệ nhân tạo Bot AI 3 cấp độ cho Game Rắn Săn Mồi 1v1
+ * - easy (Ốc Sên): Tìm mồi gần nhất, né biên cơ bản, ít boost.
+ * - medium (Cáo Ranh): Ưu tiên mồi điểm cao, né thân đối thủ an toàn.
+ * - hard (Rồng Lửa): Né xa, biết bật Boost cắt đầu đối thủ khi có cơ hội.
+ */
+
+const BotAI = {
+    /**
+     * Tính góc lái và trạng thái Boost cho rắn Bot ở mỗi frame
+     */
+    update(bot, opponent, foods, worldSize, difficulty, dt) {
+        if (!bot || !bot.alive || !bot.segments.length) return;
+
+        const head = bot.segments[0];
+        const cfg = this.getConfig(difficulty);
+        bot.boosting = false;
+
+        // 1. Ưu tiên cao nhất: Né tường biên đấu trường
+        const wallMargin = cfg.wallMargin;
+        if (
+            head.x < wallMargin ||
+            head.x > worldSize - wallMargin ||
+            head.y < wallMargin ||
+            head.y > worldSize - wallMargin
+        ) {
+            const centerAngle = Math.atan2(worldSize / 2 - head.y, worldSize / 2 - head.x);
+            bot.targetAngle = centerAngle;
+            return;
+        }
+
+        // 2. Né thân và đầu đối thủ trong bán kính nguy hiểm
+        if (opponent && opponent.alive && opponent.segments.length) {
+            let closestDanger = null;
+            let minDistSq = cfg.avoidRadius * cfg.avoidRadius;
+
+            for (let i = 0; i < opponent.segments.length; i++) {
+                const seg = opponent.segments[i];
+                const dx = seg.x - head.x;
+                const dy = seg.y - head.y;
+                const dSq = dx * dx + dy * dy;
+                if (dSq < minDistSq) {
+                    minDistSq = dSq;
+                    closestDanger = seg;
+                }
+            }
+
+            if (closestDanger) {
+                const awayAngle = Math.atan2(head.y - closestDanger.y, head.x - closestDanger.x);
+                bot.targetAngle = awayAngle;
+                if (difficulty === 'hard' && minDistSq < 110 * 110 && bot.segments.length > 16) {
+                    bot.boosting = true;
+                }
+                return;
+            }
+        }
+
+        // 3. Chiến thuật cấp Khó: Cắt đầu đối thủ khi ở khoảng cách thuận lợi
+        if (
+            difficulty === 'hard' &&
+            opponent &&
+            opponent.alive &&
+            opponent.invulnerable <= 0 &&
+            bot.segments.length >= 20
+        ) {
+            const oppHead = opponent.segments[0];
+            const distToOpp = Math.hypot(oppHead.x - head.x, oppHead.y - head.y);
+            if (distToOpp > 130 && distToOpp < 310) {
+                // Đón trước đầu đối thủ ~110px theo hướng di chuyển của họ
+                const interceptX = oppHead.x + Math.cos(opponent.angle) * 110;
+                const interceptY = oppHead.y + Math.sin(opponent.angle) * 110;
+                bot.targetAngle = Math.atan2(interceptY - head.y, interceptX - head.x);
+                bot.boosting = true;
+                return;
+            }
+        }
+
+        // 4. Tìm viên mồi tốt nhất
+        let bestFood = null;
+        let bestScore = -Infinity;
+
+        for (let i = 0; i < foods.length; i++) {
+            const f = foods[i];
+            const dist = Math.hypot(f.x - head.x, f.y - head.y);
+            if (dist > 650) continue;
+
+            // Điểm ưu tiên = giá trị mồi * trọng số - khoảng cách
+            const score = f.value * cfg.foodValueWeight - dist;
+            if (score > bestScore) {
+                bestScore = score;
+                bestFood = f;
+            }
+        }
+
+        if (bestFood) {
+            const foodAngle = Math.atan2(bestFood.y - head.y, bestFood.x - head.x);
+            const jitter = difficulty === 'easy' ? Math.sin(performance.now() * 0.004) * 0.25 : 0;
+            bot.targetAngle = foodAngle + jitter;
+
+            if (
+                cfg.canBoostForFood &&
+                bestFood.value >= 5 &&
+                bot.segments.length > 18 &&
+                Math.hypot(bestFood.x - head.x, bestFood.y - head.y) < 220
+            ) {
+                bot.boosting = true;
+            }
+        } else {
+            // Lượn nhẹ quanh khu vực giữa bản đồ nếu chưa thấy mồi gần
+            bot.aiWanderTimer = (bot.aiWanderTimer || 0) - dt;
+            if (bot.aiWanderTimer <= 0) {
+                bot.aiWanderTimer = 1.2 + Math.random() * 1.2;
+                bot.targetAngle = Math.atan2(worldSize / 2 - head.y, worldSize / 2 - head.x) + (Math.random() - 0.5) * 1.4;
+            }
+        }
+    },
+
+    getConfig(difficulty) {
+        if (difficulty === 'easy') {
+            return {
+                wallMargin: 140,
+                avoidRadius: 95,
+                foodValueWeight: 20,
+                canBoostForFood: false
+            };
+        }
+        if (difficulty === 'hard') {
+            return {
+                wallMargin: 210,
+                avoidRadius: 225,
+                foodValueWeight: 75,
+                canBoostForFood: true
+            };
+        }
+        // medium
+        return {
+            wallMargin: 180,
+            avoidRadius: 165,
+            foodValueWeight: 50,
+            canBoostForFood: true
+        };
+    }
+};
+
+/* --- network.js --- */
+/**
+ * network.js – Kết nối Online 1v1 P2P (PeerJS) & Đồng bộ Host-Authoritative
+ * Giới hạn cứng tối đa 2 người chơi / 1 phòng.
+ */
+
+const NetworkManager = {
+    peer: null,
+    conn: null,
+    isHost: false,
+    isConnected: false,
+    roomCode: '',
+    guestSkin: 'dragon',
+    guestInput: { angle: Math.PI, boosting: false },
+    pingMs: 0,
+    pingTimer: null,
+    stateSyncAccum: 0,
+    inputSyncAccum: 0,
+
+    initPeer(onReady) {
+        if (this.peer && !this.peer.destroyed) {
+            if (onReady) onReady();
+            return;
+        }
+        if (typeof Peer === 'undefined') {
+            showToast('⚠️ Đang tải thư viện P2P, vui lòng thử lại sau 2 giây!');
+            return;
+        }
+
+        const randomId = 'snake-vui-' + Math.floor(100000 + Math.random() * 900000);
+        this.peer = new Peer(randomId, {
+            debug: 1,
+            config: {
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    { urls: 'stun:stun2.l.google.com:19302' },
+                    { urls: 'stun:global.stun.twilio.com:3478' }
+                ]
+            }
+        });
+
+        this.peer.on('open', (id) => {
+            this.roomCode = id.replace('snake-vui-', '');
+            if (onReady) onReady();
+        });
+
+        // Host lắng nghe người chơi thứ 2 kết nối vào
+        this.peer.on('connection', (incomingConn) => {
+            // Ràng buộc cứng: 1 phòng chỉ tối đa 2 người
+            if (this.conn && this.conn.open) {
+                incomingConn.on('open', () => {
+                    try {
+                        incomingConn.send({ type: 'room_full' });
+                    } catch (e) {}
+                    setTimeout(() => incomingConn.close(), 200);
+                });
+                return;
+            }
+
+            this.conn = incomingConn;
+            this.isHost = true;
+            this.setupConnectionEvents(incomingConn);
+        });
+
+        this.peer.on('error', (err) => {
+            console.error('[P2P] Lỗi Peer:', err);
+            if (err.type === 'peer-unavailable') {
+                showToast('❌ Không tìm thấy phòng! Kiểm tra lại mã 6 số.');
+                const joinStatus = document.getElementById('join-status-text');
+                if (joinStatus) joinStatus.textContent = '❌ Phòng không tồn tại hoặc chủ phòng đã thoát.';
+            } else {
+                showToast('⚠️ Lỗi kết nối P2P. Vui lòng thử lại!');
+            }
+        });
+    },
+
+    createRoom() {
+        const statusEl = document.getElementById('room-status-text');
+        if (statusEl) statusEl.textContent = 'Đang tạo mã phòng...';
+
+        this.initPeer(() => {
+            document.getElementById('room-code-display').textContent = this.roomCode;
+            document.getElementById('room-created-box')?.classList.remove('hidden');
+            if (statusEl) statusEl.textContent = 'Đang chờ bạn bè vào phòng (1/2)...';
+        });
+    },
+
+    joinRoom(code) {
+        const cleanCode = String(code || '').replace(/\D/g, '');
+        if (cleanCode.length !== 6) {
+            showToast('⚠️ Vui lòng nhập đủ 6 chữ số mã phòng!');
+            return;
+        }
+
+        const joinStatus = document.getElementById('join-status-text');
+        if (joinStatus) joinStatus.textContent = '⏳ Đang kết nối vào phòng...';
+
+        this.initPeer(() => {
+            const targetId = 'snake-vui-' + cleanCode;
+            this.isHost = false;
+            const conn = this.peer.connect(targetId, { reliable: false });
+            this.conn = conn;
+            this.setupConnectionEvents(conn);
+
+            conn.on('open', () => {
+                this.isConnected = true;
+                this.startPingLoop();
+                conn.send({ type: 'hello', skin: State.skin, name: State.name });
+                if (joinStatus) joinStatus.textContent = '✅ Đã vào phòng (2/2)! Đang bắt đầu...';
+            });
+        });
+    },
+
+    setupConnectionEvents(conn) {
+        conn.on('data', (data) => {
+            if (!data || !data.type) return;
+            this.lastRecv = Date.now();
+
+            if (data.type === 'leave') {
+                if (conn === this.conn) this.handleOpponentLeft();
+                return;
+            }
+
+            if (data.type === 'room_full') {
+                showToast('🚫 Phòng đã đủ 2 người chơi!');
+                const joinStatus = document.getElementById('join-status-text');
+                if (joinStatus) joinStatus.textContent = '🚫 Phòng này đã đủ 2 người!';
+                this.disconnect();
+                return;
+            }
+
+            if (data.type === 'hello' && this.isHost) {
+                this.isConnected = true;
+                this.guestSkin = data.skin || 'dragon';
+                State.oppName = String(data.name || '').slice(0, 14);
+                if (this.guestSkin === State.skin) {
+                    this.guestSkin = Object.keys(SKINS).find((k) => k !== State.skin) || 'dragon';
+                }
+                this.startPingLoop();
+                showToast('🎉 Bạn bè đã vào phòng (2/2)! Bắt đầu!');
+
+                // Gửi lệnh bắt đầu cho Guest
+                this.send({
+                    type: 'match_start',
+                    rule: State.rule,
+                    hostSkin: State.skin,
+                    guestSkin: this.guestSkin,
+                    hostName: State.name
+                });
+                startOnlineMatchAsHost(this.guestSkin);
+                return;
+            }
+
+            if (data.type === 'match_start' && !this.isHost) {
+                State.oppName = String(data.hostName || '').slice(0, 14);
+                State.mode = 'online_p2p';
+                State.rule = data.rule || 'survival';
+                startOnlineMatchAsGuest(data.hostSkin, data.guestSkin);
+                return;
+            }
+
+            if (data.type === 'input' && this.isHost) {
+                this.guestInput.angle = data.angle;
+                this.guestInput.boosting = !!data.boosting;
+                return;
+            }
+
+            if (data.type === 'state' && !this.isHost) {
+                applyHostStateSnapshot(data);
+                return;
+            }
+
+            if (data.type === 'game_over' && !this.isHost) {
+                const isGuestWin = data.winner === 'guest' ? true : data.winner === 'draw' ? 'draw' : false;
+                if (GameLoop.snakes[0]) GameLoop.snakes[0].score = data.s1;
+                if (GameLoop.snakes[1]) GameLoop.snakes[1].score = data.s2;
+                endMatch(isGuestWin, data.reason, true);
+                return;
+            }
+
+            if (data.type === 'rematch_request' && this.isHost) {
+                showToast('🔄 Đối thủ muốn đấu lại! Bắt đầu ván mới...');
+                document.getElementById('modal-result')?.classList.add('hidden');
+                this.send({
+                    type: 'match_start',
+                    rule: State.rule,
+                    hostSkin: State.skin,
+                    guestSkin: this.guestSkin,
+                    hostName: State.name
+                });
+                startOnlineMatchAsHost(this.guestSkin);
+                return;
+            }
+
+            if (data.type === 'ping') {
+                this.send({ type: 'pong', ts: data.ts });
+                return;
+            }
+
+            if (data.type === 'pong') {
+                this.pingMs = Math.max(1, Date.now() - data.ts);
+                const pingEl = document.getElementById('hud-ping');
+                if (pingEl) {
+                    pingEl.textContent = `${this.pingMs}ms`;
+                    pingEl.classList.remove('hidden');
+                }
+            }
+        });
+
+        conn.on('close', () => {
+            if (conn !== this.conn) return; // kết nối cũ, bỏ qua
+            this.handleOpponentLeft();
+        });
+        conn.on('error', () => {
+            if (conn !== this.conn) return;
+            this.handleOpponentLeft();
+        });
+    },
+
+    // Xử lý khi đối thủ rời phòng / mất kết nối (đang chơi, đang xem kết quả hoặc đang ở phòng chờ)
+    handleOpponentLeft() {
+        const wasConnected = this.isConnected;
+        this.isConnected = false;
+        this.stopPingLoop();
+        if (!wasConnected) return;
+
+        const msg = 'Đối thủ đã rời phòng hoặc mất kết nối mạng!';
+        showToast('⚠️ ' + msg);
+
+        if (GameLoop.running) {
+            endMatch(true, msg, true);
+            this.markResultOpponentLeft(msg);
+            return;
+        }
+
+        const modal = document.getElementById('modal-result');
+        if (modal && !modal.classList.contains('hidden')) {
+            this.markResultOpponentLeft(msg);
+        } else if (!document.getElementById('screen-game')?.classList.contains('hidden')) {
+            // Đang ở màn game nhưng không có modal (vd: đang đếm ngược) → về menu
+            stopMatch();
+            document.getElementById('countdown-overlay')?.classList.add('hidden');
+            this.disconnect();
+            switchScreen('screen-menu');
+        }
+    },
+
+    // Vô hiệu hóa nút "Đấu lại" vì không còn đối thủ trong phòng
+    markResultOpponentLeft(msg) {
+        const sub = document.getElementById('result-subtitle');
+        if (sub) sub.textContent = msg;
+        const btn = document.getElementById('btn-play-again');
+        if (btn) {
+            btn.disabled = true;
+            btn.style.opacity = '0.45';
+            btn.style.pointerEvents = 'none';
+        }
+    },
+
+    send(payload) {
+        if (this.conn && this.conn.open) {
+            try {
+                this.conn.send(payload);
+            } catch (e) {}
+        }
+    },
+
+    startPingLoop() {
+        this.stopPingLoop();
+        this.lastRecv = Date.now();
+        this.pingTimer = setInterval(() => {
+            // Không nhận được gì >7s → coi như đối thủ đã thoát (close event có thể không bắn)
+            if (Date.now() - this.lastRecv > 7000) {
+                this.handleOpponentLeft();
+                return;
+            }
+            this.send({ type: 'ping', ts: Date.now() });
+        }, 2000);
+    },
+
+    stopPingLoop() {
+        if (this.pingTimer) {
+            clearInterval(this.pingTimer);
+            this.pingTimer = null;
+        }
+        const pingEl = document.getElementById('hud-ping');
+        if (pingEl) pingEl.classList.add('hidden');
+    },
+
+    disconnect() {
+        this.stopPingLoop();
+        this.isConnected = false;
+        if (this.conn) {
+            const c = this.conn;
+            this.conn = null; // gán null trước để handler 'close' bỏ qua
+            try { if (c.open) c.send({ type: 'leave' }); } catch (e) {}
+            setTimeout(() => { try { c.close(); } catch (e) {} }, 150);
+        }
+    },
+
+    getShareUrl() {
+        const code = this.roomCode;
+        try {
+            if (window.parent && window.parent !== window && window.parent.location) {
+                const pLoc = window.parent.location;
+                if (pLoc.origin && pLoc.origin !== 'null' && !pLoc.origin.startsWith('file:')) {
+                    const pathname = pLoc.pathname || '';
+                    if (pathname.includes('/p/')) {
+                        return `${pLoc.origin}${pathname}?room=${code}`;
+                    }
+                    return `${pLoc.origin}${pathname}?game=ransanmoi&room=${code}#ransanmoi`;
+                }
+            }
+        } catch (e) {}
+
+        try {
+            if (window.location.origin && window.location.origin !== 'null' && !window.location.origin.startsWith('file:') && window.location.pathname !== 'srcdoc') {
+                return `${window.location.origin}${window.location.pathname}?room=${code}`;
+            }
+        } catch (e) {}
+
+        return `https://minigamehubvn.blogspot.com/?game=ransanmoi&room=${code}#ransanmoi`;
+    },
+
+    checkRoomFromUrl() {
+        let roomParam = '';
+        try {
+            const urlParams = new URLSearchParams(window.location.search);
+            roomParam = urlParams.get('room') || '';
+        } catch (e) {}
+
+        if (!roomParam) {
+            try {
+                if (window.parent && window.parent !== window && window.parent.location) {
+                    const pParams = new URLSearchParams(window.parent.location.search);
+                    roomParam = pParams.get('room') || '';
+                }
+            } catch (e) {}
+        }
+
+        if (roomParam && /^\d{6}$/.test(roomParam)) {
+            State.mode = 'online_p2p';
+            document.querySelectorAll('.mode-card').forEach((c) => {
+                c.classList.toggle('active', c.dataset.mode === 'online_p2p');
+            });
+            document.getElementById('difficulty-section')?.classList.add('hidden');
+            switchScreen('screen-room');
+
+            // Chuyển sang tab Nhập Mã Phòng & tự kết nối
+            document.querySelectorAll('.room-tab').forEach((t) => {
+                t.classList.toggle('active', t.dataset.tab === 'join');
+            });
+            document.getElementById('tab-create')?.classList.add('hidden');
+            document.getElementById('tab-join')?.classList.remove('hidden');
+
+            const input = document.getElementById('input-room-code');
+            if (input) input.value = roomParam;
+            // Không tự vào phòng: để khách nhập tên rồi tự bấm "Vào phòng"
+            showToast('🔑 Đã nhận mã phòng – hãy nhập tên rồi bấm vào phòng!');
+        }
+    }
+};
+
+/* --- game.js --- */
+/**
+ * game.js – Lõi Gameplay Rắn Săn Mồi 360°, Thức Ăn, Va Chạm & Điều Khiển (Giai đoạn 2)
+ */
+
+const CONFIG = {
+    WORLD_SIZE: 2400,
+    BASE_SPEED: 215,
+    BOOST_SPEED: 380,
+    TURN_SPEED: 4.8,        // rad/s
+    SEGMENT_SPACING: 14,
+    BASE_RADIUS: 17,
+    INITIAL_LENGTH: 14,
+    FOOD_COUNT: 145,
+    TIMED_DURATION: 120     // giây (chế độ Đua Điểm 2 Phút)
+};
+
+const FOOD_TYPES = [
+    { icon: '🍬', value: 1, radius: 11, color: '#F472B6' },
+    { icon: '🍭', value: 2, radius: 13, color: '#FB7185' },
+    { icon: '🍩', value: 3, radius: 14, color: '#FBBF24' },
+    { icon: '🍓', value: 2, radius: 12, color: '#EF4444' },
+    { icon: '🧁', value: 5, radius: 16, color: '#A78BFA' }
+];
+
+const SKINS = {
+    whale: { emoji: '🐳', name: 'Cá Voi Xanh', color: '#38BDF8', body: '#0284C7' },
+    candy: { emoji: '🐛', name: 'Sâu Kẹo Ngọt', color: '#4ADE80', body: '#16A34A' },
+    panda: { emoji: '🐼', name: 'Gấu Trúc', color: '#F8FAFC', body: '#334155' },
+    dragon: { emoji: '🐲', name: 'Rồng Lửa', color: '#FB923C', body: '#DC2626' }
+};
+
+const State = {
+    mode: 'vs_bot',        // 'vs_bot' | 'online_p2p'
+    difficulty: 'medium',
+    rule: 'survival',      // 'survival' | 'timed'
+    skin: localStorage.getItem('snake_skin') || 'whale',
+    roomCode: '',
+    name: '',
+    oppName: ''
+};
+
+function cleanName(v, fallback) {
+    return String(v || '').trim().slice(0, 14) || fallback;
+}
+
+const GameLoop = {
+    running: false,
+    rafId: null,
+    lastTime: 0,
+    time: 0,
+    timeLeft: CONFIG.TIMED_DURATION,
+    countdown: 0,
+    worldSize: CONFIG.WORLD_SIZE,
+    snakes: [],
+    foods: [],
+    particles: [],
+    floatingTexts: [],
+    camera: { x: CONFIG.WORLD_SIZE / 2, y: CONFIG.WORLD_SIZE / 2 },
+    input: {
+        targetAngle: 0,
+        boosting: false,
+        usePointer: false,
+        keys: { up: false, down: false, left: false, right: false },
+        joystickActive: false,
+        joystickPointerId: null
+    }
+};
+
+function showToast(message) {
+    const toast = document.getElementById('toast-msg');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.remove('hidden');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => toast.classList.add('hidden'), 2400);
+}
+
+function switchScreen(screenId) {
+    ['screen-menu', 'screen-room', 'screen-game'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== screenId);
+    });
+    document.body.classList.toggle('in-arena', screenId === 'screen-game');
+    if (screenId !== 'screen-game') {
+        stopMatch();
+    }
+}
+
+/* =========================================================
+   KHỞI TẠO TRẬN ĐẤU & THỰC THỂ
+   ========================================================= */
+
+function createSnake({ id, name, skin, x, y, angle, isPlayer }) {
+    const segments = [];
+    for (let i = 0; i < CONFIG.INITIAL_LENGTH; i++) {
+        segments.push({
+            x: x - Math.cos(angle) * i * CONFIG.SEGMENT_SPACING,
+            y: y - Math.sin(angle) * i * CONFIG.SEGMENT_SPACING
+        });
+    }
+    return {
+        id,
+        name,
+        skin,
+        angle,
+        targetAngle: angle,
+        speed: CONFIG.BASE_SPEED,
+        boosting: false,
+        boostDrainAccum: 0,
+        score: 0,
+        targetLength: CONFIG.INITIAL_LENGTH,
+        radius: CONFIG.BASE_RADIUS,
+        segments,
+        alive: true,
+        invulnerable: 1.5,
+        isPlayer
+    };
+}
+
+function spawnFoodItem(x = null, y = null, custom = null) {
+    const margin = 80;
+    const fx = x !== null ? x : margin + Math.random() * (CONFIG.WORLD_SIZE - margin * 2);
+    const fy = y !== null ? y : margin + Math.random() * (CONFIG.WORLD_SIZE - margin * 2);
+    const template = custom || FOOD_TYPES[Math.floor(Math.random() * FOOD_TYPES.length)];
+    return {
+        x: fx,
+        y: fy,
+        icon: template.icon ?? null,
+        value: template.value || 1,
+        radius: template.radius || 10,
+        color: template.color || '#FDE047',
+        phase: Math.random() * Math.PI * 2
+    };
+}
+
+function resizeCanvases() {
+    const canvas = document.getElementById('game-canvas');
+    if (!canvas || !canvas.parentElement) return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = Math.max(320, Math.floor(rect.width));
+    canvas.height = Math.max(300, Math.floor(rect.height));
+}
+
+function getOpponentSkin(playerSkin) {
+    const keys = Object.keys(SKINS).filter((k) => k !== playerSkin);
+    return keys[Math.floor(Math.random() * keys.length)] || 'dragon';
+}
+
+function startMatch() {
+    stopMatch();
+    resizeCanvases();
+
+    const playerSkin = SKINS[State.skin] || SKINS.whale;
+    const player = createSnake({
+        id: 'p1',
+        name: `${playerSkin.emoji} ${cleanName(State.name, 'Bạn')}`,
+        skin: State.skin,
+        x: CONFIG.WORLD_SIZE * 0.35,
+        y: CONFIG.WORLD_SIZE * 0.5,
+        angle: 0,
+        isPlayer: true
+    });
+
+    GameLoop.snakes = [player];
+
+    if (State.mode === 'vs_bot') {
+        const botSkinKey = getOpponentSkin(State.skin);
+        const botSkin = SKINS[botSkinKey] || SKINS.dragon;
+        const diffLabel = State.difficulty === 'easy' ? 'Ốc Sên' : State.difficulty === 'hard' ? 'Rồng Lửa' : 'Cáo Ranh';
+        const bot = createSnake({
+            id: 'bot',
+            name: `${botSkin.emoji} Bot (${diffLabel})`,
+            skin: botSkinKey,
+            x: CONFIG.WORLD_SIZE * 0.65,
+            y: CONFIG.WORLD_SIZE * 0.5,
+            angle: Math.PI,
+            isPlayer: false
+        });
+        bot.isBot = true;
+        bot.respawnTimer = 0;
+        GameLoop.snakes.push(bot);
+    }
+
+    player.respawnTimer = 0;
+
+    GameLoop.foods = [];
+    for (let i = 0; i < CONFIG.FOOD_COUNT; i++) {
+        GameLoop.foods.push(spawnFoodItem());
+    }
+    GameLoop.particles = [];
+    GameLoop.floatingTexts = [];
+    GameLoop.camera.x = player.segments[0].x;
+    GameLoop.camera.y = player.segments[0].y;
+    GameLoop.time = 0;
+    GameLoop.timeLeft = CONFIG.TIMED_DURATION;
+    GameLoop.countdown = 0;
+    document.getElementById('countdown-overlay')?.classList.add('hidden');
+    GameLoop.input.targetAngle = 0;
+    GameLoop.input.boosting = false;
+    GameLoop.running = true;
+    GameLoop.lastTime = performance.now();
+
+    updateHud();
+    GameLoop.rafId = requestAnimationFrame(tick);
+}
+
+function startOnlineMatchAsHost(guestSkinKey) {
+    switchScreen('screen-game');
+    stopMatch();
+    resizeCanvases();
+
+    const hostSkin = SKINS[State.skin] || SKINS.whale;
+    const guestSkin = SKINS[guestSkinKey] || SKINS.dragon;
+
+    const p1 = createSnake({
+        id: 'p1',
+        name: `${hostSkin.emoji} ${cleanName(State.name, 'Chủ phòng')}`,
+        skin: State.skin,
+        x: CONFIG.WORLD_SIZE * 0.35,
+        y: CONFIG.WORLD_SIZE * 0.5,
+        angle: 0,
+        isPlayer: true
+    });
+    const p2 = createSnake({
+        id: 'p2',
+        name: `${guestSkin.emoji} ${cleanName(State.oppName, 'Bạn Bè')}`,
+        skin: guestSkinKey,
+        x: CONFIG.WORLD_SIZE * 0.65,
+        y: CONFIG.WORLD_SIZE * 0.5,
+        angle: Math.PI,
+        isPlayer: false
+    });
+    p1.respawnTimer = 0;
+    p2.respawnTimer = 0;
+
+    GameLoop.snakes = [p1, p2];
+    GameLoop.foods = [];
+    for (let i = 0; i < CONFIG.FOOD_COUNT; i++) {
+        GameLoop.foods.push(spawnFoodItem());
+    }
+    GameLoop.particles = [];
+    GameLoop.floatingTexts = [];
+    GameLoop.camera.x = p1.segments[0].x;
+    GameLoop.camera.y = p1.segments[0].y;
+    GameLoop.time = 0;
+    GameLoop.timeLeft = CONFIG.TIMED_DURATION;
+    GameLoop.countdown = 2.4;
+    GameLoop.input.targetAngle = 0;
+    GameLoop.input.boosting = false;
+    NetworkManager.guestInput = { angle: Math.PI, boosting: false };
+    NetworkManager.stateSyncAccum = 0;
+    GameLoop.running = true;
+    GameLoop.lastTime = performance.now();
+
+    broadcastHostState();
+    updateHud();
+    GameLoop.rafId = requestAnimationFrame(tick);
+}
+
+function startOnlineMatchAsGuest(hostSkinKey, guestSkinKey) {
+    switchScreen('screen-game');
+    stopMatch();
+    resizeCanvases();
+
+    const hostSkin = SKINS[hostSkinKey] || SKINS.whale;
+    const guestSkin = SKINS[guestSkinKey] || SKINS.dragon;
+
+    const p1 = createSnake({
+        id: 'p1',
+        name: `${hostSkin.emoji} ${cleanName(State.oppName, 'Chủ Phòng')}`,
+        skin: hostSkinKey,
+        x: CONFIG.WORLD_SIZE * 0.35,
+        y: CONFIG.WORLD_SIZE * 0.5,
+        angle: 0,
+        isPlayer: false
+    });
+    const p2 = createSnake({
+        id: 'p2',
+        name: `${guestSkin.emoji} ${cleanName(State.name, 'Bạn')}`,
+        skin: guestSkinKey,
+        x: CONFIG.WORLD_SIZE * 0.65,
+        y: CONFIG.WORLD_SIZE * 0.5,
+        angle: Math.PI,
+        isPlayer: true
+    });
+    p1.netTarget = { x: p1.segments[0].x, y: p1.segments[0].y, angle: 0 };
+    p2.netTarget = { x: p2.segments[0].x, y: p2.segments[0].y, angle: Math.PI };
+
+    GameLoop.snakes = [p1, p2];
+    GameLoop.foods = [];
+    GameLoop.particles = [];
+    GameLoop.floatingTexts = [];
+    GameLoop.camera.x = p2.segments[0].x;
+    GameLoop.camera.y = p2.segments[0].y;
+    GameLoop.time = 0;
+    GameLoop.timeLeft = CONFIG.TIMED_DURATION;
+    GameLoop.countdown = 2.4;
+    GameLoop.input.targetAngle = Math.PI;
+    GameLoop.input.boosting = false;
+    NetworkManager.inputSyncAccum = 0;
+    GameLoop.running = true;
+    GameLoop.lastTime = performance.now();
+
+    updateHud();
+    GameLoop.rafId = requestAnimationFrame(tick);
+}
+
+function broadcastHostState() {
+    if (State.mode !== 'online_p2p' || !NetworkManager.isHost || !NetworkManager.isConnected) return;
+    const snakes = GameLoop.snakes.map((s) => [
+        Math.round(s.segments[0].x),
+        Math.round(s.segments[0].y),
+        Number(s.angle.toFixed(3)),
+        s.score,
+        s.targetLength,
+        s.radius,
+        s.boosting ? 1 : 0,
+        s.alive ? 1 : 0,
+        Number(s.invulnerable.toFixed(2))
+    ]);
+    const foods = GameLoop.foods.map((f) => [
+        Math.round(f.x),
+        Math.round(f.y),
+        f.icon || '',
+        f.value,
+        f.radius,
+        f.color || '#FDE047'
+    ]);
+    NetworkManager.send({
+        type: 'state',
+        timeLeft: Number(GameLoop.timeLeft.toFixed(1)),
+        countdown: Number(GameLoop.countdown.toFixed(2)),
+        snakes,
+        foods
+    });
+}
+
+function applyHostStateSnapshot(data) {
+    if (typeof data.timeLeft === 'number') GameLoop.timeLeft = data.timeLeft;
+    if (typeof data.countdown === 'number') GameLoop.countdown = data.countdown;
+
+    if (Array.isArray(data.snakes)) {
+        data.snakes.forEach((arr, idx) => {
+            const s = GameLoop.snakes[idx];
+            if (!s) return;
+            s.netTarget = { x: arr[0], y: arr[1], angle: arr[2] };
+            s.score = arr[3];
+            s.targetLength = arr[4];
+            s.radius = arr[5];
+            s.boosting = !!arr[6];
+            s.alive = !!arr[7];
+            s.invulnerable = arr[8];
+        });
+    }
+
+    if (Array.isArray(data.foods)) {
+        GameLoop.foods = data.foods.map((f, idx) => ({
+            x: f[0],
+            y: f[1],
+            icon: f[2] || null,
+            value: f[3],
+            radius: f[4],
+            color: f[5],
+            phase: idx * 0.4
+        }));
+    }
+}
+
+function stopMatch() {
+    GameLoop.running = false;
+    if (GameLoop.rafId) {
+        cancelAnimationFrame(GameLoop.rafId);
+        GameLoop.rafId = null;
+    }
+}
+
+/* =========================================================
+   VÒNG LẶP VẬT LÝ 60FPS
+   ========================================================= */
+
+function normalizeAngle(angle) {
+    while (angle > Math.PI) angle -= Math.PI * 2;
+    while (angle < -Math.PI) angle += Math.PI * 2;
+    return angle;
+}
+
+function updatePlayerInputAngle() {
+    const { keys, joystickActive, usePointer } = GameLoop.input;
+    if (joystickActive) return;
+
+    let kx = 0;
+    let ky = 0;
+    if (keys.left) kx -= 1;
+    if (keys.right) kx += 1;
+    if (keys.up) ky -= 1;
+    if (keys.down) ky += 1;
+
+    if (kx !== 0 || ky !== 0) {
+        GameLoop.input.targetAngle = Math.atan2(ky, kx);
+        return;
+    }
+
+    if (usePointer) {
+        // targetAngle đã cập nhật từ mousemove
+    }
+}
+
+function updateSnake(snake, dt) {
+    if (!snake.alive) return;
+
+    if (snake.invulnerable > 0) {
+        snake.invulnerable = Math.max(0, snake.invulnerable - dt);
+    }
+
+    if (snake.isPlayer) {
+        updatePlayerInputAngle();
+        snake.targetAngle = GameLoop.input.targetAngle;
+        snake.boosting = GameLoop.input.boosting && snake.segments.length > CONFIG.INITIAL_LENGTH;
+    }
+
+    // Xoay góc mượt
+    const diff = normalizeAngle(snake.targetAngle - snake.angle);
+    const maxStep = CONFIG.TURN_SPEED * dt;
+    if (Math.abs(diff) <= maxStep) {
+        snake.angle = snake.targetAngle;
+    } else {
+        snake.angle = normalizeAngle(snake.angle + Math.sign(diff) * maxStep);
+    }
+
+    // Tốc độ & tiêu hao khi Boost
+    snake.speed = snake.boosting ? CONFIG.BOOST_SPEED : CONFIG.BASE_SPEED;
+    if (snake.boosting) {
+        snake.boostDrainAccum += dt * 4.5;
+        if (snake.boostDrainAccum >= 1) {
+            snake.boostDrainAccum -= 1;
+            if (snake.score > 0) snake.score -= 1;
+            if (snake.targetLength > CONFIG.INITIAL_LENGTH) {
+                snake.targetLength -= 1;
+            }
+            const tail = snake.segments[snake.segments.length - 1];
+            GameLoop.foods.push(
+                spawnFoodItem(tail.x, tail.y, { icon: null, value: 1, radius: 6, color: '#FDE047' })
+            );
+        }
+    }
+
+    // Di chuyển đầu rắn
+    const head = snake.segments[0];
+    const newHead = {
+        x: head.x + Math.cos(snake.angle) * snake.speed * dt,
+        y: head.y + Math.sin(snake.angle) * snake.speed * dt
+    };
+    snake.segments[0] = newHead;
+
+    // Kéo các đốt thân giữ khoảng cách đều
+    for (let i = 1; i < snake.segments.length; i++) {
+        const prev = snake.segments[i - 1];
+        const curr = snake.segments[i];
+        const dx = prev.x - curr.x;
+        const dy = prev.y - curr.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > CONFIG.SEGMENT_SPACING) {
+            const angle = Math.atan2(dy, dx);
+            curr.x = prev.x - Math.cos(angle) * CONFIG.SEGMENT_SPACING;
+            curr.y = prev.y - Math.sin(angle) * CONFIG.SEGMENT_SPACING;
+        }
+    }
+
+    // Thêm/bớt đốt theo targetLength
+    while (snake.segments.length < snake.targetLength) {
+        const tail = snake.segments[snake.segments.length - 1];
+        snake.segments.push({ x: tail.x, y: tail.y });
+    }
+    while (snake.segments.length > snake.targetLength && snake.segments.length > CONFIG.INITIAL_LENGTH) {
+        snake.segments.pop();
+    }
+
+    // Giới hạn bán kính rắn tăng nhẹ theo điểm
+    snake.radius = Math.min(26, CONFIG.BASE_RADIUS + Math.floor(snake.score / 25));
+
+    // Kiểm tra đụng tường biên
+    if (
+        newHead.x - snake.radius < 0 ||
+        newHead.x + snake.radius > CONFIG.WORLD_SIZE ||
+        newHead.y - snake.radius < 0 ||
+        newHead.y + snake.radius > CONFIG.WORLD_SIZE
+    ) {
+        const reason = snake.isPlayer
+            ? 'Bạn đã đụng vào tường biên đấu trường!'
+            : `${snake.name} đã đụng vào tường biên đấu trường!`;
+        handleSnakeEliminated(snake, reason);
+    }
+}
+
+function dropSnakeAsFood(snake) {
+    for (let i = 0; i < snake.segments.length; i += 2) {
+        const seg = snake.segments[i];
+        GameLoop.foods.push(
+            spawnFoodItem(
+                seg.x + (Math.random() - 0.5) * 14,
+                seg.y + (Math.random() - 0.5) * 14,
+                { icon: '🍬', value: 5, radius: 14, color: '#FDE047' }
+            )
+        );
+    }
+}
+
+function handleSnakeEliminated(snake, reason) {
+    if (!snake.alive) return;
+    snake.alive = false;
+    audio.playCrash();
+
+    const head = snake.segments[0];
+    if (head) {
+        spawnBurst(head.x, head.y, '#EF4444', 20);
+    }
+    dropSnakeAsFood(snake);
+
+    if (State.rule === 'survival') {
+        endMatch(!snake.isPlayer, reason);
+        return;
+    }
+
+    // Chế độ Đua Điểm 2 Phút: trừ 20% điểm và hồi sinh sau 2 giây
+    snake.score = Math.max(0, Math.floor(snake.score * 0.8));
+    snake.respawnTimer = 2.0;
+    if (snake.isPlayer) {
+        showToast('💥 Bạn vừa bị hạ! Hồi sinh sau 2 giây...');
+    } else {
+        showToast(`🎯 Đã hạ ${snake.name}! Hãy ăn kẹo thưởng!`);
+    }
+}
+
+function respawnSnake(snake) {
+    const margin = 320;
+    const x = margin + Math.random() * (CONFIG.WORLD_SIZE - margin * 2);
+    const y = margin + Math.random() * (CONFIG.WORLD_SIZE - margin * 2);
+    const angle = Math.random() * Math.PI * 2;
+
+    snake.angle = angle;
+    snake.targetAngle = angle;
+    snake.targetLength = CONFIG.INITIAL_LENGTH;
+    snake.radius = CONFIG.BASE_RADIUS;
+    snake.boosting = false;
+    snake.invulnerable = 2.0;
+    snake.alive = true;
+    snake.segments = [];
+    for (let i = 0; i < CONFIG.INITIAL_LENGTH; i++) {
+        snake.segments.push({
+            x: x - Math.cos(angle) * i * CONFIG.SEGMENT_SPACING,
+            y: y - Math.sin(angle) * i * CONFIG.SEGMENT_SPACING
+        });
+    }
+}
+
+function checkSnakeToSnakeCollisions() {
+    if (GameLoop.snakes.length < 2) return;
+    const s1 = GameLoop.snakes[0];
+    const s2 = GameLoop.snakes[1];
+    if (!s1.alive || !s2.alive) return;
+    if (s1.invulnerable > 0 || s2.invulnerable > 0) return;
+
+    const h1 = s1.segments[0];
+    const h2 = s2.segments[0];
+
+    // Va chạm đầu-đối-đầu
+    const headDist = Math.hypot(h1.x - h2.x, h1.y - h2.y);
+    if (headDist < s1.radius + s2.radius - 4) {
+        if (s1.score > s2.score) {
+            handleSnakeEliminated(s2, 'Va chạm trực diện! Bạn dài hơn nên đã hạ đối thủ!');
+        } else if (s2.score > s1.score) {
+            handleSnakeEliminated(s1, 'Va chạm trực diện! Đối thủ dài hơn bạn!');
+        } else if (State.rule === 'survival') {
+            s1.alive = false;
+            s2.alive = false;
+            audio.playCrash();
+            endMatch('draw', 'Hai rắn đụng đầu trực diện với điểm số ngang nhau!');
+        } else {
+            handleSnakeEliminated(s1, 'Va chạm trực diện!');
+            handleSnakeEliminated(s2, 'Va chạm trực diện!');
+        }
+        return;
+    }
+
+    // Đầu s1 đâm vào thân s2
+    for (let i = 1; i < s2.segments.length; i++) {
+        const seg = s2.segments[i];
+        const hitDist = s1.radius + s2.radius * 0.82;
+        const dx = h1.x - seg.x;
+        const dy = h1.y - seg.y;
+        if (dx * dx + dy * dy < hitDist * hitDist) {
+            handleSnakeEliminated(s1, `Bạn đã đâm trúng thân của ${s2.name}!`);
+            return;
+        }
+    }
+
+    // Đầu s2 đâm vào thân s1
+    for (let i = 1; i < s1.segments.length; i++) {
+        const seg = s1.segments[i];
+        const hitDist = s2.radius + s1.radius * 0.82;
+        const dx = h2.x - seg.x;
+        const dy = h2.y - seg.y;
+        if (dx * dx + dy * dy < hitDist * hitDist) {
+            handleSnakeEliminated(s2, `Tuyệt vời! ${s2.name} đã đâm vào thân của bạn!`);
+            return;
+        }
+    }
+}
+
+function checkFoodCollisions(snake) {
+    if (!snake.alive) return;
+    const head = snake.segments[0];
+    const eatRadius = snake.radius + 14;
+
+    for (let i = GameLoop.foods.length - 1; i >= 0; i--) {
+        const f = GameLoop.foods[i];
+        const dx = head.x - f.x;
+        const dy = head.y - f.y;
+        if (dx * dx + dy * dy <= (eatRadius + f.radius) * (eatRadius + f.radius)) {
+            snake.score += f.value;
+            snake.targetLength = Math.min(180, CONFIG.INITIAL_LENGTH + Math.floor(snake.score / 2));
+
+            if (snake.isPlayer) {
+                audio.playEat();
+            }
+            spawnBurst(f.x, f.y, f.color || '#FDE047', 6);
+            GameLoop.floatingTexts.push({
+                x: f.x,
+                y: f.y - 10,
+                text: `+${f.value}`,
+                color: '#FEF08A',
+                life: 0.65,
+                maxLife: 0.65
+            });
+
+            GameLoop.foods.splice(i, 1);
+        }
+    }
+
+    while (GameLoop.foods.length < CONFIG.FOOD_COUNT) {
+        GameLoop.foods.push(spawnFoodItem());
+    }
+}
+
+function spawnBurst(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 140;
+        GameLoop.particles.push({
+            x,
+            y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd,
+            size: 3 + Math.random() * 3.5,
+            color,
+            life: 0.45,
+            maxLife: 0.45
+        });
+    }
+}
+
+function updateEffects(dt) {
+    for (let i = GameLoop.particles.length - 1; i >= 0; i--) {
+        const p = GameLoop.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) GameLoop.particles.splice(i, 1);
+    }
+
+    for (let i = GameLoop.floatingTexts.length - 1; i >= 0; i--) {
+        const t = GameLoop.floatingTexts[i];
+        t.y -= 34 * dt;
+        t.life -= dt;
+        if (t.life <= 0) GameLoop.floatingTexts.splice(i, 1);
+    }
+}
+
+function updateHud() {
+    const p1 = GameLoop.snakes[0];
+    const p2 = GameLoop.snakes[1];
+    const p1NameEl = document.getElementById('hud-p1-name');
+    const p1ScoreEl = document.getElementById('hud-p1-score');
+    const p2NameEl = document.getElementById('hud-p2-name');
+    const p2ScoreEl = document.getElementById('hud-p2-score');
+    const timerEl = document.getElementById('hud-timer');
+
+    if (p1 && p1NameEl && p1ScoreEl) {
+        p1NameEl.textContent = p1.name;
+        p1ScoreEl.textContent = p1.score;
+    }
+    if (p2NameEl && p2ScoreEl) {
+        p2NameEl.textContent = p2 ? p2.name : (State.mode === 'vs_bot' ? '🤖 Bot AI (GĐ3)' : '👤 Bạn Bè (GĐ4)');
+        p2ScoreEl.textContent = p2 ? p2.score : '—';
+    }
+    if (timerEl) {
+        timerEl.classList.toggle('hidden', State.rule !== 'timed');
+        const sec = Math.max(0, Math.ceil(GameLoop.timeLeft));
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+        timerEl.textContent = `${mm}:${ss}`;
+    }
+}
+
+function endMatch(outcome, reason, fromNetwork = false) {
+    stopMatch();
+    document.getElementById('countdown-overlay')?.classList.add('hidden');
+    AdsManager.onGameEnd();
+    const playAgainBtn = document.getElementById('btn-play-again');
+    if (playAgainBtn) {
+        playAgainBtn.disabled = false;
+        playAgainBtn.style.opacity = '';
+        playAgainBtn.style.pointerEvents = '';
+    }
+    const isDraw = outcome === 'draw';
+    const isWin = outcome === true;
+
+    if (!fromNetwork && State.mode === 'online_p2p' && NetworkManager.isHost && NetworkManager.isConnected) {
+        const p1 = GameLoop.snakes[0];
+        const p2 = GameLoop.snakes[1];
+        NetworkManager.send({
+            type: 'game_over',
+            winner: isDraw ? 'draw' : isWin ? 'host' : 'guest',
+            reason,
+            s1: p1 ? p1.score : 0,
+            s2: p2 ? p2.score : 0
+        });
+    }
+
+    if (isWin) audio.playWin();
+    else if (isDraw) audio.playClick();
+    else audio.playLose();
+
+    const p1 = GameLoop.snakes[0];
+    const p2 = GameLoop.snakes[1];
+    document.getElementById('result-emoji').textContent = isDraw ? '🤝' : isWin ? '🏆' : '💥';
+    document.getElementById('result-title').textContent = isDraw
+        ? 'Trận Đấu Hòa!'
+        : isWin
+            ? 'Chiến Thắng Tuyệt Đối!'
+            : 'Thua Cuộc Rồi!';
+    document.getElementById('result-subtitle').textContent = reason;
+    document.getElementById('res-p1-label').textContent = p1 ? p1.name : 'Bạn';
+    document.getElementById('res-p1-score').textContent = p1 ? p1.score : 0;
+    document.getElementById('res-p2-label').textContent = p2 ? p2.name : 'Đối Thủ';
+    document.getElementById('res-p2-score').textContent = p2 ? p2.score : 0;
+    document.getElementById('modal-result')?.classList.remove('hidden');
+}
+
+function interpolateGuestSnakes(dt) {
+    const lerpFactor = Math.min(1, dt * 16);
+    GameLoop.snakes.forEach((s) => {
+        if (!s.alive || !s.netTarget) return;
+        const head = s.segments[0];
+        head.x += (s.netTarget.x - head.x) * lerpFactor;
+        head.y += (s.netTarget.y - head.y) * lerpFactor;
+        const diff = normalizeAngle(s.netTarget.angle - s.angle);
+        s.angle = normalizeAngle(s.angle + diff * lerpFactor);
+
+        for (let i = 1; i < s.segments.length; i++) {
+            const prev = s.segments[i - 1];
+            const curr = s.segments[i];
+            const dx = prev.x - curr.x;
+            const dy = prev.y - curr.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > CONFIG.SEGMENT_SPACING) {
+                const a = Math.atan2(dy, dx);
+                curr.x = prev.x - Math.cos(a) * CONFIG.SEGMENT_SPACING;
+                curr.y = prev.y - Math.sin(a) * CONFIG.SEGMENT_SPACING;
+            }
+        }
+        while (s.segments.length < s.targetLength) {
+            const tail = s.segments[s.segments.length - 1];
+            s.segments.push({ x: tail.x, y: tail.y });
+        }
+        while (s.segments.length > s.targetLength && s.segments.length > CONFIG.INITIAL_LENGTH) {
+            s.segments.pop();
+        }
+    });
+}
+
+function tick(now) {
+    if (!GameLoop.running) return;
+    const dt = Math.min(0.05, (now - GameLoop.lastTime) / 1000);
+    GameLoop.lastTime = now;
+    GameLoop.time += dt;
+
+    const isOnlineGuest = State.mode === 'online_p2p' && !NetworkManager.isHost;
+    const isOnlineHost = State.mode === 'online_p2p' && NetworkManager.isHost;
+    const mySnake = isOnlineGuest ? GameLoop.snakes[1] : GameLoop.snakes[0];
+
+    // Xử lý đếm ngược 3 - 2 - 1 đồng bộ trước khi bắt đầu chạy
+    const cdEl = document.getElementById('countdown-overlay');
+    if (GameLoop.countdown > 0) {
+        GameLoop.countdown = Math.max(0, GameLoop.countdown - dt);
+        if (cdEl) {
+            cdEl.classList.remove('hidden');
+            const num = Math.ceil(GameLoop.countdown / 0.8);
+            cdEl.textContent = num > 0 ? String(num) : 'BẮT ĐẦU!';
+        }
+        if (isOnlineHost) {
+            NetworkManager.stateSyncAccum += dt;
+            if (NetworkManager.stateSyncAccum >= 0.04) {
+                NetworkManager.stateSyncAccum = 0;
+                broadcastHostState();
+            }
+        }
+    } else {
+        if (cdEl) cdEl.classList.add('hidden');
+
+        if (isOnlineGuest) {
+            // Guest chỉ gửi input lên Host & nội suy khung hình
+            updatePlayerInputAngle();
+            NetworkManager.inputSyncAccum += dt;
+            if (NetworkManager.inputSyncAccum >= 0.033) {
+                NetworkManager.inputSyncAccum = 0;
+                const canBoost = GameLoop.input.boosting && mySnake && mySnake.segments.length > CONFIG.INITIAL_LENGTH;
+                NetworkManager.send({
+                    type: 'input',
+                    angle: Number(GameLoop.input.targetAngle.toFixed(3)),
+                    boosting: canBoost
+                });
+            }
+            interpolateGuestSnakes(dt);
+        } else {
+            // Solo / Bot / Host
+            if (State.rule === 'timed') {
+                GameLoop.timeLeft -= dt;
+                if (GameLoop.timeLeft <= 0) {
+                    const p1 = GameLoop.snakes[0];
+                    const p2 = GameLoop.snakes[1];
+                    const s1 = p1 ? p1.score : 0;
+                    const s2 = p2 ? p2.score : 0;
+                    if (!p2 || s1 > s2) {
+                        endMatch(true, `Hết giờ! Bạn dẫn điểm ${s1} - ${s2}.`);
+                    } else if (s1 < s2) {
+                        endMatch(false, `Hết giờ! Đối thủ dẫn điểm ${s2} - ${s1}.`);
+                    } else {
+                        endMatch('draw', `Hết giờ! Hai bên hòa nhau với ${s1} điểm.`);
+                    }
+                    return;
+                }
+            }
+
+            const p1 = GameLoop.snakes[0];
+            GameLoop.snakes.forEach((snake) => {
+                if (!snake.alive && State.rule === 'timed' && snake.respawnTimer > 0) {
+                    snake.respawnTimer -= dt;
+                    if (snake.respawnTimer <= 0) {
+                        respawnSnake(snake);
+                    }
+                    return;
+                }
+                if (snake.isBot && typeof BotAI !== 'undefined') {
+                    BotAI.update(snake, p1, GameLoop.foods, CONFIG.WORLD_SIZE, State.difficulty, dt);
+                } else if (isOnlineHost && snake.id === 'p2') {
+                    snake.targetAngle = NetworkManager.guestInput.angle;
+                    snake.boosting = NetworkManager.guestInput.boosting && snake.segments.length > CONFIG.INITIAL_LENGTH;
+                }
+                updateSnake(snake, dt);
+                checkFoodCollisions(snake);
+            });
+
+            if (GameLoop.running) {
+                checkSnakeToSnakeCollisions();
+            }
+            if (!GameLoop.running) return;
+
+            if (isOnlineHost) {
+                NetworkManager.stateSyncAccum += dt;
+                if (NetworkManager.stateSyncAccum >= 0.04) {
+                    NetworkManager.stateSyncAccum = 0;
+                    broadcastHostState();
+                }
+            }
+        }
+    }
+
+    updateEffects(dt);
+
+    // Camera bám mượt theo đầu rắn của mình
+    if (mySnake && mySnake.segments.length) {
+        const head = mySnake.segments[0];
+        const lerp = Math.min(1, dt * 10);
+        GameLoop.camera.x += (head.x - GameLoop.camera.x) * lerp;
+        GameLoop.camera.y += (head.y - GameLoop.camera.y) * lerp;
+    }
+
+    // Vẽ Canvas chính & Minimap
+    const canvas = document.getElementById('game-canvas');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        Renderer.drawArena(ctx, canvas.width, canvas.height, GameLoop);
+    }
+
+    const mini = document.getElementById('minimap-canvas');
+    if (mini) {
+        const mctx = mini.getContext('2d');
+        Renderer.drawMinimap(mctx, mini.width, mini.height, GameLoop);
+    }
+
+    updateHud();
+    if (GameLoop.running) {
+        GameLoop.rafId = requestAnimationFrame(tick);
+    }
+}
+
+/* =========================================================
+   ĐIỀU KHIỂN PC (CHUỘT + PHÍM) & MOBILE (JOYSTICK + BOOST)
+   ========================================================= */
+
+function initArenaControls() {
+    const canvas = document.getElementById('game-canvas');
+    const joystickZone = document.getElementById('joystick-zone');
+    const joystickKnob = document.getElementById('joystick-knob');
+    const btnBoost = document.getElementById('btn-boost');
+
+    // PC: Chuột điều hướng theo tâm màn hình / đầu rắn
+    canvas?.addEventListener('pointermove', (e) => {
+        if (!GameLoop.running || GameLoop.input.joystickActive || e.pointerType === 'touch') return;
+        const rect = canvas.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        GameLoop.input.targetAngle = Math.atan2(e.clientY - cy, e.clientX - cx);
+        GameLoop.input.usePointer = true;
+    });
+
+    canvas?.addEventListener('pointerdown', (e) => {
+        if (!GameLoop.running || e.pointerType === 'touch') return;
+        if (e.button === 0) {
+            GameLoop.input.boosting = true;
+            audio.playBoost();
+        }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+        if (e.pointerType !== 'touch' && e.button === 0) {
+            GameLoop.input.boosting = false;
+        }
+    });
+
+    // PC: Bàn phím WASD / Mũi tên + Space
+    window.addEventListener('keydown', (e) => {
+        if (!GameLoop.running) return;
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') GameLoop.input.keys.up = true;
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') GameLoop.input.keys.down = true;
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') GameLoop.input.keys.left = true;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') GameLoop.input.keys.right = true;
+        if (e.code === 'Space') {
+            e.preventDefault();
+            if (!GameLoop.input.boosting) audio.playBoost();
+            GameLoop.input.boosting = true;
+        }
+    });
+
+    window.addEventListener('keyup', (e) => {
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') GameLoop.input.keys.up = false;
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') GameLoop.input.keys.down = false;
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') GameLoop.input.keys.left = false;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') GameLoop.input.keys.right = false;
+        if (e.code === 'Space') GameLoop.input.boosting = false;
+    });
+
+    // Mobile: Virtual Joystick đa chạm (Pointer Events)
+    const updateJoystick = (clientX, clientY) => {
+        const rect = joystickZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = clientX - cx;
+        const dy = clientY - cy;
+        const maxDist = 36;
+        const dist = Math.hypot(dx, dy);
+        const clamped = Math.min(dist, maxDist);
+        const angle = Math.atan2(dy, dx);
+
+        if (dist > 6) {
+            GameLoop.input.targetAngle = angle;
+        }
+        if (joystickKnob) {
+            joystickKnob.style.transform = `translate(${Math.cos(angle) * clamped}px, ${Math.sin(angle) * clamped}px)`;
+        }
+    };
+
+    joystickZone?.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        joystickZone.setPointerCapture(e.pointerId);
+        GameLoop.input.joystickActive = true;
+        GameLoop.input.joystickPointerId = e.pointerId;
+        updateJoystick(e.clientX, e.clientY);
+    });
+
+    joystickZone?.addEventListener('pointermove', (e) => {
+        if (GameLoop.input.joystickActive && e.pointerId === GameLoop.input.joystickPointerId) {
+            updateJoystick(e.clientX, e.clientY);
+        }
+    });
+
+    const resetJoystick = (e) => {
+        if (e.pointerId === GameLoop.input.joystickPointerId) {
+            GameLoop.input.joystickActive = false;
+            GameLoop.input.joystickPointerId = null;
+            if (joystickKnob) joystickKnob.style.transform = 'translate(0px, 0px)';
+        }
+    };
+    joystickZone?.addEventListener('pointerup', resetJoystick);
+    joystickZone?.addEventListener('pointercancel', resetJoystick);
+
+    // Mobile: Nút Tăng tốc
+    btnBoost?.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        GameLoop.input.boosting = true;
+        btnBoost.classList.add('active');
+        audio.playBoost();
+    });
+    const stopBoost = () => {
+        GameLoop.input.boosting = false;
+        btnBoost?.classList.remove('active');
+    };
+    btnBoost?.addEventListener('pointerup', stopBoost);
+    btnBoost?.addEventListener('pointercancel', stopBoost);
+    btnBoost?.addEventListener('pointerleave', stopBoost);
+}
+
+/* =========================================================
+   SỰ KIỆN MENU & PHÒNG CHỜ
+   ========================================================= */
+
+function initUIEvents() {
+    const btnSound = document.getElementById('btn-sound');
+    const syncSoundIcon = () => {
+        if (btnSound) btnSound.textContent = audio.isMuted ? '🔇' : '🔊';
+    };
+    syncSoundIcon();
+    btnSound?.addEventListener('click', () => {
+        audio.toggleMute();
+        syncSoundIcon();
+        audio.playClick();
+    });
+
+    document.getElementById('btn-portal-back')?.addEventListener('click', () => {
+        audio.playClick();
+        if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'PORTAL_BACK' }, '*');
+        } else {
+            window.location.href = '../GamePortal/index.html';
+        }
+    });
+
+    document.querySelectorAll('.mode-card').forEach((card) => {
+        card.addEventListener('click', () => {
+            audio.playClick();
+            document.querySelectorAll('.mode-card').forEach((c) => c.classList.remove('active'));
+            card.classList.add('active');
+            State.mode = card.dataset.mode;
+            document.getElementById('difficulty-section')?.classList.toggle('hidden', State.mode !== 'vs_bot');
+        });
+    });
+
+    document.querySelectorAll('.diff-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            audio.playClick();
+            document.querySelectorAll('.diff-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            State.difficulty = btn.dataset.diff;
+        });
+    });
+
+    document.querySelectorAll('.rule-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            audio.playClick();
+            document.querySelectorAll('.rule-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            State.rule = btn.dataset.rule;
+        });
+    });
+
+    document.querySelectorAll('.skin-chip').forEach((chip) => {
+        chip.classList.toggle('active', chip.dataset.skin === State.skin);
+        chip.addEventListener('click', () => {
+            audio.playClick();
+            document.querySelectorAll('.skin-chip').forEach((c) => c.classList.remove('active'));
+            chip.classList.add('active');
+            State.skin = chip.dataset.skin;
+            localStorage.setItem('snake_skin', State.skin);
+        });
+    });
+
+    document.getElementById('btn-start-game')?.addEventListener('click', () => {
+        audio.playClick();
+        if (State.mode === 'online_p2p') {
+            switchScreen('screen-room');
+        } else {
+            switchScreen('screen-game');
+            startMatch();
+        }
+    });
+
+    // Phòng chờ Online
+    document.getElementById('btn-room-back')?.addEventListener('click', () => {
+        audio.playClick();
+        NetworkManager.disconnect();
+        switchScreen('screen-menu');
+    });
+
+    document.querySelectorAll('.room-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+            audio.playClick();
+            document.querySelectorAll('.room-tab').forEach((t) => t.classList.remove('active'));
+            tab.classList.add('active');
+            const target = tab.dataset.tab;
+            document.getElementById('tab-create')?.classList.toggle('hidden', target !== 'create');
+            document.getElementById('tab-join')?.classList.toggle('hidden', target !== 'join');
+        });
+    });
+
+    document.getElementById('btn-create-room')?.addEventListener('click', () => {
+        audio.playClick();
+        NetworkManager.createRoom();
+    });
+
+    document.getElementById('btn-copy-link')?.addEventListener('click', () => {
+        audio.playClick();
+        const url = NetworkManager.getShareUrl();
+        navigator.clipboard?.writeText(url).then(
+            () => showToast('📋 Đã copy link mời bạn!'),
+            () => showToast(`Mã phòng của bạn: ${NetworkManager.roomCode}`)
+        );
+    });
+
+    document.getElementById('btn-join-room')?.addEventListener('click', () => {
+        audio.playClick();
+        const code = document.getElementById('input-room-code')?.value.trim();
+        NetworkManager.joinRoom(code);
+    });
+
+    document.getElementById('btn-exit-arena')?.addEventListener('click', () => {
+        audio.playClick();
+        NetworkManager.disconnect();
+        switchScreen('screen-menu');
+    });
+
+    document.getElementById('btn-play-again')?.addEventListener('click', () => {
+        audio.playClick();
+        document.getElementById('modal-result')?.classList.add('hidden');
+        if (State.mode === 'online_p2p' && NetworkManager.isConnected) {
+            if (NetworkManager.isHost) {
+                NetworkManager.send({
+                    type: 'match_start',
+                    rule: State.rule,
+                    hostSkin: State.skin,
+                    guestSkin: NetworkManager.guestSkin,
+                    hostName: State.name
+                });
+                startOnlineMatchAsHost(NetworkManager.guestSkin);
+            } else {
+                NetworkManager.send({ type: 'rematch_request' });
+                showToast('📨 Đã gửi lời mời đấu lại tới chủ phòng...');
+            }
+        } else {
+            startMatch();
+        }
+    });
+
+    document.getElementById('btn-back-menu')?.addEventListener('click', () => {
+        audio.playClick();
+        document.getElementById('modal-result')?.classList.add('hidden');
+        NetworkManager.disconnect();
+        switchScreen('screen-menu');
+    });
+
+    // Báo cho đối thủ biết ngay khi đóng tab / thoát trang
+    window.addEventListener('pagehide', () => {
+        if (State.mode === 'online_p2p') NetworkManager.disconnect();
+    });
+
+    window.addEventListener('resize', () => {
+        if (!document.getElementById('screen-game')?.classList.contains('hidden')) {
+            resizeCanvases();
+        }
+    });
+
+    // Tên người chơi: khôi phục, đồng bộ giữa ô ở menu và ở phòng chờ
+    try { State.name = cleanName(localStorage.getItem('snake_name'), ''); } catch (e) {}
+    document.querySelectorAll('[data-name-input]').forEach((inp) => {
+        inp.value = State.name;
+        inp.addEventListener('input', () => {
+            State.name = cleanName(inp.value, '');
+            try { localStorage.setItem('snake_name', State.name); } catch (e) {}
+            document.querySelectorAll('[data-name-input]').forEach((o) => { if (o !== inp) o.value = inp.value; });
+        });
+    });
+
+    initArenaControls();
+    NetworkManager.checkRoomFromUrl();
+}
+
+document.addEventListener('DOMContentLoaded', initUIEvents);
+
+  //]]>
+  </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+/* =========================================================
+   CHÉM TRÁI CÂY VUI - RESPONSIVE.CSS
+   ========================================================= */
+
+@media (max-width: 640px) {
+    .app-header { padding: 10px 12px; }
+    .logo-icon { width: 40px; height: 40px; font-size: 22px; }
+    .app-title { font-size: 17px; }
+    .app-subtitle { display: none; }
+    .pill-text { display: none; }
+    .main-wrapper { padding: 10px; }
+    .modes-container { gap: 8px; }
+    .mode-desc { font-size: 11px; }
+    .seo-grid { grid-template-columns: 1fr; }
+    .stage { height: 64vh; }
+    .hud { gap: 5px; }
+    .hud-box { padding: 4px 4px; min-width: 0; }
+    .hud-center b.hud-lives { font-size: 14px; letter-spacing: 0; }
+    .hud-pause { width: 40px; }
+    .welcome-text h2 { font-size: 17px; }
+    .mascot { font-size: 30px; }
+}
+
+/* Điện thoại nằm ngang: sân chơi chiếm gần hết chiều cao */
+@media (max-height: 480px) and (orientation: landscape) {
+    .app-header { display: none; }
+    .stage { height: 72vh; min-height: 220px; }
+    .hud { margin-bottom: 4px; }
+}

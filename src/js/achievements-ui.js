@@ -1,0 +1,141 @@
+/**
+ * achievements-ui.js - Tủ Chiến Tích 3D & Hồ Sơ Người Chơi (Phase 2)
+ */
+(function (global) {
+    const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const catalog = () => (global.MiniGameAPI ? global.MiniGameAPI.ACHIEVEMENTS : []);
+
+    const AVATARS = ["🧑‍🚀", "🦊", "🐉", "🐱", "🐻", "🐰", "🤖", "🦁"];
+
+    class AchievementsAndProfileUI {
+        constructor(stage3d) {
+            this.stage3d = stage3d;
+            this.trophyGrid = document.getElementById("achievements-grid");
+            this.profileBox = document.getElementById("profile-view");
+            this.hudName = document.getElementById("hud-player-name");
+            this.hudAvatar = document.getElementById("hud-player-avatar");
+            this.hudXp = document.getElementById("hud-player-xp");
+            this.renderAll();
+            global.MiniGameAPI.onChange((evt) => { if (evt === "profile" || evt === "auth") this.renderAll(); });
+        }
+
+        getProfile() {
+            const p = global.MiniGameAPI.getProfile();
+            return { ...p, progress: p.progress || {} };
+        }
+
+        saveProfile(patch) {
+            global.MiniGameAPI.updateProfile(patch).catch(() => {});
+        }
+
+        renderAll() {
+            const p = this.getProfile();
+            if (this.hudName) this.hudName.textContent = p.displayName;
+            if (this.hudAvatar) this.hudAvatar.innerHTML = Emoji3D.render(p.avatar);
+            if (this.hudXp) this.hudXp.textContent = `${p.xp} XP`;
+
+            if (this.trophyGrid) {
+                this.trophyGrid.innerHTML = catalog().map((ach) => {
+                    const cur = Math.min(Number(p.progress[ach.id] || 0), ach.target);
+                    const unlocked = cur >= ach.target;
+                    const pct = Math.round((cur / ach.target) * 100);
+                    return `
+                        <div class="trophy-card ${unlocked ? "" : "locked"}">
+                            <div style="display:flex;align-items:center;justify-content:space-between;">
+                                <div class="trophy-icon-3d">${Emoji3D.render(ach.icon)}</div>
+                                <span class="game-tag">${unlocked ? "✅ Đã mở" : `${cur}/${ach.target}`}</span>
+                            </div>
+                            <h3 style="font-size:1.02rem;font-weight:900;">${esc(ach.title)}</h3>
+                            <p style="font-size:0.84rem;color:var(--text-secondary);">${esc(ach.desc)}</p>
+                            <div class="trophy-progress-bar">
+                                <div class="trophy-progress-fill" style="width:${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            if (this.profileBox) {
+                const fxEnabled = localStorage.getItem("mg_fx_3d") !== "off";
+                const sfxOn = global.Sfx ? global.Sfx.isEnabled() : true;
+                this.profileBox.innerHTML = `
+                    <div class="profile-card-3d">
+                        <div class="profile-top">
+                            <div class="profile-avatar-big">${Emoji3D.render(p.avatar)}</div>
+                            <div style="flex:1;min-width:180px;">
+                                <h3 style="font-size:1.3rem;font-weight:900;">${esc(p.displayName)}</h3>
+                                <p style="font-size:0.85rem;color:var(--text-muted);">${p.isGuest ? "Chế độ Khách — điểm lưu trên thiết bị này." : "Đã đăng nhập — điểm lưu lên bảng xếp hạng."} · Cấp ${p.level || 1}</p>
+                                <button id="btn-auth-action" class="btn-3d-ghost" style="margin-top:8px;">${p.isGuest ? "🔑 Đăng nhập / Đăng ký" : "🚪 Đăng xuất"}</button>
+                            </div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <button id="btn-toggle-sfx" class="btn-3d-ghost">${sfxOn ? "🔊 Âm thanh: Bật" : "🔇 Âm thanh: Tắt"}</button>
+                                <button id="btn-toggle-3d-fx" class="btn-3d-ghost">
+                                    ${fxEnabled ? "✨ 3D WebGL: Bật" : "⚡ 3D WebGL: Tắt"}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div style="font-weight:800;margin-bottom:8px;font-size:0.88rem;">Chọn Avatar 3D:</div>
+                            <div class="avatar-picker">
+                                ${AVATARS.map((av) => `
+                                    <button class="avatar-choice ${av === p.avatar ? "active" : ""}" data-pick-avatar="${av}">${Emoji3D.render(av)}</button>
+                                `).join("")}
+                            </div>
+                        </div>
+
+                        <div class="profile-stats-row">
+                            <div class="stat-box-3d">
+                                <div class="stat-box-val">${p.xp}</div>
+                                <div class="stat-box-lbl">Tổng XP</div>
+                            </div>
+                            <div class="stat-box-3d">
+                                <div class="stat-box-val">${p.wins}</div>
+                                <div class="stat-box-lbl">Trận Thắng</div>
+                            </div>
+                            <div class="stat-box-3d">
+                                <div class="stat-box-val">${p.plays}</div>
+                                <div class="stat-box-lbl">Lượt Chơi</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                this.profileBox.querySelectorAll("[data-pick-avatar]").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        this.saveProfile({ avatar: btn.getAttribute("data-pick-avatar") });
+                    });
+                });
+
+                const btnAuth = document.getElementById("btn-auth-action");
+                if (btnAuth) {
+                    btnAuth.addEventListener("click", () => {
+                        if (p.isGuest) { if (global.authUI) global.authUI.open("login"); }
+                        else global.MiniGameAPI.signOut();
+                    });
+                }
+
+                const btnSfx = document.getElementById("btn-toggle-sfx");
+                if (btnSfx && global.Sfx) {
+                    btnSfx.addEventListener("click", () => {
+                        const next = !global.Sfx.isEnabled();
+                        global.Sfx.setEnabled(next);
+                        if (next) global.Sfx.play("confirm");
+                        this.renderAll();
+                    });
+                }
+
+                const btnFx = document.getElementById("btn-toggle-3d-fx");
+                if (btnFx && this.stage3d) {
+                    btnFx.addEventListener("click", () => {
+                        const next = localStorage.getItem("mg_fx_3d") === "off";
+                        this.stage3d.setEnabled(next);
+                        this.renderAll();
+                    });
+                }
+            }
+        }
+    }
+
+    global.AchievementsAndProfileUI = AchievementsAndProfileUI;
+})(window);

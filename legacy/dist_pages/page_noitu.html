@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="google-adsense-account" content="ca-pub-7959926217130088" />
+  <script async="async" crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7959926217130088"></script>
+  <title>Nối Từ Vui - Game Nối Từ Tiếng Việt Online Miễn Phí</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="crossorigin" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+/* CSS Reset & Game Style */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- responsive.css --- */
+/* =========================================================
+   NỐI TỪ VUI - RESPONSIVE.CSS  (Mobile-first tweaks)
+   ========================================================= */
+
+@media (max-width: 720px) {
+    .app-header { padding: 10px 14px; }
+    .logo-icon { width: 40px; height: 40px; font-size: 22px; }
+    .app-title { font-size: 17px; }
+    .app-subtitle { display: none; }
+    .pill-text { display: none; }
+
+    .main-wrapper { padding: 12px 12px 32px; }
+    .modes-container, .seo-grid { grid-template-columns: 1fr; }
+    .mode-card { display: grid; grid-template-columns: 52px 1fr; text-align: left; align-items: center; column-gap: 10px; padding: 14px 12px; }
+    .mode-emoji { grid-row: span 2; text-align: center; }
+    .mode-badge { left: auto; right: 10px; transform: none; top: -9px; }
+
+    .current-word { font-size: 30px; }
+    .welcome-text h2 { font-size: 18px; }
+    .mascot { font-size: 34px; }
+    .rule-btn { font-size: 13px; }
+    .chain-log { max-height: 96px; }
+    .room-code-value { font-size: 32px; }
+}
+
+@media (max-width: 380px) {
+    .pc-name { font-size: 12px; }
+    .pc-lives { font-size: 13px; }
+    .current-word { font-size: 26px; }
+    .word-input { font-size: 17px; padding: 12px; }
+}
+
+/* Khi đang chơi trên màn hình thấp (điện thoại ngang): gọn lại để vừa khung hình */
+@media (max-height: 560px) and (orientation: landscape) {
+    .chain-log { display: none; }
+    .current-word { font-size: 26px; margin: 2px 0; }
+    .word-stage { padding: 8px; margin: 4px 0; }
+}
+
+/* --- style.css --- */
+/* =========================================================
+   NỐI TỪ VUI - STYLE.CSS
+   Tông tím - cam dễ thương, tối ưu Mobile & Desktop
+   ========================================================= */
+
+:root {
+    --bg-card: #FFFFFF;
+    --primary: #6D28D9;
+    --primary-dark: #5B21B6;
+    --primary-soft: #EDE9FE;
+    --accent: #F59E0B;
+    --accent-dark: #D97706;
+    --p0: #2563EB;
+    --p0-soft: #DBEAFE;
+    --p1: #EA580C;
+    --p1-soft: #FFEDD5;
+    --danger: #EF4444;
+    --ok: #16A34A;
+    --text-main: #1E293B;
+    --text-muted: #64748B;
+    --border-soft: #DDD6FE;
+    --shadow-sm: 0 4px 12px rgba(109, 40, 217, 0.10);
+    --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.14);
+    --radius-lg: 20px;
+    --radius-md: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg, #EDE9FE 0%, #F5F3FF 45%, #FFFFFF 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    line-height: 1.5;
+}
+
+.hidden { display: none !important; }
+
+/* ───────── Header ───────── */
+.app-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px;
+    background: rgba(255, 255, 255, 0.93);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid var(--border-soft);
+    position: sticky; top: 0; z-index: 50;
+}
+.logo-area { display: flex; align-items: center; gap: 12px; }
+.logo-icon {
+    font-size: 28px; background: var(--primary-soft);
+    width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+    border-radius: 14px; box-shadow: var(--shadow-sm);
+}
+.app-title { font-size: 20px; font-weight: 900; color: var(--primary-dark); line-height: 1.1; }
+.app-subtitle { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.header-pill {
+    border: 2px solid var(--border-soft); background: #fff; color: var(--primary-dark);
+    font: 800 13px 'Nunito', sans-serif; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    transition: transform .12s, background .12s;
+}
+.header-pill:hover { background: var(--primary-soft); }
+.icon-btn {
+    width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--border-soft);
+    background: #fff; font-size: 18px; cursor: pointer;
+}
+
+.main-wrapper { max-width: 880px; margin: 0 auto; padding: 18px 16px 40px; }
+.game-screen { animation: fadeIn .25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ───────── Nạp từ điển ───────── */
+.loading-card {
+    background: var(--bg-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+    padding: 40px 24px; text-align: center; margin-top: 30px;
+}
+.loading-emoji { font-size: 56px; animation: bob 1.2s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-8px); } }
+.loading-text { margin: 12px 0 16px; font-weight: 800; color: var(--primary-dark); }
+.loading-track { height: 14px; background: var(--primary-soft); border-radius: 999px; overflow: hidden; max-width: 360px; margin: 0 auto; }
+.loading-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width .2s; }
+
+/* ───────── Menu ───────── */
+.welcome-banner {
+    background: linear-gradient(135deg, #7C3AED, #F59E0B);
+    color: #fff; border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow-md);
+}
+.mascot-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mascot { font-size: 44px; }
+.welcome-text { text-align: center; }
+.welcome-text h2 { font-size: 22px; font-weight: 900; }
+.welcome-text p { font-weight: 700; font-size: 14px; opacity: .95; }
+.best-row {
+    margin-top: 12px; background: rgba(255,255,255,.2); border-radius: 12px;
+    padding: 6px 12px; text-align: center; font-weight: 800; font-size: 14px;
+}
+
+.section-label { margin: 18px 0 8px; font-weight: 900; color: var(--primary-dark); font-size: 15px; }
+.name-input {
+    width: 100%; padding: 12px 14px; border-radius: var(--radius-md);
+    border: 2px solid var(--border-soft); font: 700 16px 'Nunito', sans-serif; outline: none; background: #fff;
+}
+.name-input:focus { border-color: var(--primary); }
+
+.modes-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.mode-card {
+    position: relative; background: #fff; border: 3px solid var(--border-soft); border-radius: var(--radius-md);
+    padding: 16px 10px 12px; text-align: center; cursor: pointer; transition: transform .12s, border-color .12s, box-shadow .12s;
+}
+.mode-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.mode-card.active { border-color: var(--primary); background: var(--primary-soft); box-shadow: var(--shadow-sm); }
+.mode-badge {
+    position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    background: var(--primary); color: #fff; font-size: 11px; font-weight: 900;
+    padding: 2px 10px; border-radius: 999px; white-space: nowrap;
+}
+.badge-hot { background: var(--p1); }
+.mode-emoji { font-size: 34px; }
+.mode-title { font-weight: 900; font-size: 15px; margin-top: 2px; }
+.mode-desc { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+
+.diff-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.diff-btn {
+    background: #fff; border: 3px solid var(--border-soft); border-radius: var(--radius-md);
+    padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; font-family: inherit;
+}
+.diff-btn.active { border-color: var(--accent); background: #FEF3C7; }
+.diff-emoji { font-size: 28px; }
+.diff-name { font-weight: 900; font-size: 14px; }
+.diff-desc { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+
+.rule-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rule-btn {
+    background: #fff; border: 3px solid var(--border-soft); border-radius: var(--radius-md);
+    padding: 12px 8px; font: 800 14px 'Nunito', sans-serif; cursor: pointer; color: var(--text-main);
+}
+.rule-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+
+.btn-start {
+    display: block; width: 100%; margin-top: 22px; padding: 16px; border: none; border-radius: 16px;
+    background: linear-gradient(135deg, #7C3AED, #F59E0B); color: #fff;
+    font: 900 18px 'Nunito', sans-serif; cursor: pointer; box-shadow: 0 8px 18px rgba(124, 58, 237, .35);
+    transition: transform .12s;
+}
+.btn-start:hover { transform: translateY(-2px); }
+.btn-start:active { transform: scale(.98); }
+.btn-secondary {
+    padding: 12px 16px; border-radius: 14px; border: 2px solid var(--border-soft); background: #fff;
+    font: 800 14px 'Nunito', sans-serif; cursor: pointer; color: var(--primary-dark);
+}
+.btn-primary {
+    padding: 12px 18px; border: none; border-radius: 14px; background: var(--primary); color: #fff;
+    font: 800 15px 'Nunito', sans-serif; cursor: pointer;
+}
+.btn-primary:hover { background: var(--primary-dark); }
+
+/* ───────── Phòng online ───────── */
+.room-card { background: #fff; border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow-md); }
+.room-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.room-header h2 { font-size: 18px; color: var(--primary-dark); }
+.btn-back-small { border: 2px solid var(--border-soft); background: #fff; border-radius: 999px; padding: 6px 12px; font: 800 13px 'Nunito', sans-serif; cursor: pointer; }
+.room-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.room-tab { padding: 10px; border: 2px solid var(--border-soft); background: #fff; border-radius: 12px; font: 800 14px 'Nunito', sans-serif; cursor: pointer; }
+.room-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.room-hint { color: var(--text-muted); font-weight: 700; margin-bottom: 12px; }
+.room-created-box { margin-top: 16px; background: var(--primary-soft); border-radius: var(--radius-md); padding: 16px; text-align: center; }
+.room-code-label { font-weight: 800; color: var(--text-muted); }
+.room-code-value { font-size: 40px; font-weight: 900; letter-spacing: 6px; color: var(--primary-dark); }
+.room-players-status { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; margin: 8px 0 12px; }
+.status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
+.status-dot.waiting { background: var(--accent); animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+.btn-copy { padding: 10px 16px; border: none; border-radius: 12px; background: var(--accent); color: #fff; font: 800 14px 'Nunito', sans-serif; cursor: pointer; }
+.join-input-row { display: flex; gap: 8px; }
+.join-input-row input {
+    flex: 1; min-width: 0; padding: 12px; border: 2px solid var(--border-soft); border-radius: 12px;
+    font: 900 20px 'Nunito', sans-serif; letter-spacing: 4px; text-align: center; outline: none;
+}
+.join-status { margin-top: 10px; font-weight: 800; color: var(--primary-dark); min-height: 22px; }
+
+/* ───────── Màn chơi ───────── */
+.players-bar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: stretch; }
+.player-card {
+    background: #fff; border: 3px solid transparent; border-radius: var(--radius-md);
+    padding: 8px 10px; text-align: center; box-shadow: var(--shadow-sm); transition: border-color .15s, transform .15s;
+}
+.player-card.p0 { background: var(--p0-soft); }
+.player-card.p1 { background: var(--p1-soft); }
+.player-card.active { transform: scale(1.03); box-shadow: var(--shadow-md); }
+.player-card.p0.active { border-color: var(--p0); }
+.player-card.p1.active { border-color: var(--p1); }
+.pc-name { font-weight: 900; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-lives { font-size: 16px; letter-spacing: 1px; }
+.pc-score { font-size: 12px; font-weight: 800; color: var(--text-muted); }
+.vs-center { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 54px; }
+.chain-count { font-size: 28px; font-weight: 900; color: var(--primary-dark); line-height: 1; }
+.vs-center small { font-size: 11px; font-weight: 800; color: var(--text-muted); }
+
+.timer-wrap { display: flex; align-items: center; gap: 10px; margin: 12px 0 6px; }
+.timer-track { flex: 1; height: 14px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+.timer-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #22C55E, #FACC15); transition: width .1s linear; }
+.timer-bar.danger { background: linear-gradient(90deg, #EF4444, #F97316); animation: pulseBar .5s infinite alternate; }
+@keyframes pulseBar { to { opacity: .6; } }
+.timer-text { min-width: 28px; text-align: right; font-weight: 900; font-size: 20px; color: var(--primary-dark); }
+
+.word-stage {
+    background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+    padding: 16px 12px; text-align: center; margin: 8px 0 10px;
+}
+.turn-label { font-weight: 900; color: var(--primary); font-size: 15px; }
+.current-word { font-size: 38px; font-weight: 900; line-height: 1.2; margin: 6px 0; word-break: break-word; }
+.current-word.pop { animation: popIn .3s ease; }
+@keyframes popIn { 0% { transform: scale(.7); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+.w-rest { color: var(--text-main); }
+.w-last { color: var(--p1); text-decoration: underline wavy var(--accent); text-underline-offset: 6px; }
+.need-hint { font-weight: 700; color: var(--text-muted); font-size: 14px; }
+.need-syl { color: var(--p1); font-size: 18px; }
+
+.chain-log {
+    display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start;
+    max-height: 120px; overflow-y: auto; padding: 8px; background: rgba(255,255,255,.7);
+    border: 2px dashed var(--border-soft); border-radius: var(--radius-md); min-height: 48px;
+}
+.chain-banner { width: 100%; text-align: center; font-size: 12px; font-weight: 900; color: var(--primary); }
+.chain-chip { padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.chain-chip b { font-weight: 900; }
+.chain-chip.p0 { background: var(--p0-soft); color: var(--p0); }
+.chain-chip.p1 { background: var(--p1-soft); color: var(--p1); }
+.chain-chip.start { background: var(--primary-soft); color: var(--primary-dark); }
+
+.word-form { display: flex; gap: 8px; margin-top: 12px; }
+.word-form.shake { animation: shake .35s; }
+@keyframes shake { 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+.word-input {
+    flex: 1; min-width: 0; padding: 14px; border: 3px solid var(--border-soft); border-radius: var(--radius-md);
+    font: 800 20px 'Nunito', sans-serif; outline: none; background: #fff;
+}
+.word-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(109, 40, 217, .12); }
+.word-input:disabled { background: #F1F5F9; }
+.btn-submit {
+    padding: 0 20px; border: none; border-radius: var(--radius-md); background: var(--primary); color: #fff;
+    font: 900 16px 'Nunito', sans-serif; cursor: pointer;
+}
+.btn-submit:disabled { background: #CBD5E1; cursor: not-allowed; }
+
+.feedback { min-height: 26px; margin-top: 8px; font-weight: 800; font-size: 14px; text-align: center; }
+.feedback.error { color: var(--danger); }
+.feedback.hint { color: var(--accent-dark); }
+
+.game-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.btn-hint, .btn-exit {
+    padding: 10px 14px; border-radius: 12px; border: 2px solid var(--border-soft); background: #fff;
+    font: 800 13px 'Nunito', sans-serif; cursor: pointer;
+}
+.btn-hint { color: var(--accent-dark); border-color: #FDE68A; }
+.btn-hint:disabled { opacity: .45; cursor: not-allowed; }
+.btn-exit { color: var(--danger); }
+.hud-rule { font-size: 12px; font-weight: 800; color: var(--text-muted); }
+.hud-ping { font-size: 12px; font-weight: 800; color: var(--ok); }
+
+/* ───────── Kết quả ───────── */
+.modal-overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, .6); z-index: 100;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.result-card {
+    background: #fff; border-radius: 24px; padding: 24px 20px; max-width: 420px; width: 100%;
+    text-align: center; box-shadow: var(--shadow-md); animation: popIn .35s ease;
+}
+.result-emoji { font-size: 64px; }
+.result-title { font-size: 24px; font-weight: 900; color: var(--primary-dark); }
+.result-subtitle { color: var(--text-muted); font-weight: 700; margin: 4px 0 14px; min-height: 22px; }
+.result-stats { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.stat-box { background: var(--primary-soft); border-radius: 14px; padding: 10px 16px; min-width: 110px; }
+.stat-label { font-size: 13px; font-weight: 800; color: var(--text-muted); }
+.stat-value { font-size: 30px; font-weight: 900; color: var(--primary-dark); }
+.stat-vs { font-weight: 900; color: var(--text-muted); }
+.result-extra { display: grid; gap: 4px; margin: 14px 0; font-weight: 800; font-size: 14px; }
+.result-actions { display: grid; gap: 8px; }
+.result-actions .btn-start { margin-top: 4px; }
+
+/* ───────── Toast ───────── */
+.toast-msg {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 200;
+    background: #1E293B; color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-weight: 800; font-size: 14px; max-width: 92vw; text-align: center; box-shadow: var(--shadow-md);
+}
+
+/* ───────── Nội dung SEO ───────── */
+.seo-content { margin-top: 36px; background: #fff; border-radius: var(--radius-lg); padding: 22px 18px; box-shadow: var(--shadow-sm); }
+.seo-content h2 { color: var(--primary-dark); font-size: 22px; margin-bottom: 10px; }
+.seo-content h3 { color: var(--primary); margin: 16px 0 6px; font-size: 17px; }
+.seo-content p { margin-bottom: 10px; color: #334155; }
+.seo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+.seo-card { background: var(--primary-soft); border-radius: var(--radius-md); padding: 14px; }
+.seo-card h3 { margin-top: 0; }
+.seo-card ul { padding-left: 18px; }
+.seo-card li { margin-bottom: 6px; font-size: 14px; }
+.seo-credit { font-size: 12px; color: var(--text-muted); margin-top: 14px; }
+
+  </style>
+</head>
+<body>
+<header class="app-header">
+    <div class="logo-area">
+        <div class="logo-icon">🔗</div>
+        <div>
+            <h1 class="app-title">Nối Từ Vui</h1>
+            <div class="app-subtitle">Nối tiếng cuối – Giữ mạng đến cùng! 📝</div>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button id="btn-portal-back" class="header-pill btn-portal" title="Về Sảnh Game">
+            ⬅️ <span class="pill-text">Sảnh Game</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" title="Bật/Tắt âm thanh">🔊</button>
+    </div>
+</header>
+
+<div class="main-wrapper">
+
+    <!-- MÀN HÌNH NẠP TỪ ĐIỂN -->
+    <section id="screen-loading" class="game-screen">
+        <div class="loading-card">
+            <div class="loading-emoji">📚</div>
+            <div id="loading-text" class="loading-text">Đang nạp từ điển... 0%</div>
+            <div class="loading-track"><div id="loading-bar" class="loading-bar"></div></div>
+        </div>
+    </section>
+
+    <!-- MENU CHÍNH -->
+    <section id="screen-menu" class="game-screen hidden">
+
+        <div class="welcome-banner">
+            <div class="mascot-row">
+                <span class="mascot">📖</span>
+                <div class="welcome-text">
+                    <h2>Thử Thách Nối Từ! 👋</h2>
+                    <p>Ví dụ: <b>học sinh</b> → <b>sinh nhật</b> → <b>nhật ký</b> → <b>ký ức</b>…</p>
+                </div>
+                <span class="mascot">✏️</span>
+            </div>
+            <div class="best-row">🏅 Kỷ lục của bạn: <b id="menu-best">0</b> từ trong một ván</div>
+        </div>
+
+        <div class="section-label">🙂 Tên của bạn:</div>
+        <input id="input-name" class="name-input" type="text" maxlength="14" placeholder="Nhập tên (tối đa 14 ký tự)" autocomplete="off">
+
+        <div class="section-label">🎮 Chọn Chế Độ Chơi:</div>
+        <div class="modes-container">
+            <div class="mode-card active" data-mode="vs_bot">
+                <div class="mode-badge">Luyện Tập</div>
+                <div class="mode-emoji">🤖</div>
+                <div class="mode-title">Đấu Với Bot</div>
+                <div class="mode-desc">3 cấp độ từ dễ đến "khóa từ"</div>
+            </div>
+            <div class="mode-card" data-mode="local">
+                <div class="mode-badge">Cùng Máy</div>
+                <div class="mode-emoji">👫</div>
+                <div class="mode-title">2 Người 1 Máy</div>
+                <div class="mode-desc">Chuyền điện thoại cho nhau</div>
+            </div>
+            <div class="mode-card mode-online" data-mode="online">
+                <div class="mode-badge badge-hot">Online</div>
+                <div class="mode-emoji">🌐</div>
+                <div class="mode-title">Tạo Phòng Mời Bạn</div>
+                <div class="mode-desc">Gửi link hoặc mã phòng 6 số</div>
+            </div>
+        </div>
+
+        <div id="difficulty-section" class="difficulty-section">
+            <div class="section-label">🧠 Độ Khó Của Bot:</div>
+            <div class="diff-row">
+                <button class="diff-btn diff-easy" data-diff="easy">
+                    <span class="diff-emoji">🐌</span><span class="diff-name">Ốc Sên</span><span class="diff-desc">Thư giãn</span>
+                </button>
+                <button class="diff-btn diff-medium active" data-diff="medium">
+                    <span class="diff-emoji">🦊</span><span class="diff-name">Cáo Ranh</span><span class="diff-desc">Cân bằng</span>
+                </button>
+                <button class="diff-btn diff-hard" data-diff="hard">
+                    <span class="diff-emoji">🐉</span><span class="diff-name">Rồng Lửa</span><span class="diff-desc">Khóa từ!</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="section-label">⚖️ Luật Nối:</div>
+        <div class="rule-row">
+            <button class="rule-btn active" data-rule="easy">🌈 Dễ: bỏ qua dấu thanh</button>
+            <button class="rule-btn" data-rule="hard">🎯 Khó: khớp cả dấu thanh</button>
+        </div>
+
+        <button id="btn-start-game" class="btn-start">🚀 Bắt Đầu Chơi Ngay!</button>
+    </section>
+
+    <!-- PHÒNG CHỜ ONLINE -->
+    <section id="screen-room" class="game-screen hidden">
+        <div class="room-card">
+            <div class="room-header">
+                <button id="btn-room-back" class="btn-back-small">⬅️ Quay lại</button>
+                <h2>🌐 Phòng Đấu 1v1 (Tối đa 2 người)</h2>
+            </div>
+
+            <input id="input-name-room" class="name-input" type="text" maxlength="14" placeholder="🙂 Tên của bạn (tối đa 14 ký tự)" autocomplete="off" style="margin-bottom:12px">
+
+            <div class="room-tabs">
+                <button class="room-tab active" data-tab="create">✨ Tạo Phòng Mới</button>
+                <button class="room-tab" data-tab="join">🔑 Nhập Mã Phòng</button>
+            </div>
+
+            <div id="tab-create" class="room-tab-body">
+                <p class="room-hint">Bấm tạo mã phòng rồi gửi link cho 1 người bạn để bắt đầu thách đấu!</p>
+                <button id="btn-create-room" class="btn-primary">🎲 Tạo Mã Phòng Ngay</button>
+                <div id="room-created-box" class="room-created-box hidden">
+                    <div class="room-code-label">Mã Phòng Của Bạn:</div>
+                    <div id="room-code-display" class="room-code-value">------</div>
+                    <div class="room-players-status">
+                        <span class="status-dot waiting"></span>
+                        <span id="room-status-text">Đang chờ bạn bè vào phòng (1/2)...</span>
+                    </div>
+                    <div class="room-share-actions">
+                        <button id="btn-copy-link" class="btn-copy">📋 Copy Link Mời</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-join" class="room-tab-body hidden">
+                <p class="room-hint">Nhập mã phòng 6 chữ số bạn bè gửi cho bạn:</p>
+                <div class="join-input-row">
+                    <input id="input-room-code" type="text" maxlength="6" placeholder="VD: 123456" inputmode="numeric" autocomplete="off">
+                    <button id="btn-join-room" class="btn-primary">Vào Phòng 🚀</button>
+                </div>
+                <div id="join-status-text" class="join-status"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MÀN HÌNH CHƠI -->
+    <section id="screen-game" class="game-screen hidden">
+        <div class="players-bar">
+            <div id="pc-0" class="player-card p0">
+                <div id="pc-0-name" class="pc-name">🙂 Bạn</div>
+                <div id="pc-0-lives" class="pc-lives">❤️❤️❤️</div>
+                <div class="pc-score"><span id="pc-0-score">0</span> điểm</div>
+            </div>
+            <div class="vs-center">
+                <div id="chain-count" class="chain-count">0</div>
+                <small>từ nối</small>
+            </div>
+            <div id="pc-1" class="player-card p1">
+                <div id="pc-1-name" class="pc-name">🤖 Bot</div>
+                <div id="pc-1-lives" class="pc-lives">❤️❤️❤️</div>
+                <div class="pc-score"><span id="pc-1-score">0</span> điểm</div>
+            </div>
+        </div>
+
+        <div class="timer-wrap">
+            <div class="timer-track"><div id="timer-bar" class="timer-bar"></div></div>
+            <span id="timer-text" class="timer-text">20</span>
+        </div>
+
+        <div class="word-stage">
+            <div id="turn-label" class="turn-label">✏️ Đến lượt bạn!</div>
+            <div id="current-word" class="current-word"></div>
+            <div class="need-hint">Nối tiếp bằng tiếng <b id="need-syl" class="need-syl">...</b></div>
+        </div>
+
+        <div id="chain-log" class="chain-log"></div>
+
+        <form id="word-form" class="word-form" autocomplete="off">
+            <input id="word-input" class="word-input" type="text" autocomplete="off" autocapitalize="off"
+                   autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Gõ từ nối tiếp...">
+            <button id="btn-submit" class="btn-submit" type="submit">Gửi ➤</button>
+        </form>
+        <div id="feedback" class="feedback"></div>
+
+        <div class="game-actions">
+            <button id="btn-hint" class="btn-hint" type="button">💡 Gợi ý (2)</button>
+            <span id="hud-rule" class="hud-rule"></span>
+            <span id="hud-ping" class="hud-ping hidden">24ms</span>
+            <button id="btn-exit-game" class="btn-exit" type="button">✖ Thoát</button>
+        </div>
+    </section>
+
+    <!-- KẾT QUẢ -->
+    <div id="modal-result" class="modal-overlay hidden">
+        <div class="result-card">
+            <div id="result-emoji" class="result-emoji">🏆</div>
+            <h2 id="result-title" class="result-title">Chiến Thắng Tuyệt Đối!</h2>
+            <p id="result-subtitle" class="result-subtitle"></p>
+
+            <div class="result-stats">
+                <div class="stat-box">
+                    <div class="stat-label" id="res-p1-label">🙂 Bạn</div>
+                    <div class="stat-value" id="res-p1-score">0</div>
+                </div>
+                <div class="stat-vs">VS</div>
+                <div class="stat-box">
+                    <div class="stat-label" id="res-p2-label">🤖 Bot</div>
+                    <div class="stat-value" id="res-p2-score">0</div>
+                </div>
+            </div>
+            <div class="result-extra">
+                <div>🔗 Số từ nối: <b id="res-words">0</b></div>
+                <div>🔥 Vòng dài nhất: <b id="res-longest">0</b></div>
+                <div>🏅 Kỷ lục: <b id="res-best">0</b></div>
+            </div>
+
+            <div class="result-actions">
+                <button id="btn-play-again" class="btn-start">🔄 Chơi Lại Ngay</button>
+                <button id="btn-share" class="btn-secondary">📤 Khoe Thành Tích</button>
+                <button id="btn-back-menu" class="btn-secondary">🏠 Về Sảnh Chính</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-msg" class="toast-msg hidden"></div>
+
+    <!-- NỘI DUNG HƯỚNG DẪN & SEO -->
+    <article class="seo-content">
+        <h2>📖 Hướng Dẫn Chơi Nối Từ Tiếng Việt Online</h2>
+        <p><strong>Nối Từ Vui</strong> là trò chơi nối từ tiếng Việt miễn phí ngay trên trình duyệt. Mỗi từ gồm 2 đến 4 tiếng; <strong>tiếng cuối của từ trước</strong> sẽ trở thành <strong>tiếng đầu của từ sau</strong>. Ví dụ: <em>học sinh → sinh nhật → nhật ký → ký ức → ức chế</em>. Bạn có thể chơi với Bot AI, chơi 2 người chung một máy hoặc tạo phòng để thách đấu bạn bè từ xa.</p>
+
+        <div class="seo-grid">
+            <div class="seo-card">
+                <h3>🎯 Luật Chơi Cơ Bản</h3>
+                <ul>
+                    <li>Mỗi người có <strong>3 mạng ❤️</strong>. Hết giờ ở lượt của mình là mất 1 mạng.</li>
+                    <li>Thời gian mỗi lượt bắt đầu từ <strong>20 giây</strong> và rút dần xuống tối thiểu 8 giây khi chuỗi từ dài ra.</li>
+                    <li>Không được dùng lại từ đã xuất hiện trong ván.</li>
+                    <li>Từ khiến đối thủ <strong>hết đường nối</strong> bị cấm để trận đấu công bằng.</li>
+                    <li>Hết mạng trước là thua. Mất mạng thì mở vòng mới với từ khởi đầu khác.</li>
+                </ul>
+            </div>
+            <div class="seo-card">
+                <h3>⚖️ Hai Luật Nối</h3>
+                <ul>
+                    <li><strong>Dễ – bỏ qua dấu thanh:</strong> "sinh" nối được với "sính", "sinh", "sình"… (vẫn phân biệt â, ă, ê, ô, ơ, ư, đ).</li>
+                    <li><strong>Khó – khớp cả dấu thanh:</strong> tiếng nối phải giống hệt cả dấu sắc, huyền, hỏi, ngã, nặng.</li>
+                    <li>Bạn có thể gõ <strong>không dấu</strong> ("hoc sinh") — game tự nhận dạng và hiển thị từ có dấu đúng.</li>
+                </ul>
+            </div>
+            <div class="seo-card">
+                <h3>💡 Mẹo Nối Từ Thắng Nhanh</h3>
+                <ul>
+                    <li>Chọn từ có tiếng cuối <strong>ít người dùng làm tiếng đầu</strong> để đối thủ khó nối (nhưng vẫn phải còn ít nhất một đường).</li>
+                    <li>Nhớ các tiếng "khó nối" như <em>nghiêng, quắc, khuỷu…</em> để gài bẫy.</li>
+                    <li>Dùng nút <strong>💡 Gợi ý</strong> khi bí (mỗi ván có 2 lượt, trừ 5 điểm mỗi lần).</li>
+                    <li>Luyện với Bot <strong>Ốc Sên</strong> trước khi thử sức với <strong>Rồng Lửa</strong> chuyên khóa từ.</li>
+                </ul>
+            </div>
+            <div class="seo-card">
+                <h3>🧠 Lợi Ích Khi Chơi Nối Từ</h3>
+                <ul>
+                    <li>Mở rộng vốn từ vựng, làm quen từ ghép, từ láy, thành ngữ tiếng Việt.</li>
+                    <li>Rèn phản xạ ngôn ngữ và trí nhớ nhanh.</li>
+                    <li>Hoạt động vui cho cả gia đình, bạn bè hay lớp học.</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3>❓ Câu Hỏi Thường Gặp</h3>
+        <p><strong>Vì sao từ của tôi bị báo "không có trong từ điển"?</strong> Trò chơi dùng bộ từ điển hơn 56.000 từ ghép phổ thông nên có thể thiếu một số từ mới hoặc từ địa phương. Hãy thử một từ đồng nghĩa nhé.</p>
+        <p><strong>Chơi online có cần tài khoản không?</strong> Không. Bạn chỉ cần tạo phòng, gửi link hoặc mã 6 số cho bạn bè. Dữ liệu trận đấu truyền trực tiếp giữa hai thiết bị.</p>
+        <p class="seo-credit">Dữ liệu từ điển được lọc từ danh sách từ tiếng Việt <em>Viet74K</em> của Hồ Ngọc Đức, phát hành theo giấy phép GNU GPL.</p>
+    </article>
+
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <script type="text/javascript">
+
+/* --- config.js --- */
+/**
+ * config.js – Cấu hình chung cho game Nối Từ Vui.
+ *
+ * DICT_BASE_URLS: danh sách nơi nạp các file từ điển words_<chữ>.txt, thử lần lượt từ trên xuống.
+ *  - '' (chuỗi rỗng)  → đường dẫn tương đối 'data/' (chạy local, GitHub Pages, Vercel...).
+ *  - Link jsDelivr    → dùng khi chạy trong Blogger / Cổng Game (iframe srcdoc không có đường dẫn tương đối).
+ *
+ * Cách dùng cho Blogger: đẩy NỘI DUNG thư mục data/ lên một repo GitHub công khai (file nằm ở gốc repo),
+ * tạo tag v1.0, rồi ghi link gốc vào file GameNoiTu/cdn_url.txt, ví dụ:
+ *   https://cdn.jsdelivr.net/gh/<tài-khoản>/noitu-data@v1.0/
+ * Các script build sẽ tự chèn link đó vào ĐẦU mảng bên dưới (không cần sửa tay file này).
+ */
+const NOITU_CONFIG = {
+    DICT_BASE_URLS: [
+        'https://cdn.jsdelivr.net/gh/b1208694/GameNoiTu@v1.0/data/',
+        'data/'
+    ],
+    FETCH_TIMEOUT_MS: 9000,
+
+    LIVES: 3,
+    BASE_TIME: 20,      // giây cho mỗi lượt lúc đầu
+    MIN_TIME: 8,        // thời gian tối thiểu mỗi lượt
+    SHRINK_EVERY: 4,    // cứ sau N từ nối thành công thì rút 1 giây
+    HINTS_PER_MATCH: 2,
+    HINT_PENALTY: 5,
+
+    PEER_PREFIX: 'noitu-vui-',
+    GAME_ID: 'noitu',
+    PORTAL_FALLBACK_URL: 'https://minigamehubvn.blogspot.com/?game=noitu&room='
+};
+
+/* --- dict-fallback.js --- */
+/* Tự sinh bởi tools/build_dict.py - đừng sửa tay.
+ * Từ điển rút gọn dùng khi chưa tải được shard đầy đủ.
+ * Nguồn dữ liệu: Viet74K (Hồ Ngọc Đức), giấy phép GNU GPL. */
+const DICT_FALLBACK_WORDS = "ao hồ\nao ảo\nba ba\nba chân\nba chỉ\nba cùng\nba hoa\nba hồi\nba la\nba lá\nba má\nba quân\nba sinh\nba thu\nba tiêu\nba đào\nba đông\nba đậu\nban bố\nban công\nban long\nban thưởng\nban đào\nban đầu\nbao biện\nbao bố\nbao hoa\nbao la\nbao phấn\nbao phủ\nbao quản\nbao tay\nbao tiêu\nbao tượng\nbao tải\nbao tử\nbao xa\nbao đồng\nbinh biến\nbinh bộ\nbinh cơ\nbinh gia\nbinh hoạ\nbinh hoả\nbinh khí\nbinh mã\nbinh sự\nbinh thế\nbinh tình\nbinh đao\nbinh đội\nbiên bản\nbiên chú\nbiên cảnh\nbiên nhận\nbiên phòng\nbiên quan\nbiên thành\nbiên tái\nbiên viễn\nbiên đình\nbiên đạo\nbiên độ\nbiên đội\nbiến báo\nbiến cố\nbiến hoá\nbiến phân\nbiến thiên\nbiến thân\nbiến thế\nbiến thể\nbiến tính\nbiến tướng\nbiến tượng\nbiến âm\nbiến đổi\nbiến động\nbiến ảo\nbiền thể\nbiển báo\nbiển cả\nbiển hồ\nbiển thủ\nbiển tiến\nbiển đậu\nbiện hộ\nbiện lí\nbiện thần\nbo bo\nbà ba\nbà bô\nbà chị\nbà chủ\nbà con\nbà cô\nbà gia\nbà già\nbà má\nbà nội\nbà thân\nbà xã\nbà đồng\nbàn chân\nbàn cờ\nbàn giao\nbàn là\nbàn máy\nbàn ra\nbàn rà\nbàn tay\nbàn thiên\nbàn tiện\nbàn tính\nbàn ăn\nbàn đào\nbàn đá\nbàn đãi\nbàn định\nbào phòng\nbào quan\nbào rà\nbào tử\nbá chủ\nbá cáo\nbá hộ\nbá phụ\nbá quan\nbá thí\nbá tính\nbá đạo\nbán công\nbán cầu\nbán dạ\nbán dẫn\nbán hoa\nbán kính\nbán mạ\nbán mặt\nbán nước\nbán thân\nbán thế\nbán tử\nbán viên\nbán đảo\nbán độ\nbáo bổ\nbáo chí\nbáo cáo\nbáo cô\nbáo công\nbáo giá\nbáo hại\nbáo quán\nbáo thù\nbáo tường\nbáo tử\nbáo động\nbã giã\nbã đậu\nbão hoà\nbão nước\nbão từ\nbình bán\nbình bản\nbình chân\nbình chú\nbình công\nbình cầu\nbình dân\nbình dã\nbình giá\nbình phong\nbình phóng\nbình quân\nbình sinh\nbình thanh\nbình thiên\nbình thành\nbình thân\nbình thì\nbình thường\nbình tâm\nbình tình\nbình tĩnh\nbình điền\nbình điện\nbình định\nbình đồ\nbình độ\nbò xạ\nbó chân\nbó tay\nbó thân\nbô báo\nbô bô\nbõ chi\nbõ công\nbõ già\nbạn già\nbạn học\nbạn lòng\nbạn thân\nbạn tình\nbạn điền\nbạn đường\nbạo binh\nbạo phong\nbạo quân\nbạo tay\nbạo thần\nbạo đồ\nbạo động\nbả lả\nbản báo\nbản bộ\nbản kê\nbản mặt\nbản nghĩa\nbản quán\nbản thân\nbản thể\nbản tâm\nbản tính\nbản vị\nbản xã\nbản âm\nbản đường\nbản đồ\nbảo ban\nbảo chi\nbảo chủ\nbảo dân\nbảo học\nbảo hộ\nbảo kê\nbảo quản\nbảo sinh\nbảo thủ\nbọ da\nbọ lá\nbọ mảy\nbọ phấn\nbọ đa\nbỏ bà\nbỏ bả\nbỏ bố\nbỏ bộ\nbỏ cỏ\nbỏ hoá\nbỏ học\nbỏ phân\nbỏ qua\nbỏ quá\nbỏ xa\nbỏ ăn\nbố cáo\nbố cảnh\nbố già\nbố kinh\nbố phòng\nbố thí\nbố tử\nbố vi\nbồ bồ\nbồ cào\nbồ câu\nbồ hôi\nbồ quân\nbồ đài\nbồ đào\nbổ bán\nbổ báo\nbổ bã\nbổ khí\nbổ nghĩa\nbổ thận\nbổ âm\nbỗ bã\nbộ ba\nbộ binh\nbộ cánh\nbộ hộ\nbộ lòng\nbộ máy\nbộ mặt\nbộ nối\nbộ phận\nbộ trưởng\nbộ tư\nbộ tướng\nbộ vị\nbộ đồ\nbộ đội\nca ca\nca cao\nca công\nca kĩ\nca kệ\nca từ\ncanh cánh\ncanh phòng\ncanh trường\ncanh điền\ncao công\ncao cả\ncao cờ\ncao giá\ncao học\ncao khỉ\ncao kì\ncao kế\ncao nhân\ncao nhã\ncao tay\ncao thượng\ncao thế\ncao thủ\ncao xa\ncao xạ\ncao đài\ncao đường\ncao đạo\ncao đỉnh\ncao đồ\ncao độ\nchi biện\nchi bộ\nchi chi\nchi chí\nchi hội\nchi li\nchi thu\nchi tiêu\nchi tử\nchi viện\nchi đội\nchu cảnh\nchu kì\nchu vi\nchu đáo\nchân chỉ\nchân giả\nchân kính\nchân lí\nchân mày\nchân mạ\nchân nhân\nchân như\nchân tay\nchân thành\nchân thân\nchân tài\nchân tâm\nchân tình\nchân tính\nchân tướng\nchân tượng\nchân vị\nchân đầu\nchí cao\nchí chí\nchí công\nchí khí\nchí kì\nchí lí\nchí nhân\nchí như\nchí thiện\nchí thành\nchí thánh\nchí thân\nchí thú\nchí tài\nchí tâm\nchí tình\nchí từ\nchí tử\nchú dẫn\nchú mày\nchú tiểu\nchú tâm\nchú âm\nchấn thương\nchấn tiêu\nchấn tâm\nchấn tử\nchấn động\nchần chẫn\nchỉ báo\nchỉ bảo\nchỉ có\nchỉ dẫn\nchỉ giáo\nchỉ tay\nchỉ thiên\nchỉ thị\nchỉ tiêu\nchỉ vì\nchỉ đạo\nchỉ định\nchủ biên\nchủ công\nchủ hoà\nchủ hộ\nchủ nghĩa\nchủ nhà\nchủ nhân\nchủ quan\nchủ quán\nchủ quản\nchủ sự\nchủ thể\nchủ trương\nchủ tâm\nchủ tướng\nchủ tỉnh\nchủ từ\nchủ âm\nchủ điền\nchủ đạo\nchủ định\nchủ động\nco thủ\ncon bọ\ncon con\ncon cò\ncon cón\ncon cả\ncon cờ\ncon dạ\ncon ma\ncon mắt\ncon nhà\ncon nước\ncon rạ\ncon trưởng\ncon tính\ncon vồ\ncon đường\ncon đầu\ncon đội\ncung cầu\ncung kính\ncung long\ncung nhân\ncung thánh\ncung thương\ncung tiêu\ncung tiến\ncung tiễn\ncung đao\ncung điện\ncung đình\ncung độ\ncà cộ\ncà kê\ncà rà\ncà rá\ncành cạnh\ncành hoa\ncành là\ncành lá\ncào cào\ncào cấu\ncá bò\ncá cờ\ncá hố\ncá hồi\ncá kình\ncá nhân\ncá nước\ncá nược\ncá quả\ncá thu\ncá thể\ncá thủ\ncá tính\ncá tầm\ncá đao\ncá đối\ncá đồng\ncá độ\ncánh cung\ncánh cờ\ncánh hoa\ncánh phấn\ncánh quân\ncánh sinh\ncánh tay\ncánh thành\ncánh tiên\ncánh đồng\ncáo cùng\ncáo già\ncáo hồi\ncáo quan\ncáo thị\ncáo từ\ncâu bò\ncâu cấu\ncâu hoạ\ncâu nói\ncâu thần\ncâu ví\ncâu đầu\ncâu đố\ncâu đối\ncò con\ncò cò\ncò già\ncò lả\ncòn như\ncòn đâu\ncòn đương\ncó chân\ncó chí\ncó con\ncó công\ncó cơ\ncó cớ\ncó giá\ncó học\ncó khi\ncó kinh\ncó lí\ncó lòng\ncó ma\ncó mà\ncó mã\ncó mặt\ncó nghĩa\ncó nhà\ncó nhân\ncó ra\ncó thế\ncó thể\ncó tài\ncó tình\ncó vị\ncó ăn\ncó đâu\ncô chú\ncô giáo\ncô phòng\ncô phụ\ncô quân\ncô quả\ncô thành\ncô thần\ncô thế\ncô trung\ncô tử\ncô đầu\ncô đồng\ncông binh\ncông báo\ncông bình\ncông bố\ncông cô\ncông cống\ncông cộng\ncông dân\ncông giáo\ncông hội\ncông lí\ncông nghĩa\ncông nha\ncông nhân\ncông nhận\ncông phu\ncông phẫn\ncông quán\ncông quả\ncông sứ\ncông sự\ncông thương\ncông thần\ncông thủ\ncông trường\ncông tâm\ncông tư\ncông tử\ncông viên\ncông xá\ncông xã\ncông điền\ncông điện\ncông đình\ncông đường\ncông đồng\ncùng dân\ncùng kì\ncùng kế\ncùng nhân\ncùng quẫn\ncùng ra\ncùng tính\ncùng đinh\ncùng đường\ncùng đồ\ncúng cáo\ncúng tiến\ncũng như\ncũng thì\ncũng thế\ncũng thể\ncơ binh\ncơ biến\ncơ bản\ncơ chỉ\ncơ cùng\ncơ cấu\ncơ cầu\ncơ học\ncơ hồ\ncơ hội\ncơ khí\ncơ kí\ncơ lí\ncơ may\ncơ mà\ncơ quan\ncơ sự\ncơ thiền\ncơ thể\ncơ tự\ncơ điện\ncơ đồ\ncơ động\ncạnh kề\ncạo mặt\ncạo đầu\ncả cả\ncả dạ\ncả thể\ncảnh binh\ncảnh báo\ncảnh cáo\ncảnh giả\ncảnh quan\ncảnh tình\ncảnh tượng\ncảnh tỉnh\ncảnh xa\ncảo bản\ncấu chí\ncấu thành\ncấu tượng\ncấu tứ\ncấu tử\ncấu âm\ncầu ao\ncầu chì\ncầu cạnh\ncầu cống\ncầu hoà\ncầu khỉ\ncầu kinh\ncầu kì\ncầu kế\ncầu lam\ncầu may\ncầu mắt\ncầu noi\ncầu nối\ncầu nổi\ncầu phong\ncầu quán\ncầu tai\ncầu thân\ncầu thị\ncầu thủ\ncầu tiêu\ncầu trường\ncầu tài\ncầu tự\ncầu viện\ncầu đường\ncầu đảo\ncậu ấm\ncỏ ban\ncỏ may\ncỏ rả\ncỏn con\ncố chí\ncố chủ\ncố cung\ncố công\ncố cùng\ncố giao\ncố kỉnh\ncố lí\ncố nhân\ncố quận\ncố sự\ncố thủ\ncố tâm\ncố tình\ncố từ\ncố đô\ncố đạo\ncố định\ncống sinh\ncồ cộ\ncồng cồng\ncổ bản\ncổ chân\ncổ cánh\ncổ giả\ncổ hoạ\ncổ họa\ncổ học\ncổ khí\ncổ kính\ncổ nhân\ncổ phong\ncổ phần\ncổ sinh\ncổ sử\ncổ tay\ncổ thi\ncổ thụ\ncổ trướng\ncổ tượng\ncổ tự\ncổ viên\ncổ điển\ncổ đông\ncổ đại\ncổ độ\ncổ động\ncổng rả\ncỗ bàn\ncỗ lòng\ncỗ máy\ncỗ áo\ncộng bào\ncộng hoà\ncộng quản\ncộng sinh\ncộng sự\ncộng đồng\ncớ chi\ncớ sự\ncờ nghĩa\ncờ tướng\ncờ vỉ\ncờ đào\ncụng li\ncụng đầu\ncủng cố\nda bò\nda chì\nda da\nda đầu\nda đồng\ndân binh\ndân ca\ndân chủ\ndân công\ndân dã\ndân dấn\ndân khí\ndân phong\ndân phu\ndân phòng\ndân quân\ndân sinh\ndân sự\ndân thanh\ndân thân\ndân thường\ndân tâm\ndân tình\ndân viện\ndân đinh\ndã ca\ndã lã\ndã lả\ndã sử\ndã thú\ndã tâm\ndã vị\ndạ con\ndạ cá\ndạ cỏ\ndạ hội\ndạ thị\ndạ đài\ndấn thân\ndần dà\ndần dần\ndẫn bảo\ndẫn hoả\ndẫn hỏa\ndẫn thân\ndẫn tiến\ndẫn điện\ndẫn đường\ndẫn đạo\ndẫn đầu\ndẫn độ\ndẫn động\ngia binh\ngia biến\ngia bản\ngia bảo\ngia chủ\ngia công\ngia cơ\ngia cảnh\ngia cố\ngia giáo\ngia kế\ngia nhân\ngia phong\ngia quan\ngia sư\ngia sự\ngia thanh\ngia thân\ngia thần\ngia thế\ngia tiên\ngia trưởng\ngia tài\ngia tâm\ngia tư\ngia từ\ngia vị\ngia đinh\ngia đình\ngia đường\ngia đạo\ngia đồng\ngia ấm\ngiao ban\ngiao binh\ngiao ca\ngiao cảnh\ngiao cấu\ngiao hoà\ngiao hỗ\ngiao hội\ngiao long\ngiao nhận\ngiao phong\ngiao phấn\ngiao quân\ngiao thương\ngiao trùng\ngiao tình\ngiao tử\ngiao viễn\ngiao vĩ\ngiao điện\ngiao đãi\ngiao đấu\ngià cơ\ngià cả\ngià lam\ngià tay\ngiá biển\ngiá bán\ngiá cả\ngiá hoạ\ngiá họa\ngiá mà\ngiá như\ngiá phỏng\ngiá sử\ngiá thành\ngiá thú\ngiá thể\ngiá áo\ngiá đồng\ngiáo ban\ngiáo chỉ\ngiáo chủ\ngiáo dân\ngiáo hoá\ngiáo hóa\ngiáo học\ngiáo hội\ngiáo lí\ngiáo phận\ngiáo sinh\ngiáo sư\ngiáo thụ\ngiáo trưởng\ngiáo tài\ngiáo tỉnh\ngiáo viên\ngiáo đường\ngiáo đạo\ngiáo đầu\ngiáo đồ\ngiã cào\ngiã từ\ngiả bộ\ngiả cầu\ngiả da\ngiả giao\ngiả lả\ngiả như\ngiả phỏng\ngiả sử\ngiả thù\ngiả thể\ngiả tưởng\ngiả định\nhai lòng\nhai mặt\nhai nghĩa\nhai thân\nhoa ban\nhoa cà\nhoa ki\nhoa lá\nhoa lí\nhoa mắt\nhoa phấn\nhoa quan\nhoa quả\nhoa tai\nhoa tay\nhoa thương\nhoa thị\nhoa tiên\nhoa tiêu\nhoa tình\nhoa tự\nhoa viên\nhoa đào\nhoa đá\nhoa đình\nhoa đại\nhoà bình\nhoà bản\nhoà hai\nhoà hội\nhoà khí\nhoà nhã\nhoà thượng\nhoà âm\nhoà đồng\nhoá công\nhoá giá\nhoá học\nhoá lí\nhoá lỏng\nhoá phân\nhoá ra\nhoá sinh\nhoá thân\nhoá tính\nhoạ ba\nhoạ báo\nhoạ bản\nhoạ có\nhoạ công\nhoạ gia\nhoạ khi\nhoạ là\nhoạ may\nhoạ sư\nhoạ âm\nhoạ đồ\nhoả canh\nhoả công\nhoả hổ\nhoả khí\nhoả kế\nhoả tai\nhoả tinh\nhoả tiễn\nhoả xa\nhài hoà\nhài hoạ\nhài lòng\nhài thanh\nhài âm\nhài đồng\nhãi kinh\nhô hô\nhô hố\nhôi hổi\nhải báo\nhải chấn\nhải cẩu\nhải li\nhải lí\nhải mã\nhải nội\nhải phòng\nhải phận\nhải quan\nhải quân\nhải tinh\nhải tiêu\nhải vị\nhải đường\nhải đạo\nhải đảo\nhải đồ\nhải đồng\nhải đội\nhọc bạ\nhọc bộ\nhọc giả\nhọc kì\nhọc phong\nhọc phần\nhọc quan\nhọc sinh\nhọc viên\nhọc viện\nhọc vị\nhọc xá\nhọc điền\nhọc đường\nhố mắt\nhố tiêu\nhố tiểu\nhối quá\nhối tâm\nhồ chi\nhồ hải\nhồ li\nhồ lì\nhồ mặt\nhồ thỉ\nhồ tinh\nhồ tiêu\nhồ đào\nhồ đậu\nhồ đồ\nhồi dân\nhồi giáo\nhồi hồi\nhồi hộ\nhồi kinh\nhồi kí\nhồi sinh\nhồi thanh\nhồi tiếu\nhồi tâm\nhồi tĩnh\nhồi tưởng\nhồi tỉnh\nhồi âm\nhồi đầu\nhổ biến\nhổ phù\nhổ thân\nhổ trùng\nhổ trướng\nhổ tướng\nhổ vĩ\nhỗ giao\nhỗ giá\nhỗ tương\nhộ bộ\nhộ giá\nhộ lí\nhộ sinh\nhộ thân\nhội báo\nhội chẩn\nhội chủ\nhội hoạ\nhội quán\nhội sinh\nhội sư\nhội thi\nhội thiện\nhội thánh\nhội thí\nhội thương\nhội trường\nhội trưởng\nhội viên\nhội điển\nhội đồng\nhội ẩm\nkhi hồi\nkhi quân\nkhi đầu\nkhì khì\nkhí công\nkhí cầu\nkhí hóa\nkhí kế\nkhí nhân\nkhí quan\nkhí quản\nkhí sinh\nkhí thành\nkhí thế\nkhí tài\nkhí tượng\nkhí vị\nkhí độ\nkhí động\nkhỉ già\nki bo\nkinh hãi\nkinh kì\nkinh kệ\nkinh lí\nkinh nghĩa\nkinh phong\nkinh qua\nkinh sư\nkinh sử\nkinh thành\nkinh thánh\nkinh tiêu\nkinh tài\nkinh viện\nkinh vĩ\nkinh điển\nkinh đô\nkinh độ\nkinh động\nkê biên\nkê giao\nkì binh\nkì bo\nkì bộ\nkì công\nkì cùng\nkì cọ\nkì lí\nkì lạ\nkì quan\nkì quản\nkì thi\nkì thú\nkì thị\nkì thủ\nkì trung\nkì tài\nkì tình\nkì tướng\nkì vĩ\nkì đà\nkì đài\nkì đảo\nkì đồng\nkì ảo\nkí chú\nkí chủ\nkí giả\nkí hoạ\nkí họa\nkí nhận\nkí sinh\nkí sự\nkí tự\nkí âm\nkính báo\nkính cáo\nkính cố\nkính cổ\nkính thiên\nkính viễn\nkĩ sư\nkĩ tính\nkĩ viện\nkế chân\nkế chí\nkế phụ\nkế thế\nkế tự\nkế vị\nkề cà\nkể chi\nkể công\nkể cả\nkể ra\nkể từ\nkể đà\nkệ kinh\nkỉ phần\nkị binh\nkị khí\nkị mã\nkị nước\nla bàn\nla cà\nla kinh\nla đà\nlam khí\nlam làm\nlam đồng\nli giáo\nli kì\nli thi\nli thân\nli tâm\nlong bào\nlong cung\nlong giá\nlong lỏng\nlong thần\nlong thể\nlong xa\nlong đình\nlà là\nlà lạ\nlà vì\nlà đà\nlàm bàn\nlàm bạn\nlàm bộ\nlàm cao\nlàm chi\nlàm chủ\nlàm công\nlàm cảnh\nlàm cỏ\nlàm cỗ\nlàm già\nlàm giá\nlàm giả\nlàm hại\nlàm ma\nlàm quan\nlàm quà\nlàm ra\nlàm thân\nlàm tiền\nlàm tình\nlàm tường\nlàm vì\nlàm ăn\nlàm đầu\nlàm đồng\nlàm đổ\nlá cờ\nlá kính\nlá mạ\nlá mặt\nlá áo\nlá đài\nlì lì\nlí ra\nlí sự\nlí thú\nlí trưởng\nlí tài\nlí tính\nlí tưởng\nlòng dân\nlòng dạ\nlòng thành\nlòng thương\nlòng đào\nlòng đường\nlạ kì\nlạ mắt\nlạ mặt\nlạ nhà\nlạ tai\nlạ thường\nlạm bàn\nlạm bổ\nlạm thu\nlạm tiêu\nma cô\nma cỏ\nma da\nma giáo\nma đạo\nmay mà\nmay ra\nmà chi\nmà còn\nmà cả\nmà lị\nmày hoa\nmày mặt\nmá phấn\nmá đào\nmáy bào\nmáy chủ\nmáy may\nmáy mắt\nmáy nói\nmáy nước\nmáy tay\nmáy thường\nmáy tiện\nmáy tính\nmáy điện\nmáy đào\nmã binh\nmã cầu\nmã hoá\nmã hóa\nmã hồi\nmã máy\nmã phu\nmã thượng\nmã tiền\nmã vĩ\nmã đao\nmạ điện\nmả bố\nmảy may\nmắt bão\nmắt cá\nmắt cáo\nmắt kính\nmắt thần\nmặt cầu\nmặt hoa\nmặt kính\nmặt mày\nmặt nhẫn\nmặt nước\nmặt phấn\nmặt đường\nnghĩa binh\nnghĩa khí\nnghĩa kì\nnghĩa là\nnghĩa lí\nnghĩa phụ\nnghĩa quân\nnghĩa thương\nnghĩa tình\nnghĩa tử\nnghĩa vị\nnha học\nnha nhẩn\nnhà binh\nnhà báo\nnhà con\nnhà có\nnhà cầu\nnhà giáo\nnhà hội\nnhà kính\nnhà lá\nnhà may\nnhà máy\nnhà nhã\nnhà nòi\nnhà nước\nnhà quan\nnhà sư\nnhà thương\nnhà tiêu\nnhà trường\nnhà tư\nnhà ăn\nnhà đá\nnhân bản\nnhân công\nnhân dân\nnhân giả\nnhân hoà\nnhân hoá\nnhân hoạ\nnhân hòa\nnhân nghĩa\nnhân nhẩn\nnhân quả\nnhân quần\nnhân sinh\nnhân sư\nnhân sự\nnhân thân\nnhân thê\nnhân thế\nnhân thể\nnhân tiện\nnhân trung\nnhân tài\nnhân tâm\nnhân tình\nnhân tính\nnhân từ\nnhân tử\nnhân viên\nnhân vì\nnhân vị\nnhân đinh\nnhân đạo\nnhã thú\nnhã độ\nnhư là\nnhư nhứ\nnhư quả\nnhư thường\nnhư thế\nnhư thể\nnhần nhận\nnhẩn nha\nnhẫn mặt\nnhẫn quấn\nnhẫn tâm\nnhận chân\nnhận mặt\nnhận ra\nnhận định\nnhừ tử\nnói bộ\nnói chi\nnói cạnh\nnói hộ\nnói là\nnói lí\nnói lóng\nnói qua\nnói ra\nnói tướng\nnói xa\nnói đổng\nnước canh\nnước cờ\nnước da\nnước hai\nnước hoa\nnước lã\nnước máy\nnước mắt\nnước nhà\nnước nôi\nnước thánh\nnước tiểu\nnước ăn\nnước đá\nnước đôi\nnước đại\nnối tay\nnồi ba\nnồi chỉ\nnồi hai\nnồi đình\nnổi nhà\nnổi điên\nnỗi lòng\nnỗi nhà\nnội ban\nnội biến\nnội bào\nnội bộ\nnội cung\nnội công\nnội cảnh\nnội cỏ\nnội giao\nnội hoá\nnội hoạ\nnội hóa\nnội nhân\nnội phủ\nnội quan\nnội sinh\nnội thành\nnội thương\nnội thần\nnội thị\nnội tiêu\nnội tâm\nnội tình\nnội tướng\nnội tại\nnội tỉnh\nnội điện\nnội đô\nnội đồng\nnội động\nphong ba\nphong bao\nphong cảnh\nphong hoa\nphong hoá\nphong hóa\nphong hội\nphong kí\nphong kế\nphong nhã\nphong phú\nphong thanh\nphong thu\nphong thành\nphong thánh\nphong thần\nphong thể\nphong tình\nphong tư\nphong vị\nphong đào\nphong độ\nphu hồ\nphu la\nphu nhân\nphu phụ\nphu quân\nphu thê\nphu tử\nphân ban\nphân bào\nphân bố\nphân bổ\nphân bộ\nphân chi\nphân câu\nphân công\nphân giao\nphân hoá\nphân hội\nphân kì\nphân li\nphân rã\nphân tay\nphân thân\nphân thế\nphân tâm\nphân tính\nphân từ\nphân tử\nphân viện\nphân vị\nphân xã\nphân đôi\nphân định\nphân độ\nphân đội\nphòng hoả\nphòng học\nphòng hỏa\nphòng hộ\nphòng khi\nphòng phong\nphòng thành\nphòng thân\nphòng thủ\nphòng xa\nphòng ăn\nphóng hoả\nphóng sinh\nphóng sự\nphóng tay\nphóng thanh\nphóng tinh\nphóng tâm\nphóng viên\nphóng xạ\nphóng điện\nphóng đại\nphù bình\nphù chú\nphù hoa\nphù hộ\nphù kế\nphù phù\nphù sinh\nphù thế\nphù đồ\nphù động\nphú gia\nphú hộ\nphú lí\nphú thương\nphú tính\nphấn chấn\nphấn hoa\nphấn nghĩa\nphấn đấu\nphần phụ\nphần thưởng\nphần tử\nphần đông\nphẫn chí\nphận bồ\nphận sự\nphỏng cầu\nphỏng khi\nphỏng tính\nphỏng độ\nphụ bản\nphụ canh\nphụ chú\nphụ công\nphụ gia\nphụ giáo\nphụ hoạ\nphụ họa\nphụ lòng\nphụ nghĩa\nphụ nhân\nphụ thu\nphụ thân\nphụ trương\nphụ tình\nphụ tải\nphụ từ\nphụ tử\nphụ âm\nphụ đính\nphụ đạo\nphụ động\nphủ nhận\nphủ quan\nphủ đường\nphủ đầu\nphủ định\nqua cầu\nqua mặt\nqua phân\nqua thì\nqua đường\nquan gia\nquan hoả\nquan nha\nquan phòng\nquan quân\nquan thị\nquan tiền\nquan trường\nquan tài\nquan tái\nquan tâm\nquan tư\nquan viên\nquan âm\nquan điền\nquá bán\nquá bạo\nquá bộ\nquá cảnh\nquá cố\nquá cỡ\nquá quan\nquá tay\nquá thể\nquá tải\nquá xá\nquá đa\nquá đà\nquá đỗi\nquá độ\nquán chỉ\nquán nước\nquán quân\nquán thế\nquán tính\nquán từ\nquán xá\nquán ăn\nquân báo\nquân bình\nquân ca\nquân chủ\nquân công\nquân cơ\nquân cảnh\nquân cờ\nquân dân\nquân gia\nquân khí\nquân kì\nquân kỉ\nquân mã\nquân nhân\nquân phân\nquân quan\nquân quản\nquân sư\nquân sự\nquân thanh\nquân thân\nquân thù\nquân thần\nquân trung\nquân tử\nquân xa\nquân điền\nquân đội\nquạ quạ\nquả báo\nquả cánh\nquả học\nquả là\nquả nhân\nquả phụ\nquả thận\nquả thế\nquả tình\nquả đậu\nquản bao\nquản bào\nquản ca\nquản chi\nquản công\nquản cơ\nquản gia\nquản giáo\nquản lí\nquản tượng\nquản đạo\nquản đồng\nquần bò\nquần hội\nquần thần\nquần thể\nquần xã\nquần áo\nquần đảo\nquận ba\nquận công\nquận hai\nquận lị\nquận trưởng\nquận tư\nra bộ\nra công\nra da\nra lòng\nra mắt\nra mặt\nra quân\nra rả\nra tai\nra tay\nra viện\nra đa\nrã cánh\nsinh ba\nsinh bình\nsinh ca\nsinh cơ\nsinh cảnh\nsinh hoá\nsinh hóa\nsinh học\nsinh khí\nsinh kế\nsinh li\nsinh lí\nsinh phong\nsinh phần\nsinh quán\nsinh quần\nsinh ra\nsinh sự\nsinh thành\nsinh thì\nsinh thú\nsinh thể\nsinh tiền\nsinh trưởng\nsinh tư\nsinh từ\nsinh tử\nsinh viên\nsinh vị\nsinh điện\nsinh đôi\nsinh đồ\nsinh động\nsư bà\nsư cô\nsư phụ\nsư sinh\nsư trưởng\nsư tử\nsứ bộ\nsứ giả\nsứ quán\nsứ quân\nsứ thần\nsử ca\nsử gia\nsử học\nsử kinh\nsử kí\nsử quan\nsử quán\nsử quân\nsử thi\nsự  thế\nsự  thể\nsự biến\nsự chủ\nsự cơ\nsự cố\nsự lí\nsự lòng\nsự thế\nsự thể\nsự tình\ntai biến\ntai hoạ\ntai hại\ntai họa\ntai mắt\ntai tái\ntai tượng\ntay ba\ntay chân\ntay co\ntay mặt\ntay áo\ntay đôi\nthanh bình\nthanh cao\nthanh cảnh\nthanh cỡ\nthanh dã\nthanh giáo\nthanh hóa\nthanh học\nthanh khí\nthanh la\nthanh long\nthanh lí\nthanh nhã\nthanh phong\nthanh quản\nthanh sử\nthanh thanh\nthanh thiên\nthanh thảnh\nthanh thế\nthanh trùng\nthanh tâm\nthanh tĩnh\nthanh tịnh\nthanh âm\nthi bá\nthi ca\nthi công\nthi gia\nthi hoạ\nthi hài\nthi hội\nthi nhân\nthi phú\nthi thánh\nthi thể\nthi tài\nthi tứ\nthi vị\nthi xã\nthi đình\nthi đấu\nthi đồng\nthiên binh\nthiên cung\nthiên cơ\nthiên cầu\nthiên cổ\nthiên hộ\nthiên kỉ\nthiên la\nthiên lí\nthiên phú\nthiên phủ\nthiên sứ\nthiên tai\nthiên thanh\nthiên thu\nthiên thần\nthiên thể\nthiên tinh\nthiên tiên\nthiên tài\nthiên tính\nthiên tư\nthiên tướng\nthiên tử\nthiên vị\nthiên xạ\nthiên đình\nthiên đô\nthiên đường\nthiên đạo\nthiên đỉnh\nthiên định\nthiên đồ\nthiền gia\nthiền học\nthiền sư\nthiền trượng\nthiền đường\nthiền định\nthiển học\nthiện chí\nthiện nhân\nthiện sự\nthiện tiện\nthiện tâm\nthiện xạ\nthu ba\nthu binh\nthu chi\nthu hái\nthu hóa\nthu hồi\nthu nhận\nthu phong\nthu phân\nthu quân\nthu thanh\nthu thú\nthành bộ\nthành công\nthành gia\nthành hội\nthành khí\nthành kính\nthành nhân\nthành nội\nthành phần\nthành quả\nthành ra\nthành sự\nthành thân\nthành thương\nthành thị\nthành trùng\nthành tâm\nthành viên\nthành đinh\nthành đô\nthành đồng\nthành đội\nthánh ca\nthánh chỉ\nthánh cung\nthánh giá\nthánh hóa\nthánh kinh\nthánh nhân\nthánh sư\nthánh thi\nthánh thượng\nthánh thần\nthánh thể\nthánh tướng\nthánh đường\nthân binh\nthân chủ\nthân dân\nthân gia\nthân già\nthân nhân\nthân phận\nthân phụ\nthân sinh\nthân thiện\nthân thân\nthân thương\nthân thế\nthân thể\nthân tình\nthân từ\nthê tử\nthê đội\nthì có\nthì là\nthì ra\nthí bỏ\nthí chủ\nthí quân\nthí sinh\nthí thân\nthú nhận\nthú tính\nthú vị\nthương binh\nthương gia\nthương hại\nthương hải\nthương hồ\nthương hội\nthương nhân\nthương sinh\nthương thân\nthương trường\nthương tâm\nthương tình\nthương đao\nthương đội\nthường biến\nthường dân\nthường khi\nthường kì\nthường thường\nthường tình\nthưởng hoa\nthưởng lãm\nthượng công\nthượng cổ\nthượng kinh\nthượng mã\nthượng phong\nthượng quan\nthượng thanh\nthượng thiện\nthượng thận\nthượng tướng\nthượng viện\nthượng vị\nthượng điền\nthượng đài\nthượng đỉnh\nthượng đồng\nthần chú\nthần chủ\nthần công\nthần dân\nthần học\nthần khí\nthần kinh\nthần kì\nthần lí\nthần nhân\nthần phụ\nthần thánh\nthần thế\nthần tiên\nthần tài\nthần tình\nthần tính\nthần tượng\nthần tử\nthần đạo\nthần đồng\nthận học\nthế bạ\nthế chân\nthế công\nthế cố\nthế gia\nthế giao\nthế kỉ\nthế là\nthế mà\nthế nhân\nthế ra\nthế sự\nthế thì\nthế thường\nthế thần\nthế thủ\nthế tình\nthế tử\nthế vị\nthế đại\nthế đạo\nthế đồ\nthể nhân\nthể tài\nthể tình\nthể tường\nthể tấm\nthể từ\nthể đôi\nthệ sư\nthị dân\nthị giá\nthị kính\nthị phần\nthị quan\nthị thành\nthị thần\nthị thế\nthị trường\nthị trưởng\nthị tứ\nthị xã\nthị đồng\nthị độ\nthụ giáo\nthụ hại\nthụ lí\nthụ phong\nthụ phấn\nthụ tinh\nthụ động\nthủ bạ\nthủ bản\nthủ chỉ\nthủ công\nthủ hoa\nthủ hộ\nthủ phận\nthủ phủ\nthủ quân\nthủ thành\nthủ thân\nthủ thường\nthủ thế\nthủ thỉ\nthủ tiêu\nthủ trưởng\nthủ tướng\nthủ từ\nthủ tự\nthủ đô\ntinh binh\ntinh bào\ntinh cầu\ntinh hoa\ntinh khí\ntinh kì\ntinh ma\ntinh nghĩa\ntinh thành\ntinh thần\ntinh thể\ntinh tinh\ntinh trùng\ntinh tường\ntinh tỉnh\ntinh tử\ntinh vi\ntinh đồ\ntiên chỉ\ntiên cung\ntiên cô\ntiên cảnh\ntiên hoa\ntiên nhân\ntiên phong\ntiên quân\ntiên sinh\ntiên sư\ntiên thiên\ntiên thánh\ntiên thường\ntiên thề\ntiên thủ\ntiên tiến\ntiên tử\ntiên định\ntiên đồng\ntiêu biến\ntiêu bản\ntiêu chí\ntiêu hoá\ntiêu hóa\ntiêu ma\ntiêu phòng\ntiêu sinh\ntiêu thụ\ntiêu tiền\ntiêu âm\ntiến bộ\ntiến công\ntiến cống\ntiến hoá\ntiến hóa\ntiến quân\ntiến thân\ntiến thủ\ntiến độ\ntiến động\ntiếu mạ\ntiền cò\ntiền công\ntiền cảnh\ntiền hồ\ntiền mặt\ntiền nhân\ntiền nước\ntiền phong\ntiền phòng\ntiền quân\ntiền sinh\ntiền sử\ntiền sự\ntiền thân\ntiền thưởng\ntiền thế\ntiền tiêu\ntiền tiến\ntiền tài\ntiền đình\ntiền đường\ntiền đạo\ntiền định\ntiền đồ\ntiền đồng\ntiền đội\ntiều phu\ntiểu ban\ntiểu cao\ntiểu chú\ntiểu chủ\ntiểu câu\ntiểu cầu\ntiểu dẫn\ntiểu hoạ\ntiểu học\ntiểu hồi\ntiểu khí\ntiểu kỉ\ntiểu nhân\ntiểu sinh\ntiểu sử\ntiểu thương\ntiểu thệ\ntiểu tinh\ntiểu tiện\ntiểu tâm\ntiểu tường\ntiểu từ\ntiểu tử\ntiểu tự\ntiểu đình\ntiểu đường\ntiểu đậu\ntiểu đồng\ntiểu đội\ntiễn chân\ntiễn thu\ntiện dân\ntiện kĩ\ntiện nội\ntiện tay\ntiện thể\ntrung bình\ntrung bộ\ntrung cao\ntrung cáo\ntrung cầu\ntrung cổ\ntrung giao\ntrung hoà\ntrung học\ntrung kì\ntrung nghĩa\ntrung phong\ntrung phân\ntrung phần\ntrung quân\ntrung sinh\ntrung thiên\ntrung thu\ntrung thành\ntrung thần\ntrung thận\ntrung thể\ntrung tiện\ntrung trũng\ntrung tâm\ntrung tính\ntrung tướng\ntrung tử\ntrung vị\ntrung đại\ntrung độ\ntrung đội\ntrùng cỏ\ntrùng mắt\ntrùng trùng\ntrùng vi\ntrúng kế\ntrúng phong\ntrúng quả\ntrúng thương\ntrương nước\ntrướng hoa\ntrướng đào\ntrường ca\ntrường học\ntrường kì\ntrường kỉ\ntrường sinh\ntrường thi\ntrường thiên\ntrường thành\ntrường thương\ntrường đấu\ntrường độ\ntrưởng  phòng\ntrưởng ban\ntrưởng bạ\ntrưởng giáo\ntrưởng giả\ntrưởng phòng\ntrưởng quan\ntrưởng thành\ntrưởng thượng\ntrưởng tử\ntrượng nhân\ntrượng phu\ntài ba\ntài binh\ntài bàn\ntài bộ\ntài chủ\ntài công\ntài hoa\ntài hoá\ntài hóa\ntài nhân\ntài phú\ntài thần\ntài tình\ntài tử\ntày đình\ntái bản\ntái giá\ntái hồi\ntái mặt\ntái sinh\ntái thế\ntáy máy\ntâm bão\ntâm chí\ntâm cơ\ntâm giao\ntâm kí\ntâm lí\ntâm sự\ntâm thu\ntâm thành\ntâm thần\ntâm thể\ntâm trương\ntâm tình\ntâm tính\ntâm tư\ntâm tưởng\ntâm vị\ntâm đồ\ntình báo\ntình bạn\ntình ca\ntình cảnh\ntình cờ\ntình nghĩa\ntình nhân\ntình phụ\ntình quân\ntình sử\ntình thân\ntình thương\ntình thế\ntình trường\ntình tứ\ntình tự\ntình đầu\ntính giao\ntính khí\ntính tình\ntính từ\ntính tự\ntính đố\ntĩnh học\ntĩnh tâm\ntĩnh tại\ntĩnh từ\ntĩnh điện\ntư biện\ntư bản\ntư gia\ntư kỉ\ntư mã\ntư nhân\ntư thù\ntư thương\ntư thế\ntư tâm\ntư tình\ntư tưởng\ntư vị\ntư điền\ntư đồ\ntương bào\ntương giao\ntương hỗ\ntương kế\ntương kị\ntương quan\ntương thân\ntương tư\ntương tự\ntương đương\ntương đối\ntương đồng\ntướng công\ntướng quân\ntường hoa\ntường tình\ntường vi\ntưởng là\ntưởng thưởng\ntưởng tượng\ntượng binh\ntượng thanh\ntượng đài\ntại gia\ntại nhà\ntại tâm\ntại vì\ntại vị\ntại đào\ntải ba\ntải thương\ntải điện\ntấm lòng\ntầm cỡ\ntầm ma\ntầm mắt\ntầm tay\ntầm thường\ntầm tầm\ntầm âm\ntẩm bổ\ntỉnh bộ\ntỉnh hội\ntỉnh lị\ntỉnh thành\ntỉnh trưởng\ntỉnh điền\ntỉnh đường\ntỉnh đội\ntịnh tiến\ntịnh vô\ntịnh độ\ntứ bình\ntứ bảo\ntứ chi\ntứ dân\ntứ mã\ntứ phân\ntứ thanh\ntứ thân\ntứ thể\ntứ tử\ntứ vi\ntừ bỏ\ntừ giã\ntừ giảo\ntừ hoá\ntừ học\ntừ nối\ntừ phú\ntừ quan\ntừ thiên\ntừ thiện\ntừ trường\ntừ tâm\ntừ tính\ntừ từ\ntừ vị\ntừ điển\ntừ điện\ntừ đường\ntừ đầu\ntừ động\ntử cung\ntử khí\ntử phòng\ntử phần\ntử sinh\ntử thi\ntử thù\ntử thương\ntử thần\ntử thủ\ntử vi\ntự biên\ntự cao\ntự chủ\ntự cung\ntự dẫn\ntự giao\ntự học\ntự hồ\ntự khi\ntự kí\ntự kỉ\ntự nghĩa\ntự phong\ntự phụ\ntự quân\ntự quản\ntự sinh\ntự sự\ntự thân\ntự thú\ntự thế\ntự thị\ntự tiêu\ntự tiện\ntự tình\ntự tại\ntự tử\ntự viện\ntự vị\ntự điền\ntự điển\ntự đại\ntự động\nvi ba\nvi chấn\nvi cảnh\nvi kế\nvi la\nvi phân\nvi sinh\nvi thành\nvi thể\nvi tinh\nvi trùng\nvi tính\nviên bao\nviên phân\nviễn chí\nviễn cảnh\nviễn cổ\nviễn kính\nviễn kế\nviễn thú\nviễn thị\nviễn tiêu\nviễn tưởng\nviễn tượng\nviễn đông\nviễn đại\nviện binh\nviện dẫn\nviện lí\nviện quân\nviện trưởng\nvì cầu\nvì là\nvì nỗi\nvì thế\nví như\nví phỏng\nvô biên\nvô bào\nvô bổ\nvô chủ\nvô cùng\nvô cơ\nvô cố\nvô cớ\nvô giao\nvô giá\nvô hại\nvô học\nvô hồi\nvô kinh\nvô kế\nvô kể\nvô lí\nvô nghĩa\nvô nhân\nvô sinh\nvô sự\nvô thanh\nvô thường\nvô thượng\nvô thần\nvô trùng\nvô tài\nvô tâm\nvô tình\nvô tính\nvô tư\nvô tự\nvô vi\nvô vị\nvô đạo\nvô định\nvô độ\nvĩ nhân\nvĩ đại\nvĩ độ\nvị chi\nvị kỉ\nvị mặt\nvị nghĩa\nvị thế\nvị từ\nvị tự\nvỗ mặt\nvỗ tay\nxa giá\nxa hoa\nxa lạ\nxa mã\nxa trưởng\nxa xa\nxa xả\nxà hổ\nxà phòng\nxá chi\nxá lị\nxá quản\nxã giao\nxã hội\nxã quan\nxã trưởng\nxã viên\nxã đội\nxạ khí\nxạ thủ\nxả kỉ\nxả thân\nào ào\náo bao\náo bào\náo bò\náo bó\náo bả\náo cánh\náo cầu\náo khỉ\náo lá\náo nước\náo quan\náo quần\náo ấm\nâm ba\nâm binh\nâm bản\nâm bộ\nâm cao\nâm chủ\nâm cung\nâm công\nâm học\nâm hộ\nâm khí\nâm nhấn\nâm phong\nâm phần\nâm phủ\nâm thanh\nâm tính\nâm vị\nâm âm\nâm đạo\nâm đầu\nâm ấm\nâm ẩm\năn báo\năn bĩnh\năn cá\năn cánh\năn câu\năn có\năn cọ\năn cỏ\năn cỗ\năn cụng\năn da\năn già\năn giá\năn hại\năn học\năn làm\năn lá\năn mày\năn nói\năn nổi\năn phân\năn phấn\năn quà\năn quân\năn quẩn\năn tay\năn thề\năn tiêu\năn tiền\năn tái\năn đường\nđa bào\nđa canh\nđa cùng\nđa nghĩa\nđa phu\nđa phần\nđa sự\nđa thê\nđa thần\nđa thủ\nđa tài\nđa tình\nđa âm\nđa đa\nđa đinh\nđao binh\nđao cung\nđao phủ\nđao thương\nđinh ba\nđinh bạ\nđinh tai\nđinh điền\nđiên điên\nđiên điển\nđiên đảo\nđiên đầu\nđiền bạ\nđiền chủ\nđiền dã\nđiền hộ\nđiền kinh\nđiền thanh\nđiền viên\nđiển cố\nđiển học\nđiển nhã\nđiện báo\nđiện cơ\nđiện dẫn\nđiện hoa\nđiện học\nđiện khí\nđiện kế\nđiện li\nđiện máy\nđiện phân\nđiện thanh\nđiện thế\nđiện trường\nđiện từ\nđiện tử\nđiện đài\nđiện động\nđà đao\nđài hoa\nđài nước\nđài trưởng\nđài tải\nđài từ\nđào binh\nđào chú\nđào hoa\nđào lí\nđào tiên\nđào viên\nđá cầu\nđá hoa\nđá kì\nđá phấn\nđáo lí\nđáo thủ\nđáo tường\nđáo đầu\nđâu có\nđâu mà\nđâu như\nđâu xa\nđâu đâu\nđâu đã\nđã là\nđã qua\nđã thế\nđãi nhân\nđình bản\nđình chỉ\nđình công\nđình thí\nđình thần\nđình trung\nđình trưởng\nđình vi\nđính giao\nđô hộ\nđô hội\nđô la\nđô thành\nđô thị\nđô trưởng\nđôi ba\nđôi co\nđôi hồi\nđôi khi\nđông chí\nđông cung\nđông dân\nđông phong\nđông quân\nđông thiên\nđông đảo\nđương gia\nđương khi\nđương sự\nđương thì\nđương trường\nđương đại\nđương đầu\nđương đối\nđường ban\nđường bao\nđường biên\nđường biển\nđường bộ\nđường cao\nđường chỉ\nđường cùng\nđường dẫn\nđường kính\nđường nước\nđường quan\nđường sinh\nđường thi\nđường trường\nđường viền\nđường xa\nđường đôi\nđường đường\nđại binh\nđại biến\nđại biện\nđại bán\nđại bổ\nđại ca\nđại cao\nđại cáo\nđại công\nđại gia\nđại hoạ\nđại hại\nđại hải\nđại học\nđại hồi\nđại hội\nđại lí\nđại nghĩa\nđại nhân\nđại phong\nđại phu\nđại phú\nđại quan\nđại quân\nđại sư\nđại sứ\nđại sự\nđại thanh\nđại thánh\nđại thương\nđại thần\nđại thể\nđại thụ\nđại tiện\nđại tài\nđại tướng\nđại từ\nđại tự\nđại xa\nđại xá\nđại đao\nđại điển\nđại đạo\nđại đồng\nđại độ\nđại đội\nđạo binh\nđạo cô\nđạo giáo\nđạo lí\nđạo nghĩa\nđạo nhân\nđạo quân\nđạo tâm\nđả thương\nđả tử\nđả đảo\nđả động\nđảo trưởng\nđảo điên\nđảo điện\nđấu bò\nđấu chí\nđấu giá\nđấu lí\nđấu thủ\nđấu trường\nđấu đá\nđầu bò\nđầu cánh\nđầu cáo\nđầu cơ\nđầu cầu\nđầu hồ\nđầu hồi\nđầu lòng\nđầu máy\nđầu mặt\nđầu nước\nđầu quân\nđầu ra\nđầu tay\nđầu thú\nđầu tiên\nđầu tư\nđầu từ\nđầu đinh\nđậu phọng\nđậu phụ\nđậu tương\nđỉnh cao\nđỉnh đầu\nđịnh biên\nđịnh canh\nđịnh chí\nđịnh công\nđịnh giá\nđịnh kì\nđịnh lí\nđịnh nghĩa\nđịnh phân\nđịnh phận\nđịnh thần\nđịnh tinh\nđịnh tâm\nđịnh tính\nđịnh tỉnh\nđịnh vị\nđịnh âm\nđịnh đô\nđịnh đỉnh\nđố kị\nđố phụ\nđối bào\nđối chân\nđối mặt\nđối nội\nđối thủ\nđối trướng\nđối tâm\nđối tượng\nđối đãi\nđối đầu\nđối đỉnh\nđối ẩm\nđồ bản\nđồ bỏ\nđồ cúng\nđồ cổ\nđồ da\nđồ giả\nđồ hoạ\nđồ họa\nđồ hồi\nđồ mã\nđồ sứ\nđồ thị\nđồ ăn\nđồ đá\nđồ đồng\nđồi thị\nđồng biến\nđồng bàn\nđồng bào\nđồng bạn\nđồng bộ\nđồng ca\nđồng canh\nđồng chu\nđồng chí\nđồng chấn\nđồng cô\nđồng cấu\nđồng cậu\nđồng cỏ\nđồng dân\nđồng giá\nđồng hoá\nđồng hóa\nđồng học\nđồng hồ\nđồng la\nđồng lòng\nđồng nghĩa\nđồng nội\nđồng phân\nđồng quận\nđồng sinh\nđồng sự\nđồng thanh\nđồng thân\nđồng tiền\nđồng tâm\nđồng tình\nđồng tính\nđồng tướng\nđồng từ\nđồng tử\nđồng viện\nđồng vị\nđồng âm\nđồng điền\nđồng đại\nđồng đạo\nđồng đội\nđổ bộ\nđổ hồi\nđổ tại\nđổ đầu\nđổ đống\nđổ đồng\nđổi công\nđổi dạ\nđổi tiền\nđổi điện\nđổng lí\nđỗ tương\nđộ cao\nđộ kinh\nđộ sinh\nđộ thân\nđộ thế\nđộ vĩ\nđộ đường\nđộ ẩm\nđội cầu\nđội giá\nđội quân\nđội trưởng\nđội viên\nđộng binh\nđộng biển\nđộng cơ\nđộng học\nđộng kinh\nđộng lòng\nđộng mả\nđộng phòng\nđộng tiên\nđộng tâm\nđộng tình\nđộng tĩnh\nđộng từ\nđộng tử\nđộng viên\nđộng điên\nđộng điện\nđộng đào\nảo cảnh\nảo hoá\nảo hóa\nảo thị\nảo tưởng\nảo tượng\nấm cúng\nấm lòng\nấm sinh\nấm thân\nấm thụ\nấm tử\nấm đầu\nầm ầm\nẩm kế\nẩm độ".split('\n');
+const DICT_START_WORDS = ["ao hồ", "ao ảo", "ba ba", "ba chân", "ba chỉ", "ba cùng", "ba hoa", "ba hồi", "ba la", "ba lá", "ba má", "ba quân", "ba sinh", "ba thu", "ba tiêu", "ba đào", "ba đông", "ba đậu", "ban bố", "ban công", "ban long", "ban thưởng", "ban đào", "ban đầu", "bao biện", "bao bố", "bao hoa", "bao la", "bao phấn", "bao phủ", "bao quản", "bao tay", "bao tiêu", "bao tượng", "bao tải", "bao tử", "bao xa", "bao đồng", "binh biến", "binh bộ", "binh cơ", "binh gia", "binh hoạ", "binh hoả", "binh khí", "binh mã", "binh sự", "binh thế", "binh tình", "binh đao", "binh đội", "biên bản", "biên chú", "biên cảnh", "biên nhận", "biên phòng", "biên quan", "biên thành", "biên tái", "biên viễn", "biên đình", "biên đạo", "biên độ", "biên đội", "biến báo", "biến cố", "biến hoá", "biến phân", "biến thiên", "biến thân", "biến thế", "biến thể", "biến tính", "biến tướng", "biến tượng", "biến âm", "biến đổi", "biến động", "biến ảo", "biền thể", "biển báo", "biển cả", "biển hồ", "biển thủ", "biển tiến", "biển đậu", "biện hộ", "biện lí", "biện thần", "bo bo", "bà ba", "bà bô", "bà chị", "bà chủ", "bà con", "bà cô", "bà gia", "bà già", "bà má", "bà nội", "bà thân", "bà xã", "bà đồng", "bàn chân", "bàn cờ", "bàn giao", "bàn là", "bàn máy", "bàn ra", "bàn rà", "bàn tay", "bàn thiên", "bàn tiện", "bàn tính", "bàn ăn", "bàn đào", "bàn đá", "bàn đãi", "bàn định", "bào phòng", "bào quan", "bào rà", "bào tử", "bá chủ", "bá cáo", "bá hộ", "bá phụ", "bá quan", "bá thí", "bá tính", "bá đạo", "bán công", "bán cầu", "bán dạ", "bán dẫn", "bán hoa", "bán kính", "bán mạ", "bán mặt", "bán nước", "bán thân", "bán thế", "bán tử", "bán viên", "bán đảo", "bán độ", "báo bổ", "báo chí", "báo cáo", "báo cô", "báo công", "báo giá", "báo hại", "báo quán", "báo thù", "báo tường", "báo tử", "báo động", "bã giã", "bã đậu", "bão hoà", "bão nước", "bão từ", "bình bán", "bình bản", "bình chân", "bình chú", "bình công", "bình cầu", "bình dân", "bình dã", "bình giá", "bình phong", "bình phóng", "bình quân", "bình sinh", "bình thanh", "bình thiên", "bình thành", "bình thân", "bình thì", "bình thường", "bình tâm", "bình tình", "bình tĩnh", "bình điền", "bình điện", "bình định", "bình đồ", "bình độ", "bò xạ", "bó chân", "bó tay", "bó thân", "bô báo", "bô bô", "bõ chi", "bõ công", "bõ già", "bạn già", "bạn học", "bạn lòng", "bạn thân", "bạn tình", "bạn điền", "bạn đường", "bạo binh", "bạo phong", "bạo quân", "bạo tay", "bạo thần", "bạo đồ", "bạo động", "bả lả", "bản báo", "bản bộ", "bản kê", "bản mặt", "bản nghĩa", "bản quán", "bản thân", "bản thể", "bản tâm", "bản tính", "bản vị", "bản xã", "bản âm", "bản đường", "bản đồ", "bảo ban", "bảo chi", "bảo chủ", "bảo dân", "bảo học", "bảo hộ", "bảo kê", "bảo quản", "bảo sinh", "bảo thủ", "bọ da", "bọ lá", "bọ mảy", "bọ phấn", "bọ đa", "bỏ bà", "bỏ bả", "bỏ bố", "bỏ bộ", "bỏ cỏ", "bỏ hoá", "bỏ học", "bỏ phân", "bỏ qua", "bỏ quá", "bỏ xa", "bỏ ăn", "bố cáo", "bố cảnh", "bố già", "bố kinh", "bố phòng", "bố thí", "bố tử", "bố vi", "bồ bồ", "bồ cào", "bồ câu", "bồ hôi", "bồ quân", "bồ đài", "bồ đào", "bổ bán", "bổ báo", "bổ bã", "bổ khí", "bổ nghĩa", "bổ thận", "bổ âm", "bỗ bã", "bộ ba", "bộ binh", "bộ cánh", "bộ hộ", "bộ lòng", "bộ máy", "bộ mặt", "bộ nối", "bộ phận", "bộ trưởng", "bộ tư", "bộ tướng", "bộ vị", "bộ đồ", "bộ đội", "ca ca", "ca cao", "ca công", "ca kĩ", "ca kệ", "ca từ", "canh cánh", "canh phòng", "canh trường", "canh điền", "cao công", "cao cả", "cao cờ", "cao giá", "cao học", "cao khỉ", "cao kì", "cao kế", "cao nhân", "cao nhã", "cao tay", "cao thượng", "cao thế", "cao thủ", "cao xa", "cao xạ", "cao đài", "cao đường", "cao đạo", "cao đỉnh", "cao đồ", "cao độ", "chi biện", "chi bộ", "chi chi", "chi chí", "chi hội", "chi li", "chi thu", "chi tiêu", "chi tử", "chi viện", "chi đội", "chu cảnh", "chu kì", "chu vi", "chu đáo", "chân chỉ", "chân giả", "chân kính", "chân lí", "chân mày", "chân mạ", "chân nhân", "chân như", "chân tay", "chân thành", "chân thân", "chân tài", "chân tâm", "chân tình", "chân tính", "chân tướng", "chân tượng", "chân vị", "chân đầu", "chí cao", "chí chí", "chí công", "chí khí", "chí kì", "chí lí", "chí nhân", "chí như", "chí thiện", "chí thành", "chí thánh", "chí thân", "chí thú", "chí tài", "chí tâm", "chí tình", "chí từ", "chí tử", "chú dẫn", "chú mày", "chú tiểu", "chú tâm", "chú âm", "chấn thương", "chấn tiêu", "chấn tâm", "chấn tử", "chấn động", "chần chẫn", "chỉ báo", "chỉ bảo", "chỉ có", "chỉ dẫn", "chỉ giáo", "chỉ tay", "chỉ thiên", "chỉ thị", "chỉ tiêu", "chỉ vì", "chỉ đạo", "chỉ định", "chủ biên", "chủ công", "chủ hoà", "chủ hộ", "chủ nghĩa", "chủ nhà", "chủ nhân", "chủ quan", "chủ quán", "chủ quản", "chủ sự", "chủ thể", "chủ trương", "chủ tâm", "chủ tướng", "chủ tỉnh", "chủ từ", "chủ âm", "chủ điền", "chủ đạo", "chủ định", "chủ động", "co thủ", "con bọ", "con con", "con cò", "con cón", "con cả", "con cờ", "con dạ", "con ma", "con mắt", "con nhà", "con nước", "con rạ", "con trưởng", "con tính", "con vồ", "con đường", "con đầu", "con đội", "cung cầu", "cung kính", "cung long", "cung nhân", "cung thánh", "cung thương", "cung tiêu", "cung tiến", "cung tiễn", "cung đao", "cung điện", "cung đình", "cung độ", "cà cộ", "cà kê", "cà rà", "cà rá", "cành cạnh", "cành hoa", "cành là", "cành lá", "cào cào", "cào cấu", "cá bò", "cá cờ", "cá hố", "cá hồi", "cá kình", "cá nhân", "cá nước", "cá nược", "cá quả", "cá thu", "cá thể", "cá thủ", "cá tính", "cá tầm", "cá đao", "cá đối", "cá đồng", "cá độ", "cánh cung", "cánh cờ", "cánh hoa", "cánh phấn", "cánh quân", "cánh sinh", "cánh tay", "cánh thành", "cánh tiên", "cánh đồng", "cáo cùng", "cáo già", "cáo hồi", "cáo quan", "cáo thị", "cáo từ", "câu bò", "câu cấu", "câu hoạ", "câu nói", "câu thần", "câu ví", "câu đầu", "câu đố", "câu đối", "cò con", "cò cò", "cò già", "cò lả", "còn như", "còn đâu", "còn đương", "có chân", "có chí", "có con", "có công", "có cơ", "có cớ", "có giá", "có học", "có khi", "có kinh", "có lí", "có lòng", "có ma", "có mà", "có mã", "có mặt", "có nghĩa", "có nhà", "có nhân", "có ra", "có thế", "có thể", "có tài", "có tình", "có vị", "có ăn", "có đâu", "cô chú", "cô giáo", "cô phòng", "cô phụ", "cô quân", "cô quả", "cô thành", "cô thần", "cô thế", "cô trung", "cô tử", "cô đầu", "cô đồng", "công binh", "công báo", "công bình", "công bố", "công cô", "công cống", "công cộng", "công dân", "công giáo", "công hội", "công lí", "công nghĩa", "công nha", "công nhân", "công nhận", "công phu", "công phẫn", "công quán", "công quả", "công sứ", "công sự", "công thương", "công thần", "công thủ", "công trường", "công tâm", "công tư", "công tử", "công viên", "công xá", "công xã", "công điền", "công điện", "công đình", "công đường", "công đồng", "cùng dân", "cùng kì", "cùng kế", "cùng nhân", "cùng quẫn", "cùng ra", "cùng tính", "cùng đinh", "cùng đường", "cùng đồ", "cúng cáo", "cúng tiến", "cũng như", "cũng thì", "cũng thế", "cũng thể", "cơ binh", "cơ biến", "cơ bản", "cơ chỉ", "cơ cùng", "cơ cấu", "cơ cầu", "cơ học", "cơ hồ", "cơ hội", "cơ khí", "cơ kí", "cơ lí", "cơ may", "cơ mà", "cơ quan", "cơ sự", "cơ thiền", "cơ thể", "cơ tự", "cơ điện", "cơ đồ", "cơ động", "cạnh kề", "cạo mặt", "cạo đầu", "cả cả", "cả dạ", "cả thể", "cảnh binh", "cảnh báo", "cảnh cáo", "cảnh giả", "cảnh quan", "cảnh tình", "cảnh tượng", "cảnh tỉnh", "cảnh xa", "cảo bản", "cấu chí", "cấu thành", "cấu tượng", "cấu tứ", "cấu tử", "cấu âm", "cầu ao", "cầu chì", "cầu cạnh", "cầu cống", "cầu hoà", "cầu khỉ", "cầu kinh", "cầu kì", "cầu kế", "cầu lam", "cầu may", "cầu mắt", "cầu noi", "cầu nối", "cầu nổi", "cầu phong", "cầu quán", "cầu tai", "cầu thân", "cầu thị", "cầu thủ", "cầu tiêu", "cầu trường", "cầu tài", "cầu tự", "cầu viện", "cầu đường", "cầu đảo", "cậu ấm", "cỏ ban", "cỏ may", "cỏ rả", "cỏn con", "cố chí", "cố chủ", "cố cung", "cố công", "cố cùng", "cố giao", "cố kỉnh", "cố lí", "cố nhân", "cố quận", "cố sự", "cố thủ", "cố tâm", "cố tình", "cố từ", "cố đô", "cố đạo", "cố định", "cống sinh", "cồ cộ", "cồng cồng", "cổ bản", "cổ chân", "cổ cánh", "cổ giả", "cổ hoạ", "cổ họa", "cổ học", "cổ khí", "cổ kính", "cổ nhân", "cổ phong", "cổ phần", "cổ sinh", "cổ sử", "cổ tay", "cổ thi", "cổ thụ", "cổ trướng", "cổ tượng", "cổ tự", "cổ viên", "cổ điển", "cổ đông", "cổ đại", "cổ độ", "cổ động", "cổng rả", "cỗ bàn", "cỗ lòng", "cỗ máy", "cỗ áo", "cộng bào", "cộng hoà", "cộng quản", "cộng sinh", "cộng sự", "cộng đồng", "cớ chi", "cớ sự", "cờ nghĩa", "cờ tướng", "cờ vỉ", "cờ đào", "cụng li", "cụng đầu", "củng cố", "da bò", "da chì", "da da", "da đầu", "da đồng", "dân binh", "dân ca", "dân chủ", "dân công", "dân dã", "dân dấn", "dân khí", "dân phong", "dân phu", "dân phòng", "dân quân", "dân sinh", "dân sự", "dân thanh", "dân thân", "dân thường", "dân tâm", "dân tình", "dân viện", "dân đinh", "dã ca", "dã lã", "dã lả", "dã sử", "dã thú", "dã tâm", "dã vị", "dạ con", "dạ cá", "dạ cỏ", "dạ hội", "dạ thị", "dạ đài", "dấn thân", "dần dà", "dần dần", "dẫn bảo", "dẫn hoả", "dẫn hỏa", "dẫn thân", "dẫn tiến", "dẫn điện", "dẫn đường", "dẫn đạo", "dẫn đầu", "dẫn độ", "dẫn động", "gia binh", "gia biến", "gia bản", "gia bảo", "gia chủ", "gia công", "gia cơ", "gia cảnh", "gia cố", "gia giáo", "gia kế", "gia nhân", "gia phong", "gia quan", "gia sư", "gia sự", "gia thanh", "gia thân", "gia thần", "gia thế", "gia tiên", "gia trưởng", "gia tài", "gia tâm", "gia tư", "gia từ", "gia vị", "gia đinh", "gia đình", "gia đường", "gia đạo", "gia đồng", "gia ấm", "giao ban", "giao binh", "giao ca", "giao cảnh", "giao cấu", "giao hoà", "giao hỗ", "giao hội", "giao long", "giao nhận", "giao phong", "giao phấn", "giao quân", "giao thương", "giao trùng", "giao tình", "giao tử", "giao viễn", "giao vĩ", "giao điện", "giao đãi", "giao đấu", "già cơ", "già cả", "già lam", "già tay", "giá biển", "giá bán", "giá cả", "giá hoạ", "giá họa", "giá mà", "giá như", "giá phỏng", "giá sử", "giá thành", "giá thú", "giá thể", "giá áo", "giá đồng", "giáo ban", "giáo chỉ", "giáo chủ", "giáo dân", "giáo hoá", "giáo hóa", "giáo học", "giáo hội", "giáo lí", "giáo phận", "giáo sinh", "giáo sư", "giáo thụ", "giáo trưởng", "giáo tài", "giáo tỉnh", "giáo viên", "giáo đường", "giáo đạo", "giáo đầu", "giáo đồ", "giã cào", "giã từ", "giả bộ", "giả cầu", "giả da", "giả giao", "giả lả", "giả như", "giả phỏng", "giả sử", "giả thù", "giả thể", "giả tưởng", "giả định", "hai lòng", "hai mặt", "hai nghĩa", "hai thân", "hoa ban", "hoa cà", "hoa ki", "hoa lá", "hoa lí", "hoa mắt", "hoa phấn", "hoa quan", "hoa quả", "hoa tai", "hoa tay", "hoa thương", "hoa thị", "hoa tiên", "hoa tiêu", "hoa tình", "hoa tự", "hoa viên", "hoa đào", "hoa đá", "hoa đình", "hoa đại", "hoà bình", "hoà bản", "hoà hai", "hoà hội", "hoà khí", "hoà nhã", "hoà thượng", "hoà âm", "hoà đồng", "hoá công", "hoá giá", "hoá học", "hoá lí", "hoá lỏng", "hoá phân", "hoá ra", "hoá sinh", "hoá thân", "hoá tính", "hoạ ba", "hoạ báo", "hoạ bản", "hoạ có", "hoạ công", "hoạ gia", "hoạ khi", "hoạ là", "hoạ may", "hoạ sư", "hoạ âm", "hoạ đồ", "hoả canh", "hoả công", "hoả hổ", "hoả khí", "hoả kế", "hoả tai", "hoả tinh", "hoả tiễn", "hoả xa", "hài hoà", "hài hoạ", "hài lòng", "hài thanh", "hài âm", "hài đồng", "hãi kinh", "hô hô", "hô hố", "hôi hổi", "hải báo", "hải chấn", "hải cẩu", "hải li", "hải lí", "hải mã", "hải nội", "hải phòng", "hải phận", "hải quan", "hải quân", "hải tinh", "hải tiêu", "hải vị", "hải đường", "hải đạo", "hải đảo", "hải đồ", "hải đồng", "hải đội", "học bạ", "học bộ", "học giả", "học kì", "học phong", "học phần", "học quan", "học sinh", "học viên", "học viện", "học vị", "học xá", "học điền", "học đường", "hố mắt", "hố tiêu", "hố tiểu", "hối quá", "hối tâm", "hồ chi", "hồ hải", "hồ li", "hồ lì", "hồ mặt", "hồ thỉ", "hồ tinh", "hồ tiêu", "hồ đào", "hồ đậu", "hồ đồ", "hồi dân", "hồi giáo", "hồi hồi", "hồi hộ", "hồi kinh", "hồi kí", "hồi sinh", "hồi thanh", "hồi tiếu", "hồi tâm", "hồi tĩnh", "hồi tưởng", "hồi tỉnh", "hồi âm", "hồi đầu", "hổ biến", "hổ phù", "hổ thân", "hổ trùng", "hổ trướng", "hổ tướng", "hổ vĩ", "hỗ giao", "hỗ giá", "hỗ tương", "hộ bộ", "hộ giá", "hộ lí", "hộ sinh", "hộ thân", "hội báo", "hội chẩn", "hội chủ", "hội hoạ", "hội quán", "hội sinh", "hội sư", "hội thi", "hội thiện", "hội thánh", "hội thí", "hội thương", "hội trường", "hội trưởng", "hội viên", "hội điển", "hội đồng", "hội ẩm", "khi hồi", "khi quân", "khi đầu", "khì khì", "khí công", "khí cầu", "khí hóa", "khí kế", "khí nhân", "khí quan", "khí quản", "khí sinh", "khí thành", "khí thế", "khí tài", "khí tượng", "khí vị", "khí độ", "khí động", "khỉ già", "ki bo", "kinh hãi", "kinh kì", "kinh kệ", "kinh lí", "kinh nghĩa", "kinh phong", "kinh qua", "kinh sư", "kinh sử", "kinh thành", "kinh thánh", "kinh tiêu", "kinh tài", "kinh viện", "kinh vĩ", "kinh điển", "kinh đô", "kinh độ", "kinh động", "kê biên", "kê giao", "kì binh", "kì bo", "kì bộ", "kì công", "kì cùng", "kì cọ", "kì lí", "kì lạ", "kì quan", "kì quản", "kì thi", "kì thú", "kì thị", "kì thủ", "kì trung", "kì tài", "kì tình", "kì tướng", "kì vĩ", "kì đà", "kì đài", "kì đảo", "kì đồng", "kì ảo", "kí chú", "kí chủ", "kí giả", "kí hoạ", "kí họa", "kí nhận", "kí sinh", "kí sự", "kí tự", "kí âm", "kính báo", "kính cáo", "kính cố", "kính cổ", "kính thiên", "kính viễn", "kĩ sư", "kĩ tính", "kĩ viện", "kế chân", "kế chí", "kế phụ", "kế thế", "kế tự", "kế vị", "kề cà", "kể chi", "kể công", "kể cả", "kể ra", "kể từ", "kể đà", "kệ kinh", "kỉ phần", "kị binh", "kị khí", "kị mã", "kị nước", "la bàn", "la cà", "la kinh", "la đà", "lam khí", "lam làm", "lam đồng", "li giáo", "li kì", "li thi", "li thân", "li tâm", "long bào", "long cung", "long giá", "long lỏng", "long thần", "long thể", "long xa", "long đình", "là là", "là lạ", "là vì", "là đà", "làm bàn", "làm bạn", "làm bộ", "làm cao", "làm chi", "làm chủ", "làm công", "làm cảnh", "làm cỏ", "làm cỗ", "làm già", "làm giá", "làm giả", "làm hại", "làm ma", "làm quan", "làm quà", "làm ra", "làm thân", "làm tiền", "làm tình", "làm tường", "làm vì", "làm ăn", "làm đầu", "làm đồng", "làm đổ", "lá cờ", "lá kính", "lá mạ", "lá mặt", "lá áo", "lá đài", "lì lì", "lí ra", "lí sự", "lí thú", "lí trưởng", "lí tài", "lí tính", "lí tưởng", "lòng dân", "lòng dạ", "lòng thành", "lòng thương", "lòng đào", "lòng đường", "lạ kì", "lạ mắt", "lạ mặt", "lạ nhà", "lạ tai", "lạ thường", "lạm bàn", "lạm bổ", "lạm thu", "lạm tiêu", "ma cô", "ma cỏ", "ma da", "ma giáo", "ma đạo", "may mà", "may ra", "mà chi", "mà còn", "mà cả", "mà lị", "mày hoa", "mày mặt", "má phấn", "má đào", "máy bào", "máy chủ", "máy may", "máy mắt", "máy nói", "máy nước", "máy tay", "máy thường", "máy tiện", "máy tính", "máy điện", "máy đào", "mã binh", "mã cầu", "mã hoá", "mã hóa", "mã hồi", "mã máy", "mã phu", "mã thượng", "mã tiền", "mã vĩ", "mã đao", "mạ điện", "mả bố", "mảy may", "mắt bão", "mắt cá", "mắt cáo", "mắt kính", "mắt thần", "mặt cầu", "mặt hoa", "mặt kính", "mặt mày", "mặt nhẫn", "mặt nước", "mặt phấn", "mặt đường", "nghĩa binh", "nghĩa khí", "nghĩa kì", "nghĩa là", "nghĩa lí", "nghĩa phụ", "nghĩa quân", "nghĩa thương", "nghĩa tình", "nghĩa tử", "nghĩa vị", "nha học", "nha nhẩn", "nhà binh", "nhà báo", "nhà con", "nhà có", "nhà cầu", "nhà giáo", "nhà hội", "nhà kính", "nhà lá", "nhà may", "nhà máy", "nhà nhã", "nhà nòi", "nhà nước", "nhà quan", "nhà sư", "nhà thương", "nhà tiêu", "nhà trường", "nhà tư", "nhà ăn", "nhà đá", "nhân bản", "nhân công", "nhân dân", "nhân giả", "nhân hoà", "nhân hoá", "nhân hoạ", "nhân hòa", "nhân nghĩa", "nhân nhẩn", "nhân quả", "nhân quần", "nhân sinh", "nhân sư", "nhân sự", "nhân thân", "nhân thê", "nhân thế", "nhân thể", "nhân tiện", "nhân trung", "nhân tài", "nhân tâm", "nhân tình", "nhân tính", "nhân từ", "nhân tử", "nhân viên", "nhân vì", "nhân vị", "nhân đinh", "nhân đạo", "nhã thú", "nhã độ", "như là", "như nhứ", "như quả", "như thường", "như thế", "như thể", "nhần nhận", "nhẩn nha", "nhẫn mặt", "nhẫn quấn", "nhẫn tâm", "nhận chân", "nhận mặt", "nhận ra", "nhận định", "nhừ tử", "nói bộ", "nói chi", "nói cạnh", "nói hộ", "nói là", "nói lí", "nói lóng", "nói qua", "nói ra", "nói tướng", "nói xa", "nói đổng", "nước canh", "nước cờ", "nước da", "nước hai", "nước hoa", "nước lã", "nước máy", "nước mắt", "nước nhà", "nước nôi", "nước thánh", "nước tiểu", "nước ăn", "nước đá", "nước đôi", "nước đại", "nối tay", "nồi ba", "nồi chỉ", "nồi hai", "nồi đình", "nổi nhà", "nổi điên", "nỗi lòng", "nỗi nhà", "nội ban", "nội biến", "nội bào", "nội bộ", "nội cung", "nội công", "nội cảnh", "nội cỏ", "nội giao", "nội hoá", "nội hoạ", "nội hóa", "nội nhân", "nội phủ", "nội quan", "nội sinh", "nội thành", "nội thương", "nội thần", "nội thị", "nội tiêu", "nội tâm", "nội tình", "nội tướng", "nội tại", "nội tỉnh", "nội điện", "nội đô", "nội đồng", "nội động", "phong ba", "phong bao", "phong cảnh", "phong hoa", "phong hoá", "phong hóa", "phong hội", "phong kí", "phong kế", "phong nhã", "phong phú", "phong thanh", "phong thu", "phong thành", "phong thánh", "phong thần", "phong thể", "phong tình", "phong tư", "phong vị", "phong đào", "phong độ", "phu hồ", "phu la", "phu nhân", "phu phụ", "phu quân", "phu thê", "phu tử", "phân ban", "phân bào", "phân bố", "phân bổ", "phân bộ", "phân chi", "phân câu", "phân công", "phân giao", "phân hoá", "phân hội", "phân kì", "phân li", "phân rã", "phân tay", "phân thân", "phân thế", "phân tâm", "phân tính", "phân từ", "phân tử", "phân viện", "phân vị", "phân xã", "phân đôi", "phân định", "phân độ", "phân đội", "phòng hoả", "phòng học", "phòng hỏa", "phòng hộ", "phòng khi", "phòng phong", "phòng thành", "phòng thân", "phòng thủ", "phòng xa", "phòng ăn", "phóng hoả", "phóng sinh", "phóng sự", "phóng tay", "phóng thanh", "phóng tinh", "phóng tâm", "phóng viên", "phóng xạ", "phóng điện", "phóng đại", "phù bình", "phù chú", "phù hoa", "phù hộ", "phù kế", "phù phù", "phù sinh", "phù thế", "phù đồ", "phù động", "phú gia", "phú hộ", "phú lí", "phú thương", "phú tính", "phấn chấn", "phấn hoa", "phấn nghĩa", "phấn đấu", "phần phụ", "phần thưởng", "phần tử", "phần đông", "phẫn chí", "phận bồ", "phận sự", "phỏng cầu", "phỏng khi", "phỏng tính", "phỏng độ", "phụ bản", "phụ canh", "phụ chú", "phụ công", "phụ gia", "phụ giáo", "phụ hoạ", "phụ họa", "phụ lòng", "phụ nghĩa", "phụ nhân", "phụ thu", "phụ thân", "phụ trương", "phụ tình", "phụ tải", "phụ từ", "phụ tử", "phụ âm", "phụ đính", "phụ đạo", "phụ động", "phủ nhận", "phủ quan", "phủ đường", "phủ đầu", "phủ định", "qua cầu", "qua mặt", "qua phân", "qua thì", "qua đường", "quan gia", "quan hoả", "quan nha", "quan phòng", "quan quân", "quan thị", "quan tiền", "quan trường", "quan tài", "quan tái", "quan tâm", "quan tư", "quan viên", "quan âm", "quan điền", "quá bán", "quá bạo", "quá bộ", "quá cảnh", "quá cố", "quá cỡ", "quá quan", "quá tay", "quá thể", "quá tải", "quá xá", "quá đa", "quá đà", "quá đỗi", "quá độ", "quán chỉ", "quán nước", "quán quân", "quán thế", "quán tính", "quán từ", "quán xá", "quán ăn", "quân báo", "quân bình", "quân ca", "quân chủ", "quân công", "quân cơ", "quân cảnh", "quân cờ", "quân dân", "quân gia", "quân khí", "quân kì", "quân kỉ", "quân mã", "quân nhân", "quân phân", "quân quan", "quân quản", "quân sư", "quân sự", "quân thanh", "quân thân", "quân thù", "quân thần", "quân trung", "quân tử", "quân xa", "quân điền", "quân đội", "quạ quạ", "quả báo", "quả cánh", "quả học", "quả là", "quả nhân", "quả phụ", "quả thận", "quả thế", "quả tình", "quả đậu", "quản bao", "quản bào", "quản ca", "quản chi", "quản công", "quản cơ", "quản gia", "quản giáo", "quản lí", "quản tượng", "quản đạo", "quản đồng", "quần bò", "quần hội", "quần thần", "quần thể", "quần xã", "quần áo", "quần đảo", "quận ba", "quận công", "quận hai", "quận lị", "quận trưởng", "quận tư", "ra bộ", "ra công", "ra da", "ra lòng", "ra mắt", "ra mặt", "ra quân", "ra rả", "ra tai", "ra tay", "ra viện", "ra đa", "rã cánh", "sinh ba", "sinh bình", "sinh ca", "sinh cơ", "sinh cảnh", "sinh hoá", "sinh hóa", "sinh học", "sinh khí", "sinh kế", "sinh li", "sinh lí", "sinh phong", "sinh phần", "sinh quán", "sinh quần", "sinh ra", "sinh sự", "sinh thành", "sinh thì", "sinh thú", "sinh thể", "sinh tiền", "sinh trưởng", "sinh tư", "sinh từ", "sinh tử", "sinh viên", "sinh vị", "sinh điện", "sinh đôi", "sinh đồ", "sinh động", "sư bà", "sư cô", "sư phụ", "sư sinh", "sư trưởng", "sư tử", "sứ bộ", "sứ giả", "sứ quán", "sứ quân", "sứ thần", "sử ca", "sử gia", "sử học", "sử kinh", "sử kí", "sử quan", "sử quán", "sử quân", "sử thi", "sự  thế", "sự  thể", "sự biến", "sự chủ", "sự cơ", "sự cố", "sự lí", "sự lòng", "sự thế", "sự thể", "sự tình", "tai biến", "tai hoạ", "tai hại", "tai họa", "tai mắt", "tai tái", "tai tượng", "tay ba", "tay chân", "tay co", "tay mặt", "tay áo", "tay đôi", "thanh bình", "thanh cao", "thanh cảnh", "thanh cỡ", "thanh dã", "thanh giáo", "thanh hóa", "thanh học", "thanh khí", "thanh la", "thanh long", "thanh lí", "thanh nhã", "thanh phong", "thanh quản", "thanh sử", "thanh thanh", "thanh thiên", "thanh thảnh", "thanh thế", "thanh trùng", "thanh tâm", "thanh tĩnh", "thanh tịnh", "thanh âm", "thi bá", "thi ca", "thi công", "thi gia", "thi hoạ", "thi hài", "thi hội", "thi nhân", "thi phú", "thi thánh", "thi thể", "thi tài", "thi tứ", "thi vị", "thi xã", "thi đình", "thi đấu", "thi đồng", "thiên binh", "thiên cung", "thiên cơ", "thiên cầu", "thiên cổ", "thiên hộ", "thiên kỉ", "thiên la", "thiên lí", "thiên phú", "thiên phủ", "thiên sứ", "thiên tai", "thiên thanh", "thiên thu", "thiên thần", "thiên thể", "thiên tinh", "thiên tiên", "thiên tài", "thiên tính", "thiên tư", "thiên tướng", "thiên tử", "thiên vị", "thiên xạ", "thiên đình", "thiên đô", "thiên đường", "thiên đạo", "thiên đỉnh", "thiên định", "thiên đồ", "thiền gia", "thiền học", "thiền sư", "thiền trượng", "thiền đường", "thiền định", "thiển học", "thiện chí", "thiện nhân", "thiện sự", "thiện tiện", "thiện tâm", "thiện xạ", "thu ba", "thu binh", "thu chi", "thu hái", "thu hóa", "thu hồi", "thu nhận", "thu phong", "thu phân", "thu quân", "thu thanh", "thu thú", "thành bộ", "thành công", "thành gia", "thành hội", "thành khí", "thành kính", "thành nhân", "thành nội", "thành phần", "thành quả", "thành ra", "thành sự", "thành thân", "thành thương", "thành thị", "thành trùng", "thành tâm", "thành viên", "thành đinh", "thành đô", "thành đồng", "thành đội", "thánh ca", "thánh chỉ", "thánh cung", "thánh giá", "thánh hóa", "thánh kinh", "thánh nhân", "thánh sư", "thánh thi", "thánh thượng", "thánh thần", "thánh thể", "thánh tướng", "thánh đường", "thân binh", "thân chủ", "thân dân", "thân gia", "thân già", "thân nhân", "thân phận", "thân phụ", "thân sinh", "thân thiện", "thân thân", "thân thương", "thân thế", "thân thể", "thân tình", "thân từ", "thê tử", "thê đội", "thì có", "thì là", "thì ra", "thí bỏ", "thí chủ", "thí quân", "thí sinh", "thí thân", "thú nhận", "thú tính", "thú vị", "thương binh", "thương gia", "thương hại", "thương hải", "thương hồ", "thương hội", "thương nhân", "thương sinh", "thương thân", "thương trường", "thương tâm", "thương tình", "thương đao", "thương đội", "thường biến", "thường dân", "thường khi", "thường kì", "thường thường", "thường tình", "thưởng hoa", "thưởng lãm", "thượng công", "thượng cổ", "thượng kinh", "thượng mã", "thượng phong", "thượng quan", "thượng thanh", "thượng thiện", "thượng thận", "thượng tướng", "thượng viện", "thượng vị", "thượng điền", "thượng đài", "thượng đỉnh", "thượng đồng", "thần chú", "thần chủ", "thần công", "thần dân", "thần học", "thần khí", "thần kinh", "thần kì", "thần lí", "thần nhân", "thần phụ", "thần thánh", "thần thế", "thần tiên", "thần tài", "thần tình", "thần tính", "thần tượng", "thần tử", "thần đạo", "thần đồng", "thận học", "thế bạ", "thế chân", "thế công", "thế cố", "thế gia", "thế giao", "thế kỉ", "thế là", "thế mà", "thế nhân", "thế ra", "thế sự", "thế thì", "thế thường", "thế thần", "thế thủ", "thế tình", "thế tử", "thế vị", "thế đại", "thế đạo", "thế đồ", "thể nhân", "thể tài", "thể tình", "thể tường", "thể tấm", "thể từ", "thể đôi", "thệ sư", "thị dân", "thị giá", "thị kính", "thị phần", "thị quan", "thị thành", "thị thần", "thị thế", "thị trường", "thị trưởng", "thị tứ", "thị xã", "thị đồng", "thị độ", "thụ giáo", "thụ hại", "thụ lí", "thụ phong", "thụ phấn", "thụ tinh", "thụ động", "thủ bạ", "thủ bản", "thủ chỉ", "thủ công", "thủ hoa", "thủ hộ", "thủ phận", "thủ phủ", "thủ quân", "thủ thành", "thủ thân", "thủ thường", "thủ thế", "thủ thỉ", "thủ tiêu", "thủ trưởng", "thủ tướng", "thủ từ", "thủ tự", "thủ đô", "tinh binh", "tinh bào", "tinh cầu", "tinh hoa", "tinh khí", "tinh kì", "tinh ma", "tinh nghĩa", "tinh thành", "tinh thần", "tinh thể", "tinh tinh", "tinh trùng", "tinh tường", "tinh tỉnh", "tinh tử", "tinh vi", "tinh đồ", "tiên chỉ", "tiên cung", "tiên cô", "tiên cảnh", "tiên hoa", "tiên nhân", "tiên phong", "tiên quân", "tiên sinh", "tiên sư", "tiên thiên", "tiên thánh", "tiên thường", "tiên thề", "tiên thủ", "tiên tiến", "tiên tử", "tiên định", "tiên đồng", "tiêu biến", "tiêu bản", "tiêu chí", "tiêu hoá", "tiêu hóa", "tiêu ma", "tiêu phòng", "tiêu sinh", "tiêu thụ", "tiêu tiền", "tiêu âm", "tiến bộ", "tiến công", "tiến cống", "tiến hoá", "tiến hóa", "tiến quân", "tiến thân", "tiến thủ", "tiến độ", "tiến động", "tiếu mạ", "tiền cò", "tiền công", "tiền cảnh", "tiền hồ", "tiền mặt", "tiền nhân", "tiền nước", "tiền phong", "tiền phòng", "tiền quân", "tiền sinh", "tiền sử", "tiền sự", "tiền thân", "tiền thưởng", "tiền thế", "tiền tiêu", "tiền tiến", "tiền tài", "tiền đình", "tiền đường", "tiền đạo", "tiền định", "tiền đồ", "tiền đồng", "tiền đội", "tiều phu", "tiểu ban", "tiểu cao", "tiểu chú", "tiểu chủ", "tiểu câu", "tiểu cầu", "tiểu dẫn", "tiểu hoạ", "tiểu học", "tiểu hồi", "tiểu khí", "tiểu kỉ", "tiểu nhân", "tiểu sinh", "tiểu sử", "tiểu thương", "tiểu thệ", "tiểu tinh", "tiểu tiện", "tiểu tâm", "tiểu tường", "tiểu từ", "tiểu tử", "tiểu tự", "tiểu đình", "tiểu đường", "tiểu đậu", "tiểu đồng", "tiểu đội", "tiễn chân", "tiễn thu", "tiện dân", "tiện kĩ", "tiện nội", "tiện tay", "tiện thể", "trung bình", "trung bộ", "trung cao", "trung cáo", "trung cầu", "trung cổ", "trung giao", "trung hoà", "trung học", "trung kì", "trung nghĩa", "trung phong", "trung phân", "trung phần", "trung quân", "trung sinh", "trung thiên", "trung thu", "trung thành", "trung thần", "trung thận", "trung thể", "trung tiện", "trung trũng", "trung tâm", "trung tính", "trung tướng", "trung tử", "trung vị", "trung đại", "trung độ", "trung đội", "trùng cỏ", "trùng mắt", "trùng trùng", "trùng vi", "trúng kế", "trúng phong", "trúng quả", "trúng thương", "trương nước", "trướng hoa", "trướng đào", "trường ca", "trường học", "trường kì", "trường kỉ", "trường sinh", "trường thi", "trường thiên", "trường thành", "trường thương", "trường đấu", "trường độ", "trưởng  phòng", "trưởng ban", "trưởng bạ", "trưởng giáo", "trưởng giả", "trưởng phòng", "trưởng quan", "trưởng thành", "trưởng thượng", "trưởng tử", "trượng nhân", "trượng phu", "tài ba", "tài binh", "tài bàn", "tài bộ", "tài chủ", "tài công", "tài hoa", "tài hoá", "tài hóa", "tài nhân", "tài phú", "tài thần", "tài tình", "tài tử", "tày đình", "tái bản", "tái giá", "tái hồi", "tái mặt", "tái sinh", "tái thế", "táy máy", "tâm bão", "tâm chí", "tâm cơ", "tâm giao", "tâm kí", "tâm lí", "tâm sự", "tâm thu", "tâm thành", "tâm thần", "tâm thể", "tâm trương", "tâm tình", "tâm tính", "tâm tư", "tâm tưởng", "tâm vị", "tâm đồ", "tình báo", "tình bạn", "tình ca", "tình cảnh", "tình cờ", "tình nghĩa", "tình nhân", "tình phụ", "tình quân", "tình sử", "tình thân", "tình thương", "tình thế", "tình trường", "tình tứ", "tình tự", "tình đầu", "tính giao", "tính khí", "tính tình", "tính từ", "tính tự", "tính đố", "tĩnh học", "tĩnh tâm", "tĩnh tại", "tĩnh từ", "tĩnh điện", "tư biện", "tư bản", "tư gia", "tư kỉ", "tư mã", "tư nhân", "tư thù", "tư thương", "tư thế", "tư tâm", "tư tình", "tư tưởng", "tư vị", "tư điền", "tư đồ", "tương bào", "tương giao", "tương hỗ", "tương kế", "tương kị", "tương quan", "tương thân", "tương tư", "tương tự", "tương đương", "tương đối", "tương đồng", "tướng công", "tướng quân", "tường hoa", "tường tình", "tường vi", "tưởng là", "tưởng thưởng", "tưởng tượng", "tượng binh", "tượng thanh", "tượng đài", "tại gia", "tại nhà", "tại tâm", "tại vì", "tại vị", "tại đào", "tải ba", "tải thương", "tải điện", "tấm lòng", "tầm cỡ", "tầm ma", "tầm mắt", "tầm tay", "tầm thường", "tầm tầm", "tầm âm", "tẩm bổ", "tỉnh bộ", "tỉnh hội", "tỉnh lị", "tỉnh thành", "tỉnh trưởng", "tỉnh điền", "tỉnh đường", "tỉnh đội", "tịnh tiến", "tịnh vô", "tịnh độ", "tứ bình", "tứ bảo", "tứ chi", "tứ dân", "tứ mã", "tứ phân", "tứ thanh", "tứ thân", "tứ thể", "tứ tử", "tứ vi", "từ bỏ", "từ giã", "từ giảo", "từ hoá", "từ học", "từ nối", "từ phú", "từ quan", "từ thiên", "từ thiện", "từ trường", "từ tâm", "từ tính", "từ từ", "từ vị", "từ điển", "từ điện", "từ đường", "từ đầu", "từ động", "tử cung", "tử khí", "tử phòng", "tử phần", "tử sinh", "tử thi", "tử thù", "tử thương", "tử thần", "tử thủ", "tử vi", "tự biên", "tự cao", "tự chủ", "tự cung", "tự dẫn", "tự giao", "tự học", "tự hồ", "tự khi", "tự kí", "tự kỉ", "tự nghĩa", "tự phong", "tự phụ", "tự quân", "tự quản", "tự sinh", "tự sự", "tự thân", "tự thú", "tự thế", "tự thị", "tự tiêu", "tự tiện", "tự tình", "tự tại", "tự tử", "tự viện", "tự vị", "tự điền", "tự điển", "tự đại", "tự động", "vi ba", "vi chấn", "vi cảnh", "vi kế", "vi la", "vi phân", "vi sinh", "vi thành", "vi thể", "vi tinh", "vi trùng", "vi tính", "viên bao", "viên phân", "viễn chí", "viễn cảnh", "viễn cổ", "viễn kính", "viễn kế", "viễn thú", "viễn thị", "viễn tiêu", "viễn tưởng", "viễn tượng", "viễn đông", "viễn đại", "viện binh", "viện dẫn", "viện lí", "viện quân", "viện trưởng", "vì cầu", "vì là", "vì nỗi", "vì thế", "ví như", "ví phỏng", "vô biên", "vô bào", "vô bổ", "vô chủ", "vô cùng", "vô cơ", "vô cố", "vô cớ", "vô giao", "vô giá", "vô hại", "vô học", "vô hồi", "vô kinh", "vô kế", "vô kể", "vô lí", "vô nghĩa", "vô nhân", "vô sinh", "vô sự", "vô thanh", "vô thường", "vô thượng", "vô thần", "vô trùng", "vô tài", "vô tâm", "vô tình", "vô tính", "vô tư", "vô tự", "vô vi", "vô vị", "vô đạo", "vô định", "vô độ", "vĩ nhân", "vĩ đại", "vĩ độ", "vị chi", "vị kỉ", "vị mặt", "vị nghĩa", "vị thế", "vị từ", "vị tự", "vỗ mặt", "vỗ tay", "xa giá", "xa hoa", "xa lạ", "xa mã", "xa trưởng", "xa xa", "xa xả", "xà hổ", "xà phòng", "xá chi", "xá lị", "xá quản", "xã giao", "xã hội", "xã quan", "xã trưởng", "xã viên", "xã đội", "xạ khí", "xạ thủ", "xả kỉ", "xả thân", "ào ào", "áo bao", "áo bào", "áo bò", "áo bó", "áo bả", "áo cánh", "áo cầu", "áo khỉ", "áo lá", "áo nước", "áo quan", "áo quần", "áo ấm", "âm ba", "âm binh", "âm bản", "âm bộ", "âm cao", "âm chủ", "âm cung", "âm công", "âm học", "âm hộ", "âm khí", "âm nhấn", "âm phong", "âm phần", "âm phủ", "âm thanh", "âm tính", "âm vị", "âm âm", "âm đạo", "âm đầu", "âm ấm", "âm ẩm", "ăn báo", "ăn bĩnh", "ăn cá", "ăn cánh", "ăn câu", "ăn có", "ăn cọ", "ăn cỏ", "ăn cỗ", "ăn cụng", "ăn da", "ăn già", "ăn giá", "ăn hại", "ăn học", "ăn làm", "ăn lá", "ăn mày", "ăn nói", "ăn nổi", "ăn phân", "ăn phấn", "ăn quà", "ăn quân", "ăn quẩn", "ăn tay", "ăn thề", "ăn tiêu", "ăn tiền", "ăn tái", "ăn đường", "đa bào", "đa canh", "đa cùng", "đa nghĩa", "đa phu", "đa phần", "đa sự", "đa thê", "đa thần", "đa thủ", "đa tài", "đa tình", "đa âm", "đa đa", "đa đinh", "đao binh", "đao cung", "đao phủ", "đao thương", "đinh ba", "đinh bạ", "đinh tai", "đinh điền", "điên điên", "điên điển", "điên đảo", "điên đầu", "điền bạ", "điền chủ", "điền dã", "điền hộ", "điền kinh", "điền thanh", "điền viên", "điển cố", "điển học", "điển nhã", "điện báo", "điện cơ", "điện dẫn", "điện hoa", "điện học", "điện khí", "điện kế", "điện li", "điện máy", "điện phân", "điện thanh", "điện thế", "điện trường", "điện từ", "điện tử", "điện đài", "điện động", "đà đao", "đài hoa", "đài nước", "đài trưởng", "đài tải", "đài từ", "đào binh", "đào chú", "đào hoa", "đào lí", "đào tiên", "đào viên", "đá cầu", "đá hoa", "đá kì", "đá phấn", "đáo lí", "đáo thủ", "đáo tường", "đáo đầu", "đâu có", "đâu mà", "đâu như", "đâu xa", "đâu đâu", "đâu đã", "đã là", "đã qua", "đã thế", "đãi nhân", "đình bản", "đình chỉ", "đình công", "đình thí", "đình thần", "đình trung", "đình trưởng", "đình vi", "đính giao", "đô hộ", "đô hội", "đô la", "đô thành", "đô thị", "đô trưởng", "đôi ba", "đôi co", "đôi hồi", "đôi khi", "đông chí", "đông cung", "đông dân", "đông phong", "đông quân", "đông thiên", "đông đảo", "đương gia", "đương khi", "đương sự", "đương thì", "đương trường", "đương đại", "đương đầu", "đương đối", "đường ban", "đường bao", "đường biên", "đường biển", "đường bộ", "đường cao", "đường chỉ", "đường cùng", "đường dẫn", "đường kính", "đường nước", "đường quan", "đường sinh", "đường thi", "đường trường", "đường viền", "đường xa", "đường đôi", "đường đường", "đại binh", "đại biến", "đại biện", "đại bán", "đại bổ", "đại ca", "đại cao", "đại cáo", "đại công", "đại gia", "đại hoạ", "đại hại", "đại hải", "đại học", "đại hồi", "đại hội", "đại lí", "đại nghĩa", "đại nhân", "đại phong", "đại phu", "đại phú", "đại quan", "đại quân", "đại sư", "đại sứ", "đại sự", "đại thanh", "đại thánh", "đại thương", "đại thần", "đại thể", "đại thụ", "đại tiện", "đại tài", "đại tướng", "đại từ", "đại tự", "đại xa", "đại xá", "đại đao", "đại điển", "đại đạo", "đại đồng", "đại độ", "đại đội", "đạo binh", "đạo cô", "đạo giáo", "đạo lí", "đạo nghĩa", "đạo nhân", "đạo quân", "đạo tâm", "đả thương", "đả tử", "đả đảo", "đả động", "đảo trưởng", "đảo điên", "đảo điện", "đấu bò", "đấu chí", "đấu giá", "đấu lí", "đấu thủ", "đấu trường", "đấu đá", "đầu bò", "đầu cánh", "đầu cáo", "đầu cơ", "đầu cầu", "đầu hồ", "đầu hồi", "đầu lòng", "đầu máy", "đầu mặt", "đầu nước", "đầu quân", "đầu ra", "đầu tay", "đầu thú", "đầu tiên", "đầu tư", "đầu từ", "đầu đinh", "đậu phọng", "đậu phụ", "đậu tương", "đỉnh cao", "đỉnh đầu", "định biên", "định canh", "định chí", "định công", "định giá", "định kì", "định lí", "định nghĩa", "định phân", "định phận", "định thần", "định tinh", "định tâm", "định tính", "định tỉnh", "định vị", "định âm", "định đô", "định đỉnh", "đố kị", "đố phụ", "đối bào", "đối chân", "đối mặt", "đối nội", "đối thủ", "đối trướng", "đối tâm", "đối tượng", "đối đãi", "đối đầu", "đối đỉnh", "đối ẩm", "đồ bản", "đồ bỏ", "đồ cúng", "đồ cổ", "đồ da", "đồ giả", "đồ hoạ", "đồ họa", "đồ hồi", "đồ mã", "đồ sứ", "đồ thị", "đồ ăn", "đồ đá", "đồ đồng", "đồi thị", "đồng biến", "đồng bàn", "đồng bào", "đồng bạn", "đồng bộ", "đồng ca", "đồng canh", "đồng chu", "đồng chí", "đồng chấn", "đồng cô", "đồng cấu", "đồng cậu", "đồng cỏ", "đồng dân", "đồng giá", "đồng hoá", "đồng hóa", "đồng học", "đồng hồ", "đồng la", "đồng lòng", "đồng nghĩa", "đồng nội", "đồng phân", "đồng quận", "đồng sinh", "đồng sự", "đồng thanh", "đồng thân", "đồng tiền", "đồng tâm", "đồng tình", "đồng tính", "đồng tướng", "đồng từ", "đồng tử", "đồng viện", "đồng vị", "đồng âm", "đồng điền", "đồng đại", "đồng đạo", "đồng đội", "đổ bộ", "đổ hồi", "đổ tại", "đổ đầu", "đổ đống", "đổ đồng", "đổi công", "đổi dạ", "đổi tiền", "đổi điện", "đổng lí", "đỗ tương", "độ cao", "độ kinh", "độ sinh", "độ thân", "độ thế", "độ vĩ", "độ đường", "độ ẩm", "đội cầu", "đội giá", "đội quân", "đội trưởng", "đội viên", "động binh", "động biển", "động cơ", "động học", "động kinh", "động lòng", "động mả", "động phòng", "động tiên", "động tâm", "động tình", "động tĩnh", "động từ", "động tử", "động viên", "động điên", "động điện", "động đào", "ảo cảnh", "ảo hoá", "ảo hóa", "ảo thị", "ảo tưởng", "ảo tượng", "ấm cúng", "ấm lòng", "ấm sinh", "ấm thân", "ấm thụ", "ấm tử", "ấm đầu", "ầm ầm", "ẩm kế", "ẩm độ"];
+const DICT_VERSION = "1.0";
+
+/* --- dictionary.js --- */
+/**
+ * dictionary.js – Từ điển tiếng Việt & luật nối từ.
+ *
+ * Quy ước:
+ *  - "Tiếng" = âm thiết (một chữ cách nhau bởi dấu cách). Một từ gồm 2–4 tiếng.
+ *  - Nối từ: tiếng CUỐI của từ trước = tiếng ĐẦU của từ sau.
+ *      mode 'easy' : bỏ qua dấu thanh (sắc/huyền/hỏi/ngã/nặng), vẫn phân biệt â/ă/ê/ô/ơ/ư/đ.
+ *      mode 'hard' : khớp chính xác cả dấu thanh.
+ *  - Mọi chuỗi đều được chuẩn hóa NFC (tránh lỗi "ắ" mã hóa 2 kiểu Unicode).
+ *
+ * Sau khi Dict.ready === true mọi hàm tra cứu đều chạy đồng bộ.
+ */
+const Dict = {
+    LETTERS: 'abcdeghiklmnopqrstuvxy'.split(''),
+    ready: false,
+    usingFallback: false,
+    failedLetters: [],
+
+    set: new Set(),          // toàn bộ từ hợp lệ
+    exact: new Map(),        // tiếng đầu (nguyên dấu)  -> [từ]
+    loose: new Map(),        // tiếng đầu (bỏ dấu thanh) -> [từ]
+    keyMap: new Map(),       // từ bỏ hết dấu -> [từ có dấu]
+    _popular: null,
+
+    // ───────── Chuẩn hóa chuỗi ─────────
+    norm(s) {
+        return String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+    },
+    stripTone(s) {
+        return s.normalize('NFD').replace(/[̣̀́̃̉]/g, '').normalize('NFC');
+    },
+    stripAll(s) {
+        return s.replace(/đ/g, 'd').normalize('NFD').replace(/[̀-ͯ]/g, '');
+    },
+    baseLetter(syl) {
+        return this.stripAll(syl).charAt(0);
+    },
+    syllables(w) { return w.split(' '); },
+    firstSyl(w) { return w.split(' ')[0]; },
+    lastSyl(w) { const p = w.split(' '); return p[p.length - 1]; },
+
+    matches(prevLast, nextFirst, mode) {
+        return mode === 'hard'
+            ? prevLast === nextFirst
+            : this.stripTone(prevLast) === this.stripTone(nextFirst);
+    },
+
+    // ───────── Nạp dữ liệu ─────────
+    _addWords(list) {
+        for (const w of list) {
+            if (!w || this.set.has(w)) continue;
+            this.set.add(w);
+            const first = this.firstSyl(w);
+            const tone = this.stripTone(first);
+            if (!this.exact.has(first)) this.exact.set(first, []);
+            this.exact.get(first).push(w);
+            if (!this.loose.has(tone)) this.loose.set(tone, []);
+            this.loose.get(tone).push(w);
+            const key = this.stripAll(w);
+            if (!this.keyMap.has(key)) this.keyMap.set(key, []);
+            this.keyMap.get(key).push(w);
+        }
+    },
+
+    async _fetchText(url) {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), NOITU_CONFIG.FETCH_TIMEOUT_MS) : null;
+        try {
+            const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return await res.text();
+        } finally {
+            if (timer) clearTimeout(timer);
+        }
+    },
+
+    /** Nạp tất cả shard song song. onProgress(đã_xong, tổng) để hiện thanh tiến trình. */
+    async loadAll(onProgress) {
+        let done = 0;
+        const total = this.LETTERS.length;
+        const bases = NOITU_CONFIG.DICT_BASE_URLS.slice();
+        const okCount = bases.map(() => 0);
+        const failCount = bases.map(() => 0);
+
+        const loadLetter = async (letter) => {
+            for (let i = 0; i < bases.length; i++) {
+                // Nguồn đã lỗi nhiều lần mà chưa từng thành công → bỏ qua, đỡ chờ timeout
+                if (failCount[i] >= 3 && okCount[i] === 0) continue;
+                try {
+                    const text = await this._fetchText(`${bases[i]}words_${letter}.txt`);
+                    const lines = text.normalize('NFC').split('\n').map((s) => s.trim()).filter(Boolean);
+                    // Chống "soft 404" (máy chủ trả trang HTML với mã 200): chỉ nhận dòng toàn chữ cái & dấu cách
+                    const list = lines.filter((s) => /^[\p{L} ]+$/u.test(s));
+                    if (list.length < 5 || list.length < lines.length * 0.95) throw new Error('bad shard');
+                    okCount[i]++;
+                    return list;
+                } catch (e) {
+                    failCount[i]++;
+                }
+            }
+            return null;
+        };
+
+        await Promise.all(this.LETTERS.map(async (letter) => {
+            const list = await loadLetter(letter);
+            if (list) {
+                this._addWords(list);
+            } else {
+                this.failedLetters.push(letter);
+                if (typeof DICT_FALLBACK_WORDS !== 'undefined') {
+                    this._addWords(DICT_FALLBACK_WORDS.filter((w) => this.baseLetter(w) === letter));
+                }
+            }
+            done++;
+            if (onProgress) onProgress(done, total);
+        }));
+
+        this.usingFallback = this.failedLetters.length > 0;
+        this.ready = this.set.size > 0;
+        return this.ready;
+    },
+
+    // ───────── Tra cứu ─────────
+    isPopular(word) {
+        if (!this._popular) this._popular = new Set(typeof DICT_FALLBACK_WORDS !== 'undefined' ? DICT_FALLBACK_WORDS : []);
+        return this._popular.has(word);
+    },
+
+    /** Các từ chưa dùng có thể nối sau tiếng `syl`. */
+    continuations(syl, mode, used) {
+        const list = mode === 'hard'
+            ? this.exact.get(syl)
+            : this.loose.get(this.stripTone(syl));
+        if (!list) return [];
+        return used ? list.filter((w) => !used.has(w)) : list;
+    },
+
+    /**
+     * Kiểm tra chữ người chơi gõ.
+     * Trả về { ok:true, word } hoặc { ok:false, reason, word? }
+     *   reason: empty | short | long | notfound | nochain | used | deadend
+     * Chấp nhận gõ không dấu ("hoc sinh" → "học sinh").
+     * Nếu chỉ gõ 1 tiếng thì tự ghép sau tiếng cần nối.
+     */
+    resolve(raw, requiredSyl, mode, used) {
+        const text = this.norm(raw);
+        if (!text) return { ok: false, reason: 'empty' };
+
+        const attempt = (t) => {
+            const syls = t.split(' ');
+            if (syls.length < 2) return { ok: false, reason: 'short' };
+            if (syls.length > 4) return { ok: false, reason: 'long' };
+            const cands = this.keyMap.get(this.stripAll(t)) || [];
+            if (!cands.length) return { ok: false, reason: 'notfound', word: t };
+            const chain = cands.filter((c) => this.matches(requiredSyl, this.firstSyl(c), mode));
+            if (!chain.length) return { ok: false, reason: 'nochain', word: cands[0] };
+            const fresh = chain.filter((c) => !used.has(c));
+            if (!fresh.length) return { ok: false, reason: 'used', word: chain[0] };
+            return { ok: true, word: fresh.includes(t) ? t : fresh[0] };
+        };
+
+        if (!text.includes(' ')) return attempt(requiredSyl + ' ' + text);
+
+        const r = attempt(text);
+        if (r.ok) return r;
+        if (r.reason === 'notfound' || r.reason === 'nochain') {
+            const alt = attempt(requiredSyl + ' ' + text);
+            if (alt.ok) return alt;
+        }
+        return r;
+    },
+
+    /** Từ có làm đối thủ "bí đường" (không còn từ nối) không? */
+    isDeadEnd(word, mode, used) {
+        const next = new Set(used);
+        next.add(word);
+        return this.continuations(this.lastSyl(word), mode, next).length === 0;
+    },
+
+    /** Chọn từ khởi đầu ngẫu nhiên, đảm bảo còn nhiều đường nối. rng() trong [0,1) (mặc định Math.random). */
+    pickStart(mode, used, rng = Math.random) {
+        const pool = typeof DICT_START_WORDS !== 'undefined' ? DICT_START_WORDS : [];
+        for (let i = 0; i < 60; i++) {
+            const w = pool[Math.floor(rng() * pool.length)];
+            if (!w || used.has(w)) continue;
+            if (this.continuations(this.lastSyl(w), mode, used).length >= 8) return w;
+        }
+        return pool[Math.floor(rng() * pool.length)] || 'ăn uống';
+    },
+
+    /** Gợi ý che bớt: "học s…" */
+    hintMask(word) {
+        const s = word.split(' ');
+        return s.map((x, i) => (i === 0 ? x : x.charAt(0) + '…')).join(' ');
+    }
+};
+
+/* --- audio.js --- */
+/**
+ * audio.js – Âm thanh Web Audio API cho game Nối Từ Vui.
+ * Không dùng file MP3, tổng hợp trực tiếp bằng code.
+ */
+class AudioManager {
+    constructor() {
+        this.ctx = null;
+        try { this.isMuted = localStorage.getItem('noitu_muted') === 'true'; } catch (e) { this.isMuted = false; }
+        try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+        } catch (e) { /* trình duyệt không hỗ trợ */ }
+    }
+
+    resume() {
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    }
+
+    toggleMute() {
+        this.resume();
+        this.isMuted = !this.isMuted;
+        try { localStorage.setItem('noitu_muted', String(this.isMuted)); } catch (e) {}
+        return this.isMuted;
+    }
+
+    /** Phát một nốt: tần số đầu → cuối, độ dài, kiểu sóng, âm lượng, độ trễ */
+    _tone(f0, f1, dur, type = 'sine', vol = 0.18, delay = 0) {
+        if (this.isMuted || !this.ctx) return;
+        this.resume();
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f0, t);
+        if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(f1, t + dur);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(vol, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.03);
+    }
+
+    playClick() { this._tone(620, 420, 0.05, 'sine', 0.13); }
+    /** Nối từ đúng: hai nốt "ting-ting" đi lên */
+    playCorrect() {
+        this._tone(660, 660, 0.10, 'triangle', 0.2);
+        this._tone(990, 990, 0.16, 'sine', 0.2, 0.09);
+    }
+    /** Gõ sai / từ không có */
+    playWrong() { this._tone(210, 140, 0.18, 'sawtooth', 0.16); }
+    /** Tiếng tích tắc 5 giây cuối */
+    playTick() { this._tone(880, 880, 0.04, 'square', 0.07); }
+    /** Mất một mạng */
+    playLifeLost() {
+        this._tone(330, 180, 0.2, 'sawtooth', 0.2);
+        this._tone(220, 110, 0.3, 'sawtooth', 0.2, 0.18);
+    }
+    playWin() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
+            this._tone(f, f, i === 3 ? 0.4 : 0.13, i === 3 ? 'sine' : 'triangle', 0.22, i * 0.11));
+    }
+    playLose() {
+        [392, 349.23, 293.66].forEach((f, i) => this._tone(f, f, 0.2, 'triangle', 0.18, i * 0.17));
+    }
+}
+
+const audio = new AudioManager();
+
+/* --- ai-bot.js --- */
+/**
+ * ai-bot.js – Bot nối từ 3 cấp độ.
+ *  easy   🐌 Ốc Sên  : nghĩ lâu, hay dùng từ thông dụng, thỉnh thoảng "đơ" hết giờ.
+ *  medium 🦊 Cáo Ranh: nghĩ vừa, chọn từ ngẫu nhiên nhưng không tự nhốt mình.
+ *  hard   🐉 Rồng Lửa: nghĩ nhanh, chọn từ khiến đối thủ còn ÍT đường nối nhất ("khóa từ").
+ */
+const BotAI = {
+    profiles: {
+        easy:   { thinkMin: 3500, thinkMax: 8500, failRate: 0.20, label: 'Ốc Sên',   emoji: '🐌' },
+        medium: { thinkMin: 2200, thinkMax: 5600, failRate: 0.06, label: 'Cáo Ranh', emoji: '🦊' },
+        hard:   { thinkMin: 1200, thinkMax: 3600, failRate: 0,    label: 'Rồng Lửa', emoji: '🐉' }
+    },
+
+    /** Thời gian "suy nghĩ" của bot (ms), luôn nhỏ hơn thời gian lượt để còn kịp đáp. */
+    thinkTime(diff, timeLimitSec) {
+        const p = this.profiles[diff] || this.profiles.medium;
+        const t = p.thinkMin + Math.random() * (p.thinkMax - p.thinkMin);
+        return Math.min(t, timeLimitSec * 1000 - 1500);
+    },
+
+    /** Bot có "đơ" (cố tình để hết giờ) ở lượt này không? */
+    willFreeze(diff) {
+        const p = this.profiles[diff] || this.profiles.medium;
+        return Math.random() < p.failRate;
+    },
+
+    /** Trả về từ bot chọn, hoặc null nếu không còn từ nào. */
+    chooseWord(requiredSyl, mode, used, diff) {
+        const cands = Dict.continuations(requiredSyl, mode, used);
+        if (!cands.length) return null;
+
+        const degOf = (w) => {
+            const next = new Set(used);
+            next.add(w);
+            return Dict.continuations(Dict.lastSyl(w), mode, next).length;
+        };
+        const sample = (arr, n) => {
+            if (arr.length <= n) return arr.slice();
+            const out = new Set();
+            while (out.size < n) out.add(arr[Math.floor(Math.random() * arr.length)]);
+            return [...out];
+        };
+        const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+        if (diff === 'hard') {
+            // Khóa từ: ưu tiên từ có ít đường nối nhất nhưng vẫn ≥ 1 (luật cấm bí đường)
+            const scored = sample(cands, 120).map((w) => ({ w, d: degOf(w) })).filter((x) => x.d >= 1);
+            if (!scored.length) return null;
+            const min = Math.min(...scored.map((x) => x.d));
+            return pickRandom(scored.filter((x) => x.d === min)).w;
+        }
+
+        if (diff === 'easy') {
+            const popular = cands.filter((w) => Dict.isPopular(w) && w.split(' ').length === 2);
+            const pool = sample(popular.length ? popular : cands, 30);
+            const ok = pool.filter((w) => degOf(w) >= 3);
+            if (ok.length) return pickRandom(ok);
+        }
+
+        const pool = sample(cands, 40).map((w) => ({ w, d: degOf(w) })).filter((x) => x.d >= 2);
+        if (pool.length) return pickRandom(pool).w;
+        const any = sample(cands, 60).find((w) => degOf(w) >= 1);
+        return any || null;
+    }
+};
+
+/* --- network.js --- */
+/**
+ * network.js – Đấu online 1v1 qua P2P (PeerJS), không cần server riêng.
+ *
+ * Mô hình: người ĐANG ĐẾN LƯỢT là bên quyết định (gõ từ, hết giờ). Bên kia chỉ nhận và áp dụng.
+ * Tin nhắn:
+ *   hello        {name}                      guest → host khi vào phòng
+ *   match_start  {rule, start, names}        host → guest, bắt đầu ván
+ *   move         {word, pts}                 bên đang đến lượt gửi từ vừa nối
+ *   timeout      {start}                     bên đang đến lượt hết giờ (mất 1 mạng), start = từ mở vòng mới
+ *   rematch_request / leave / ping / pong
+ */
+const NetworkManager = {
+    peer: null,
+    conn: null,
+    isHost: false,
+    isConnected: false,
+    roomCode: '',
+    guestName: 'Bạn bè',
+    pingMs: 0,
+    pingTimer: null,
+    lastRecv: 0,
+
+    initPeer(onReady) {
+        if (this.peer && !this.peer.destroyed) {
+            if (onReady) onReady();
+            return;
+        }
+        if (typeof Peer === 'undefined') {
+            showToast('⚠️ Đang tải thư viện P2P, vui lòng thử lại sau 2 giây!');
+            return;
+        }
+
+        const randomId = NOITU_CONFIG.PEER_PREFIX + Math.floor(100000 + Math.random() * 900000);
+        this.peer = new Peer(randomId, {
+            debug: 1,
+            config: {
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    { urls: 'stun:stun2.l.google.com:19302' },
+                    { urls: 'stun:global.stun.twilio.com:3478' }
+                ]
+            }
+        });
+
+        this.peer.on('open', (id) => {
+            this.roomCode = id.replace(NOITU_CONFIG.PEER_PREFIX, '');
+            if (onReady) onReady();
+        });
+
+        // Host lắng nghe người chơi thứ 2
+        this.peer.on('connection', (incoming) => {
+            if (this.conn && this.conn.open) { // phòng tối đa 2 người
+                incoming.on('open', () => {
+                    try { incoming.send({ type: 'room_full' }); } catch (e) {}
+                    setTimeout(() => incoming.close(), 200);
+                });
+                return;
+            }
+            this.conn = incoming;
+            this.isHost = true;
+            this.setupConnectionEvents(incoming);
+        });
+
+        this.peer.on('error', (err) => {
+            console.error('[P2P] Lỗi Peer:', err);
+            if (err.type === 'peer-unavailable') {
+                showToast('❌ Không tìm thấy phòng! Kiểm tra lại mã 6 số.');
+                const el = document.getElementById('join-status-text');
+                if (el) el.textContent = '❌ Phòng không tồn tại hoặc chủ phòng đã thoát.';
+            } else {
+                showToast('⚠️ Lỗi kết nối P2P. Vui lòng thử lại!');
+            }
+        });
+    },
+
+    createRoom() {
+        const statusEl = document.getElementById('room-status-text');
+        if (statusEl) statusEl.textContent = 'Đang tạo mã phòng...';
+        this.initPeer(() => {
+            document.getElementById('room-code-display').textContent = this.roomCode;
+            document.getElementById('room-created-box')?.classList.remove('hidden');
+            if (statusEl) statusEl.textContent = 'Đang chờ bạn bè vào phòng (1/2)...';
+        });
+    },
+
+    joinRoom(code) {
+        const clean = String(code || '').replace(/\D/g, '');
+        if (clean.length !== 6) {
+            showToast('⚠️ Vui lòng nhập đủ 6 chữ số mã phòng!');
+            return;
+        }
+        const joinStatus = document.getElementById('join-status-text');
+        if (joinStatus) joinStatus.textContent = '⏳ Đang kết nối vào phòng...';
+
+        this.initPeer(() => {
+            this.isHost = false;
+            const conn = this.peer.connect(NOITU_CONFIG.PEER_PREFIX + clean, { reliable: true });
+            this.conn = conn;
+            this.setupConnectionEvents(conn);
+            conn.on('open', () => {
+                this.isConnected = true;
+                this.startPingLoop();
+                conn.send({ type: 'hello', name: State.name });
+                if (joinStatus) joinStatus.textContent = '✅ Đã vào phòng (2/2)! Đang chờ chủ phòng bắt đầu...';
+            });
+        });
+    },
+
+    setupConnectionEvents(conn) {
+        conn.on('data', (data) => {
+            if (!data || !data.type) return;
+            this.lastRecv = Date.now();
+
+            switch (data.type) {
+                case 'leave':
+                    if (conn === this.conn) this.handleOpponentLeft();
+                    break;
+
+                case 'room_full':
+                    showToast('🚫 Phòng đã đủ 2 người chơi!');
+                    {
+                        const el = document.getElementById('join-status-text');
+                        if (el) el.textContent = '🚫 Phòng này đã đủ 2 người!';
+                    }
+                    this.disconnect();
+                    break;
+
+                case 'hello':
+                    if (!this.isHost) break;
+                    this.isConnected = true;
+                    this.guestName = String(data.name || 'Bạn bè').slice(0, 14);
+                    this.startPingLoop();
+                    showToast('🎉 Bạn bè đã vào phòng (2/2)! Bắt đầu!');
+                    hostStartOnlineMatch();
+                    break;
+
+                case 'match_start':
+                    if (this.isHost) break;
+                    startOnlineMatchAsGuest(data);
+                    break;
+
+                case 'move':
+                    onNetMove(data);
+                    break;
+
+                case 'timeout':
+                    onNetTimeout(data);
+                    break;
+
+                case 'rematch_request':
+                    if (!this.isHost) break;
+                    showToast('🔄 Đối thủ muốn đấu lại! Bắt đầu ván mới...');
+                    hostStartOnlineMatch();
+                    break;
+
+                case 'ping':
+                    this.send({ type: 'pong', ts: data.ts });
+                    break;
+
+                case 'pong': {
+                    this.pingMs = Math.max(1, Date.now() - data.ts);
+                    const el = document.getElementById('hud-ping');
+                    if (el) {
+                        el.textContent = `${this.pingMs}ms`;
+                        el.classList.remove('hidden');
+                    }
+                    break;
+                }
+            }
+        });
+
+        conn.on('close', () => { if (conn === this.conn) this.handleOpponentLeft(); });
+        conn.on('error', () => { if (conn === this.conn) this.handleOpponentLeft(); });
+    },
+
+    handleOpponentLeft() {
+        const wasConnected = this.isConnected;
+        this.isConnected = false;
+        this.stopPingLoop();
+        if (!wasConnected) return;
+
+        const msg = 'Đối thủ đã rời phòng hoặc mất kết nối mạng!';
+        showToast('⚠️ ' + msg);
+        onOpponentLeft(msg);
+    },
+
+    send(payload) {
+        if (this.conn && this.conn.open) {
+            try { this.conn.send(payload); } catch (e) {}
+        }
+    },
+
+    startPingLoop() {
+        this.stopPingLoop();
+        this.lastRecv = Date.now();
+        this.pingTimer = setInterval(() => {
+            // Không nhận gì > 9 giây → coi như đối thủ đã thoát
+            if (Date.now() - this.lastRecv > 9000) {
+                this.handleOpponentLeft();
+                return;
+            }
+            this.send({ type: 'ping', ts: Date.now() });
+        }, 2500);
+    },
+
+    stopPingLoop() {
+        if (this.pingTimer) {
+            clearInterval(this.pingTimer);
+            this.pingTimer = null;
+        }
+        document.getElementById('hud-ping')?.classList.add('hidden');
+    },
+
+    disconnect() {
+        this.stopPingLoop();
+        this.isConnected = false;
+        if (this.conn) {
+            const c = this.conn;
+            this.conn = null; // gán null trước để handler 'close' bỏ qua
+            try { if (c.open) c.send({ type: 'leave' }); } catch (e) {}
+            setTimeout(() => { try { c.close(); } catch (e) {} }, 150);
+        }
+    },
+
+    getShareUrl() {
+        const code = this.roomCode;
+        const id = NOITU_CONFIG.GAME_ID;
+        try {
+            if (window.parent && window.parent !== window && window.parent.location) {
+                const pLoc = window.parent.location;
+                if (pLoc.origin && pLoc.origin !== 'null' && !pLoc.origin.startsWith('file:')) {
+                    const pathname = pLoc.pathname || '';
+                    if (pathname.includes('/p/')) return `${pLoc.origin}${pathname}?room=${code}`;
+                    return `${pLoc.origin}${pathname}?game=${id}&room=${code}#${id}`;
+                }
+            }
+        } catch (e) {}
+
+        try {
+            if (window.location.origin && window.location.origin !== 'null' &&
+                !window.location.origin.startsWith('file:') && window.location.pathname !== 'srcdoc') {
+                return `${window.location.origin}${window.location.pathname}?room=${code}`;
+            }
+        } catch (e) {}
+
+        return NOITU_CONFIG.PORTAL_FALLBACK_URL + code + '#' + id;
+    },
+
+    checkRoomFromUrl() {
+        let roomParam = '';
+        try { roomParam = new URLSearchParams(window.location.search).get('room') || ''; } catch (e) {}
+        if (!roomParam) {
+            try {
+                if (window.parent && window.parent !== window && window.parent.location) {
+                    roomParam = new URLSearchParams(window.parent.location.search).get('room') || '';
+                }
+            } catch (e) {}
+        }
+
+        if (roomParam && /^\d{6}$/.test(roomParam)) {
+            State.mode = 'online';
+            switchScreen('screen-room');
+            document.querySelectorAll('.room-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === 'join'));
+            document.getElementById('tab-create')?.classList.add('hidden');
+            document.getElementById('tab-join')?.classList.remove('hidden');
+            const input = document.getElementById('input-room-code');
+            if (input) input.value = roomParam;
+            // Không tự vào phòng: để khách nhập tên rồi tự bấm "Vào phòng"
+            showToast('🔑 Đã nhận mã phòng – hãy nhập tên rồi bấm vào phòng!');
+        }
+    }
+};
+
+/* --- ads.js --- */
+/**
+ * ads.js – Quản lý quảng cáo Google AdSense cho game Nối Từ Vui.
+ * Chỉ hiện quảng cáo xen kẽ SAU khi hết ván, không bao giờ khi đang chơi.
+ */
+const AdsManager = {
+    gameCount: 0,
+    INTERSTITIAL_EVERY: 3,
+
+    onGameEnd() {
+        this.gameCount++;
+        if (this.gameCount % this.INTERSTITIAL_EVERY === 0) this.showInterstitial();
+    },
+
+    showInterstitial() {
+        if (typeof window.adBreak === 'function') {
+            window.adBreak({ type: 'next', name: 'noitu_next_game' });
+        }
+    }
+};
+
+/* --- game.js --- */
+/**
+ * game.js – Vòng lặp ván chơi Nối Từ Vui.
+ *
+ * Luật: mỗi người 3 mạng ❤️. Đến lượt phải nối từ trước thời gian quy định.
+ * Hết giờ = mất 1 mạng, mở vòng mới bằng từ khởi đầu khác. Hết mạng = thua.
+ * Từ làm đối thủ "bí đường" (không còn từ nối) bị cấm.
+ */
+
+const State = {
+    mode: 'vs_bot',   // vs_bot | local | online
+    diff: 'medium',   // easy | medium | hard (bot)
+    rule: 'easy',     // easy = bỏ qua dấu thanh | hard = khớp cả dấu thanh
+    name: 'Bạn'
+};
+
+let M = null; // ván đang chơi
+
+const $ = (id) => document.getElementById(id);
+
+/* =========================================================
+   TIỆN ÍCH GIAO DIỆN
+   ========================================================= */
+function showToast(message) {
+    const toast = $('toast-msg');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.remove('hidden');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => toast.classList.add('hidden'), 2600);
+}
+
+function switchScreen(screenId) {
+    ['screen-loading', 'screen-menu', 'screen-room', 'screen-game'].forEach((id) => {
+        $(id)?.classList.toggle('hidden', id !== screenId);
+    });
+    document.body.classList.toggle('in-game', screenId === 'screen-game');
+    if (screenId !== 'screen-game') stopMatch();
+}
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function loadSetting(key, fallback) {
+    try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+}
+function saveSetting(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) {}
+}
+
+/* =========================================================
+   KHỞI TẠO VÁN
+   ========================================================= */
+function createMatch({ mode, diff, rule, names, emojis, me }) {
+    return {
+        mode, diff, rule, me,
+        players: [0, 1].map((i) => ({
+            name: names[i], emoji: emojis[i],
+            lives: NOITU_CONFIG.LIVES, score: 0, hints: NOITU_CONFIG.HINTS_PER_MATCH
+        })),
+        turn: 0,
+        used: new Set(),
+        chain: [],
+        required: '',
+        round: 1,
+        roundWords: 0,
+        totalWords: 0,
+        longestRound: 0,
+        timeLimit: NOITU_CONFIG.BASE_TIME,
+        deadline: 0,
+        tickTimer: null,
+        botTimer: null,
+        lastTickSec: -1,
+        over: false
+    };
+}
+
+function stopTimers() {
+    if (!M) return;
+    clearInterval(M.tickTimer); M.tickTimer = null;
+    clearTimeout(M.botTimer); M.botTimer = null;
+}
+
+function stopMatch() {
+    if (M) {
+        stopTimers();
+        M.over = true;
+    }
+}
+
+function startMatch(opts) {
+    stopMatch();
+    M = createMatch(opts);
+    $('modal-result')?.classList.add('hidden');
+    $('chain-log').innerHTML = '';
+    switchScreen('screen-game');
+    renderPlayers();
+    $('hud-rule').textContent = M.rule === 'hard' ? '🎯 Khớp cả dấu' : '🌈 Bỏ qua dấu thanh';
+}
+
+/** Bắt đầu một vòng mới với từ khởi đầu `start`; `firstTurn` là người đi trước. */
+function startRound(start, firstTurn, banner) {
+    M.turn = firstTurn;
+    M.roundWords = 0;
+    M.used.add(start);
+    M.required = Dict.lastSyl(start);
+    M.chain.push({ word: start, by: -1 });
+    addChainChip(start, -1, banner || `Vòng ${M.round}`);
+    renderWord(start);
+    startTurn();
+}
+
+/* =========================================================
+   LƯỢT CHƠI
+   ========================================================= */
+function isHumanTurn() {
+    if (!M || M.over) return false;
+    if (M.mode === 'vs_bot') return M.turn === 0;
+    if (M.mode === 'local') return true;
+    return M.turn === M.me;
+}
+
+/** Bên được quyền quyết định lượt hiện tại (gõ từ, tính hết giờ). */
+function isAuthority() {
+    if (M.mode === 'online') return M.turn === M.me;
+    return true;
+}
+
+function currentTimeLimit() {
+    const shrink = Math.floor(M.totalWords / NOITU_CONFIG.SHRINK_EVERY);
+    return Math.max(NOITU_CONFIG.MIN_TIME, NOITU_CONFIG.BASE_TIME - shrink);
+}
+
+function startTurn() {
+    stopTimers();
+    M.timeLimit = currentTimeLimit();
+    M.deadline = Date.now() + M.timeLimit * 1000;
+    M.lastTickSec = -1;
+    renderTurn();
+    clearFeedback();
+
+    M.tickTimer = setInterval(onTick, 100);
+    onTick();
+
+    if (M.mode === 'vs_bot' && M.turn === 1) scheduleBot();
+}
+
+function onTick() {
+    if (!M || M.over) return;
+    const remainMs = Math.max(0, M.deadline - Date.now());
+    const sec = Math.ceil(remainMs / 1000);
+    const pct = (remainMs / (M.timeLimit * 1000)) * 100;
+    const bar = $('timer-bar');
+    bar.style.width = pct + '%';
+    bar.classList.toggle('danger', sec <= 5);
+    $('timer-text').textContent = sec;
+
+    if (sec <= 5 && sec > 0 && sec !== M.lastTickSec && isHumanTurn()) {
+        M.lastTickSec = sec;
+        audio.playTick();
+    }
+
+    if (remainMs <= 0) {
+        clearInterval(M.tickTimer);
+        M.tickTimer = null;
+        if (isAuthority()) {
+            loseLife();
+        } else {
+            $('turn-label').textContent = '⏳ Đang chờ đối thủ...';
+        }
+    }
+}
+
+function scheduleBot() {
+    const mySeq = M.round + ':' + M.totalWords;
+    if (BotAI.willFreeze(M.diff)) return; // bot "đơ", để hết giờ
+    const delay = BotAI.thinkTime(M.diff, M.timeLimit);
+    M.botTimer = setTimeout(() => {
+        if (!M || M.over || M.turn !== 1 || mySeq !== M.round + ':' + M.totalWords) return;
+        const word = BotAI.chooseWord(M.required, M.rule, M.used, M.diff);
+        if (!word) return; // hết từ → bot để hết giờ
+        applyMove(word, calcPoints(word), false);
+    }, delay);
+}
+
+function calcPoints(word) {
+    const remain = Math.max(0, Math.ceil((M.deadline - Date.now()) / 1000));
+    return word.split(' ').length * 10 + Math.ceil(remain / 2);
+}
+
+/** Áp dụng một từ hợp lệ cho người đang đến lượt. */
+function applyMove(word, pts, fromNet) {
+    stopTimers();
+    const idx = M.turn;
+    M.players[idx].score += pts;
+    M.used.add(word);
+    M.chain.push({ word, by: idx });
+    M.totalWords++;
+    M.roundWords++;
+    M.longestRound = Math.max(M.longestRound, M.roundWords);
+    M.required = Dict.lastSyl(word);
+
+    if (M.mode === 'online' && !fromNet) NetworkManager.send({ type: 'move', word, pts });
+
+    audio.playCorrect();
+    addChainChip(word, idx);
+    renderWord(word);
+    renderPlayers();
+    M.turn = 1 - idx;
+    startTurn();
+}
+
+/** Người chơi bấm Gửi. */
+function submitWord(raw) {
+    if (!isHumanTurn()) return;
+    const res = Dict.resolve(raw, M.required, M.rule, M.used);
+    if (!res.ok) return rejectInput(res);
+
+    if (Dict.isDeadEnd(res.word, M.rule, M.used)) {
+        return rejectInput({ ok: false, reason: 'deadend', word: res.word });
+    }
+    applyMove(res.word, calcPoints(res.word), false);
+}
+
+function rejectInput(res) {
+    audio.playWrong();
+    const w = res.word ? `“${res.word}”` : '';
+    const msgs = {
+        empty: 'Hãy gõ một từ để nối nhé!',
+        short: 'Từ phải có ít nhất 2 tiếng.',
+        long: 'Từ dài tối đa 4 tiếng.',
+        notfound: `Không tìm thấy ${w || 'từ này'} trong từ điển.` +
+            (Dict.usingFallback ? ' (Đang dùng từ điển rút gọn)' : ''),
+        nochain: `${w} phải bắt đầu bằng tiếng “${M.required}”.`,
+        used: `${w} đã được dùng rồi!`,
+        deadend: `${w} khiến đối thủ bí đường. Chọn từ khác nhé!`
+    };
+    setFeedback('❌ ' + (msgs[res.reason] || 'Từ không hợp lệ.'), 'error');
+    const form = $('word-form');
+    form.classList.remove('shake');
+    void form.offsetWidth; // chạy lại animation
+    form.classList.add('shake');
+}
+
+/* =========================================================
+   HẾT GIỜ / MẤT MẠNG / KẾT THÚC
+   ========================================================= */
+function loseLife() {
+    stopTimers();
+    const loser = M.turn;
+    const p = M.players[loser];
+    p.lives--;
+    audio.playLifeLost();
+    renderPlayers();
+
+    if (p.lives <= 0) {
+        if (M.mode === 'online') NetworkManager.send({ type: 'timeout', start: null });
+        endMatch(1 - loser, `${p.name} đã hết mạng!`);
+        return;
+    }
+
+    const start = Dict.pickStart(M.rule, M.used);
+    if (M.mode === 'online') NetworkManager.send({ type: 'timeout', start });
+    M.round++;
+    startRound(start, 1 - loser, `⏰ ${p.name} hết giờ (−1 ❤️) · Vòng ${M.round}`);
+}
+
+function endMatch(winner, reason) {
+    if (!M || M.over) return;
+    M.over = true;
+    stopTimers();
+    renderPlayers();
+
+    const best = parseInt(loadSetting('noitu_best', '0'), 10) || 0;
+    const newBest = M.totalWords > best;
+    if (newBest) saveSetting('noitu_best', String(M.totalWords));
+
+    // Xác định thắng/thua theo góc nhìn người dùng
+    let youWin;
+    if (M.mode === 'local') youWin = null;
+    else youWin = winner === (M.mode === 'online' ? M.me : 0);
+
+    const wp = M.players[winner];
+    $('result-emoji').textContent = youWin === null ? '🏆' : youWin ? '🏆' : '😅';
+    $('result-title').textContent = youWin === null ? `${wp.name} chiến thắng!` : youWin ? 'Chiến thắng tuyệt đối!' : 'Tiếc quá, thua rồi!';
+    $('result-subtitle').textContent = reason || '';
+    $('res-p1-label').textContent = `${M.players[0].emoji} ${M.players[0].name}`;
+    $('res-p2-label').textContent = `${M.players[1].emoji} ${M.players[1].name}`;
+    $('res-p1-score').textContent = M.players[0].score;
+    $('res-p2-score').textContent = M.players[1].score;
+    $('res-words').textContent = M.totalWords;
+    $('res-longest').textContent = M.longestRound;
+    $('res-best').textContent = Math.max(best, M.totalWords) + (newBest ? ' 🎉' : '');
+
+    const again = $('btn-play-again');
+    again.disabled = false;
+    again.style.opacity = '';
+    again.style.pointerEvents = '';
+
+    if (youWin === false) audio.playLose(); else audio.playWin();
+    setTimeout(() => {
+        $('modal-result').classList.remove('hidden');
+        AdsManager.onGameEnd();
+    }, 450);
+}
+
+/* =========================================================
+   ONLINE
+   ========================================================= */
+function hostStartOnlineMatch() {
+    const names = [State.name, NetworkManager.guestName];
+    startMatch({ mode: 'online', diff: State.diff, rule: State.rule, names, emojis: ['🦊', '🐼'], me: 0 });
+    const start = Dict.pickStart(M.rule, M.used);
+    NetworkManager.send({ type: 'match_start', rule: M.rule, start, names });
+    startRound(start, 0, 'Vòng 1 · Bắt đầu!');
+}
+
+function startOnlineMatchAsGuest(data) {
+    State.mode = 'online';
+    const names = Array.isArray(data.names) ? data.names.map((n) => String(n).slice(0, 14)) : ['Chủ phòng', State.name];
+    startMatch({ mode: 'online', diff: State.diff, rule: data.rule === 'hard' ? 'hard' : 'easy', names, emojis: ['🦊', '🐼'], me: 1 });
+    if (typeof data.start === 'string' && data.start) startRound(Dict.norm(data.start), 0, 'Vòng 1 · Bắt đầu!');
+}
+
+function onNetMove(data) {
+    if (!M || M.over || M.mode !== 'online' || M.turn === M.me) return;
+    const word = Dict.norm(data.word);
+    if (!word || word.split(' ').length < 2 || M.used.has(word)) return;
+    const pts = Math.min(80, Math.max(0, parseInt(data.pts, 10) || 0));
+    applyMove(word, pts, true);
+}
+
+function onNetTimeout(data) {
+    if (!M || M.over || M.mode !== 'online' || M.turn === M.me) return;
+    stopTimers();
+    const loser = M.turn;
+    const p = M.players[loser];
+    p.lives--;
+    audio.playLifeLost();
+    renderPlayers();
+    if (p.lives <= 0 || !data.start) {
+        endMatch(1 - loser, `${p.name} đã hết mạng!`);
+        return;
+    }
+    M.round++;
+    startRound(Dict.norm(data.start), 1 - loser, `⏰ ${p.name} hết giờ (−1 ❤️) · Vòng ${M.round}`);
+}
+
+function onOpponentLeft(msg) {
+    if (!M || M.mode !== 'online') return;
+    if (!M.over && !$('screen-game').classList.contains('hidden')) {
+        endMatch(M.me, msg);
+    }
+    const again = $('btn-play-again');
+    if (again) {
+        again.disabled = true;
+        again.style.opacity = '0.45';
+        again.style.pointerEvents = 'none';
+    }
+    const sub = $('result-subtitle');
+    if (sub && !$('modal-result').classList.contains('hidden')) sub.textContent = msg;
+}
+
+/* =========================================================
+   HIỂN THỊ
+   ========================================================= */
+function renderPlayers() {
+    if (!M) return;
+    for (let i = 0; i < 2; i++) {
+        const p = M.players[i];
+        const youTag = (M.mode === 'online' && i === M.me) || (M.mode === 'vs_bot' && i === 0) ? ' (Bạn)' : '';
+        $(`pc-${i}-name`).textContent = `${p.emoji} ${p.name}${youTag}`;
+        $(`pc-${i}-lives`).textContent = '❤️'.repeat(Math.max(0, p.lives)) + '🖤'.repeat(NOITU_CONFIG.LIVES - Math.max(0, p.lives));
+        $(`pc-${i}-score`).textContent = p.score;
+    }
+    $('chain-count').textContent = M.totalWords;
+}
+
+function renderTurn() {
+    for (let i = 0; i < 2; i++) $(`pc-${i}`).classList.toggle('active', i === M.turn);
+
+    const name = M.players[M.turn].name;
+    const human = isHumanTurn();
+    if (M.mode === 'vs_bot') {
+        $('turn-label').textContent = human ? '✏️ Đến lượt bạn!' : `${M.players[1].emoji} ${name} đang nghĩ...`;
+    } else if (M.mode === 'local') {
+        $('turn-label').textContent = `✏️ Lượt của ${name}`;
+    } else {
+        $('turn-label').textContent = human ? '✏️ Đến lượt bạn!' : `${M.players[M.turn].emoji} ${name} đang nghĩ...`;
+    }
+
+    $('need-syl').textContent = M.required;
+    const input = $('word-input');
+    const btn = $('btn-submit');
+    input.disabled = !human;
+    btn.disabled = !human;
+    $('btn-hint').disabled = !human;
+    $('btn-hint').textContent = `💡 Gợi ý (${human ? M.players[M.turn].hints : 0})`;
+    if (human) {
+        input.value = M.required + ' ';
+        input.placeholder = `Nối tiếp “${M.required}”...`;
+        setTimeout(() => {
+            input.focus({ preventScroll: true });
+            const len = input.value.length;
+            try { input.setSelectionRange(len, len); } catch (e) {}
+        }, 30);
+    } else {
+        input.value = '';
+        input.placeholder = 'Chờ đến lượt bạn...';
+    }
+}
+
+function renderWord(word) {
+    const parts = word.split(' ');
+    const last = parts.pop();
+    const rest = parts.length ? escapeHtml(parts.join(' ')) + ' ' : '';
+    const el = $('current-word');
+    el.innerHTML = `<span class="w-rest">${rest}</span><span class="w-last">${escapeHtml(last)}</span>`;
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+}
+
+function addChainChip(word, by, banner) {
+    const log = $('chain-log');
+    if (banner) {
+        const div = document.createElement('div');
+        div.className = 'chain-banner';
+        div.textContent = banner;
+        log.appendChild(div);
+    }
+    const parts = word.split(' ');
+    const last = parts.pop();
+    const chip = document.createElement('span');
+    chip.className = 'chain-chip ' + (by === 0 ? 'p0' : by === 1 ? 'p1' : 'start');
+    chip.innerHTML = (parts.length ? escapeHtml(parts.join(' ')) + ' ' : '') + `<b>${escapeHtml(last)}</b>`;
+    log.appendChild(chip);
+    log.scrollTop = log.scrollHeight;
+}
+
+function setFeedback(text, kind) {
+    const el = $('feedback');
+    el.textContent = text;
+    el.className = 'feedback ' + (kind || '');
+}
+function clearFeedback() { setFeedback('', ''); }
+
+/* =========================================================
+   GỢI Ý
+   ========================================================= */
+function useHint() {
+    if (!isHumanTurn()) return;
+    const p = M.players[M.turn];
+    if (p.hints <= 0) {
+        showToast('Bạn đã dùng hết lượt gợi ý!');
+        return;
+    }
+    const word = BotAI.chooseWord(M.required, M.rule, M.used, 'medium');
+    if (!word) {
+        setFeedback('Không còn từ nào để gợi ý...', 'error');
+        return;
+    }
+    p.hints--;
+    p.score = Math.max(0, p.score - NOITU_CONFIG.HINT_PENALTY);
+    audio.playClick();
+    setFeedback(`💡 Gợi ý: ${Dict.hintMask(word)}   (−${NOITU_CONFIG.HINT_PENALTY} điểm)`, 'hint');
+    renderPlayers();
+    $('btn-hint').textContent = `💡 Gợi ý (${p.hints})`;
+}
+
+/* =========================================================
+   MENU & SỰ KIỆN
+   ========================================================= */
+function startFromMenu() {
+    State.name = ($('input-name').value || '').trim().slice(0, 14) || 'Bạn';
+    saveSetting('noitu_name', State.name);
+
+    if (State.mode === 'online') {
+        switchScreen('screen-room');
+        return;
+    }
+
+    if (State.mode === 'vs_bot') {
+        const prof = BotAI.profiles[State.diff];
+        startMatch({
+            mode: 'vs_bot', diff: State.diff, rule: State.rule,
+            names: [State.name, `Bot ${prof.label}`], emojis: ['🙂', prof.emoji], me: 0
+        });
+    } else {
+        startMatch({
+            mode: 'local', diff: State.diff, rule: State.rule,
+            names: [State.name, 'Người chơi 2'], emojis: ['🦊', '🐼'], me: 0
+        });
+    }
+    startRound(Dict.pickStart(State.rule, M.used), 0, 'Vòng 1 · Bắt đầu!');
+}
+
+function playAgain() {
+    audio.playClick();
+    $('modal-result').classList.add('hidden');
+    if (State.mode === 'online') {
+        if (NetworkManager.isHost) {
+            hostStartOnlineMatch();
+        } else {
+            NetworkManager.send({ type: 'rematch_request' });
+            showToast('⏳ Đã gửi lời mời đấu lại, chờ chủ phòng...');
+        }
+        return;
+    }
+    startFromMenu();
+}
+
+function backToMenu() {
+    audio.playClick();
+    $('modal-result').classList.add('hidden');
+    if (State.mode === 'online') NetworkManager.disconnect();
+    switchScreen('screen-menu');
+    refreshBest();
+}
+
+function exitGame() {
+    audio.playClick();
+    if (State.mode === 'online') NetworkManager.disconnect();
+    stopMatch();
+    switchScreen('screen-menu');
+    refreshBest();
+}
+
+function refreshBest() {
+    $('menu-best').textContent = loadSetting('noitu_best', '0');
+}
+
+function shareResult() {
+    audio.playClick();
+    const text = `Mình vừa nối được ${M ? M.totalWords : 0} từ trong game Nối Từ Vui! Thử thách bạn nối dài hơn nhé 🔗`;
+    let url = '';
+    try { url = (window.parent !== window ? window.parent.location.href : window.location.href).split('?')[0]; } catch (e) {}
+    if (!url || url.startsWith('about:') || url === 'srcdoc') url = NOITU_CONFIG.PORTAL_FALLBACK_URL.split('?')[0];
+
+    if (navigator.share) {
+        navigator.share({ title: 'Nối Từ Vui', text, url }).catch(() => {});
+        return;
+    }
+    navigator.clipboard?.writeText(`${text} ${url}`).then(
+        () => showToast('📋 Đã copy lời thách đấu!'),
+        () => showToast(text)
+    );
+}
+
+function bindUI() {
+    const btnSound = $('btn-sound');
+    const syncSound = () => { btnSound.textContent = audio.isMuted ? '🔇' : '🔊'; };
+    syncSound();
+    btnSound.addEventListener('click', () => { audio.toggleMute(); syncSound(); audio.playClick(); });
+
+    // Trong Cổng Game đã có nút "Về Sảnh" ở thanh trên → ẩn nút này để khỏi trùng lặp
+    if (window.parent && window.parent !== window) $('btn-portal-back').classList.add('hidden');
+
+    $('btn-portal-back').addEventListener('click', () => {
+        audio.playClick();
+        // Đang đấu online: hỏi lại trước khi bỏ ván
+        if (State.mode === 'online' && NetworkManager.isConnected && M && !M.over) {
+            if (!confirm('Bạn đang trong ván đấu Online. Bạn có muốn thoát về Sảnh Game không?')) return;
+        }
+        if (State.mode === 'online') NetworkManager.disconnect();
+        stopMatch();
+
+        // Game chạy trong iframe srcdoc cùng origin với Cổng → gọi trực tiếp portalApp
+        let portal = null;
+        try {
+            if (window.top && window.top.portalApp) portal = window.top.portalApp;
+            else if (window.parent && window.parent.portalApp) portal = window.parent.portalApp;
+        } catch (e) { /* khác origin */ }
+
+        if (portal && typeof portal.returnToLobby === 'function') {
+            portal.returnToLobby();
+        } else if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'PORTAL_BACK' }, '*');
+        } else {
+            window.location.href = '../GamePortal/index.html';
+        }
+    });
+
+    document.querySelectorAll('.mode-card').forEach((card) => {
+        card.addEventListener('click', () => {
+            audio.playClick();
+            document.querySelectorAll('.mode-card').forEach((c) => c.classList.remove('active'));
+            card.classList.add('active');
+            State.mode = card.dataset.mode;
+            $('difficulty-section').classList.toggle('hidden', State.mode !== 'vs_bot');
+        });
+    });
+
+    document.querySelectorAll('.diff-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            audio.playClick();
+            document.querySelectorAll('.diff-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            State.diff = btn.dataset.diff;
+        });
+    });
+
+    document.querySelectorAll('.rule-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            audio.playClick();
+            document.querySelectorAll('.rule-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            State.rule = btn.dataset.rule;
+        });
+    });
+
+    $('btn-start-game').addEventListener('click', () => { audio.playClick(); startFromMenu(); });
+
+    // Form gõ từ
+    $('word-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (e.isComposing) return;
+        submitWord($('word-input').value);
+    });
+    $('word-input').addEventListener('keydown', (e) => {
+        if (e.isComposing || e.keyCode === 229) return; // đang gõ Telex/VNI
+    });
+    $('btn-hint').addEventListener('click', useHint);
+    $('btn-exit-game').addEventListener('click', exitGame);
+
+    // Kết quả
+    $('btn-play-again').addEventListener('click', playAgain);
+    $('btn-back-menu').addEventListener('click', backToMenu);
+    $('btn-share').addEventListener('click', shareResult);
+
+    // Phòng online
+    $('btn-room-back').addEventListener('click', () => {
+        audio.playClick();
+        NetworkManager.disconnect();
+        switchScreen('screen-menu');
+    });
+    document.querySelectorAll('.room-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+            audio.playClick();
+            document.querySelectorAll('.room-tab').forEach((t) => t.classList.remove('active'));
+            tab.classList.add('active');
+            $('tab-create').classList.toggle('hidden', tab.dataset.tab !== 'create');
+            $('tab-join').classList.toggle('hidden', tab.dataset.tab !== 'join');
+        });
+    });
+    $('btn-create-room').addEventListener('click', () => { audio.playClick(); NetworkManager.createRoom(); });
+    $('btn-copy-link').addEventListener('click', () => {
+        audio.playClick();
+        const url = NetworkManager.getShareUrl();
+        navigator.clipboard?.writeText(url).then(
+            () => showToast('📋 Đã copy link mời bạn!'),
+            () => showToast(`Mã phòng của bạn: ${NetworkManager.roomCode}`)
+        );
+    });
+    $('btn-join-room').addEventListener('click', () => {
+        audio.playClick();
+        State.name = ($('input-name').value || '').trim().slice(0, 14) || 'Bạn';
+        NetworkManager.joinRoom($('input-room-code').value);
+    });
+}
+
+/* =========================================================
+   KHỞI ĐỘNG: nạp từ điển rồi mở menu
+   ========================================================= */
+async function boot() {
+    bindUI();
+    $('input-name').value = loadSetting('noitu_name', '');
+    $('input-name-room').value = $('input-name').value;
+    State.name = ($('input-name').value || '').trim().slice(0, 14) || 'Bạn';
+    // Đồng bộ ô tên ở menu và ở phòng chờ (khách vào bằng link không qua menu)
+    [['input-name', 'input-name-room'], ['input-name-room', 'input-name']].forEach(([a, b]) => {
+        $(a).addEventListener('input', () => {
+            $(b).value = $(a).value;
+            State.name = ($(a).value || '').trim().slice(0, 14) || 'Bạn';
+            saveSetting('noitu_name', ($(a).value || '').trim().slice(0, 14));
+        });
+    });
+    refreshBest();
+    switchScreen('screen-loading');
+
+    const ok = await Dict.loadAll((done, total) => {
+        const pct = Math.round((done / total) * 100);
+        $('loading-bar').style.width = pct + '%';
+        $('loading-text').textContent = `Đang nạp từ điển... ${pct}%`;
+    });
+
+    if (!ok) {
+        $('loading-text').textContent = '⚠️ Không nạp được từ điển. Hãy tải lại trang!';
+        return;
+    }
+    if (Dict.usingFallback) {
+        showToast('⚠️ Không tải được từ điển đầy đủ, đang dùng bộ rút gọn.');
+    }
+    switchScreen('screen-menu');
+    NetworkManager.checkRoomFromUrl();
+}
+
+window.addEventListener('DOMContentLoaded', boot);
+
+  </script>
+</body>
+</html>

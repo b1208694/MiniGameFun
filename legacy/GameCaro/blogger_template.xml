@@ -1,0 +1,3758 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css="false" b:defaultmessages="false" b:layoutsVersion="3" b:responsive="true" b:templateVersion="1.3.0" expr:dir="data:blog.languageDirection" xmlns="http://www.w3.org/1999/xhtml" xmlns:b="http://www.google.com/2005/gml/b" xmlns:data="http://www.google.com/2005/gml/data" xmlns:expr="http://www.google.com/2005/gml/expr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+  <meta name="google-adsense-account" content="ca-pub-7959926217130088"/>
+  <title><data:blog.pageTitle/></title>
+  <b:include data="blog" name="all-head-content"/>
+  <script async="async" crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7959926217130088"></script>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="crossorigin" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&amp;display=swap" rel="stylesheet"/>
+
+  <!-- Thư viện PeerJS cho chế độ Đấu Online P2P -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <b:skin><![CDATA[
+
+/* --- style.css --- */
+/**
+ * style.css – Game Cờ Caro Vui
+ * Phong cách: Kids-friendly, bo tròn, màu sắc rực rỡ, hiệu ứng mượt mà
+ * Target: Trẻ em 5–12 tuổi & gia đình
+ */
+
+/* ───────────────────────────────────────────
+   DESIGN TOKENS
+─────────────────────────────────────────── */
+:root {
+    --primary:       #FF6B6B;
+    --primary-dark:  #E05555;
+    --secondary:     #4ECDC4;
+    --accent:        #FFD93D;
+    --success:       #6BCB77;
+    --info:          #4D96FF;
+    --danger:        #FF6B6B;
+
+    /* Bàn cờ */
+    --board-bg:      #D4A262;
+    --board-line:    #A0714F;
+    --board-shadow:  #8B5E3C;
+    --board-glow:    rgba(255, 217, 61, 0.4);
+
+    /* Quân cờ */
+    --stone-x-bg:    #2C3E50;
+    --stone-x-fg:    #FFFFFF;
+    --stone-o-bg:    #FFFFFF;
+    --stone-o-fg:    #2C3E50;
+    --stone-win:     #FFD93D;
+
+    /* Nền */
+    --bg-gradient:   linear-gradient(135deg, #FFF9E6 0%, #FFE5E5 50%, #E8F5FF 100%);
+    --bg-card:       rgba(255,255,255,0.92);
+
+    /* Text */
+    --text-dark:     #2C3E50;
+    --text-muted:    #7F8C8D;
+
+    /* Bo góc & đổ bóng */
+    --radius-xl:     32px;
+    --radius-lg:     24px;
+    --radius-md:     16px;
+    --radius-sm:     10px;
+    --shadow-soft:   0 10px 30px rgba(0,0,0,0.08);
+    --shadow-hover:  0 16px 40px rgba(0,0,0,0.14);
+    --shadow-btn:    0 6px 20px rgba(255,107,107,0.4);
+    --shadow-board:  0 20px 60px rgba(139,94,60,0.4);
+
+    /* Transition */
+    --ease:          cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ───────────────────────────────────────────
+   RESET & BASE
+─────────────────────────────────────────── */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+body {
+    font-family: 'Nunito', 'Segoe UI', sans-serif;
+    background: var(--bg-gradient);
+    background-attachment: fixed;
+    color: var(--text-dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+}
+
+/* ───────────────────────────────────────────
+   HEADER
+─────────────────────────────────────────── */
+.app-header {
+    width: 100%;
+    max-width: 900px;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    border-radius: var(--radius-lg);
+    margin: 10px 10px 0;
+    box-shadow: var(--shadow-soft);
+    border: 2px solid rgba(255,255,255,0.8);
+}
+
+.logo-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo-icon {
+    font-size: 1.8rem;
+    animation: float 3s ease-in-out infinite;
+}
+
+.app-title {
+    font-size: 1.3rem;
+    font-weight: 900;
+    background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+}
+
+.app-subtitle {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 700;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.header-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 14px;
+    border: none;
+    border-radius: 20px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+}
+
+.btn-portal {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+
+.icon-btn {
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.8);
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s var(--ease), box-shadow 0.2s;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+.icon-btn:hover {
+    transform: scale(1.15);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+}
+
+/* ───────────────────────────────────────────
+   MAIN WRAPPER & SCREENS
+─────────────────────────────────────────── */
+.main-wrapper {
+    width: 100%;
+    max-width: 900px;
+    padding: 12px 10px 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.game-screen {
+    width: 100%;
+    animation: fadeInUp 0.35s var(--ease) both;
+}
+
+#screen-game {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* ───────────────────────────────────────────
+   MÀN HÌNH MENU
+─────────────────────────────────────────── */
+
+/* Banner chào đón */
+.welcome-banner {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    text-align: center;
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 14px;
+    border: 2px solid rgba(255,255,255,0.9);
+    animation: slideDown 0.5s var(--ease) both;
+}
+
+.mascot-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+
+.mascot {
+    font-size: 3.5rem;
+    animation: bounce 2s ease-in-out infinite;
+    display: inline-block;
+}
+
+.mascot-o {
+    animation-delay: 0.3s;
+}
+
+.welcome-text h2 {
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+}
+
+.welcome-text p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+/* Section Label */
+.section-label {
+    font-size: 1rem;
+    font-weight: 900;
+    color: var(--text-dark);
+    margin-bottom: 10px;
+    padding-left: 4px;
+}
+
+/* Mode Cards */
+.modes-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.mode-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 20px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s var(--ease);
+    box-shadow: var(--shadow-soft);
+    border: 3px solid transparent;
+    position: relative;
+    overflow: hidden;
+}
+
+.mode-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: calc(var(--radius-lg) - 2px);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.mode-bot::before   { background: linear-gradient(135deg, rgba(78,205,196,0.12), rgba(78,205,196,0.05)); }
+.mode-local::before { background: linear-gradient(135deg, rgba(107,203,119,0.12), rgba(107,203,119,0.05)); }
+.mode-online::before{ background: linear-gradient(135deg, rgba(77,150,255,0.12), rgba(77,150,255,0.05)); }
+
+.mode-card:hover::before,
+.mode-card.selected::before { opacity: 1; }
+
+.mode-card:hover {
+    transform: translateY(-6px) scale(1.03);
+    box-shadow: var(--shadow-hover);
+}
+
+.mode-card.selected {
+    border-color: var(--primary);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(255,107,107,0.25);
+}
+
+.mode-emoji {
+    font-size: 2.4rem;
+    margin-bottom: 8px;
+    display: block;
+    animation: float 3s ease-in-out infinite;
+}
+
+.mode-title {
+    font-size: 0.95rem;
+    font-weight: 900;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+}
+
+.mode-desc {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 700;
+}
+
+/* Difficulty Buttons */
+.difficulty-section {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 14px;
+    animation: fadeInUp 0.35s var(--ease) both;
+}
+
+.diff-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.diff-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 14px 10px;
+    border: 3px solid #E8E8E8;
+    border-radius: var(--radius-md);
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+    font-family: inherit;
+}
+
+.diff-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+.diff-btn.active {
+    border-color: var(--primary);
+    box-shadow: 0 6px 20px rgba(255,107,107,0.3);
+    transform: translateY(-2px);
+}
+
+.diff-easy.active  { border-color: var(--success); box-shadow: 0 6px 20px rgba(107,203,119,0.3); }
+.diff-medium.active{ border-color: var(--accent);  box-shadow: 0 6px 20px rgba(255,217,61,0.3); }
+.diff-hard.active  { border-color: var(--primary); box-shadow: 0 6px 20px rgba(255,107,107,0.3); }
+
+.diff-emoji {
+    font-size: 1.8rem;
+    animation: float 2.5s ease-in-out infinite;
+}
+
+.diff-name {
+    font-size: 0.88rem;
+    font-weight: 900;
+    color: var(--text-dark);
+}
+
+.diff-desc {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 700;
+}
+
+/* Skin Selector */
+.skin-selector-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.skin-chip {
+    background: white;
+    border: 3px solid #E8E8E8;
+    border-radius: var(--radius-md);
+    padding: 10px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+    position: relative;
+    user-select: none;
+}
+
+.skin-chip:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+}
+
+.skin-chip.active {
+    border-color: var(--secondary);
+    background: rgba(78, 205, 196, 0.08);
+    box-shadow: 0 4px 15px rgba(78, 205, 196, 0.25);
+    transform: translateY(-2px);
+}
+
+.skin-preview {
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.skin-name {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--text-dark);
+}
+
+.skin-lock-badge {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 0.65rem;
+}
+
+/* Nút bắt đầu */
+.btn-start {
+    display: block;
+    width: 100%;
+    padding: 16px 24px;
+    background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+    color: white;
+    border: none;
+    border-radius: var(--radius-lg);
+    font-family: inherit;
+    font-size: 1.15rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: var(--shadow-btn);
+    transition: all 0.25s var(--ease);
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+    animation: pulse-btn 2s ease-in-out infinite;
+}
+
+.btn-start:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 10px 30px rgba(255,107,107,0.5);
+}
+
+.btn-start:active {
+    transform: scale(0.97);
+}
+
+.btn-secondary {
+    display: block;
+    width: 100%;
+    padding: 13px 20px;
+    background: white;
+    color: var(--text-dark);
+    border: 3px solid #E8E8E8;
+    border-radius: var(--radius-lg);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+}
+
+.btn-secondary:hover {
+    border-color: var(--secondary);
+    transform: translateY(-2px);
+}
+
+/* Online Panel */
+.online-panel {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 14px;
+    animation: fadeInUp 0.35s var(--ease) both;
+}
+
+.online-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.online-tab {
+    flex: 1;
+    padding: 10px;
+    border: 3px solid #E8E8E8;
+    border-radius: var(--radius-md);
+    background: white;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.online-tab.active {
+    border-color: var(--info);
+    background: linear-gradient(135deg, #4D96FF, #667eea);
+    color: white;
+}
+
+.online-tab-content { display: none; }
+.online-tab-content.active { display: block !important; }
+
+.room-display {
+    text-align: center;
+    padding: 12px;
+    background: rgba(78,205,196,0.08);
+    border-radius: var(--radius-md);
+    margin-top: 10px;
+}
+
+.room-code {
+    font-size: 2.4rem;
+    font-weight: 900;
+    letter-spacing: 8px;
+    color: var(--secondary);
+    background: white;
+    padding: 10px 20px;
+    border-radius: var(--radius-md);
+    display: inline-block;
+    margin: 8px 0;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(78,205,196,0.2);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.room-code:hover {
+    transform: scale(1.04);
+    box-shadow: 0 6px 18px rgba(78,205,196,0.35);
+}
+
+.room-hint {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-top: 6px;
+}
+
+.room-input {
+    display: block;
+    width: 100%;
+    padding: 14px 18px;
+    border: 3px solid #E8E8E8;
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-size: 1.5rem;
+    font-weight: 900;
+    text-align: center;
+    letter-spacing: 6px;
+    color: var(--secondary);
+    margin-bottom: 10px;
+    transition: border-color 0.2s;
+    text-transform: uppercase;
+}
+
+.room-input:focus {
+    outline: none;
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 4px rgba(78,205,196,0.15);
+}
+
+/* ───────────────────────────────────────────
+   MÀN HÌNH GAMEPLAY – TOPBAR
+─────────────────────────────────────────── */
+.game-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 12px 16px;
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 10px;
+}
+
+.player-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    border-radius: var(--radius-md);
+    transition: all 0.25s var(--ease);
+    border: 2px solid transparent;
+}
+
+.player-info.active-player {
+    border-color: var(--accent);
+    background: rgba(255, 217, 61, 0.15);
+    box-shadow: 0 4px 12px rgba(255, 217, 61, 0.2);
+    transform: scale(1.05);
+}
+
+.player-stone {
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.player-name {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--text-muted);
+}
+
+.player-score {
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--text-dark);
+    line-height: 1;
+}
+
+/* Lượt chơi indicator */
+.turn-indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    background: linear-gradient(135deg, #fff9e6, #fff3cd);
+    border: 3px solid var(--accent);
+    border-radius: var(--radius-md);
+    padding: 8px 16px;
+    min-width: 100px;
+    text-align: center;
+    transition: all 0.3s var(--ease);
+}
+
+.turn-stone {
+    font-size: 1.6rem;
+    animation: bounce 1s ease-in-out infinite;
+}
+
+.turn-label {
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.turn-name {
+    font-size: 0.88rem;
+    font-weight: 900;
+    color: var(--text-dark);
+}
+
+/* ───────────────────────────────────────────
+   BÀN CỜ 15×15
+─────────────────────────────────────────── */
+.board-wrapper {
+    display: flex;
+    justify-content: center;
+    padding: 10px 0;
+}
+
+.game-board {
+    display: grid;
+    grid-template-columns: repeat(15, 1fr);
+    grid-template-rows: repeat(15, 1fr);
+    background-color: var(--board-bg);
+    border-radius: var(--radius-md);
+    padding: 6px;
+    gap: 2px;
+    box-shadow: var(--shadow-board);
+    border: 4px solid var(--board-shadow);
+    /* Kích thước tính từ JS qua --cell-size */
+    width: var(--board-size, min(90vw, 500px));
+    height: var(--board-size, min(90vw, 500px));
+    position: relative;
+}
+
+/* Mỗi ô cờ */
+.cell {
+    background: rgba(212, 162, 98, 0.3);
+    border: 1.5px solid rgba(160, 113, 79, 0.4);
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(0.7rem, 2.5vw, 1.2rem);
+    transition: background 0.15s, transform 0.1s;
+    position: relative;
+    aspect-ratio: 1;
+}
+
+.cell:hover {
+    background: rgba(255,255,255,0.3);
+    transform: scale(1.05);
+}
+
+/* Quân X */
+.cell.stone-x {
+    cursor: default;
+    transform: none;
+    animation: stoneDrop 0.25s var(--ease) both;
+}
+
+.cell.stone-x::after {
+    content: '❌';
+    font-size: clamp(0.75rem, 2.8vw, 1.3rem);
+    animation: stonePop 0.3s var(--ease) both;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+/* Quân O */
+.cell.stone-o {
+    cursor: default;
+    transform: none;
+    animation: stoneDrop 0.25s var(--ease) both;
+}
+
+.cell.stone-o::after {
+    content: '⭕';
+    font-size: clamp(0.75rem, 2.8vw, 1.3rem);
+    animation: stonePop 0.3s var(--ease) both;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+/* Biến thể Skin quân cờ */
+[data-skin="candy"] .cell.stone-x::after { content: '❤️'; }
+[data-skin="candy"] .cell.stone-o::after { content: '⭐'; }
+[data-skin="pets"] .cell.stone-x::after { content: '🐱'; }
+[data-skin="pets"] .cell.stone-o::after { content: '🐶'; }
+[data-skin="gems"] .cell.stone-x::after { content: '🔴'; }
+[data-skin="gems"] .cell.stone-o::after { content: '🔵'; }
+
+/* Ô thắng – sáng vàng */
+.cell.win-cell {
+    background: rgba(255, 217, 61, 0.6) !important;
+    border-color: var(--accent) !important;
+    animation: winPulse 0.6s ease-in-out infinite alternate !important;
+}
+
+/* Ô cuối cùng được đánh */
+.cell.last-move {
+    background: rgba(255,255,255,0.4) !important;
+    border-color: rgba(255,255,255,0.8) !important;
+    box-shadow: 0 0 8px rgba(255,255,255,0.6);
+}
+
+/* ───────────────────────────────────────────
+   THANH ĐIỀU KHIỂN GAME
+─────────────────────────────────────────── */
+.game-controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.ctrl-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 11px 20px;
+    border: none;
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+    min-width: 90px;
+    justify-content: center;
+}
+
+.btn-undo {
+    background: linear-gradient(135deg, #FFD93D, #FFC200);
+    color: var(--text-dark);
+    box-shadow: 0 4px 12px rgba(255,217,61,0.4);
+}
+
+.btn-new {
+    background: linear-gradient(135deg, #6BCB77, #4CAF50);
+    color: white;
+    box-shadow: 0 4px 12px rgba(107,203,119,0.4);
+}
+
+.btn-menu {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    box-shadow: 0 4px 12px rgba(102,126,234,0.4);
+}
+
+.ctrl-btn:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.08);
+}
+
+.ctrl-btn:active {
+    transform: scale(0.95);
+}
+
+/* ───────────────────────────────────────────
+   MÀN HÌNH GAME OVER
+─────────────────────────────────────────── */
+#screen-gameover {
+    position: relative;
+}
+
+.confetti-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    pointer-events: none;
+    z-index: 100;
+    overflow: hidden;
+}
+
+/* Pháo hoa confetti (CSS particles – sinh bởi JS) */
+.confetti-piece {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    top: -20px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+}
+
+.gameover-box {
+    background: var(--bg-card);
+    border-radius: var(--radius-xl);
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+    border: 3px solid rgba(255,255,255,0.9);
+    animation: popIn 0.5s var(--ease) both;
+    position: relative;
+    z-index: 10;
+}
+
+.gameover-emoji {
+    font-size: 4.5rem;
+    display: block;
+    animation: bounce 1.5s ease-in-out infinite;
+    margin-bottom: 10px;
+}
+
+.gameover-title {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--text-dark);
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.gameover-subtitle {
+    font-size: 1rem;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.gameover-stars {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    letter-spacing: 4px;
+    animation: starsIn 0.6s var(--ease) 0.2s both;
+}
+
+/* Bảng điểm */
+.final-scores {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    background: rgba(248,249,250,0.8);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+}
+
+.final-score-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.final-stone {
+    font-size: 2rem;
+}
+
+.final-name {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--text-muted);
+}
+
+.final-score {
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: var(--text-dark);
+}
+
+.final-vs {
+    font-size: 0.9rem;
+    font-weight: 900;
+    color: var(--text-muted);
+}
+
+/* Nút gameover */
+.gameover-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.btn-rewarded {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 12px 20px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s var(--ease);
+}
+
+/* ───────────────────────────────────────────
+   SEO SECTION
+─────────────────────────────────────────── */
+.seo-section {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+}
+
+.ads-in-article,
+.ads-banner-footer {
+    text-align: center;
+    padding: 12px;
+    background: rgba(248,249,250,0.8);
+    border-top: 1px solid rgba(0,0,0,0.06);
+}
+
+.ad-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.seo-content {
+    padding: 24px 20px;
+    line-height: 1.75;
+    color: var(--text-dark);
+}
+
+.seo-content h2 {
+    font-size: 1.25rem;
+    font-weight: 900;
+    margin: 20px 0 10px;
+    color: var(--primary);
+}
+
+.seo-content h2:first-child { margin-top: 0; }
+
+.seo-content h3 {
+    font-size: 1rem;
+    font-weight: 800;
+    margin: 14px 0 8px;
+    color: var(--text-dark);
+}
+
+.seo-content p {
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+}
+
+.seo-content ul,
+.seo-content ol {
+    padding-left: 20px;
+    margin-bottom: 12px;
+}
+
+.seo-content li {
+    font-size: 0.93rem;
+    margin-bottom: 6px;
+}
+
+/* ───────────────────────────────────────────
+   TOAST THÔNG BÁO
+─────────────────────────────────────────── */
+.toast {
+    position: fixed;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: rgba(44,62,80,0.92);
+    color: white;
+    padding: 10px 24px;
+    border-radius: 30px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    z-index: 999;
+    opacity: 0;
+    transition: all 0.3s var(--ease);
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* ───────────────────────────────────────────
+   HELPER CLASSES
+─────────────────────────────────────────── */
+.hidden { display: none !important; }
+
+/* ───────────────────────────────────────────
+   KEYFRAME ANIMATIONS
+─────────────────────────────────────────── */
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-6px); }
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-8px); }
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-15px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes popIn {
+    0%   { opacity: 0; transform: scale(0.7); }
+    80%  { transform: scale(1.05); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes stoneDrop {
+    from { opacity: 0; transform: scale(0.4) rotate(-10deg); }
+    to   { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@keyframes stonePop {
+    0%   { transform: scale(0.5); }
+    70%  { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+@keyframes winPulse {
+    from { background: rgba(255, 217, 61, 0.4); box-shadow: none; }
+    to   { background: rgba(255, 217, 61, 0.8); box-shadow: 0 0 12px rgba(255,217,61,0.6); }
+}
+
+@keyframes starsIn {
+    0%   { opacity: 0; transform: scale(0.5) rotate(-15deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@keyframes pulse-btn {
+    0%, 100% { box-shadow: 0 6px 20px rgba(255,107,107,0.4); }
+    50%       { box-shadow: 0 10px 32px rgba(255,107,107,0.6); }
+}
+
+@keyframes confettiFall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* Ô nhập tên người chơi */
+.name-input {
+    display: block; width: 100%; padding: 12px 14px; margin-bottom: 12px;
+    border: 3px solid #E8E8E8; border-radius: var(--radius-md);
+    font-family: inherit; font-size: 1rem; font-weight: 800; background: #fff;
+}
+.name-input:focus { outline: none; border-color: var(--secondary); box-shadow: 0 0 0 4px rgba(78,205,196,0.15); }
+.name-input.hidden { display: none; }
+
+/* --- responsive.css --- */
+/**
+ * responsive.css – Game Cờ Caro Vui
+ * Mobile-first: 320px → Tablet 768px → Desktop 1200px
+ */
+
+/* ───────────────────────────────────────────
+   MOBILE: 320px – 479px (iPhone SE, Android nhỏ)
+─────────────────────────────────────────── */
+@media (max-width: 479px) {
+
+    body { font-size: 14px; }
+
+    .app-header {
+        margin: 6px 6px 0;
+        padding: 8px 12px;
+        border-radius: 16px;
+    }
+
+    .logo-icon { font-size: 1.4rem; }
+    .app-title { font-size: 1.1rem; }
+    .app-subtitle { display: none; }
+
+    .pill-text { display: none; }
+    .header-pill { padding: 7px 10px; }
+
+    .main-wrapper { padding: 8px 6px 16px; gap: 10px; }
+
+    /* Mascot nhỏ hơn */
+    .mascot { font-size: 2.4rem; }
+    .welcome-text h2 { font-size: 1.1rem; }
+
+    /* Chế độ chơi – 1 cột trên mobile nhỏ */
+    .modes-container {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .mode-card {
+        display: flex;
+        align-items: center;
+        padding: 14px 16px;
+        text-align: left;
+        gap: 14px;
+    }
+
+    .mode-emoji {
+        font-size: 2rem;
+        margin-bottom: 0;
+        flex-shrink: 0;
+        animation: none;
+    }
+
+    /* Độ khó – 3 cột nhưng nhỏ */
+    .diff-row { gap: 6px; }
+
+    .diff-btn { padding: 10px 6px; }
+    .diff-emoji { font-size: 1.5rem; }
+    .diff-name { font-size: 0.75rem; }
+    .diff-desc { display: none; }
+
+    /* Bàn cờ – chiếm hết width */
+    .game-board {
+        width: calc(100vw - 24px);
+        height: calc(100vw - 24px);
+        padding: 4px;
+        gap: 1.5px;
+        border-width: 3px;
+        border-radius: 10px;
+    }
+
+    .cell { border-radius: 2px; border-width: 1px; }
+
+    /* Topbar */
+    .game-topbar { padding: 8px 10px; gap: 6px; }
+    .player-stone { font-size: 1.5rem; }
+    .player-score { font-size: 1.4rem; }
+    .turn-indicator { padding: 6px 10px; min-width: 80px; }
+    .turn-stone { font-size: 1.3rem; }
+
+    /* Controls – icon only trên mobile nhỏ */
+    .game-controls { gap: 6px; }
+    .ctrl-btn { padding: 10px 14px; font-size: 0.82rem; min-width: 70px; }
+    .ctrl-btn span:last-child { display: none; }
+
+    /* Gameover */
+    .gameover-box { padding: 24px 16px; }
+    .gameover-emoji { font-size: 3.5rem; }
+    .gameover-title { font-size: 1.5rem; }
+    .final-score { font-size: 2rem; }
+
+    /* SEO content */
+    .seo-content { padding: 16px 14px; }
+    .seo-content h2 { font-size: 1.1rem; }
+
+    /* Toast */
+    .toast { font-size: 0.85rem; padding: 8px 16px; top: 60px; }
+}
+
+/* ───────────────────────────────────────────
+   MOBILE: 480px – 767px (iPhone 12/13/14, Android lớn)
+─────────────────────────────────────────── */
+@media (min-width: 480px) and (max-width: 767px) {
+
+    .app-title { font-size: 1.2rem; }
+    .pill-text { display: inline; }
+
+    /* 2 cột cho mode cards */
+    .modes-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .mode-card:last-child {
+        grid-column: 1 / -1; /* Online card full width */
+    }
+
+    /* Bàn cờ */
+    .game-board {
+        width: calc(100vw - 32px);
+        height: calc(100vw - 32px);
+        max-width: 460px;
+        max-height: 460px;
+    }
+
+    /* Controls hiện text */
+    .ctrl-btn span:last-child { display: inline; }
+}
+
+/* ───────────────────────────────────────────
+   TABLET: 768px – 1023px
+─────────────────────────────────────────── */
+@media (min-width: 768px) {
+
+    .app-header { padding: 12px 24px; }
+    .app-title  { font-size: 1.4rem; }
+
+    /* 3 cột đầy đủ */
+    .modes-container { grid-template-columns: repeat(3, 1fr); }
+    .mode-card:last-child { grid-column: auto; }
+
+    .mode-emoji { font-size: 2.8rem; }
+    .mode-title { font-size: 1rem; }
+
+    .diff-desc { display: block; }
+
+    /* Bàn cờ tablet */
+    .game-board {
+        width: 500px;
+        height: 500px;
+        padding: 6px;
+        gap: 2px;
+    }
+
+    /* Topbar tablet */
+    .player-score { font-size: 2rem; }
+    .turn-stone { font-size: 1.8rem; }
+
+    /* Controls text hiện đầy đủ */
+    .ctrl-btn {
+        padding: 12px 24px;
+        font-size: 0.95rem;
+        min-width: 110px;
+    }
+
+    .ctrl-btn span:last-child { display: inline; }
+
+    /* Gameover */
+    .gameover-title { font-size: 2.2rem; }
+    .gameover-emoji { font-size: 5rem; }
+
+    /* SEO hai cột */
+    .seo-content { padding: 28px 24px; }
+}
+
+/* ───────────────────────────────────────────
+   DESKTOP: 1024px+
+─────────────────────────────────────────── */
+@media (min-width: 1024px) {
+
+    /* Bàn cờ căn giữa đẹp mắt trên Desktop */
+    #screen-game:not(.hidden) {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        max-width: 640px;
+        margin: 0 auto;
+    }
+
+    .game-topbar {
+        width: 100%;
+    }
+
+    .board-wrapper {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+
+    .game-controls {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    /* Bàn cờ desktop cố định 540px */
+    .game-board {
+        width: 540px;
+        height: 540px;
+        padding: 8px;
+        gap: 2px;
+    }
+
+    /* Hiệu ứng hover bàn cờ */
+    .cell:hover::before {
+        content: '';
+        position: absolute;
+        inset: 2px;
+        border-radius: 3px;
+        background: rgba(255,255,255,0.4);
+    }
+
+    /* Gameover box rộng hơn */
+    .gameover-box { max-width: 500px; margin: 0 auto; }
+
+    /* Header pill text */
+    .pill-text { display: inline; }
+}
+
+/* ───────────────────────────────────────────
+   DESKTOP LỚN: 1280px+
+─────────────────────────────────────────── */
+@media (min-width: 1280px) {
+
+    .game-board {
+        width: 570px;
+        height: 570px;
+    }
+
+    .main-wrapper { max-width: 960px; }
+
+    /* SEO 2 cột */
+    .seo-content {
+        column-count: 2;
+        column-gap: 32px;
+    }
+
+    .seo-content h2 { column-span: all; }
+}
+
+/* ───────────────────────────────────────────
+   LANDSCAPE MOBILE (xoay ngang điện thoại)
+─────────────────────────────────────────── */
+@media (max-height: 500px) and (orientation: landscape) {
+
+    .app-header { margin-top: 4px; padding: 6px 12px; }
+    .main-wrapper { padding: 6px 8px 10px; gap: 8px; }
+
+    /* Layout ngang: menu 2 cột */
+    #screen-menu:not(.hidden) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .welcome-banner { grid-column: 1 / -1; padding: 10px; }
+    .mascot { font-size: 2rem; }
+    .welcome-text h2 { font-size: 1rem; }
+
+    .modes-container {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+    }
+
+    .mode-card { padding: 10px 8px; }
+    .mode-emoji { font-size: 1.8rem; margin-bottom: 4px; }
+    .mode-title { font-size: 0.82rem; }
+    .mode-desc  { font-size: 0.7rem; }
+
+    /* Game topbar compact */
+    .game-topbar { padding: 6px 10px; }
+    .player-score { font-size: 1.3rem; }
+
+    /* Bàn cờ landscape */
+    .game-board {
+        width: calc(100vh - 100px);
+        height: calc(100vh - 100px);
+        max-width: 380px;
+        max-height: 380px;
+    }
+
+    /* Controls horizontal compact */
+    .game-controls { margin-top: 6px; }
+    .ctrl-btn { padding: 8px 14px; font-size: 0.8rem; }
+}
+
+/* ───────────────────────────────────────────
+   PRINT (ẩn game, chỉ in nội dung SEO)
+─────────────────────────────────────────── */
+@media print {
+    .app-header,
+    #screen-menu,
+    #screen-game,
+    #screen-gameover,
+    .ads-in-article,
+    .ads-banner-footer { display: none !important; }
+
+    .seo-content { column-count: 1; padding: 0; }
+}
+
+  ]]></b:skin>
+</head>
+<body>
+  <b:section id="main-game" showaddelement="false">
+    <b:widget id="Blog1" locked="true" title="Game Caro Vui" type="Blog" version="2">
+      <b:includable id="main">
+<!-- ═══════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════ -->
+<header class="app-header">
+    <div class="logo-area">
+        <div class="logo-icon">⬜❌</div>
+        <div>
+            <h1 class="app-title">Cờ Caro Vui</h1>
+            <div class="app-subtitle">Nối 5 Thắng Ngay! 🏆</div>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button id="btn-portal-back" class="header-pill btn-portal" title="Về Sảnh Game">
+            ⬅️ <span class="pill-text">Sảnh Game</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" title="Bật/Tắt âm thanh">🔊</button>
+    </div>
+</header>
+
+<div class="main-wrapper">
+
+    <!-- ═══════════════════════════════════════════
+         MÀN HÌNH 1: MENU CHÍNH
+    ═══════════════════════════════════════════ -->
+    <section id="screen-menu" class="game-screen">
+
+        <!-- Nhân vật chào đón -->
+        <div class="welcome-banner">
+            <div class="mascot-row">
+                <span class="mascot mascot-x">❌</span>
+                <div class="welcome-text">
+                    <h2>Chào Mừng Bé! 👋</h2>
+                    <p>Nối 5 quân liên tiếp là chiến thắng nhé!</p>
+                </div>
+                <span class="mascot mascot-o">⭕</span>
+            </div>
+        </div>
+
+        <!-- Nút quay lại ván cờ đang chơi dở (Online) -->
+        <button id="btn-resume-game" class="btn-start hidden" style="background: linear-gradient(135deg, #10B981, #059669); margin-bottom: 14px;">
+            🎮 Tiếp Tục Ván Đấu Đang Chơi
+        </button>
+
+        <!-- Nhập tên người chơi -->
+        <div class="section-label">🙂 Tên Của Bạn:</div>
+        <input id="input-name" class="name-input" type="text" maxlength="14" placeholder="Nhập tên (tối đa 14 ký tự)" autocomplete="off">
+        <input id="input-name2" class="name-input hidden" type="text" maxlength="14" placeholder="Tên Bạn 2 (cùng máy)" autocomplete="off">
+
+        <!-- Chọn chế độ chơi -->
+        <div class="section-label">🎮 Chọn Cách Chơi:</div>
+        <div class="modes-container">
+
+            <div class="mode-card mode-bot" data-mode="vs_bot">
+                <div class="mode-emoji">🤖</div>
+                <div class="mode-title">Chơi Với Bạn Robot</div>
+                <div class="mode-desc">Thách đấu trí tuệ máy tính!</div>
+            </div>
+
+            <div class="mode-card mode-local" data-mode="local_1v1">
+                <div class="mode-emoji">👫</div>
+                <div class="mode-title">2 Bạn Cùng Máy</div>
+                <div class="mode-desc">Chuyền tay nhau, ai tài hơn?</div>
+            </div>
+
+            <div class="mode-card mode-online" data-mode="online_p2p">
+                <div class="mode-emoji">🌐</div>
+                <div class="mode-title">Đấu Online</div>
+                <div class="mode-desc">Mời bạn qua Zalo/Facebook!</div>
+            </div>
+
+        </div>
+
+        <!-- Chọn cấp độ Bot (chỉ hiện khi chọn vs_bot) -->
+        <div id="difficulty-section" class="difficulty-section hidden">
+            <div class="section-label">🧠 Chọn Độ Khó Robot:</div>
+            <div class="diff-row">
+                <button class="diff-btn diff-easy" data-diff="easy">
+                    <span class="diff-emoji">🐌</span>
+                    <span class="diff-name">Ốc Sên</span>
+                    <span class="diff-desc">Siêu dễ</span>
+                </button>
+                <button class="diff-btn diff-medium active" data-diff="medium">
+                    <span class="diff-emoji">🦊</span>
+                    <span class="diff-name">Cáo Ranh</span>
+                    <span class="diff-desc">Vừa phải</span>
+                </button>
+                <button class="diff-btn diff-hard" data-diff="hard">
+                    <span class="diff-emoji">🐉</span>
+                    <span class="diff-name">Rồng Lửa</span>
+                    <span class="diff-desc">Siêu khó!</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Chọn Skin quân cờ yêu thích -->
+        <div class="section-label">🎨 Chọn Quân Cờ Yêu Thích:</div>
+        <div id="skin-selector" class="skin-selector-row">
+            <div class="skin-chip active" data-skin="classic">
+                <span class="skin-preview">❌ ⭕</span>
+                <span class="skin-name">Cổ Điển</span>
+            </div>
+            <div class="skin-chip" data-skin="candy">
+                <span class="skin-preview">❤️ ⭐</span>
+                <span class="skin-name">Kẹo Ngọt</span>
+            </div>
+            <div class="skin-chip" data-skin="pets">
+                <span class="skin-preview">🐱 🐶</span>
+                <span class="skin-name">Thú Cưng</span>
+                <span class="skin-lock-badge hidden">🔒</span>
+            </div>
+            <div class="skin-chip" data-skin="gems">
+                <span class="skin-preview">🔴 🔵</span>
+                <span class="skin-name">Ngọc Bi</span>
+                <span class="skin-lock-badge hidden">🔒</span>
+            </div>
+        </div>
+
+        <!-- Nút bắt đầu -->
+        <button id="btn-start-game" class="btn-start hidden">
+            🚀 Bắt Đầu Chơi Ngay!
+        </button>
+
+        <!-- Panel Online P2P (chỉ hiện khi chọn online) -->
+        <div id="online-panel" class="online-panel hidden">
+            <div class="online-tabs">
+                <button class="online-tab active" data-tab="create">➕ Tạo Phòng</button>
+                <button class="online-tab" data-tab="join">🔑 Vào Phòng</button>
+            </div>
+            <div id="tab-create" class="online-tab-content active">
+                <button id="btn-create-room" class="btn-start">🎲 Tạo Phòng Mới</button>
+                <div id="room-display" class="room-display hidden">
+                    <p>Mã phòng của bạn (Bấm để copy mã):</p>
+                    <div id="room-code" class="room-code" title="Bấm để sao chép mã">------</div>
+                    <button id="btn-copy-link" class="btn-secondary">📋 Sao Chép Link Mời</button>
+                    <p class="room-hint">Chờ bạn vào phòng... 🕐</p>
+                </div>
+            </div>
+            <div id="tab-join" class="online-tab-content">
+                <input id="room-input" class="room-input" type="text" maxlength="6"
+                       placeholder="Nhập mã 6 chữ số..." autocomplete="off">
+                <button id="btn-join-room" class="btn-start">🚀 Vào Phòng!</button>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         MÀN HÌNH 2: BÀN CỜ
+    ═══════════════════════════════════════════ -->
+    <section id="screen-game" class="game-screen hidden">
+
+        <!-- Thanh thông tin trận đấu -->
+        <div class="game-topbar">
+            <!-- Người chơi X -->
+            <div class="player-info player-x" id="p1-panel">
+                <div class="player-stone stone-x">❌</div>
+                <div class="player-details">
+                    <div class="player-name" id="p1-name">Bé</div>
+                    <div class="player-score" id="score-x">0</div>
+                </div>
+            </div>
+
+            <!-- Lượt chơi / Đồng hồ -->
+            <div class="turn-indicator" id="turn-indicator">
+                <div class="turn-stone" id="turn-stone">❌</div>
+                <div class="turn-label">Lượt của</div>
+                <div class="turn-name" id="turn-name">Bé</div>
+            </div>
+
+            <!-- Người chơi O -->
+            <div class="player-info player-o" id="p2-panel">
+                <div class="player-details" style="text-align:right">
+                    <div class="player-name" id="p2-name">Robot</div>
+                    <div class="player-score" id="score-o">0</div>
+                </div>
+                <div class="player-stone stone-o">⭕</div>
+            </div>
+        </div>
+
+        <!-- Bàn cờ 15×15 -->
+        <div class="board-wrapper">
+            <div id="game-board" class="game-board">
+                <!-- 225 ô .cell được sinh bởi JS -->
+            </div>
+        </div>
+
+        <!-- Thanh điều khiển -->
+        <div class="game-controls">
+            <button id="btn-undo" class="ctrl-btn btn-undo" title="Hoàn tác nước vừa đánh">
+                ↩️ <span>Hoàn Tác</span>
+            </button>
+            <button id="btn-new-game" class="ctrl-btn btn-new" title="Ván mới">
+                🔄 <span>Ván Mới</span>
+            </button>
+            <button id="btn-menu" class="ctrl-btn btn-menu" title="Về menu">
+                🏠 <span>Menu</span>
+            </button>
+        </div>
+
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         MÀN HÌNH 3: KẾT THÚC VÁN (OVERLAY)
+    ═══════════════════════════════════════════ -->
+    <section id="screen-gameover" class="game-screen hidden">
+        <!-- Pháo hoa confetti -->
+        <div id="confetti-container" class="confetti-container"></div>
+
+        <div class="gameover-box">
+            <div class="gameover-emoji" id="gameover-emoji">🏆</div>
+            <h2 id="gameover-title" class="gameover-title">BÉ THẮNG RỒI!</h2>
+            <div id="gameover-subtitle" class="gameover-subtitle">Bé đánh cờ thật siêu phàm! ⭐</div>
+
+            <!-- Sao thưởng -->
+            <div id="gameover-stars" class="gameover-stars">⭐⭐⭐</div>
+
+            <!-- Bảng điểm -->
+            <div class="final-scores">
+                <div class="final-score-item">
+                    <div class="final-stone">❌</div>
+                    <div class="final-name" id="final-p1-name">Bé</div>
+                    <div class="final-score" id="final-score-x">0</div>
+                </div>
+                <div class="final-vs">VS</div>
+                <div class="final-score-item">
+                    <div class="final-stone">⭕</div>
+                    <div class="final-name" id="final-p2-name">Robot</div>
+                    <div class="final-score" id="final-score-o">0</div>
+                </div>
+            </div>
+
+            <!-- Hành động -->
+            <div class="gameover-actions">
+                <button id="btn-play-again" class="btn-start">
+                    🔄 Chơi Lại Ngay!
+                </button>
+                <button id="btn-back-menu" class="btn-secondary">
+                    🏠 Về Menu
+                </button>
+            </div>
+
+            <!-- Rewarded Ad placeholder -->
+            <div class="rewarded-offer">
+                <button id="btn-rewarded-ad" class="btn-rewarded hidden">
+                    🎬 Xem video → Mở khóa skin ❤️🩵
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         SECTION SEO: LUẬT CHƠI &amp; MẸO (ADSENSE)
+    ═══════════════════════════════════════════ -->
+    <section id="section-seo" class="seo-section">
+
+        <!-- Banner AdSense in-article -->
+        <div class="ads-in-article">
+            <div class="ad-label">Quảng Cáo Tài Trợ Trò Chơi</div>
+            <!--
+            <ins class="adsbygoogle"
+                 style="display:block; text-align:center;"
+                 data-ad-layout="in-article"
+                 data-ad-format="fluid"
+                 data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                 data-ad-slot="XXXXXXXXXX"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            -->
+        </div>
+
+        <div class="seo-content">
+            <h2>📋 Luật Chơi Cờ Caro (Gomoku) Cho Bé</h2>
+            <p>
+                Cờ Caro (hay còn gọi là Gomoku, Five in a Row) là một trò chơi chiến thuật cực kỳ đơn giản nhưng lại vô cùng hấp dẫn, phù hợp cho mọi lứa tuổi từ bé 5 tuổi đến người lớn. Trò chơi được chơi trên bàn cờ 15×15 ô vuông, với hai người chơi lần lượt đặt quân cờ của mình vào các ô trống.
+            </p>
+            <h3>Cách Chơi Cơ Bản:</h3>
+            <ul>
+                <li><strong>Người chơi 1</strong> dùng quân ❌ (màu đen), <strong>Người chơi 2</strong> dùng quân ⭕ (màu trắng).</li>
+                <li>Hai người <strong>lần lượt đặt quân</strong> vào bất kỳ ô trống nào trên bàn 15×15.</li>
+                <li>Người nào tạo được <strong>5 quân cờ liên tiếp</strong> theo hàng ngang, hàng dọc, hoặc đường chéo trước sẽ <strong>THẮNG</strong>!</li>
+                <li>Nếu bàn cờ đầy mà không ai thắng, kết quả là <strong>Hòa</strong>.</li>
+            </ul>
+            <h3>Lưu Ý Quan Trọng:</h3>
+            <ul>
+                <li>6 quân liên tiếp <strong>KHÔNG tính là thắng</strong> (phải đúng 5 quân theo luật chuẩn).</li>
+                <li>Không được đánh quân lên ô đã có quân cờ.</li>
+                <li>Mỗi lượt chỉ được đặt <strong>đúng 1 quân</strong>.</li>
+            </ul>
+
+            <h2>🧠 Mẹo Chiến Thuật Cờ Caro Cho Bé</h2>
+            <p>
+                Cờ Caro không chỉ là trò chơi may rủi — đây là trò chơi trí tuệ đòi hỏi tư duy chiến lược. Dưới đây là những mẹo cơ bản giúp bé nhanh chóng trở thành cao thủ:
+            </p>
+            <h3>5 Thế Cờ Kinh Điển:</h3>
+            <ol>
+                <li><strong>Nối 3 Hở Hai Đầu:</strong> Luôn ưu tiên tạo chuỗi 3 quân với cả hai đầu còn trống. Đối thủ sẽ rất khó chặn!</li>
+                <li><strong>Nối 4 Liên Tiếp:</strong> Khi có 4 quân thẳng hàng, lượt sau chỉ cần điền 1 ô là thắng. Đối thủ BUỘC phải chặn.</li>
+                <li><strong>Đánh Trung Tâm:</strong> Những nước đánh ở gần trung tâm bàn cờ cho nhiều hướng mở rộng hơn các góc.</li>
+                <li><strong>Tấn Công Đôi:</strong> Tạo đồng thời 2 mối đe dọa (nối 4) ở 2 hướng khác nhau → Đối thủ chỉ chặn được 1!</li>
+                <li><strong>Phòng Thủ Chủ Động:</strong> Đừng chỉ lo tấn công — hãy quan sát và chặn ngay khi đối thủ có 3 quân liên tiếp.</li>
+            </ol>
+
+            <h2>🌍 Lịch Sử Trò Chơi Gomoku (Cờ Caro)</h2>
+            <p>
+                Gomoku (五目並べ) có nguồn gốc từ Nhật Bản, xuất phát từ trò chơi cờ Vây (Go). Tên "Gomoku" trong tiếng Nhật có nghĩa là "năm điểm". Trò chơi đã có lịch sử hơn 4.000 năm tại châu Á.
+            </p>
+            <p>
+                Tại Việt Nam, Cờ Caro (đọc từ chữ "carreau" trong tiếng Pháp – nghĩa là ô vuông) là một trong những trò chơi dân gian phổ biến nhất trong trường học. Thế hệ 8X, 9X Việt Nam ai cũng từng ngồi vẽ ô và chơi Cờ Caro trên giấy kẻ ô ly trong giờ ra chơi!
+            </p>
+        </div>
+
+        <!-- Banner AdSense Footer -->
+        <div class="ads-banner-footer">
+            <div class="ad-label">Quảng Cáo Tài Trợ Trò Chơi</div>
+            <!--
+            <ins class="adsbygoogle"
+                 style="display:inline-block;width:320px;height:50px"
+                 data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                 data-ad-slot="XXXXXXXXXX"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            -->
+        </div>
+    </section>
+
+</div><!-- /.main-wrapper -->
+
+<!-- Toast thông báo nhanh -->
+<div id="toast" class="toast hidden"></div>
+      </b:includable>
+    </b:widget>
+  </b:section>
+
+  <script type="text/javascript">
+  //<![CDATA[
+
+/* --- audio.js --- */
+/**
+ * audio.js – Hệ thống âm thanh tổng hợp Web Audio API cho Game Cờ Caro Vui
+ * 100% bằng code tổng hợp tần số âm thanh, 0 KB file MP3, miễn phí trọn đời
+ * Tối ưu âm thanh vui nhộn, sinh động, an toàn cho thính giác của trẻ nhỏ
+ */
+
+class AudioManager {
+    constructor() {
+        this.ctx = null;
+        this.isMuted = localStorage.getItem('caro_muted') === 'true';
+        this.initAudioContext();
+    }
+
+    initAudioContext() {
+        try {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) {
+                this.ctx = new AudioContext();
+            }
+        } catch (e) {
+            console.warn("Web Audio API không được hỗ trợ trên trình duyệt này", e);
+        }
+    }
+
+    resume() {
+        if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume();
+        }
+    }
+
+    toggleMute() {
+        this.resume();
+        this.isMuted = !this.isMuted;
+        localStorage.setItem('caro_muted', this.isMuted.toString());
+        return this.isMuted;
+    }
+
+    /**
+     * SFX: Tiếng đặt quân cờ ("Tok" gõ gỗ giòn tan + pop bong bóng vui tai)
+     */
+    playPlace() {
+        if (this.isMuted || !this.ctx) return;
+        this.resume();
+
+        const now = this.ctx.currentTime;
+        
+        // 1. Tiếng gõ gỗ 'wood knock' (triangle wave)
+        const osc1 = this.ctx.createOscillator();
+        const gain1 = this.ctx.createGain();
+        osc1.type = "triangle";
+        osc1.frequency.setValueAtTime(320, now);
+        osc1.frequency.exponentialRampToValueAtTime(120, now + 0.08);
+
+        gain1.gain.setValueAtTime(0.3, now);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+        osc1.connect(gain1);
+        gain1.connect(this.ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.09);
+
+        // 2. Tiếng pop bong bóng tươi vui nhẹ đi kèm (sine wave)
+        const osc2 = this.ctx.createOscillator();
+        const gain2 = this.ctx.createGain();
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(540, now);
+        osc2.frequency.exponentialRampToValueAtTime(860, now + 0.06);
+
+        gain2.gain.setValueAtTime(0.18, now);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+
+        osc2.connect(gain2);
+        gain2.connect(this.ctx.destination);
+        osc2.start(now);
+        osc2.stop(now + 0.08);
+    }
+
+    /**
+     * SFX: Khúc ca chiến thắng rộn rã dành cho bé (Fanfare Đô - Mi - Sol - Đô cao)
+     */
+    playWin() {
+        if (this.isMuted || !this.ctx) return;
+        this.resume();
+
+        const now = this.ctx.currentTime;
+        const notes = [
+            { f: 523.25, d: 0.12 }, // C5
+            { f: 659.25, d: 0.12 }, // E5
+            { f: 783.99, d: 0.14 }, // G5
+            { f: 1046.50, d: 0.40 } // C6 (ngân vang chúc mừng)
+        ];
+
+        let offset = 0;
+        notes.forEach((note, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = idx === notes.length - 1 ? "sine" : "triangle";
+            osc.frequency.setValueAtTime(note.f, now + offset);
+
+            gain.gain.setValueAtTime(0, now + offset);
+            gain.gain.linearRampToValueAtTime(0.28, now + offset + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + note.d);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now + offset);
+            osc.stop(now + offset + note.d + 0.05);
+
+            offset += note.d * 0.85;
+        });
+    }
+
+    /**
+     * SFX: Âm báo thua hoặc đối thủ thắng (âm hạ nhẹ nhàng, dỗ dành bé cố gắng lần sau)
+     */
+    playLose() {
+        if (this.isMuted || !this.ctx) return;
+        this.resume();
+
+        const now = this.ctx.currentTime;
+        const notes = [
+            { f: 440.00, d: 0.16 }, // A4
+            { f: 392.00, d: 0.18 }, // G4
+            { f: 329.63, d: 0.35 }  // E4 (trầm dịu)
+        ];
+
+        let offset = 0;
+        notes.forEach(note => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(note.f, now + offset);
+
+            gain.gain.setValueAtTime(0.2, now + offset);
+            gain.gain.linearRampToValueAtTime(0.2, now + offset + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + note.d);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now + offset);
+            osc.stop(now + offset + note.d + 0.05);
+
+            offset += note.d * 0.9;
+        });
+    }
+
+    /**
+     * SFX: Âm hòa ván đấu (2 nốt chuông trung tính)
+     */
+    playDraw() {
+        if (this.isMuted || !this.ctx) return;
+        this.resume();
+
+        const now = this.ctx.currentTime;
+        const notes = [493.88, 523.25]; // B4, C5
+        notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.15);
+
+            gain.gain.setValueAtTime(0.2, now + idx * 0.15);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.15 + 0.25);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now + idx * 0.15);
+            osc.stop(now + idx * 0.15 + 0.3);
+        });
+    }
+
+    /**
+     * SFX: Tiếng hoàn tác (Swoosh nhẹ quay lại)
+     */
+    playUndo() {
+        if (this.isMuted || !this.ctx) return;
+        this.resume();
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(600, now);
+        osc.frequency.exponentialRampToValueAtTime(260, now + 0.12);
+
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.13);
+    }
+
+    /**
+     * SFX: Tiếng kết nối phòng online thành công (Ping vui mừng)
+     */
+    playConnect() {
+        if (this.isMuted || !this.ctx) return;
+        this.resume();
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(659.25, now); // E5
+        osc.frequency.setValueAtTime(880.00, now + 0.08); // A5
+
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.28);
+    }
+}
+
+// Khởi tạo đối tượng toàn cục
+window.audioMgr = new AudioManager();
+
+/* --- ai-bot.js --- */
+/**
+ * ai-bot.js – Trí tuệ nhân tạo Bot AI Cờ Caro (Gomoku) Đỉnh Cao
+ * Hỗ trợ 3 cấp độ:
+ * - 🐌 Ốc Sên (Dễ): Thân thiện, cho bé làm quen, thi thoảng đi sơ hở để bé thắng
+ * - 🦊 Cáo Ranh (Vừa): Đánh bài bản, biết chặn 3, chặn 4, tìm thế cờ công thủ toàn diện
+ * - 🐉 Rồng Lửa (Khó): Trí tuệ kiện tướng! Đánh giá thế cờ đa tầng, đòn kép (3-3, 4-3), Minimax Lookahead
+ */
+
+class CaroAI {
+    constructor(difficulty = 'medium') {
+        this.difficulty = difficulty;
+        this.config = {
+            easy:   { name: '🐌 Ốc Sên',   delay: [600, 1100] },
+            medium: { name: '🦊 Cáo Ranh',  delay: [500,  900] },
+            hard:   { name: '🐉 Rồng Lửa', delay: [400,  700] },
+        };
+
+        // Bảng điểm đánh giá thế cờ (Heuristic Pattern Scores)
+        this.SCORE = {
+            FIVE:         10000000, // 5 quân liên tiếp (Thắng ngay)
+            OPEN_FOUR:     2000000, // 4 quân hở 2 đầu (Chắc chắn thắng ván sau)
+            BLOCKED_FOUR:   250000, // 4 quân hở 1 đầu (Đối thủ bắt buộc phải đỡ)
+            OPEN_THREE:      80000, // 3 quân hở 2 đầu (Cực kỳ nguy hiểm)
+            BLOCKED_THREE:    6000, // 3 quân hở 1 đầu
+            OPEN_TWO:         2000, // 2 quân hở 2 đầu
+            BLOCKED_TWO:       200, // 2 quân hở 1 đầu
+            OPEN_ONE:           20, // 1 quân đơn lẻ
+        };
+
+        // Trọng số ưu tiên vị trí trung tâm bàn cờ (từ 0 đến 7)
+        this.centerWeights = this._generateCenterWeights();
+    }
+
+    _generateCenterWeights() {
+        const weights = Array.from({ length: 15 }, () => Array(15).fill(0));
+        for (let r = 0; r < 15; r++) {
+            for (let c = 0; c < 15; c++) {
+                const dist = Math.max(Math.abs(r - 7), Math.abs(c - 7));
+                weights[r][c] = (7 - dist) * 8; // Càng gần tâm (7,7) điểm càng cao
+            }
+        }
+        return weights;
+    }
+
+    setDifficulty(diff) {
+        if (this.config[diff]) {
+            this.difficulty = diff;
+        }
+    }
+
+    getInfo() {
+        return this.config[this.difficulty];
+    }
+
+    /**
+     * Lấy nước đi tốt nhất của Bot AI
+     * @param {number[][]} board - Bàn cờ 15×15 (0=trống, 1=Bé/X, 2=Bot/O)
+     * @param {number} aiPlayer - Số hiệu của Bot (mặc định là 2)
+     * @returns {{row: number, col: number}}
+     */
+    getMove(board, aiPlayer = 2) {
+        const humanPlayer = aiPlayer === 1 ? 2 : 1;
+        const candidates = this._getCandidates(board);
+
+        // Trường hợp bàn cờ trống hoàn toàn: đánh ngay vào tâm (7, 7)
+        if (candidates.length === 0) {
+            return { row: 7, col: 7 };
+        }
+
+        // Nếu chỉ có 1 ứng viên duy nhất
+        if (candidates.length === 1) {
+            return candidates[0];
+        }
+
+        switch (this.difficulty) {
+            case 'easy':
+                return this._getMoveEasy(board, candidates, aiPlayer, humanPlayer);
+            case 'medium':
+                return this._getMoveMedium(board, candidates, aiPlayer, humanPlayer);
+            case 'hard':
+            default:
+                return this._getMoveHard(board, candidates, aiPlayer, humanPlayer);
+        }
+    }
+
+    /* ═══════════════════════════════════════════
+       1. CẤP ĐỘ DỄ (🐌 ỐC SÊN)
+    ═══════════════════════════════════════════ */
+    _getMoveEasy(board, candidates, aiPlayer, humanPlayer) {
+        // 1. Kiểm tra nếu Bot có nước thắng ngay (5 liên tiếp) -> Thắng luôn
+        for (const cand of candidates) {
+            if (this._checkWinMove(board, cand.row, cand.col, aiPlayer)) {
+                return cand;
+            }
+        }
+
+        // 2. Kiểm tra nếu Đối thủ có nước thắng ngay -> Có 65% xác suất nhận ra để chặn
+        for (const cand of candidates) {
+            if (this._checkWinMove(board, cand.row, cand.col, humanPlayer)) {
+                if (Math.random() < 0.65) return cand;
+            }
+        }
+
+        // 3. Với tỉ lệ 35%, Bot đánh ngẫu nhiên vào các ô gần để bé dễ chiến thắng
+        if (Math.random() < 0.35) {
+            return candidates[Math.floor(Math.random() * candidates.length)];
+        }
+
+        // 4. Đánh nước có điểm tương đối
+        const scored = candidates.map(pos => ({
+            ...pos,
+            score: this._evaluatePosition(board, pos.row, pos.col, aiPlayer, humanPlayer, 0.9)
+        }));
+        scored.sort((a, b) => b.score - a.score);
+
+        // Chọn trong top 3 nước tốt nhất
+        const topPool = scored.slice(0, Math.min(3, scored.length));
+        return topPool[Math.floor(Math.random() * topPool.length)];
+    }
+
+    /* ═══════════════════════════════════════════
+       2. CẤP ĐỘ VỪA (🦊 CÁO RANH)
+    ═══════════════════════════════════════════ */
+    _getMoveMedium(board, candidates, aiPlayer, humanPlayer) {
+        // 1. Thắng ngay nếu có 5
+        for (const cand of candidates) {
+            if (this._checkWinMove(board, cand.row, cand.col, aiPlayer)) {
+                return cand;
+            }
+        }
+
+        // 2. Chặn đối thủ nếu đối thủ sắp nối 5
+        for (const cand of candidates) {
+            if (this._checkWinMove(board, cand.row, cand.col, humanPlayer)) {
+                return cand;
+            }
+        }
+
+        // 3. Đánh giá tất cả vị trí bằng Heuristic đa hướng
+        let bestScore = -Infinity;
+        let bestMoves = [];
+
+        for (const pos of candidates) {
+            // Hệ số phòng thủ 1.15 để chú trọng chặn đối thủ
+            const score = this._evaluatePosition(board, pos.row, pos.col, aiPlayer, humanPlayer, 1.15);
+            if (score > bestScore) {
+                bestScore = score;
+                bestMoves = [pos];
+            } else if (score === bestScore) {
+                bestMoves.push(pos);
+            }
+        }
+
+        return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    }
+
+    /* ═══════════════════════════════════════════
+       3. CẤP ĐỘ KHÓ (🐉 RỒNG LỬA – KIỆN TƯỚNG)
+    ═══════════════════════════════════════════ */
+    _getMoveHard(board, candidates, aiPlayer, humanPlayer) {
+        // BƯỚC 1: Kiểm tra nước thắng tuyệt đối (5 quân)
+        for (const cand of candidates) {
+            if (this._checkWinMove(board, cand.row, cand.col, aiPlayer)) {
+                return cand;
+            }
+        }
+
+        // BƯỚC 2: Chặn đối thủ nối 5 ngay lập tức
+        for (const cand of candidates) {
+            if (this._checkWinMove(board, cand.row, cand.col, humanPlayer)) {
+                return cand;
+            }
+        }
+
+        // BƯỚC 3: Kiểm tra nước cờ sát thủ "4 hở 2 đầu" hoặc đòn tấn công kép
+        for (const cand of candidates) {
+            const pattern = this._getPointPatterns(board, cand.row, cand.col, aiPlayer);
+            if (pattern.openFour > 0 || (pattern.blockedFour + pattern.openThree >= 2)) {
+                return cand; // Nước cờ tất thắng!
+            }
+        }
+
+        // BƯỚC 4: Chặn đối thủ nếu đối thủ có thể tạo ra đòn kép hoặc 4 hở
+        let urgentBlocks = [];
+        for (const cand of candidates) {
+            const hPattern = this._getPointPatterns(board, cand.row, cand.col, humanPlayer);
+            if (hPattern.openFour > 0 || (hPattern.blockedFour + hPattern.openThree >= 2)) {
+                urgentBlocks.push(cand);
+            }
+        }
+        if (urgentBlocks.length > 0) {
+            return urgentBlocks[0]; // Chặn ngay tử huyệt!
+        }
+
+        // BƯỚC 5: Minimax nông (Lookahead 2 nước) trên Top các nước đi tiềm năng nhất
+        // Sắp xếp ứng viên theo Heuristic tĩnh để tỉa nhánh
+        const scoredCandidates = candidates.map(pos => ({
+            ...pos,
+            score: this._evaluatePosition(board, pos.row, pos.col, aiPlayer, humanPlayer, 1.35)
+        })).sort((a, b) => b.score - a.score);
+
+        // Lấy top 8 nước đi sáng giá nhất để phân tích sâu
+        const topCandidates = scoredCandidates.slice(0, Math.min(8, scoredCandidates.length));
+
+        let bestVal = -Infinity;
+        let bestMove = topCandidates[0];
+
+        for (const move of topCandidates) {
+            // Thử Bot đánh nước này
+            board[move.row][move.col] = aiPlayer;
+
+            // Tìm phản ứng phòng thủ/phản công tốt nhất của đối thủ
+            const oppCandidates = this._getCandidates(board).slice(0, 6);
+            let worstHumanReply = -Infinity;
+
+            for (const hMove of oppCandidates) {
+                const hScore = this._evaluatePosition(board, hMove.row, hMove.col, humanPlayer, aiPlayer, 1.2);
+                if (hScore > worstHumanReply) {
+                    worstHumanReply = hScore;
+                }
+            }
+
+            // Hoàn tác
+            board[move.row][move.col] = 0;
+
+            // Điểm tổng thể = Điểm lợi thế của Bot - Điểm nguy cơ từ phản ứng của đối thủ
+            const totalValue = move.score - worstHumanReply * 0.7;
+            if (totalValue > bestVal) {
+                bestVal = totalValue;
+                bestMove = move;
+            }
+        }
+
+        return bestMove;
+    }
+
+    /* ═══════════════════════════════════════════
+       HÀM ĐÁNH GIÁ THẾ CỜ (HEURISTIC EVALUATOR)
+    ═══════════════════════════════════════════ */
+
+    /**
+     * Đánh giá tổng điểm lợi thế tại một ô cờ
+     */
+    _evaluatePosition(board, row, col, myPlayer, oppPlayer, defenseWeight = 1.2) {
+        // 1. Điểm Tấn công nếu ta đánh vào ô này
+        const myPatterns = this._getPointPatterns(board, row, col, myPlayer);
+        const attackScore = this._scorePatterns(myPatterns, true);
+
+        // 2. Điểm Phòng thủ nếu đối thủ đánh vào ô này (phá thế đối thủ)
+        const oppPatterns = this._getPointPatterns(board, row, col, oppPlayer);
+        const defenseScore = this._scorePatterns(oppPatterns, false);
+
+        // 3. Điểm vị trí trung tâm bàn cờ
+        const centerScore = this.centerWeights[row][col];
+
+        return attackScore + (defenseScore * defenseWeight) + centerScore;
+    }
+
+    /**
+     * Quy đổi các chuỗi thế cờ thành điểm số cụ thể
+     */
+    _scorePatterns(p, isAttack) {
+        let score = 0;
+
+        if (p.five > 0) return this.SCORE.FIVE;
+        if (p.openFour > 0) return this.SCORE.OPEN_FOUR;
+        if (p.blockedFour > 0) score += this.SCORE.BLOCKED_FOUR * p.blockedFour;
+        if (p.openThree > 0) score += this.SCORE.OPEN_THREE * p.openThree;
+        if (p.blockedThree > 0) score += this.SCORE.BLOCKED_THREE * p.blockedThree;
+        if (p.openTwo > 0) score += this.SCORE.OPEN_TWO * p.openTwo;
+        if (p.blockedTwo > 0) score += this.SCORE.BLOCKED_TWO * p.blockedTwo;
+        if (p.openOne > 0) score += this.SCORE.OPEN_ONE * p.openOne;
+
+        // Thưởng điểm siêu lớn cho Đòn Kép (Double Threats)
+        // Ví dụ: Tạo đồng thời hai đường 3 mở (3-3), hoặc 4 mở + 3 mở (4-3)
+        if (p.openThree >= 2) {
+            score += isAttack ? 1500000 : 1200000;
+        }
+        if (p.blockedFour >= 1 && p.openThree >= 1) {
+            score += isAttack ? 1800000 : 1400000;
+        }
+        if (p.blockedFour >= 2) {
+            score += isAttack ? 1800000 : 1400000;
+        }
+
+        return score;
+    }
+
+    /**
+     * Quét 4 hướng từ ô (row, col) để đếm các chuỗi hình cờ
+     */
+    _getPointPatterns(board, row, col, player) {
+        const patterns = {
+            five: 0,
+            openFour: 0,
+            blockedFour: 0,
+            openThree: 0,
+            blockedThree: 0,
+            openTwo: 0,
+            blockedTwo: 0,
+            openOne: 0
+        };
+
+        const directions = [
+            [0, 1],   // Ngang →
+            [1, 0],   // Dọc ↓
+            [1, 1],   // Chéo chính ↘
+            [1, -1]   // Chéo phụ ↙
+        ];
+
+        for (const [dr, dc] of directions) {
+            let count = 1;      // Tính cả quân ta giả định đặt tại (row, col)
+            let openEnds = 0;   // Số đầu thông thoáng không bị chặn
+
+            // 1. Quét theo chiều thuận
+            let r = row + dr;
+            let c = col + dc;
+            while (r >= 0 && r < 15 && c >= 0 && c < 15 && board[r][c] === player) {
+                count++;
+                r += dr;
+                c += dc;
+            }
+            if (r >= 0 && r < 15 && c >= 0 && c < 15 && board[r][c] === 0) {
+                openEnds++;
+            }
+
+            // 2. Quét theo chiều nghịch
+            r = row - dr;
+            c = col - dc;
+            while (r >= 0 && r < 15 && c >= 0 && c < 15 && board[r][c] === player) {
+                count++;
+                r -= dr;
+                c -= dc;
+            }
+            if (r >= 0 && r < 15 && c >= 0 && c < 15 && board[r][c] === 0) {
+                openEnds++;
+            }
+
+            // Phân loại thế cờ theo độ dài và số đầu mở
+            if (count >= 5) {
+                patterns.five++;
+            } else if (count === 4) {
+                if (openEnds === 2) patterns.openFour++;
+                else if (openEnds === 1) patterns.blockedFour++;
+            } else if (count === 3) {
+                if (openEnds === 2) patterns.openThree++;
+                else if (openEnds === 1) patterns.blockedThree++;
+            } else if (count === 2) {
+                if (openEnds === 2) patterns.openTwo++;
+                else if (openEnds === 1) patterns.blockedTwo++;
+            } else if (count === 1) {
+                if (openEnds === 2) patterns.openOne++;
+            }
+        }
+
+        return patterns;
+    }
+
+    /**
+     * Kiểm tra nhanh xem nếu đặt quân vào (row, col) thì có thắng ngay (>= 5 liên tiếp) không
+     */
+    _checkWinMove(board, row, col, player) {
+        const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
+        for (const [dr, dc] of directions) {
+            let count = 1;
+            let r = row + dr, c = col + dc;
+            while (r >= 0 && r < 15 && c >= 0 && c < 15 && board[r][c] === player) {
+                count++;
+                r += dr; c += dc;
+            }
+            r = row - dr; c = col - dc;
+            while (r >= 0 && r < 15 && c >= 0 && c < 15 && board[r][c] === player) {
+                count++;
+                r -= dr; c -= dc;
+            }
+            if (count >= 5) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Lấy danh sách các ô trống lân cận có ý nghĩa chiến thuật (bán kính 2 ô quanh các quân đã đánh)
+     */
+    _getCandidates(board) {
+        const candidateSet = new Set();
+        let hasStones = false;
+
+        for (let r = 0; r < 15; r++) {
+            for (let c = 0; c < 15; c++) {
+                if (board[r][c] !== 0) {
+                    hasStones = true;
+                    // Lấy tất cả các ô trống trong bán kính 2 ô
+                    for (let dr = -2; dr <= 2; dr++) {
+                        for (let dc = -2; dc <= 2; dc++) {
+                            const nr = r + dr;
+                            const nc = c + dc;
+                            if (nr >= 0 && nr < 15 && nc >= 0 && nc < 15 && board[nr][nc] === 0) {
+                                candidateSet.add(`${nr},${nc}`);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!hasStones) return [];
+
+        return Array.from(candidateSet).map(key => {
+            const [row, col] = key.split(',').map(Number);
+            return { row, col };
+        });
+    }
+}
+
+// Khởi tạo đối tượng Bot AI toàn cục
+window.caroAI = new CaroAI();
+
+/* --- ads.js --- */
+/**
+ * ads.js – Quản lý Quảng Cáo Google AdSense & Rewarded Video Mở Khóa Skin
+ * Tuân thủ chính sách Google AdSense cho H5 Game & Family-friendly
+ */
+
+const AdsManager = {
+    gameCount: 0,
+    INTERSTITIAL_EVERY: 3, // Cứ mỗi 3 ván kết thúc thì hiển thị quảng cáo chuyển tiếp
+
+    // Danh sách Skin đã mở khóa
+    unlockedSkins: JSON.parse(localStorage.getItem('caro_unlocked_skins') || '["classic", "candy"]'),
+
+    /**
+     * Kiểm tra xem Skin đã mở khóa chưa
+     */
+    isSkinUnlocked(skinId) {
+        return this.unlockedSkins.includes(skinId);
+    },
+
+    /**
+     * Mở khóa Skin mới và lưu vào LocalStorage
+     */
+    unlockSkin(skinId) {
+        if (!this.unlockedSkins.includes(skinId)) {
+            this.unlockedSkins.push(skinId);
+            localStorage.setItem('caro_unlocked_skins', JSON.stringify(this.unlockedSkins));
+        }
+    },
+
+    /**
+     * Gọi khi kết thúc một ván chơi
+     */
+    onGameEnd() {
+        this.gameCount++;
+        console.log(`[AdsManager] Ván thứ ${this.gameCount}`);
+
+        if (this.gameCount % this.INTERSTITIAL_EVERY === 0) {
+            this.showInterstitial();
+        }
+    },
+
+    /**
+     * Quảng cáo chuyển tiếp (Interstitial) giữa các ván
+     */
+    showInterstitial() {
+        console.log('[AdsManager] Kích hoạt Quảng cáo chuyển tiếp (Interstitial)');
+        // Nếu trang đã cấu hình Google H5 Games Ads
+        if (typeof window.adBreak === 'function') {
+            window.adBreak({
+                type: 'next',
+                name: 'next_game',
+                beforeAd: () => {
+                    console.log('Quảng cáo bắt đầu');
+                },
+                afterAd: () => {
+                    console.log('Quảng cáo kết thúc');
+                }
+            });
+        }
+    },
+
+    /**
+     * Quảng cáo nhận thưởng (Rewarded Ads) để mở khóa skin đặc biệt
+     * @param {string} skinId - ID của skin muốn mở khóa
+     * @param {Function} onReward - Callback khi nhận thưởng thành công
+     */
+    showRewarded(skinId, onReward) {
+        console.log(`[AdsManager] Xem quảng cáo để mở khóa skin: ${skinId}`);
+
+        // Nếu có Google H5 Rewarded Ads SDK
+        if (typeof window.adBreak === 'function') {
+            window.adBreak({
+                type: 'reward',
+                name: `unlock_${skinId}`,
+                beforeReward: (showAdFn) => {
+                    showAdFn();
+                },
+                adDismissed: () => {
+                    showToast('⚠️ Bạn chưa xem hết quảng cáo!');
+                },
+                adViewed: () => {
+                    this.unlockSkin(skinId);
+                    if (onReward) onReward();
+                }
+            });
+            return;
+        }
+
+        // Mô phỏng Rewarded Ad thân thiện (3 giây) khi đang chạy thử nghiệm
+        const overlay = document.createElement('div');
+        overlay.id = 'rewarded-mock-overlay';
+        overlay.style.cssText = `
+            position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: white; font-family: 'Nunito', sans-serif; text-align: center; padding: 20px;
+        `;
+        overlay.innerHTML = `
+            <div style="font-size: 3rem; margin-bottom: 12px; animation: bounce 1s infinite;">🎬</div>
+            <h2 style="font-size: 1.5rem; margin-bottom: 8px;">Đang Tải Video Nhận Thưởng...</h2>
+            <p style="color: #FFD93D; font-weight: 700; margin-bottom: 16px;">Mở khóa bộ quân cờ đặc biệt!</p>
+            <div id="reward-countdown" style="font-size: 2.2rem; font-weight: 900; color: #4ECDC4;">3</div>
+        `;
+        document.body.appendChild(overlay);
+
+        let count = 3;
+        const timer = setInterval(() => {
+            count--;
+            const countEl = document.getElementById('reward-countdown');
+            if (countEl) countEl.textContent = count;
+
+            if (count <= 0) {
+                clearInterval(timer);
+                overlay.remove();
+                this.unlockSkin(skinId);
+                if (onReward) onReward();
+            }
+        }, 1000);
+    }
+};
+
+window.adsMgr = AdsManager;
+
+/* --- game.js --- */
+/**
+ * game.js – Logic chính Game Cờ Caro Vui
+ * - Bàn cờ 15x15, gomoku 5-in-a-row
+ * - 3 chế độ: Đấu với Bot AI 3 cấp độ / 2 người 1 máy / Đấu Online P2P (PeerJS)
+ * - Hệ thống Skin quân cờ (Cổ điển, Kẹo ngọt, Thú cưng, Ngọc bi)
+ * - Tích hợp Rewarded Ads mở khóa skin & Âm thanh Web Audio
+ */
+
+/* ═══════════════════════════════════════════
+   CẤU HÌNH SKIN QUÂN CỜ
+═══════════════════════════════════════════ */
+const SKINS = {
+    classic: { id: 'classic', x: '❌', o: '⭕', name: 'Cổ Điển', isFree: true },
+    candy:   { id: 'candy',   x: '❤️', o: '⭐', name: 'Kẹo Ngọt', isFree: true },
+    pets:    { id: 'pets',    x: '🐱', o: '🐶', name: 'Thú Cưng', isFree: false },
+    gems:    { id: 'gems',    x: '🔴', o: '🔵', name: 'Ngọc Bi',  isFree: false },
+};
+
+/* ═══════════════════════════════════════════
+   TRẠNG THÁI TOÀN CỤC (STATE)
+═══════════════════════════════════════════ */
+const State = {
+    board:         Array.from({ length: 15 }, () => Array(15).fill(0)),
+    currentPlayer: 1,         // 1 = X, 2 = O
+    gameMode:      'vs_bot',  // 'vs_bot' | 'local_1v1' | 'online_p2p'
+    difficulty:    'medium',  // 'easy' | 'medium' | 'hard'
+    moveHistory:   [],        // [{row, col, player}]
+    scoreX:        0,
+    scoreO:        0,
+    isGameOver:    false,
+    isThinking:    false,     // Bot đang tính toán
+    p1Name:        'Bé',
+    p2Name:        'Robot 🤖',
+    selectedSkin:  localStorage.getItem('caro_selected_skin') || 'classic',
+
+    // Trạng thái Đấu Online P2P
+    online: {
+        peer:     null,
+        conn:     null,
+        roomCode: '',
+        isHost:   false,
+        myRole:   1, // 1 = X (Host), 2 = O (Guest)
+        isConnected: false,
+        oppName: ''
+    }
+};
+
+/* ═══════════════════════════════════════════
+   TIỆN ÍCH HIỂN THỊ
+═══════════════════════════════════════════ */
+
+/** Hiện 1 màn hình, ẩn các màn còn lại bằng class hidden */
+function showScreen(id) {
+    document.querySelectorAll('.game-screen').forEach(s => {
+        s.classList.add('hidden');
+    });
+    const target = document.getElementById(id);
+    if (target) {
+        target.classList.remove('hidden');
+    }
+}
+
+/** Toast thông báo nhanh */
+function showToast(msg, duration = 2200) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => {
+        t.classList.remove('show');
+        setTimeout(() => t.classList.add('hidden'), 300);
+    }, duration);
+}
+
+/* ═══════════════════════════════════════════
+   KHỞI TẠO BÀN CỜ
+═══════════════════════════════════════════ */
+
+/** Sinh 225 ô .cell vào #game-board */
+function buildBoardDOM() {
+    const boardEl = document.getElementById('game-board');
+    if (!boardEl) return;
+    boardEl.innerHTML = '';
+    for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.dataset.row = r;
+            cell.dataset.col = c;
+            cell.addEventListener('click', onCellClick);
+            boardEl.appendChild(cell);
+        }
+    }
+}
+
+/** Reset trạng thái ván đấu */
+function resetBoard() {
+    State.board         = Array.from({ length: 15 }, () => Array(15).fill(0));
+    State.moveHistory   = [];
+    State.currentPlayer = 1;
+    State.isGameOver    = false;
+    State.isThinking    = false;
+
+    clearConfetti();
+    renderBoard();
+    updateTurnUI();
+    applySkinToBoard();
+}
+
+/** Vẽ lại toàn bộ bàn cờ từ State.board */
+function renderBoard() {
+    const cells = document.querySelectorAll('.cell');
+    cells.forEach(cell => {
+        const r = +cell.dataset.row;
+        const c = +cell.dataset.col;
+        cell.className = 'cell';
+
+        const val = State.board[r][c];
+        if (val === 1) cell.classList.add('stone-x');
+        if (val === 2) cell.classList.add('stone-o');
+    });
+
+    if (State.moveHistory.length > 0) {
+        const last = State.moveHistory[State.moveHistory.length - 1];
+        const lastCell = document.querySelector(`.cell[data-row="${last.row}"][data-col="${last.col}"]`);
+        if (lastCell) lastCell.classList.add('last-move');
+    }
+}
+
+/** Áp dụng Skin cờ hiện tại vào giao diện */
+function applySkinToBoard() {
+    const skin = SKINS[State.selectedSkin] || SKINS.classic;
+    const boardEl = document.getElementById('game-board');
+    if (boardEl) boardEl.dataset.skin = skin.id;
+
+    // Cập nhật icon trên thanh topbar
+    const p1StoneEl = document.querySelector('#p1-panel .player-stone');
+    const p2StoneEl = document.querySelector('#p2-panel .player-stone');
+    if (p1StoneEl) p1StoneEl.textContent = skin.x;
+    if (p2StoneEl) p2StoneEl.textContent = skin.o;
+
+    updateTurnUI();
+}
+
+/* ═══════════════════════════════════════════
+   LOGIC ĐẶT QUÂN & THẮNG THUA
+═══════════════════════════════════════════ */
+
+function onCellClick(e) {
+    if (State.isGameOver || State.isThinking) return;
+
+    // Nếu chơi Online P2P: kiểm tra có phải lượt của mình không
+    if (State.gameMode === 'online_p2p') {
+        if (!State.online.isConnected) {
+            showToast('⚠️ Đang chờ đối thủ vào phòng...');
+            return;
+        }
+        if (State.currentPlayer !== State.online.myRole) {
+            showToast('⏳ Đang đợi đối thủ đánh...');
+            return;
+        }
+    }
+
+    const r = +e.currentTarget.dataset.row;
+    const c = +e.currentTarget.dataset.col;
+    if (State.board[r][c] !== 0) return;
+
+    placeStone(r, c, State.currentPlayer, true);
+}
+
+/**
+ * Đặt quân cờ vào ô (row, col)
+ * @param {boolean} isLocal - True nếu do người chơi trên máy bấm (để gửi qua P2P nếu cần)
+ */
+function placeStone(row, col, player, isLocal = true) {
+    if (State.board[row][col] !== 0 || State.isGameOver) return;
+
+    State.board[row][col] = player;
+    State.moveHistory.push({ row, col, player });
+
+    audioMgr.playPlace();
+
+    // Cập nhật DOM ô cờ
+    const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+    if (cell) {
+        document.querySelectorAll('.cell.last-move').forEach(c => c.classList.remove('last-move'));
+        cell.classList.add(player === 1 ? 'stone-x' : 'stone-o');
+        cell.classList.add('last-move');
+    }
+
+    // Nếu đang đấu Online và là nước cờ do mình đánh -> gửi sang đối thủ qua PeerJS
+    if (State.gameMode === 'online_p2p' && isLocal && State.online.conn) {
+        const payload = {
+            type: 'move',
+            row: row,
+            col: col,
+            player: player
+        };
+        if (State.online.isHost) {
+            payload.skin = State.selectedSkin;
+        }
+        State.online.conn.send(payload);
+    }
+
+    // 1. Kiểm tra Thắng
+    const winCells = checkWin(row, col, player);
+    if (winCells) {
+        highlightWinLine(winCells);
+        endGame(player, winCells);
+        return;
+    }
+
+    // 2. Kiểm tra Hòa
+    if (checkDraw()) {
+        endGame(0);
+        return;
+    }
+
+    // 3. Đổi lượt chơi
+    State.currentPlayer = State.currentPlayer === 1 ? 2 : 1;
+    updateTurnUI();
+
+    // 4. Nếu đấu với Bot và đến lượt Bot
+    if (State.gameMode === 'vs_bot' && State.currentPlayer === 2 && !State.isGameOver) {
+        scheduleBotMove();
+    }
+}
+
+/** Kiểm tra 5 quân liên tiếp */
+function checkWin(row, col, player) {
+    const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
+
+    for (const [dr, dc] of directions) {
+        const line = [{ row, col }];
+
+        for (let i = 1; i < 5; i++) {
+            const r = row + dr * i, c = col + dc * i;
+            if (r < 0 || r >= 15 || c < 0 || c >= 15 || State.board[r][c] !== player) break;
+            line.push({ row: r, col: c });
+        }
+
+        for (let i = 1; i < 5; i++) {
+            const r = row - dr * i, c = col - dc * i;
+            if (r < 0 || r >= 15 || c < 0 || c >= 15 || State.board[r][c] !== player) break;
+            line.unshift({ row: r, col: c });
+        }
+
+        if (line.length >= 5) {
+            return line;
+        }
+    }
+    return null;
+}
+
+function checkDraw() {
+    return State.moveHistory.length >= 225;
+}
+
+function highlightWinLine(winningCells) {
+    winningCells.forEach(pos => {
+        const cell = document.querySelector(`.cell[data-row="${pos.row}"][data-col="${pos.col}"]`);
+        if (cell) cell.classList.add('win-cell');
+    });
+}
+
+function scheduleBotMove() {
+    State.isThinking = true;
+    const cfg = window.caroAI ? window.caroAI.getInfo() : { delay: [400, 700] };
+    const delay = Math.floor(Math.random() * (cfg.delay[1] - cfg.delay[0])) + cfg.delay[0];
+
+    setTimeout(() => {
+        if (State.isGameOver) {
+            State.isThinking = false;
+            return;
+        }
+        const move = window.caroAI ? window.caroAI.getMove(State.board, 2) : null;
+        if (move) {
+            placeStone(move.row, move.col, 2, false);
+        }
+        State.isThinking = false;
+    }, delay);
+}
+
+/* ═══════════════════════════════════════════
+   KẾT THÚC VÁN & PHÁO HOA
+═══════════════════════════════════════════ */
+
+function endGame(winner, winningCells = null) {
+    State.isGameOver = true;
+
+    const emojiEl   = document.getElementById('gameover-emoji');
+    const titleEl   = document.getElementById('gameover-title');
+    const subEl     = document.getElementById('gameover-subtitle');
+    const starsEl   = document.getElementById('gameover-stars');
+    const p1ScoreEl = document.getElementById('final-score-x');
+    const p2ScoreEl = document.getElementById('final-score-o');
+
+    // Cập nhật điểm số bàn cờ
+    if (winner === 1) {
+        State.scoreX++;
+    } else if (winner === 2) {
+        State.scoreO++;
+    }
+
+    if (winner === 0) {
+        // Ván cờ hòa
+        audioMgr.playDraw();
+        if (emojiEl) emojiEl.textContent = '🤝';
+        if (titleEl) titleEl.textContent = 'VÁN CỜ HÒA!';
+        if (subEl)   subEl.textContent   = 'Cả hai bên đều bất phân thắng bại!';
+        if (starsEl) starsEl.textContent = '⭐⭐';
+    } else if (State.gameMode === 'local_1v1') {
+        // 2 bạn cùng chơi trên 1 máy
+        audioMgr.playWin();
+        triggerConfetti();
+        if (emojiEl) emojiEl.textContent = '🏆';
+        if (starsEl) starsEl.textContent = '⭐⭐⭐';
+        if (winner === 1) {
+            if (titleEl) titleEl.textContent = `${State.p1Name.toUpperCase()} (X) THẮNG!`;
+            if (subEl)   subEl.textContent   = 'Nối 5 quân liên tiếp thật siêu phàm! ⭐';
+        } else {
+            if (titleEl) titleEl.textContent = `${State.p2Name.toUpperCase()} (O) THẮNG!`;
+            if (subEl)   subEl.textContent   = 'Nối 5 quân liên tiếp thật siêu phàm! ⭐';
+        }
+    } else if (State.gameMode === 'online_p2p') {
+        // Đấu Online qua mạng P2P: phân biệt máy người dùng thắng hay thua dựa theo State.online.myRole
+        const isMyWin = (winner === State.online.myRole);
+
+        if (isMyWin) {
+            audioMgr.playWin();
+            triggerConfetti();
+            if (emojiEl) emojiEl.textContent = '🏆';
+            if (titleEl) titleEl.textContent = 'BẠN ĐÃ CHIẾN THẮNG!';
+            if (subEl)   subEl.textContent   = 'Nước cờ quá xuất sắc, bạn đã nối 5 quân trước! 🌟';
+            if (starsEl) starsEl.textContent = '⭐⭐⭐';
+        } else {
+            audioMgr.playLose();
+            if (emojiEl) emojiEl.textContent = '😢';
+            if (titleEl) titleEl.textContent = 'BẠN ĐÃ THUA CUỘC!';
+            if (subEl)   subEl.textContent   = `${State.online.myRole === 1 ? State.p2Name : State.p1Name} đã nối được 5 quân. Hãy phục thù ở ván sau nhé! 💪`;
+            if (starsEl) starsEl.textContent = '⭐';
+        }
+    } else {
+        // vs_bot (Người chơi luôn là Player 1 X, Bot luôn là Player 2 O)
+        if (winner === 1) {
+            audioMgr.playWin();
+            triggerConfetti();
+            if (emojiEl) emojiEl.textContent = '🏆';
+            if (titleEl) titleEl.textContent = `${State.p1Name.toUpperCase()} THẮNG RỒI!`;
+            if (subEl)   subEl.textContent   = 'Nối 5 quân liên tiếp thật siêu phàm! ⭐';
+            if (starsEl) starsEl.textContent = '⭐⭐⭐';
+        } else {
+            audioMgr.playLose();
+            if (emojiEl) emojiEl.textContent = '🤖';
+            if (titleEl) titleEl.textContent = `${State.p2Name.toUpperCase()} CHIẾN THẮNG!`;
+            if (subEl)   subEl.textContent   = 'Không sao cả, hãy thử sức lại ván mới nhé! 💪';
+            if (starsEl) starsEl.textContent = '⭐';
+        }
+    }
+
+    updateScoreUI();
+    if (p1ScoreEl) p1ScoreEl.textContent = State.scoreX;
+    if (p2ScoreEl) p2ScoreEl.textContent = State.scoreO;
+
+    // Ghi nhận ván kết thúc cho Google AdSense
+    if (window.adsMgr && typeof window.adsMgr.onGameEnd === 'function') {
+        window.adsMgr.onGameEnd();
+    }
+
+    // Delay 1.2s rồi mở popup Game Over
+    setTimeout(() => {
+        showScreen('screen-gameover');
+    }, 1200);
+}
+
+function triggerConfetti() {
+    const container = document.getElementById('confetti-container');
+    if (!container) return;
+    container.innerHTML = '';
+
+    const colors = ['#FF6B6B', '#4ECDC4', '#FFD93D', '#6BCB77', '#4D96FF', '#FF8E53', '#A55EEA'];
+    for (let i = 0; i < 60; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.width = (Math.random() * 8 + 6) + 'px';
+        piece.style.height = (Math.random() * 10 + 6) + 'px';
+        piece.style.animationDuration = (Math.random() * 2 + 1.8) + 's';
+        piece.style.animationDelay = (Math.random() * 0.5) + 's';
+        container.appendChild(piece);
+    }
+}
+
+function clearConfetti() {
+    const container = document.getElementById('confetti-container');
+    if (container) container.innerHTML = '';
+}
+
+/* ═══════════════════════════════════════════
+   CẬP NHẬT UI
+═══════════════════════════════════════════ */
+
+function updateTurnUI() {
+    const skin   = SKINS[State.selectedSkin] || SKINS.classic;
+    const stone  = State.currentPlayer === 1 ? skin.x : skin.o;
+    const name   = State.currentPlayer === 1 ? State.p1Name : State.p2Name;
+    const el     = document.getElementById('turn-stone');
+    const nameEl = document.getElementById('turn-name');
+    if (el) el.textContent = stone;
+    if (nameEl) nameEl.textContent = name;
+
+    document.getElementById('p1-panel')?.classList.toggle('active-player', State.currentPlayer === 1);
+    document.getElementById('p2-panel')?.classList.toggle('active-player', State.currentPlayer === 2);
+}
+
+function updateScoreUI() {
+    const sx = document.getElementById('score-x');
+    const so = document.getElementById('score-o');
+    if (sx) sx.textContent = State.scoreX;
+    if (so) so.textContent = State.scoreO;
+}
+
+/** Tên người chơi (lưu localStorage, tối đa 14 ký tự) */
+function cleanName(v, fallback) {
+    return String(v || '').trim().slice(0, 14) || fallback;
+}
+function getMyName() {
+    const el = document.getElementById('input-name');
+    const v = cleanName(el ? el.value : '', '');
+    try { if (el) localStorage.setItem('caro_player_name', v); } catch (e) {}
+    return v;
+}
+function getName2() {
+    const el = document.getElementById('input-name2');
+    const v = cleanName(el ? el.value : '', '');
+    try { if (el) localStorage.setItem('caro_player_name2', v); } catch (e) {}
+    return v;
+}
+/** Cập nhật tên theo chế độ offline trước khi vào ván */
+function applyOfflineNames() {
+    const me = getMyName();
+    if (State.gameMode === 'vs_bot') {
+        State.p1Name = me || 'Bé';
+        State.p2Name = window.caroAI ? `${window.caroAI.getInfo().name}` : 'Robot 🤖';
+    } else if (State.gameMode === 'local_1v1') {
+        State.p1Name = me || 'Bạn 1';
+        State.p2Name = getName2() || 'Bạn 2 👫';
+    }
+}
+
+function updatePlayerNames() {
+    ['p1-name', 'p2-name', 'final-p1-name', 'final-p2-name'].forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = i % 2 === 0 ? State.p1Name : State.p2Name;
+    });
+}
+
+function onUndo() {
+    if (State.isGameOver || State.moveHistory.length === 0 || State.isThinking || State.gameMode === 'online_p2p') return;
+
+    const toUndo = (State.gameMode === 'vs_bot' && State.moveHistory.length >= 2) ? 2 : 1;
+
+    for (let i = 0; i < toUndo && State.moveHistory.length > 0; i++) {
+        const last = State.moveHistory.pop();
+        State.board[last.row][last.col] = 0;
+        State.currentPlayer = last.player;
+    }
+
+    renderBoard();
+    updateTurnUI();
+    audioMgr.playUndo();
+    showToast('↩️ Đã hoàn tác nước đi!');
+}
+
+/* ═══════════════════════════════════════════
+   HỆ THỐNG ĐẤU ONLINE P2P (PEERJS)
+═══════════════════════════════════════════ */
+
+/** Khởi tạo đối tượng PeerJS khi cần kết nối */
+function initPeerConnection(onReady) {
+    if (State.online.peer && !State.online.peer.destroyed) {
+        if (onReady) onReady();
+        return;
+    }
+
+    if (typeof Peer === 'undefined') {
+        showToast('⚠️ Đang tải thư viện P2P, thử lại sau 2 giây...');
+        return;
+    }
+
+    showToast('🌐 Đang kết nối máy chủ ghép phòng...', 2000);
+
+    // Tiền tố cố định để phân biệt phòng game Caro
+    const peerPrefix = 'caro-vui-';
+    const randomId = peerPrefix + Math.floor(100000 + Math.random() * 900000);
+
+    State.online.peer = new Peer(randomId, {
+        debug: 1,
+        config: {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' },
+                { urls: 'stun:stun2.l.google.com:19302' },
+                { urls: 'stun:global.stun.twilio.com:3478' }
+            ]
+        }
+    });
+
+    State.online.peer.on('open', (id) => {
+        console.log('[P2P] Peer ID đã sẵn sàng:', id);
+        if (onReady) onReady();
+    });
+
+    // Lắng nghe khi có người chơi khác kết nối vào phòng mình tạo
+    State.online.peer.on('connection', (conn) => {
+        console.log('[P2P] Có đối thủ kết nối vào!');
+        State.online.conn = conn;
+        State.online.isHost = true;
+        State.online.myRole = 1; // Host là X
+        State.online.isConnected = false; // Chưa connected thực sự, chờ conn.open
+        State.gameMode = 'online_p2p';
+
+        // Gắn listener data/close/error ngay lập tức để không bỏ lỡ gói tin đến sớm
+        setupDataConnection(conn);
+
+        let hostStarted = false;
+        const onHostOpen = () => {
+            if (hostStarted) return;
+            hostStarted = true;
+            console.log('[P2P] Host: DataChannel đã mở thực sự!');
+            State.online.isConnected = true;
+
+            audioMgr.playConnect();
+            showToast('🎉 Đối thủ đã vào phòng! Trận đấu bắt đầu!', 2500);
+
+            State.p1Name = getMyName() || 'Chủ Phòng';
+            State.p2Name = State.online.oppName || 'Bạn Online';
+            startGame();
+
+            try {
+                conn.send({ type: 'hello', name: State.p1Name });
+                conn.send({ type: 'skin_sync', skin: State.selectedSkin });
+            } catch (e) {}
+        };
+
+        if (conn.open) {
+            onHostOpen();
+        } else {
+            conn.on('open', onHostOpen);
+        }
+    });
+
+    State.online.peer.on('error', (err) => {
+        console.error('[P2P] Lỗi Peer:', err);
+        if (err.type === 'unavailable-id') {
+            State.online.peer = null;
+            setTimeout(() => initPeerConnection(onReady), 500);
+            return;
+        }
+        showToast(`⚠️ Lỗi kết nối P2P: ${err.type || 'Thử lại'}`);
+    });
+}
+
+/** Thiết lập kênh truyền dữ liệu (data/close/error listeners) */
+function setupDataConnection(connArg) {
+    const conn = connArg || State.online.conn;
+    if (!conn || conn._setupDone) return;
+    conn._setupDone = true;
+
+    conn.on('data', (data) => {
+        console.log('[P2P] Nhận dữ liệu:', data);
+        if (data.type === 'move') {
+            if (!State.online.isHost && data.skin && SKINS[data.skin] && State.selectedSkin !== data.skin) {
+                State.selectedSkin = data.skin;
+                applySkinToBoard();
+            }
+            placeStone(data.row, data.col, data.player, false);
+        } else if (data.type === 'hello') {
+            const nm = cleanName(data.name, '');
+            if (nm) {
+                State.online.oppName = nm;
+                if (State.online.isHost) State.p2Name = nm; else State.p1Name = nm;
+                updatePlayerNames();
+                updateTurnUI();
+            }
+        } else if (data.type === 'skin_sync') {
+            // Đồng bộ skin từ Host: Guest áp dụng cùng skin để 2 bên nhìn giống nhau
+            if (!State.online.isHost && data.skin && SKINS[data.skin]) {
+                State.selectedSkin = data.skin;
+                applySkinToBoard();
+                console.log('[P2P] Đã đồng bộ skin từ Host:', data.skin);
+            }
+        } else if (data.type === 'request_skin') {
+            // Guest yêu cầu skin → Host gửi lại skin hiện tại
+            if (State.online.isHost && State.online.conn) {
+                State.online.conn.send({ type: 'skin_sync', skin: State.selectedSkin });
+                console.log('[P2P] Host gửi skin theo yêu cầu:', State.selectedSkin);
+            }
+        } else if (data.type === 'rematch') {
+            resetBoard();
+            showToast('🔄 Đối thủ yêu cầu ván mới!');
+        } else if (data.type === 'leave') {
+            onOpponentLeave();
+        }
+    });
+
+    conn.on('close', () => {
+        onOpponentLeave();
+    });
+
+    conn.on('error', (err) => {
+        console.error('[P2P] Lỗi DataConnection:', err);
+        showToast('⚠️ Mất kết nối với đối thủ!');
+    });
+}
+
+/** Xử lý khi đối thủ rời phòng */
+function onOpponentLeave() {
+    if (!State.online.isConnected && !State.online.conn) return;
+
+    State.online.isConnected = false;
+    State.online.conn = null;
+
+    showToast('❌ Đối thủ đã rời phòng! Ván đấu kết thúc.', 3500);
+    updateResumeButtonUI();
+
+    // Nếu đang ở màn hình bàn cờ hoặc gameover, tự động đưa về menu sau 1.5 giây
+    const gameScreen = document.getElementById('screen-game');
+    const gameOverScreen = document.getElementById('screen-gameover');
+    const isPlaying = (gameScreen && !gameScreen.classList.contains('hidden')) ||
+                      (gameOverScreen && !gameOverScreen.classList.contains('hidden'));
+    if (isPlaying) {
+        setTimeout(() => {
+            showScreen('screen-menu');
+        }, 1500);
+    }
+}
+
+/** Cập nhật nút Tiếp Tục Ván Đấu trên Menu */
+function updateResumeButtonUI() {
+    const resumeBtn = document.getElementById('btn-resume-game');
+    if (!resumeBtn) return;
+    if (State.gameMode === 'online_p2p' && State.online.isConnected && State.online.conn) {
+        resumeBtn.classList.remove('hidden');
+    } else {
+        resumeBtn.classList.add('hidden');
+    }
+}
+
+/** Tạo phòng P2P mới */
+function createOnlineRoom() {
+    State.gameMode = 'online_p2p';
+    State.online.oppName = '';
+    State.online.conn = null;
+    State.online.isConnected = false;
+
+    initPeerConnection(() => {
+        const fullId = State.online.peer.id;
+        // Lấy 6 số cuối làm mã phòng ngắn gọn cho người chơi
+        const shortCode = fullId.replace('caro-vui-', '').toUpperCase();
+        State.online.roomCode = shortCode;
+
+        const display = document.getElementById('room-display');
+        const codeEl  = document.getElementById('room-code');
+        if (display) display.classList.remove('hidden');
+        if (codeEl) {
+            codeEl.textContent = shortCode;
+            codeEl.title = 'Bấm để sao chép mã phòng';
+            codeEl.style.cursor = 'pointer';
+        }
+
+        audioMgr.playConnect();
+        showToast(`📋 Đã tạo phòng: ${shortCode}`);
+    });
+}
+
+/** Vào phòng P2P đã có mã */
+function joinOnlineRoom(code) {
+    if (!code || code.length < 5) {
+        showToast('⚠️ Vui lòng nhập mã phòng hợp lệ (6 số)!');
+        return;
+    }
+
+    State.gameMode = 'online_p2p';
+    State.online.oppName = '';
+
+    initPeerConnection(() => {
+        const targetId = `caro-vui-${code.toLowerCase().trim()}`;
+        showToast(`🔄 Đang kết nối tới phòng ${code}...`, 3000);
+
+        const conn = State.online.peer.connect(targetId, { reliable: true });
+        State.online.conn = conn;
+        State.online.isHost = false;
+        State.online.myRole = 2; // Khách vào là O
+        State.online.isConnected = false;
+
+        // Gắn listener ngay lập tức để không bỏ lỡ skin_sync nếu Host gửi sớm
+        setupDataConnection(conn);
+
+        let guestStarted = false;
+        const onGuestOpen = () => {
+            if (guestStarted) return;
+            guestStarted = true;
+            State.online.isConnected = true;
+            audioMgr.playConnect();
+            showToast('🎉 Kết nối phòng thành công!', 2000);
+
+            State.p1Name = State.online.oppName || 'Chủ Phòng';
+            State.p2Name = getMyName() || 'Bạn Online';
+            const skinBeforeStart = State.selectedSkin;
+            startGame();
+
+            // Nếu đã nhận được skin_sync từ Host trước/trong lúc mở, giữ nguyên; đồng thời gửi request_skin dự phòng
+            if (State.selectedSkin !== skinBeforeStart) {
+                applySkinToBoard();
+            }
+            try {
+                conn.send({ type: 'hello', name: State.p2Name });
+                conn.send({ type: 'request_skin' });
+            } catch (e) {}
+            setTimeout(() => {
+                if (State.online.isConnected && State.online.conn === conn) {
+                    try {
+                        conn.send({ type: 'request_skin' });
+                    } catch (e) {}
+                }
+            }, 300);
+        };
+
+        if (conn.open) {
+            onGuestOpen();
+        } else {
+            conn.on('open', onGuestOpen);
+        }
+    });
+}
+
+/* ═══════════════════════════════════════════
+   HỆ THỐNG SKIN QUÂN CỜ
+═══════════════════════════════════════════ */
+
+function initSkinSelector() {
+    updateSkinLocksUI();
+
+    document.querySelectorAll('.skin-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            const skinId = chip.dataset.skin;
+            const isUnlocked = window.adsMgr ? window.adsMgr.isSkinUnlocked(skinId) : true;
+
+            if (!isUnlocked) {
+                // Nhắc người dùng xem video ngắn để mở khóa
+                const skin = SKINS[skinId];
+                if (confirm(`Bộ quân cờ "${skin.name}" đang bị khóa. Bạn có muốn xem video ngắn để mở khóa vĩnh viễn không?`)) {
+                    if (window.adsMgr) {
+                        window.adsMgr.showRewarded(skinId, () => {
+                            audioMgr.playWin();
+                            showToast(`🎉 Chúc mừng bạn đã mở khóa Skin ${skin.name}!`);
+                            selectSkin(skinId);
+                            updateSkinLocksUI();
+                        });
+                    }
+                }
+                return;
+            }
+
+            selectSkin(skinId);
+        });
+    });
+}
+
+function selectSkin(skinId) {
+    State.selectedSkin = skinId;
+    localStorage.setItem('caro_selected_skin', skinId);
+
+    document.querySelectorAll('.skin-chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.skin === skinId);
+    });
+
+    audioMgr.playPlace();
+    applySkinToBoard();
+}
+
+function updateSkinLocksUI() {
+    document.querySelectorAll('.skin-chip').forEach(chip => {
+        const skinId = chip.dataset.skin;
+        const isUnlocked = window.adsMgr ? window.adsMgr.isSkinUnlocked(skinId) : true;
+        const lockBadge = chip.querySelector('.skin-lock-badge');
+
+        if (lockBadge) {
+            lockBadge.classList.toggle('hidden', isUnlocked);
+        }
+        chip.classList.toggle('active', skinId === State.selectedSkin);
+    });
+}
+
+/* ═══════════════════════════════════════════
+   EVENT LISTENERS
+═══════════════════════════════════════════ */
+
+// ── Các hàm tiện ích chia sẻ link & P2P ──
+function copyToClipboard(text, onSuccess, onError) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+            .then(() => { if (onSuccess) onSuccess(); })
+            .catch(() => { fallbackCopy(text, onSuccess, onError); });
+    } else {
+        fallbackCopy(text, onSuccess, onError);
+    }
+}
+
+function fallbackCopy(text, onSuccess, onError) {
+    try {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-999999px";
+        textArea.style.top = "-999999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        const successful = document.execCommand('copy');
+        document.body.removeChild(textArea);
+        if (successful) {
+            if (onSuccess) onSuccess();
+        } else {
+            if (onError) onError();
+        }
+    } catch (err) {
+        if (onError) onError();
+    }
+}
+
+function getShareUrl(code) {
+    try {
+        if (window.parent && window.parent !== window && window.parent.location) {
+            const pLoc = window.parent.location;
+            if (pLoc.origin && pLoc.origin !== 'null' && !pLoc.origin.startsWith('file:')) {
+                const pathname = pLoc.pathname || '';
+                if (pathname.includes('/p/')) {
+                    return `${pLoc.origin}${pathname}?room=${code}`;
+                }
+                return `${pLoc.origin}${pathname}?game=caro1v1&room=${code}#caro1v1`;
+            }
+        }
+    } catch (e) {}
+
+    try {
+        if (window.location.origin && window.location.origin !== 'null' && !window.location.origin.startsWith('file:') && window.location.pathname !== 'srcdoc') {
+            const pathname = window.location.pathname || '';
+            if (pathname.includes('caro')) {
+                return `${window.location.origin}${pathname}?room=${code}`;
+            }
+            return `${window.location.origin}${pathname}?game=caro1v1&room=${code}#caro1v1`;
+        }
+    } catch (e) {}
+
+    return `https://minigamehubvn.blogspot.com/?game=caro1v1&room=${code}#caro1v1`;
+}
+
+function getRoomFromUrl() {
+    try {
+        const localParams = new URLSearchParams(window.location.search);
+        const r = localParams.get('room');
+        if (r) return r.trim();
+    } catch (e) {}
+
+    try {
+        if (window.parent && window.parent !== window && window.parent.location) {
+            const parentParams = new URLSearchParams(window.parent.location.search);
+            const r = parentParams.get('room');
+            if (r) return r.trim();
+
+            const hash = window.parent.location.hash || '';
+            const match = hash.match(/room=([a-zA-Z0-9]+)/i);
+            if (match) return match[1];
+        }
+    } catch (e) {}
+
+    try {
+        const hash = window.location.hash || '';
+        const match = hash.match(/room=([a-zA-Z0-9]+)/i);
+        if (match) return match[1];
+    } catch (e) {}
+
+    return null;
+}
+
+function initMenuListeners() {
+    // 1. Chọn chế độ chơi
+    document.querySelectorAll('.mode-card').forEach(card => {
+        card.addEventListener('click', () => {
+            document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            State.gameMode = card.dataset.mode;
+
+            audioMgr.resume();
+            audioMgr.playPlace();
+
+            const diffSection = document.getElementById('difficulty-section');
+            const onlinePanel = document.getElementById('online-panel');
+            const startBtn    = document.getElementById('btn-start-game');
+
+            diffSection.classList.add('hidden');
+            onlinePanel.classList.add('hidden');
+            startBtn.classList.add('hidden');
+
+            document.getElementById('input-name2')?.classList.toggle('hidden', State.gameMode !== 'local_1v1');
+            if (State.gameMode === 'vs_bot') {
+                diffSection.classList.remove('hidden');
+                startBtn.classList.remove('hidden');
+                State.p2Name = window.caroAI ? `${window.caroAI.getInfo().name}` : 'Robot 🤖';
+            } else if (State.gameMode === 'local_1v1') {
+                startBtn.classList.remove('hidden');
+                State.p2Name = 'Bạn 2 👫';
+            } else if (State.gameMode === 'online_p2p') {
+                onlinePanel.classList.remove('hidden');
+                State.p2Name = 'Bạn Online 🌐';
+            }
+        });
+    });
+
+    // 2. Chọn độ khó Bot
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            State.difficulty = btn.dataset.diff;
+            if (window.caroAI) {
+                window.caroAI.setDifficulty(State.difficulty);
+                State.p2Name = `${window.caroAI.getInfo().name}`;
+            }
+            audioMgr.resume();
+            audioMgr.playPlace();
+        });
+    });
+
+    // 3. Nút Bắt đầu chơi Offline
+    document.getElementById('btn-start-game')?.addEventListener('click', () => { applyOfflineNames(); startGame(); });
+
+    // Khôi phục tên đã lưu
+    try {
+        const n1 = document.getElementById('input-name');
+        const n2 = document.getElementById('input-name2');
+        if (n1) n1.value = localStorage.getItem('caro_player_name') || '';
+        if (n2) n2.value = localStorage.getItem('caro_player_name2') || '';
+    } catch (e) {}
+
+    // Nút Tiếp tục ván đấu Online đang chơi dở
+    document.getElementById('btn-resume-game')?.addEventListener('click', () => {
+        audioMgr.playPlace();
+        showScreen('screen-game');
+        showToast('🎮 Đã quay lại bàn cờ cùng đối thủ!');
+    });
+
+    // 4. Online tabs
+    document.querySelectorAll('.online-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.online-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            document.querySelectorAll('.online-tab-content').forEach(c => {
+                c.classList.remove('active');
+                c.classList.add('hidden');
+            });
+            const target = document.getElementById(`tab-${tab.dataset.tab}`);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.add('active');
+            }
+            audioMgr.playPlace();
+        });
+    });
+
+    // 5. Nút Tạo phòng Online
+    document.getElementById('btn-create-room')?.addEventListener('click', createOnlineRoom);
+
+    // Chạm vào mã phòng để sao chép mã
+    document.getElementById('room-code')?.addEventListener('click', () => {
+        const code = State.online.roomCode;
+        if (!code) return;
+        copyToClipboard(code, () => {
+            showToast(`✅ Đã sao chép mã phòng: ${code}`);
+        });
+    });
+
+    // 6. Nút Sao chép link mời
+    document.getElementById('btn-copy-link')?.addEventListener('click', () => {
+        const code = State.online.roomCode;
+        if (!code) return;
+        const shareUrl = getShareUrl(code);
+        copyToClipboard(shareUrl, () => {
+            showToast(`✅ Đã sao chép link mời bạn bè! (Mã: ${code})`);
+        }, () => {
+            showToast(`Mã phòng của bé: ${code}`);
+        });
+    });
+
+    // 7. Nút Vào phòng Online
+    const joinBtn = document.getElementById('btn-join-room');
+    const joinInput = document.getElementById('room-input');
+    joinBtn?.addEventListener('click', () => {
+        const input = joinInput?.value.trim();
+        joinOnlineRoom(input);
+    });
+    joinInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            const input = joinInput?.value.trim();
+            joinOnlineRoom(input);
+        }
+    });
+
+    // 8. Tự động nhận diện URL param ?room=CODE
+    const roomParam = getRoomFromUrl();
+    if (roomParam) {
+        State.gameMode = 'online_p2p';
+        const onlineCard = document.querySelector('.mode-card[data-mode="online_p2p"]');
+        if (onlineCard) {
+            document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+            onlineCard.classList.add('selected');
+        }
+
+        const diffSection = document.getElementById('difficulty-section');
+        const onlinePanel = document.getElementById('online-panel');
+        const startBtn    = document.getElementById('btn-start-game');
+        if (diffSection) diffSection.classList.add('hidden');
+        if (startBtn) startBtn.classList.add('hidden');
+        if (onlinePanel) onlinePanel.classList.remove('hidden');
+
+        const joinTab = document.querySelector('.online-tab[data-tab="join"]');
+        if (joinTab) {
+            document.querySelectorAll('.online-tab').forEach(t => t.classList.remove('active'));
+            joinTab.classList.add('active');
+            document.querySelectorAll('.online-tab-content').forEach(c => {
+                c.classList.remove('active');
+                c.classList.add('hidden');
+            });
+            const tabJoin = document.getElementById('tab-join');
+            if (tabJoin) {
+                tabJoin.classList.remove('hidden');
+                tabJoin.classList.add('active');
+            }
+        }
+
+        const input = document.getElementById('room-input');
+        if (input) input.value = roomParam.toUpperCase();
+
+        // Không tự vào phòng: để khách nhập tên rồi tự bấm "Vào Phòng"
+        showToast(`🔑 Đã nhận mã phòng ${roomParam.toUpperCase()} – hãy nhập tên rồi bấm Vào Phòng!`, 4000);
+        document.getElementById('input-name')?.focus();
+    }
+}
+
+function handleMenuClick() {
+    if (State.gameMode === 'online_p2p' && State.online.isConnected && State.online.conn) {
+        const confirmLeave = confirm('Bạn đang trong phòng đấu Online cùng bạn bè.\n\nBạn có chắc muốn rời phòng và kết thúc ván đấu không?');
+        if (!confirmLeave) {
+            return; // Ở lại ván đấu
+        }
+
+        // Người chơi xác nhận rời phòng
+        try {
+            State.online.conn.send({ type: 'leave' });
+        } catch (e) {}
+
+        setTimeout(() => {
+            try {
+                if (State.online.conn) State.online.conn.close();
+            } catch (e) {}
+            State.online.isConnected = false;
+            State.online.conn = null;
+            updateResumeButtonUI();
+        }, 100);
+
+        showToast('🚪 Bạn đã rời phòng đấu Online.');
+    }
+
+    audioMgr.playPlace();
+    showScreen('screen-menu');
+    updateResumeButtonUI();
+}
+
+function initGameListeners() {
+    document.getElementById('btn-undo')?.addEventListener('click', onUndo);
+    document.getElementById('btn-new-game')?.addEventListener('click', () => {
+        resetBoard();
+        audioMgr.playPlace();
+        showToast('🔄 Ván mới bắt đầu!');
+        if (State.gameMode === 'online_p2p' && State.online.conn) {
+            State.online.conn.send({ type: 'rematch' });
+        }
+    });
+    document.getElementById('btn-menu')?.addEventListener('click', handleMenuClick);
+}
+
+function initGameOverListeners() {
+    document.getElementById('btn-play-again')?.addEventListener('click', () => {
+        resetBoard();
+        showScreen('screen-game');
+        if (State.gameMode === 'online_p2p' && State.online.conn) {
+            State.online.conn.send({ type: 'rematch' });
+        }
+    });
+    document.getElementById('btn-back-menu')?.addEventListener('click', () => {
+        if (State.gameMode === 'online_p2p' && State.online.conn) {
+            try {
+                State.online.conn.send({ type: 'leave' });
+                State.online.conn.close();
+            } catch (e) {}
+            State.online.isConnected = false;
+            State.online.conn = null;
+        }
+        showScreen('screen-menu');
+        updateResumeButtonUI();
+    });
+    document.getElementById('btn-rewarded-ad')?.addEventListener('click', () => {
+        if (window.adsMgr) {
+            window.adsMgr.showRewarded('pets', () => {
+                showToast('🎉 Đã mở khóa Skin Thú Cưng!');
+                updateSkinLocksUI();
+            });
+        }
+    });
+}
+
+function initSoundToggle() {
+    const btn = document.getElementById('btn-sound');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+        const muted = audioMgr.toggleMute();
+        btn.textContent = muted ? '🔇' : '🔊';
+        showToast(muted ? '🔇 Tắt âm thanh' : '🔊 Bật âm thanh');
+    });
+}
+
+function initPortalBack() {
+    document.getElementById('btn-portal-back')?.addEventListener('click', () => {
+        if (State.gameMode === 'online_p2p' && State.online.isConnected && State.online.conn) {
+            const confirmLeave = confirm('Bạn đang trong ván đấu Online. Bạn có muốn thoát về Sảnh Game không?');
+            if (!confirmLeave) return;
+            try {
+                State.online.conn.send({ type: 'leave' });
+                State.online.conn.close();
+            } catch (e) {}
+            State.online.isConnected = false;
+            State.online.conn = null;
+        }
+
+        if (window.top && window.top.portalApp && typeof window.top.portalApp.returnToLobby === 'function') {
+            window.top.portalApp.returnToLobby();
+        } else if (window.parent && window.parent !== window && window.parent.portalApp && typeof window.parent.portalApp.returnToLobby === 'function') {
+            window.parent.portalApp.returnToLobby();
+        } else {
+            window.location.href = '/';
+        }
+    });
+}
+
+/* ═══════════════════════════════════════════
+   BẮT ĐẦU VÁN CHƠI
+═══════════════════════════════════════════ */
+
+function startGame() {
+    updatePlayerNames();
+    updateScoreUI();
+    resetBoard();
+    showScreen('screen-game');
+
+    const p1El = document.getElementById('p1-name');
+    const p2El = document.getElementById('p2-name');
+    if (p1El) p1El.textContent = State.p1Name;
+    if (p2El) p2El.textContent = State.p2Name;
+
+    audioMgr.resume();
+    audioMgr.playPlace();
+    showToast('🎮 Trận đấu bắt đầu! Chúc bạn chơi vui!', 1500);
+}
+
+/* ═══════════════════════════════════════════
+   MAIN INITIALIZATION
+═══════════════════════════════════════════ */
+
+function initApp() {
+    buildBoardDOM();
+    initSkinSelector();
+    initMenuListeners();
+    initGameListeners();
+    initGameOverListeners();
+    initSoundToggle();
+    initPortalBack();
+
+    applySkinToBoard();
+    showScreen('screen-menu');
+
+    console.log('🎮 Cờ Caro Vui – Khởi tạo thành công đầy đủ tính năng!');
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
+} else {
+    initApp();
+}
+
+  //]]>
+  </script>
+</body>
+</html>
