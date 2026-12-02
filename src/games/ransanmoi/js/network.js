@@ -309,7 +309,9 @@ const NetworkManager = {
         }
 
         const modal = document.getElementById('modal-result');
-        if (modal && !modal.classList.contains('hidden')) {
+        if (typeof ResultScreen !== 'undefined' && ResultScreen.isOpen()) {
+            this.markResultOpponentLeft(msg);
+        } else if (modal && !modal.classList.contains('hidden')) {
             this.markResultOpponentLeft(msg);
         } else if (!document.getElementById('screen-game')?.classList.contains('hidden')) {
             // Đang ở màn game nhưng không có modal (vd: đang đếm ngược) → về menu
@@ -329,6 +331,11 @@ const NetworkManager = {
             btn.disabled = true;
             btn.style.opacity = '0.45';
             btn.style.pointerEvents = 'none';
+        }
+        const sharedReplay = document.querySelector('.rs-replay');
+        if (sharedReplay && typeof ResultScreen !== 'undefined' && ResultScreen.isOpen()) {
+            sharedReplay.disabled = true;
+            sharedReplay.textContent = '\u0110\u1ed1i th\u1ee7 \u0111\u00e3 r\u1eddi';
         }
     },
 

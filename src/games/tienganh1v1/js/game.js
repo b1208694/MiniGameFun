@@ -767,7 +767,8 @@ class EnglishKidsGame {
                 });
             }
         } catch (e) {}
-        window.audioMgr.playVictory();
+        const hasResultScreen = typeof ResultScreen !== "undefined" && ResultScreen.show;
+        if (!hasResultScreen) window.audioMgr.playVictory();
         this.showScreen("gameover");
 
         const winnerTitle = document.getElementById("gameover-title");
@@ -794,8 +795,40 @@ class EnglishKidsGame {
             starContainer.innerHTML = "⭐";
         }
 
-        // Tạo hiệu ứng pháo hoa giấy rực rỡ
-        if (typeof FX !== "undefined" && FX.preset) FX.preset("win");
+        // Khi dùng màn chung, âm thanh và hiệu ứng do ResultScreen đảm nhiệm.
+        if (!hasResultScreen && typeof FX !== "undefined" && FX.preset) FX.preset("win");
+
+        if (hasResultScreen) {
+            const won = this.p1Score > this.p2Score;
+            const tied = this.p1Score === this.p2Score;
+            const mult = { easy: 0.5, medium: 0.75, hard: 1 }[this.botDifficulty] || 0.75;
+            const score = this.currentMode === "vs_bot"
+                ? Math.max(0, Math.min(Math.round(this.roundCount * (100 + Math.round(this.maxRoundTime * 10)) * mult), Math.round(this.p1Score * mult)))
+                : this.p1Score;
+            const bestKey = `eng_best_${this.currentMode}_${this.botDifficulty}`;
+            let previousBest = 0;
+            try { previousBest = Number(localStorage.getItem(bestKey)) || 0; } catch (_) {}
+            try { localStorage.setItem(bestKey, String(Math.max(previousBest, score))); } catch (_) {}
+            this.screenGameOver.classList.add("hidden");
+            ResultScreen.show({
+                title: won ? `🏆 CHÚC MỪNG ${this.p1Name.toUpperCase()} CHIẾN THẮNG!` : tied ? "🤝 TRẬN ĐẤU BẤT PHÂN THẮNG BẠI!" : `💪 ${this.currentMode === "vs_bot" ? this.bot.getInfo().name : this.p2PlayerName} ĐÃ CHIẾN THẮNG!`,
+                isWin: won,
+                score,
+                scoreLabel: "điểm",
+                stars: won ? 3 : tied ? 2 : 1,
+                best: previousBest,
+                stats: [
+                    { label: this.p1Name || "Bé 1", value: this.p1Score },
+                    { label: this.currentMode === "vs_bot" ? this.bot.getInfo().name : this.p2PlayerName, value: this.p2Score },
+                    { label: "Số vòng", value: `${this.currentRound}/${this.roundCount}` }
+                ],
+                onReplay: () => {
+                    window.audioMgr.playClick();
+                    window.adsMgr.showInterstitial(() => this.startGame());
+                },
+                replayLabel: "Chơi Ván Mới"
+            });
+        }
     }
 
     spawnConfetti() {

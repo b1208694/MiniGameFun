@@ -871,12 +871,15 @@ function endMatch(outcome, reason, fromNetwork = false, opts = {}) {
         });
     }
 
-    if (isWin) {
-        audio.playWin();
-        if (typeof FX !== 'undefined') FX.preset('win');
+    const hasResultScreen = typeof ResultScreen !== 'undefined';
+    if (!hasResultScreen) {
+        if (isWin) {
+            audio.playWin();
+            if (typeof FX !== 'undefined') FX.preset('win');
+        }
+        else if (isDraw) audio.playClick();
+        else audio.playLose();
     }
-    else if (isDraw) audio.playClick();
-    else audio.playLose();
 
     const p1 = GameLoop.snakes[0];
     const p2 = GameLoop.snakes[1];
@@ -891,7 +894,31 @@ function endMatch(outcome, reason, fromNetwork = false, opts = {}) {
     document.getElementById('res-p1-score').textContent = p1 ? p1.score : 0;
     document.getElementById('res-p2-label').textContent = p2 ? p2.name : 'Đối Thủ';
     document.getElementById('res-p2-score').textContent = p2 ? p2.score : 0;
-    document.getElementById('modal-result')?.classList.remove('hidden');
+    if (hasResultScreen) {
+        document.getElementById('modal-result')?.classList.add('hidden');
+        const player = GameLoop.snakes[isGuestSide ? 1 : 0];
+        const opponent = GameLoop.snakes[isGuestSide ? 0 : 1];
+        ResultScreen.show({
+            title: isDraw ? 'Tr\u1eadn \u0110\u1ea5u H\u00f2a!' : isWin ? 'Chi\u1ebfn Th\u1eafng Tuy\u1ec7t \u0110\u1ed1i!' : 'Thua Cu\u1ed9c R\u1ed3i!',
+            isWin,
+            score: computePortalScore(player ? player.score : 0),
+            scoreLabel: '\u0110i\u1ec3m c\u1ee7a b\u1ea1n',
+            stats: [
+                { label: player ? player.name : 'B\u1ea1n', value: player ? player.score : 0 },
+                { label: opponent ? opponent.name : '\u0110\u1ed1i Th\u1ee7', value: opponent ? opponent.score : 0 },
+                { label: 'L\u00fd do', value: reasonText(reasonObj, meIsP1) },
+                { label: 'Th\u1eddi gian', value: `${Math.floor(GameLoop.time / 60)}:${String(Math.floor(GameLoop.time % 60)).padStart(2, '0')}` }
+            ],
+            replayLabel: State.mode === 'online_p2p' && !NetworkManager.isConnected ? '\u0110\u1ed1i th\u1ee7 \u0111\u00e3 r\u1eddi' : '\u0110\u1ea5u l\u1ea1i',
+            onReplay: () => {
+                if (State.mode === 'online_p2p' && !NetworkManager.isConnected) return;
+                document.getElementById('btn-play-again')?.click();
+            },
+            onLobby: () => document.getElementById('btn-back-menu')?.click()
+        });
+    } else {
+        document.getElementById('modal-result')?.classList.remove('hidden');
+    }
 }
 
 function interpolateGuestSnakes(dt) {

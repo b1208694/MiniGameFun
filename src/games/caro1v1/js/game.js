@@ -371,15 +371,15 @@ function endGame(winner, winningCells = null) {
 
     if (winner === 0) {
         // Ván cờ hòa
-        audioMgr.playDraw();
+        if (typeof ResultScreen === 'undefined') audioMgr.playDraw();
         if (emojiEl) emojiEl.textContent = '🤝';
         if (titleEl) titleEl.textContent = 'VÁN CỜ HÒA!';
         if (subEl)   subEl.textContent   = 'Cả hai bên đều bất phân thắng bại!';
         if (starsEl) starsEl.textContent = '⭐⭐';
     } else if (State.gameMode === 'local_1v1') {
         // 2 bạn cùng chơi trên 1 máy
-        audioMgr.playWin();
-        triggerConfetti();
+        if (typeof ResultScreen === 'undefined') audioMgr.playWin();
+        if (typeof ResultScreen === 'undefined') triggerConfetti();
         if (emojiEl) emojiEl.textContent = '🏆';
         if (starsEl) starsEl.textContent = '⭐⭐⭐';
         if (winner === 1) {
@@ -394,14 +394,14 @@ function endGame(winner, winningCells = null) {
         const isMyWin = (winner === State.online.myRole);
 
         if (isMyWin) {
-            audioMgr.playWin();
-            triggerConfetti();
+            if (typeof ResultScreen === 'undefined') audioMgr.playWin();
+            if (typeof ResultScreen === 'undefined') triggerConfetti();
             if (emojiEl) emojiEl.textContent = '🏆';
             if (titleEl) titleEl.textContent = 'BẠN ĐÃ CHIẾN THẮNG!';
             if (subEl)   subEl.textContent   = 'Nước cờ quá xuất sắc, bạn đã nối 5 quân trước! 🌟';
             if (starsEl) starsEl.textContent = '⭐⭐⭐';
         } else {
-            audioMgr.playLose();
+            if (typeof ResultScreen === 'undefined') audioMgr.playLose();
             if (emojiEl) emojiEl.textContent = '😢';
             if (titleEl) titleEl.textContent = 'BẠN ĐÃ THUA CUỘC!';
             if (subEl)   subEl.textContent   = `${State.online.myRole === 1 ? State.p2Name : State.p1Name} đã nối được 5 quân. Hãy phục thù ở ván sau nhé! 💪`;
@@ -410,14 +410,14 @@ function endGame(winner, winningCells = null) {
     } else {
         // vs_bot (Người chơi luôn là Player 1 X, Bot luôn là Player 2 O)
         if (winner === 1) {
-            audioMgr.playWin();
-            triggerConfetti();
+            if (typeof ResultScreen === 'undefined') audioMgr.playWin();
+            if (typeof ResultScreen === 'undefined') triggerConfetti();
             if (emojiEl) emojiEl.textContent = '🏆';
             if (titleEl) titleEl.textContent = `${State.p1Name.toUpperCase()} THẮNG RỒI!`;
             if (subEl)   subEl.textContent   = 'Nối 5 quân liên tiếp thật siêu phàm! ⭐';
             if (starsEl) starsEl.textContent = '⭐⭐⭐';
         } else {
-            audioMgr.playLose();
+            if (typeof ResultScreen === 'undefined') audioMgr.playLose();
             if (emojiEl) emojiEl.textContent = '🤖';
             if (titleEl) titleEl.textContent = `${State.p2Name.toUpperCase()} CHIẾN THẮNG!`;
             if (subEl)   subEl.textContent   = 'Không sao cả, hãy thử sức lại ván mới nhé! 💪';
@@ -440,7 +440,23 @@ function endGame(winner, winningCells = null) {
         State.gameOverTimer = null;
         // Chỉ mở popup nếu người chơi vẫn đang ở màn bàn cờ và ván vẫn là ván vừa kết thúc
         const gs = document.getElementById('screen-game');
-        if (State.isGameOver && gs && !gs.classList.contains('hidden')) showScreen('screen-gameover');
+        if (State.isGameOver && gs && !gs.classList.contains('hidden')) {
+            if (typeof ResultScreen !== 'undefined') {
+                const isDraw = winner === 0;
+                const isWin = isDraw ? null : (State.gameMode === 'online_p2p' ? winner === State.online.myRole : winner === 1);
+                const title = isDraw ? 'Ván cờ hòa!' : isWin ? 'Bạn đã chiến thắng!' : 'Bạn đã thua cuộc!';
+                ResultScreen.show({
+                    title, isWin, score: State.moveHistory.length, scoreLabel: 'Nước cờ',
+                    stars: isDraw ? 1 : isWin ? 3 : 0,
+                    stats: [{ label: 'Số nước đã đi', value: State.moveHistory.length }],
+                    replayLabel: State.gameMode === 'online_p2p' ? 'Xin đấu lại' : 'Chơi lại',
+                    onReplay: () => {
+                        if (State.gameMode === 'online_p2p') requestRematch();
+                        else startGame();
+                    }
+                });
+            } else showScreen('screen-gameover');
+        }
     }, 1200);
 }
 

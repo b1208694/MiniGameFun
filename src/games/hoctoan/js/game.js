@@ -894,8 +894,11 @@ class KidsMathGame {
     // Chỉ kết thúc một lần, và chỉ khi đang trong ván
     if (this.state.activeScreen !== "play" && this.state.activeScreen !== "split") return;
     this.clearTimers();
-    window.mathAudio.playWin();
-    if (typeof FX !== "undefined" && FX.preset) FX.preset("win");
+    const hasResultScreen = typeof ResultScreen !== "undefined" && ResultScreen.show;
+    if (!hasResultScreen) {
+      window.mathAudio.playWin();
+      if (typeof FX !== "undefined" && FX.preset) FX.preset("win");
+    }
 
     // Hòa không phải thắng
     const aiWon = this.state.score > this.state.botScore;
@@ -920,20 +923,19 @@ class KidsMathGame {
     this.storeSet("kidsMath_stars", String(this.stars));
     this.updateWalletUI();
 
-    this.showScreen("result");
-
+    let resultTitle;
+    let resultWon = this.config.mode === "split"
+      ? this.state.p1Score > this.state.p2Score
+      : this.config.mode === "ai" ? aiWon : true;
     if (this.config.mode === "ai") {
       const won = aiWon;
-      this.resultTrophy.textContent = won ? "🏆" : "🌟";
-      this.resultTitle.textContent = won ? this.t("resAiWinTitle") : this.t("resAiLoseTitle");
+      resultTitle = won ? this.t("resAiWinTitle") : this.t("resAiLoseTitle");
     } else if (this.config.mode === "split") {
-      this.resultTrophy.textContent = "🏆";
-      if (this.state.p1Score > this.state.p2Score) this.resultTitle.textContent = this.p1Name ? `${this.p1Name} ${this.lang === "vi" ? "Chiến Thắng!" : "Wins!"} 🦖` : this.t("resSplitP1Win");
-      else if (this.state.p2Score > this.state.p1Score) this.resultTitle.textContent = this.p2Name ? `${this.p2Name} ${this.lang === "vi" ? "Chiến Thắng!" : "Wins!"} 🐼` : this.t("resSplitP2Win");
-      else this.resultTitle.textContent = this.t("resSplitDraw");
+      if (this.state.p1Score > this.state.p2Score) resultTitle = this.p1Name ? `${this.p1Name} ${this.lang === "vi" ? "Chiến Thắng!" : "Wins!"} 🦖` : this.t("resSplitP1Win");
+      else if (this.state.p2Score > this.state.p1Score) resultTitle = this.p2Name ? `${this.p2Name} ${this.lang === "vi" ? "Chiến Thắng!" : "Wins!"} 🐼` : this.t("resSplitP2Win");
+      else resultTitle = this.t("resSplitDraw");
     } else {
-      this.resultTrophy.textContent = "🏆";
-      this.resultTitle.textContent = this.t("resWinTitle");
+      resultTitle = this.t("resWinTitle");
     }
 
     this.resCorrect.textContent =
@@ -950,6 +952,35 @@ class KidsMathGame {
         .join("");
     } else {
       this.reviewMistakes.classList.add("hidden");
+    }
+
+    if (hasResultScreen) {
+      const resultScore = this.config.mode === "split" ? this.state.p1Score : this.computeSubmitScore();
+      const bestKey = `kidsMath_best_${this.config.mode}_${this.state.diff}`;
+      const previousBest = Number(this.storeGet(bestKey, "0")) || 0;
+      this.storeSet(bestKey, String(Math.max(previousBest, resultScore)));
+      const resultStars = this.config.mode === "speed"
+        ? (this.state.correctCount >= 20 ? 3 : this.state.correctCount >= 12 ? 2 : this.state.correctCount >= 5 ? 1 : 0)
+        : Math.max(0, Math.min(3, Math.round(this.state.correctCount / Math.max(1, this.state.totalQuestions) * 3)));
+      ResultScreen.show({
+        title: resultTitle,
+        isWin: resultWon,
+        score: resultScore,
+        scoreLabel: this.lang === "vi" ? "điểm" : "points",
+        stars: resultStars,
+        best: previousBest,
+        stats: [
+          { label: this.lang === "vi" ? "Câu đúng" : "Correct", value: this.config.mode === "speed" ? this.state.correctCount : `${this.state.correctCount}/${this.state.totalQuestions}` },
+          { label: this.lang === "vi" ? "Combo cao nhất" : "Best combo", value: this.state.bestCombo },
+          { label: this.lang === "vi" ? "Sao nhận được" : "Stars earned", value: this.state.earnedStars }
+        ],
+        onReplay: () => window.mathAds.showInterstitial(() => this.startGame()),
+        replayLabel: this.lang === "vi" ? "Chơi ván mới" : "Play again"
+      });
+    } else {
+      this.showScreen("result");
+      this.resultTrophy.textContent = resultWon ? "🏆" : "🌟";
+      this.resultTitle.textContent = resultTitle;
     }
   }
 

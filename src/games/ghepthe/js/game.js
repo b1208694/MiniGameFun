@@ -995,7 +995,8 @@ class MiniGameEngine {
     triggerVictory() {
         this.isGameOver = true;
         this.stopTimer();
-        window.soundManager.playWin();
+        const finalScore = this.computeFinalScore(true);
+        const windowStartTime = this.timeRemaining;
 
         const cfg     = LEVEL_CONFIGS[this.currentLevel - 1];
         const nextCfg = LEVEL_CONFIGS[this.currentLevel]; // undefined nếu là màn cuối
@@ -1011,7 +1012,7 @@ class MiniGameEngine {
                 if (window.MiniGameBridge) {
                     MiniGameBridge.submitScore({
                         mode: 'level' + this.currentLevel,
-                        score: this.computeFinalScore(true),
+                        score: finalScore,
                         isWin: isWin,
                         meta: { diff: '', usedUndo: this.usedUndo, usedHint: this.usedHelp }
                     });
@@ -1044,8 +1045,28 @@ class MiniGameEngine {
             nextBtn.classList.add('hidden');
         }
 
-        modal.classList.remove('hidden');
-        if (typeof FX !== 'undefined' && FX && FX.preset) FX.preset('win');
+        if (typeof ResultScreen !== 'undefined') {
+            document.getElementById('win-modal').classList.add('hidden');
+            document.getElementById('game-over-modal').classList.add('hidden');
+            const stars = windowStartTime >= this.initialTime * 0.5 ? 3 : windowStartTime >= this.initialTime * 0.25 ? 2 : 1;
+            ResultScreen.show({
+                title: this.currentLevel >= MAX_LEVEL ? '👑 Huyền thoại chiến thắng!' : `Vượt qua ${cfg.name}!`,
+                isWin: true, score: finalScore, scoreLabel: 'điểm', stars, best: null,
+                stats: [
+                    { label: 'Màn chơi', value: `${this.currentLevel}/${MAX_LEVEL}` },
+                    { label: 'Thời gian còn', value: `${windowStartTime} giây` },
+                    { label: 'Hoàn tác', value: this.usedUndo ? 'Có' : 'Không' },
+                    { label: 'Trợ giúp', value: this.usedHelp ? 'Đã dùng' : 'Chưa dùng' }
+                ],
+                replayLabel: 'Chơi lại màn',
+                onReplay: () => this.startLevel(this.currentLevel),
+                onShare: () => this.openShareModal(this.currentLevel >= MAX_LEVEL ? 'win_level_2' : 'win_level_1')
+            });
+        } else {
+            window.soundManager.playWin();
+            modal.classList.remove('hidden');
+            if (typeof FX !== 'undefined' && FX && FX.preset) FX.preset('win');
+        }
     }
 
     triggerGameOver(reason = 'tray_full') {
@@ -1061,9 +1082,8 @@ class MiniGameEngine {
         }
         this.isGameOver = true;
         this.stopTimer();
-        window.soundManager.playGameOver();
         const modal = document.getElementById('game-over-modal');
-        if (typeof FX !== 'undefined' && FX && FX.shake && modal) FX.shake(modal);
+        if (typeof ResultScreen === 'undefined' && typeof FX !== 'undefined' && FX && FX.shake && modal) FX.shake(modal);
         const reviveBtn = document.getElementById('btn-revive-game');
         const titleEl = document.getElementById('game-over-title');
         const descEl = document.getElementById('game-over-desc');
@@ -1090,7 +1110,26 @@ class MiniGameEngine {
             }
         }
 
-        if (modal) modal.classList.remove('hidden');
+        if (this.reviveClaimed && typeof ResultScreen !== 'undefined') {
+            if (modal) modal.classList.add('hidden');
+            const finalScore = this._pendingLoss != null ? this._pendingLoss : this.computeFinalScore(false);
+            ResultScreen.show({
+                title: reason === 'timeout' ? 'Hết thời gian!' : 'Khay đã đầy!',
+                isWin: false, score: finalScore, scoreLabel: 'điểm', best: null,
+                stats: [
+                    { label: 'Màn chơi', value: `${this.currentLevel}/${MAX_LEVEL}` },
+                    { label: 'Thời gian còn', value: `${Math.max(0, this.timeRemaining)} giây` },
+                    { label: 'Hoàn tác', value: this.usedUndo ? 'Có' : 'Không' },
+                    { label: 'Trợ giúp', value: this.usedHelp ? 'Đã dùng' : 'Chưa dùng' }
+                ],
+                replayLabel: 'Chơi lại màn',
+                onReplay: () => { this.flushPendingLoss(); this.startLevel(this.currentLevel); },
+                onShare: () => this.openShareModal('game_over')
+            });
+        } else if (modal) {
+            if (typeof ResultScreen === 'undefined') window.soundManager.playGameOver();
+            modal.classList.remove('hidden');
+        }
     }
 
     /** Tính điểm cuối ván (số nguyên, có trần). Thua: không cộng bonus. */

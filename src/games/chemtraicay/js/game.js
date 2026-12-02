@@ -367,11 +367,12 @@ function endMatch() {
     flushCombo(false);   // chốt combo cuối TRƯỚC khi tính điểm kết thúc
     G.over = true;
     G.pointers.clear();
-    audio.playGameOver();
+    const hasResultScreen = typeof ResultScreen !== 'undefined';
+    if (!hasResultScreen) audio.playGameOver();
     const best = readBest();
     const isNew = G.score > best;
     if (isNew) saveSetting(bestKey(), String(G.score));
-    if (typeof FX !== 'undefined') {
+    if (!hasResultScreen && typeof FX !== 'undefined') {
         if (isNew) FX.preset('record');
         else if (G.score >= 30) FX.preset('win');
     }
@@ -397,8 +398,28 @@ function endMatch() {
     const match = G;
     setTimeout(() => {
         if (G !== match) return;   // người chơi đã thoát về menu trong lúc chờ
-        showScreen('screen-over');
         refreshMenuBest();
+        if (hasResultScreen) {
+            showScreen('screen-game');
+            document.getElementById('screen-over')?.classList.add('hidden');
+            ResultScreen.show({
+                title: State.mode === 'timed' ? 'H\u1ebft Gi\u1edd!' : 'H\u1ebft M\u1ea1ng R\u1ed3i!',
+                isWin: false,
+                score: Math.max(0, Math.min(CONFIG.SCORE_CAP[State.mode], Math.floor(G.score * (CONFIG.SCORE_MULT[State.diff] || 1)))),
+                scoreLabel: '\u0110i\u1ec3m',
+                best: Math.max(0, Math.min(CONFIG.SCORE_CAP[State.mode], Math.floor(best * (CONFIG.SCORE_MULT[State.diff] || 1)))),
+                stats: [
+                    { label: '\u0110\u00e3 ch\u00e9m', value: G.sliced },
+                    { label: 'Combo cao nh\u1ea5t', value: G.maxCombo },
+                    { label: '\u0110i\u1ec3m tr\u01b0\u1edbc h\u1ec7 s\u1ed1', value: G.score },
+                    { label: 'Ch\u1ebf \u0111\u1ed9', value: State.mode === 'timed' ? '60 gi\u00e2y' : 'C\u1ed5 \u0110i\u1ec3n' }
+                ],
+                onReplay: () => document.getElementById('btn-again')?.click(),
+                onLobby: () => document.getElementById('btn-menu')?.click()
+            });
+        } else {
+            showScreen('screen-over');
+        }
         if (typeof AdsManager !== 'undefined') AdsManager.onGameEnd();
     }, 700);
 }

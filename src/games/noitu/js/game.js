@@ -336,11 +336,29 @@ function endMatch(winner, reason, opts) {
     again.style.opacity = '';
     again.style.pointerEvents = '';
 
-    if (youWin === false) audio.playLose(); else audio.playWin();
-    if (youWin !== false && typeof FX !== 'undefined' && typeof FX.preset === 'function') FX.preset(newBest ? 'record' : 'win');
+    if (typeof ResultScreen === 'undefined') { if (youWin === false) audio.playLose(); else audio.playWin(); }
+    if (typeof ResultScreen === 'undefined' && youWin !== false && typeof FX !== 'undefined' && typeof FX.preset === 'function') FX.preset(newBest ? 'record' : 'win');
     setTimeout(() => {
-        $('modal-result').classList.remove('hidden');
-        AdsManager.onGameEnd();
+        if (typeof ResultScreen !== 'undefined') {
+            const myWords = M.players[M.mode === 'online' ? M.me : 0].words;
+            const resultScore = calcSubmitScore(myWords);
+            ResultScreen.show({
+                title: youWin === null ? `${wp.name} chiến thắng!` : youWin ? 'Chiến thắng tuyệt đối!' : 'Tiếc quá, thua rồi!',
+                isWin: youWin, score: resultScore, scoreLabel: 'Điểm', best: calcSubmitScore(best),
+                stars: youWin === null ? undefined : youWin ? (newBest ? 3 : 2) : 0,
+                stats: [
+                    { label: 'Tổng số từ', value: M.totalWords },
+                    { label: 'Từ dài nhất trong vòng', value: M.longestRound },
+                    { label: 'Điểm của bạn', value: M.players[M.mode === 'online' ? M.me : 0].score },
+                    { label: 'Điểm đối thủ', value: M.players[M.mode === 'online' ? 1 - M.me : 1].score }
+                ],
+                onReplay: playAgain,
+                onShare: shareResult
+            });
+        } else {
+            $('modal-result').classList.remove('hidden');
+            AdsManager.onGameEnd();
+        }
     }, 450);
 }
 
