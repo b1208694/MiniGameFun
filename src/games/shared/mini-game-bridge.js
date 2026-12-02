@@ -7,6 +7,7 @@
 (function (global) {
     const origin = (global.location.origin && global.location.origin !== "null") ? global.location.origin : "*";
     const VERSION = "1.0.0";
+    const PORTAL_MESSAGES = new Set(["PORTAL_USER_CONTEXT", "PORTAL_FX_LEVEL", "GAME_SCORE_RESULT"]);
 
     // gameId lấy từ đường dẫn /games/<gameId>/...
     const m = (global.location.pathname || "").match(/\/games\/([^/]+)\//);
@@ -24,6 +25,7 @@
     const Bridge = {
         gameId: GAME_ID,
         userContext: null,
+        lastResult: null,
 
         /** Gọi khi bắt đầu một ván để tính thời lượng chính xác (tùy chọn). */
         startRound() { roundStart = Date.now(); },
@@ -63,11 +65,31 @@
     global.addEventListener("message", (e) => {
         if (e.source !== global.parent || (origin !== "*" && e.origin !== origin)) return;
         const d = e.data;
+        if (!d || !PORTAL_MESSAGES.has(d.type)) return;
         if (d && d.type === "PORTAL_USER_CONTEXT" && d.payload) {
             Bridge.userContext = d.payload;
+            if (global.Motion && ["full", "lite", "off"].includes(d.payload.fxLevel)) global.Motion.set(d.payload.fxLevel);
+            if (Number.isFinite(Number(d.payload.hudOffset))) document.documentElement.style.setProperty("--portal-hud-offset", Math.max(0, Number(d.payload.hudOffset)) + "px");
             try { global.dispatchEvent(new CustomEvent("portal-user-context", { detail: d.payload })); } catch (_) {}
+        } else if (d && d.type === "PORTAL_FX_LEVEL" && d.payload) {
+            if (global.Motion && ["full", "lite", "off"].includes(d.payload.level)) global.Motion.set(d.payload.level);
+            try { global.dispatchEvent(new CustomEvent("portal-fx-level", { detail: d.payload })); } catch (_) {}
+        } else if (d && d.type === "GAME_SCORE_RESULT" && d.payload) {
+            Bridge.lastResult = d.payload;
+            try { global.dispatchEvent(new CustomEvent("portal-score-result", { detail: d.payload })); } catch (_) {}
         }
     });
+
+    function syncFrameVisibility() {
+        try {
+            const frame = global.frameElement;
+            const visible = !document.hidden && frame && frame.getClientRects().length > 0 && getComputedStyle(frame).display !== "none" && frame.getBoundingClientRect().width > 0 && frame.getBoundingClientRect().height > 0;
+            document.documentElement.classList.toggle("is-hidden", !visible);
+        } catch (_) {}
+    }
+    global.addEventListener("resize", syncFrameVisibility);
+    document.addEventListener("visibilitychange", syncFrameVisibility);
+    try { if (global.parent !== global && global.parent.document) new MutationObserver(syncFrameVisibility).observe(global.parent.document.documentElement, { attributes: true, childList: true, subtree: true }); } catch (_) {}
 
     global.MiniGameBridge = Bridge;
 

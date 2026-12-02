@@ -18,15 +18,8 @@
     let capScale = 1;            // tự giảm khi FPS thấp
     let slowFrames = 0, fastFrames = 0;
 
-    function read(key) { try { return global.localStorage.getItem(key); } catch (_) { return null; } }
-
     function level() {
-        try {
-            if (global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches) return "off";
-        } catch (_) {}
-        if (read("mg_fx_3d") === "off") return "lite";
-        const cores = navigator.hardwareConcurrency || 4;
-        return cores <= 2 ? "lite" : "full";
+        return global.Motion ? global.Motion.level() : "full";
     }
 
     function maxParticles() {
@@ -62,7 +55,7 @@
     function add(p) {
         if (parts.length >= maxParticles()) parts.shift();
         parts.push(p);
-        if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+        if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); }
     }
 
     function tick(now) {
@@ -106,9 +99,22 @@
             }
             c2d.restore();
         }
-        if (parts.length) raf = requestAnimationFrame(tick);
+        if (parts.length && !document.hidden) raf = requestAnimationFrame(tick);
         else { raf = 0; c2d.clearRect(0, 0, W, H); }
     }
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = 0; }
+        else if (parts.length && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    });
+    global.addEventListener("motion-level-change", (e) => {
+        if (e.detail && e.detail.level === "off") {
+            parts.length = 0;
+            if (raf) cancelAnimationFrame(raf);
+            raf = 0;
+            if (c2d) c2d.clearRect(0, 0, W, H);
+        }
+    });
 
     function origin(x, y) {
         return { x: x == null ? global.innerWidth / 2 : x, y: y == null ? global.innerHeight * 0.4 : y };
@@ -117,9 +123,9 @@
     /** Pháo giấy bắn lên rồi rơi xuống. */
     function confetti(o) {
         o = o || {};
-        if (level() === "off" || !ensureCanvas()) return;
+        if (level() !== "full" || !ensureCanvas()) return;
         const { x, y } = origin(o.x, o.y);
-        const n = Math.floor((o.count || 70) * (level() === "full" ? 1 : 0.4));
+        const n = Math.floor((o.count || 70) * (level() === "full" ? 1 : 0.33));
         const colors = o.colors || COLORS;
         for (let i = 0; i < n; i++) {
             const ang = rand(-Math.PI * 0.95, -Math.PI * 0.05), sp = rand(260, 620) * (o.power || 1);
@@ -134,7 +140,7 @@
         o = o || {};
         if (level() === "off" || !ensureCanvas()) return;
         const p0 = origin(x, y);
-        const n = Math.floor((o.count || 24) * (level() === "full" ? 1 : 0.5));
+        const n = Math.floor((o.count || 24) * (level() === "full" ? 1 : 0.33));
         const colors = o.colors || COLORS;
         for (let i = 0; i < n; i++) {
             const ang = rand(0, Math.PI * 2), sp = rand(80, 360) * (o.power || 1);
@@ -173,7 +179,7 @@
 
     /** Rung lắc một phần tử DOM (sai, bom...). Dùng Web Animations API, bỏ qua khi giảm chuyển động. */
     function shake(el, power) {
-        if (!el || level() === "off" || !el.animate) return;
+        if (!el || level() !== "full" || !el.animate) return;
         const d = 8 * (power || 1);
         el.animate([{ transform: "translateX(0)" }, { transform: "translateX(" + -d + "px)" }, { transform: "translateX(" + d + "px)" },
             { transform: "translateX(" + -d / 2 + "px)" }, { transform: "translateX(0)" }], { duration: 320, easing: "ease-out" });

@@ -401,3 +401,8 @@ select.btn-3d-ghost { padding-right: 10px; }
     outline: 3px solid var(--cp-pink, #ff77a8);
     outline-offset: 2px;
 }
+html[data-fx-level="off"] *, html[data-fx-level="off"] *::before, html[data-fx-level="off"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+html.is-hidden * { animation-play-state: paused !important; }
+.motion-setting { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.motion-level-btn { min-height: 44px; min-width: 72px; }
+.motion-level-btn.active { outline: 3px solid var(--pink, #ff5c9d); }

@@ -13,6 +13,9 @@
             this.getActiveGame = getActiveGame;
             global.addEventListener("message", (e) => this.onMessage(e));
             global.addEventListener("sfx-change", () => this.sendContext());
+            global.addEventListener("motion-level-change", (e) => this.sendFxLevel(e.detail && e.detail.level));
+            global.addEventListener("resize", () => this.sendContext());
+            global.addEventListener("orientationchange", () => this.sendContext());
             if (global.MiniGameAPI) {
                 global.MiniGameAPI.onChange((evt, data) => {
                     if (evt === "profile" || evt === "auth") this.sendContext();
@@ -25,6 +28,9 @@
             const api = global.MiniGameAPI;
             if (!frame || !frame.contentWindow || !api) return;
             const p = api.getProfile();
+            const hud = document.getElementById("player-hud");
+            let hudOffset = 56;
+            if (hud) { const rect = hud.getBoundingClientRect(); hudOffset = Math.min(120, Math.max(56, Math.ceil(Math.max(0, rect.right) + 8))); }
             const msg = {
                 type: "PORTAL_USER_CONTEXT",
                 payload: {
@@ -33,10 +39,19 @@
                     avatarId: p.avatar,
                     isGuest: Boolean(p.isGuest),
                     soundEnabled: global.Sfx ? global.Sfx.isEnabled() : true,
-                    theme: "dark"
+                    theme: "dark",
+                    fxLevel: global.Motion ? global.Motion.level() : "full",
+                    hudOffset
                 }
             };
             try { frame.contentWindow.postMessage(msg, global.location.origin); } catch (_) {}
+        }
+
+        sendFxLevel(level) {
+            if (!["full", "lite", "off"].includes(level)) return;
+            const frame = this.getIframe();
+            if (!frame || !frame.contentWindow) return;
+            try { frame.contentWindow.postMessage({ type: "PORTAL_FX_LEVEL", payload: { level } }, global.location.origin); } catch (_) {}
         }
 
         async onMessage(e) {
@@ -58,8 +73,26 @@
             if (!api) return;
 
             if (data.type === "GAME_SCORE") {
+                const before = api.getProfile();
                 const r = await api.submitScore(payload);
-                if (r) this.announceScore(game, r);
+                if (r) {
+                    this.announceScore(game, r);
+                    const achievements = (r.unlocked || []).map((key) => {
+                        const a = (api.ACHIEVEMENTS || []).find((item) => item.id === key);
+                        return a ? { key, name: a.title, icon: a.icon } : null;
+                    }).filter(Boolean);
+                    const after = api.getProfile();
+                    const result = {
+                        gameId: game.id, score: Number(payload.score) || 0, isWin: Boolean(payload.isWin),
+                        xpGained: Number(r.xpGained) || 0, bestScore: Number(r.bestScore) || 0,
+                        isNewBest: Boolean(r.newBest), levelUp: Number(after.level || 1) > Number(before.level || 1),
+                        newAchievements: achievements, source: api.isSignedIn() && !r.error ? "server" : "local"
+                    };
+                    const currentFrame = this.getIframe();
+                    if (currentFrame && currentFrame.contentWindow === e.source) {
+                        try { currentFrame.contentWindow.postMessage({ type: "GAME_SCORE_RESULT", payload: result }, global.location.origin); } catch (_) {}
+                    }
+                }
             } else if (data.type === "GAME_ACHIEVEMENT") {
                 await api.reportAchievement(String(payload.achievementKey || ""), payload.value);
             }

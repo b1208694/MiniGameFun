@@ -57,6 +57,7 @@
 
             if (this.profileBox) {
                 const fxEnabled = localStorage.getItem("mg_fx_3d") !== "off";
+                const motionLevel = global.Motion ? global.Motion.level() : "full";
                 const sfxOn = global.Sfx ? global.Sfx.isEnabled() : true;
                 this.profileBox.innerHTML = `
                     <div class="profile-card-3d">
@@ -72,6 +73,10 @@
                                 <button id="btn-toggle-3d-fx" class="btn-3d-ghost">
                                     ${fxEnabled ? "✨ 3D WebGL: Bật" : "⚡ 3D WebGL: Tắt"}
                                 </button>
+                            </div>
+                            <div class="motion-setting">
+                                <strong>Hiệu ứng:</strong>
+                                ${[["full", "Đầy đủ"], ["lite", "Gọn"], ["off", "Tắt"]].map(([level, label]) => `<button type="button" class="btn-3d-ghost motion-level-btn ${motionLevel === level ? "active" : ""}" data-motion-level="${level}" aria-pressed="${motionLevel === level}">${label}</button>`).join("")}
                             </div>
                         </div>
 
@@ -133,6 +138,10 @@
                         this.renderAll();
                     });
                 }
+                this.profileBox.querySelectorAll("[data-motion-level]").forEach((btn) => btn.addEventListener("click", () => {
+                    if (global.Motion) global.Motion.set(btn.getAttribute("data-motion-level"));
+                    this.renderAll();
+                }));
             }
         }
     }

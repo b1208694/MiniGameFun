@@ -58,7 +58,7 @@
     try {
         if (global.parent && global.parent !== global) {
             document.documentElement.classList.add("in-portal");
-            document.documentElement.style.setProperty("--portal-hud-offset", "56px");
+            if (!document.documentElement.style.getPropertyValue("--portal-hud-offset")) document.documentElement.style.setProperty("--portal-hud-offset", "56px");
         }
     } catch (_) {}
 })(window);

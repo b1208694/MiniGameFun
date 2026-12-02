@@ -151,3 +151,9 @@ html.in-portal .page-footer { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
     .cp-btn, .cp-icon-btn { transition: none; }
 }
+html[data-fx-level="off"] *, html[data-fx-level="off"] *::before, html[data-fx-level="off"] *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+}
+html.is-hidden * { animation-play-state: paused !important; }

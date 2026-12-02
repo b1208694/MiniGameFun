@@ -246,7 +246,7 @@
     function vibrate(pattern) {
         try {
             if (!isEnabled()) return;
-            if (global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            if (global.Motion ? global.Motion.level() !== "full" : (global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
             if (navigator.vibrate) navigator.vibrate(pattern || 15);
         } catch (_) {}
     }
