@@ -97,7 +97,7 @@ const NetworkManager = {
         this.peer.on('error', (err) => {
             console.error('[P2P] Lỗi Peer:', err);
             if (err.type === 'peer-unavailable') {
-                showToast('❌ Không tìm thấy phòng! Kiểm tra lại mã 6 số.');
+                showToast('❌ Không tìm thấy phòng! Kiểm tra lại mã 8 ký tự.');
                 const joinStatus = document.getElementById('join-status-text');
                 if (joinStatus) joinStatus.textContent = '❌ Phòng không tồn tại hoặc chủ phòng đã thoát.';
             } else {
@@ -120,7 +120,7 @@ const NetworkManager = {
     joinRoom(code) {
         const cleanCode = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
         if (!(/^[A-HJ-NP-Z2-9]{8}$/.test(cleanCode) || /^\d{6}$/.test(cleanCode))) {
-            showToast('⚠️ Vui lòng nhập đủ 6 chữ số mã phòng!');
+            showToast('⚠️ Vui lòng nhập đủ 8 ký tự mã phòng!');
             return;
         }
 

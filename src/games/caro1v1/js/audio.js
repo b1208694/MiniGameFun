@@ -28,6 +28,13 @@ class AudioManager {
         }
     }
 
+    /** Phát âm dùng chung (Sfx) nếu có tên âm đó; trả về true nếu đã xử lý. */
+    playShared(name) {
+        if (typeof Sfx === "undefined" || !Sfx || typeof Sfx.play !== "function" || !Array.isArray(Sfx.names) || !Sfx.names.includes(name)) return false;
+        if (!this.isMuted) Sfx.play(name);
+        return true;
+    }
+
     toggleMute() {
         this.isMuted = typeof Sfx !== "undefined" && typeof Sfx.isEnabled === "function" ? Sfx.isEnabled() : !this.isMuted;
         this.isMuted = !this.isMuted;

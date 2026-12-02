@@ -4,11 +4,8 @@
 class AudioManager {
     constructor() {
         this.ctx = null;
-        try { this.isMuted = localStorage.getItem('fruit_muted') === 'true'; } catch (e) { this.isMuted = false; }
-        try {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) this.ctx = new AC();
-        } catch (e) { /* không hỗ trợ */ }
+        try { this._fallbackMuted = localStorage.getItem('fruit_muted') === 'true'; } catch (e) { this._fallbackMuted = false; }
+        if (typeof Sfx === 'undefined') this._initFallbackContext();
     }
 
     get isMuted() { return typeof Sfx !== 'undefined' && Sfx.isEnabled ? !Sfx.isEnabled() : this._fallbackMuted; }
@@ -18,7 +15,7 @@ class AudioManager {
         try {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (AC) this.ctx = new AC();
-        } catch (e) { /* kh?ng h? tr? */ }
+        } catch (e) { /* không hỗ trợ */ }
     }
 
     _shared(name, options) {

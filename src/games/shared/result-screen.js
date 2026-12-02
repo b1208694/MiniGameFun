@@ -27,6 +27,7 @@
         const scoreEl = $(".rs-score-value");
         const motion = global.Motion ? global.Motion.level() : "full";
         const animate = motion !== "off";
+        scoreEl.textContent = score.toLocaleString(); // luôn có số cuối ngay cả khi rAF bị hoãn (tab/iframe ẩn)
         function countScore() {
             if (!animate) { scoreEl.textContent = score.toLocaleString(); return; }
             const start = performance.now(), duration = motion === "lite" ? 280 : 650;

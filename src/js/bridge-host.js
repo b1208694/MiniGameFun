@@ -21,6 +21,14 @@
                     if (evt === "profile" || evt === "auth") this.sendContext();
                 });
             }
+            // HUD nổi trượt/thu gọn bằng transition: đo lại (có debounce) khi nó đổi xong để hudOffset luôn đúng
+            const hud = document.getElementById("player-hud");
+            if (hud) {
+                let timer = 0;
+                const remeasure = () => { global.clearTimeout(timer); timer = global.setTimeout(() => this.sendContext(), 180); };
+                hud.addEventListener("transitionend", remeasure);
+                if (global.ResizeObserver) new global.ResizeObserver(remeasure).observe(hud);
+            }
         }
 
         sendContext() {
@@ -28,9 +36,10 @@
             const api = global.MiniGameAPI;
             if (!frame || !frame.contentWindow || !api) return;
             const p = api.getProfile();
-            const hud = document.getElementById("player-hud");
+            // Đo nút thu gọn của HUD nổi (kích thước ổn định dù HUD đang mở rộng hay thu lại)
+            const hudToggle = document.getElementById("btn-hud-toggle");
             let hudOffset = 56;
-            if (hud) { const rect = hud.getBoundingClientRect(); hudOffset = Math.min(120, Math.max(56, Math.ceil(Math.max(0, rect.right) + 8))); }
+            if (hudToggle && document.body.classList.contains("is-playing")) { const rect = hudToggle.getBoundingClientRect(); if (rect.width > 0) hudOffset = Math.min(120, Math.max(56, Math.ceil(rect.right + 8))); }
             const msg = {
                 type: "PORTAL_USER_CONTEXT",
                 payload: {
@@ -68,6 +77,7 @@
             const api = global.MiniGameAPI;
             if (data.type === "GAME_READY") {
                 this.sendContext();
+                global.setTimeout(() => this.sendContext(), 600); // đo lại khi HUD đã ổn định
                 return;
             }
             if (!api) return;
