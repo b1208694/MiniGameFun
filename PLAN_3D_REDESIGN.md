@@ -308,8 +308,8 @@ MiniGameFun/
 > Gom các việc **chưa thuộc phase nào ở trên** nhưng bắt buộc để sản phẩm ổn định và phát hành được: hạ tầng dự án, kiểm thử thật, và các lỗi/nợ kỹ thuật đã biết. Chưa làm mục nào dưới đây trừ khi có ghi chú.
 
 ### Phase H: Hạ Tầng Dự Án
-- [ ] **H.1** `git init`, thêm `.gitignore` (`node_modules/`, `dist/`, `android/build`, `*.log`, `.env*`, `supabase/.temp`), commit đầu tiên. Hiện thư mục **không phải git repo** nên không có lịch sử/rollback. *(S)*
-- [ ] **H.2** Thêm script `npm run check` (chạy `node --check` mọi `.js` trừ `data/`) và `npm run test:smoke`; chạy `check` trước `build`. *(S)*
+- [x] **H.1** (2026-12-03: repo đã có, thêm `android/build`, `supabase/.temp` vào `.gitignore`) `git init`, thêm `.gitignore` (`node_modules/`, `dist/`, `android/build`, `*.log`, `.env*`, `supabase/.temp`), commit đầu tiên. Hiện thư mục **không phải git repo** nên không có lịch sử/rollback. *(S)*
+- [ ] **H.2** Thêm script `npm run check` (chạy `node --check` mọi `.js` trừ `data/`) và `npm run test:smoke`; chạy `check` trước `build`. *(S)* *(2026-12-03 (một phần): `scripts/check.mjs` + `npm run check`, `npm run build` chạy check trước (59 file, 0 lỗi); CHƯA có `test:smoke`)*
 - [ ] **H.3** `public/_headers` cho Cloudflare Pages: cache (`/assets/*` dài hạn, `sw.js` và `index.html` không cache), header bảo mật (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`), CSP. **Lưu ý CSP:** `emoji3d.js` đang dùng thuộc tính `onerror` inline và nhiều chỗ dùng style inline — phải cho phép hoặc refactor trước khi bật CSP chặt. *(M)*
 - [ ] **H.4** `capacitor.config.json` + `package.json` thêm `@capacitor/*` (Phase 4.2). *(M)*
 - [ ] **H.5** Quyết định số phận `legacy/` (giữ tham khảo hay xóa hẳn khỏi repo) và ghi vào `README.md`. *(S)*
