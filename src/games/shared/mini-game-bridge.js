@@ -75,7 +75,7 @@
             if (global.Motion && ["full", "lite", "off"].includes(d.payload.level)) global.Motion.set(d.payload.level);
             try { global.dispatchEvent(new CustomEvent("portal-fx-level", { detail: d.payload })); } catch (_) {}
         } else if (d && d.type === "GAME_SCORE_RESULT" && d.payload) {
-            Bridge.lastResult = d.payload;
+            Bridge.lastResult = d.payload; Bridge.lastResultAt = Date.now();
             try { global.dispatchEvent(new CustomEvent("portal-score-result", { detail: d.payload })); } catch (_) {}
         }
     });
