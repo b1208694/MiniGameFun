@@ -577,3 +577,9 @@ html.in-portal .game-container {
     html body .tray-wrapper { grid-column: 2; grid-row: 4; }
     html body .powerups-bar { grid-column: 2; grid-row: 5; align-self: start; }
 }
+
+/* 6C.12: nút trong modal luôn đạt vùng chạm 44px (kể cả màn ngang thấp) */
+html body .modal-card button,
+html body .modal-card .btn-primary,
+html body .modal-card .btn-secondary,
+html body .modal-close-btn { min-height: 44px; min-width: 44px; }
