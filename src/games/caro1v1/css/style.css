@@ -824,3 +824,4 @@ body {
 }
 .name-input:focus { outline: none; border-color: var(--secondary); box-shadow: 0 0 0 4px rgba(78,205,196,0.15); }
 .name-input.hidden { display: none; }
+.hidden { display: none !important; }

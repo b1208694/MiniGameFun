@@ -865,3 +865,31 @@ html:not(.in-portal) .seo-section { border: var(--cp-border); border-radius: var
 
 /* Không giữ transform sau animation vào màn: để confetti position:fixed không bị gói vào thẻ và gây cuộn */
 .game-screen { animation-fill-mode: backwards; }
+
+/* 6B.2 - Menu gọn vừa một màn hình điện thoại (dọc) */
+@media (max-width: 600px) {
+    #screen-menu .welcome-banner { padding: 6px 12px; margin-bottom: 6px; }
+    #screen-menu .welcome-text p { display: none; }
+    #screen-menu .mascot { font-size: 1.6rem; }
+    #screen-menu .welcome-text h2 { font-size: 1.1rem; }
+    #screen-menu #btn-resume-game { margin-bottom: 8px !important; padding-top: 10px; padding-bottom: 10px; min-height: 44px; }
+    #screen-menu .section-label { font-size: .88rem; margin: 2px 0 4px; }
+    #screen-menu .name-input { padding-top: 8px; padding-bottom: 8px; min-height: 44px; margin-bottom: 6px; }
+    #screen-menu .modes-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+    #screen-menu .mode-card { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 8px 4px; text-align: center; }
+    #screen-menu .mode-emoji { width: 36px; height: 36px; font-size: 1.6rem; flex: none; }
+    #screen-menu .mode-emoji img { width: 36px; height: 36px; }
+    #screen-menu .mode-title { font-size: .78rem; line-height: 1.15; }
+    #screen-menu .mode-desc { display: none; }
+    #screen-menu .difficulty-section { padding: 6px 8px; margin-bottom: 8px; }
+    #screen-menu .diff-row { gap: 6px; }
+    #screen-menu .diff-btn { padding: 4px 4px; gap: 0; flex-direction: row; justify-content: center; flex-wrap: wrap; min-height: 44px; }
+    #screen-menu .diff-emoji { font-size: 1.1rem; }
+    #screen-menu .diff-emoji img { width: 26px; height: 26px; }
+    #screen-menu .diff-name { font-size: .78rem; }
+    #screen-menu .diff-desc { display: none; }
+    #screen-menu .skin-selector-row { gap: 6px; margin-bottom: 8px; }
+    #screen-menu .skin-chip { padding: 4px 2px; gap: 0; min-height: 44px; }
+    #screen-menu .skin-name { font-size: .68rem; }
+    #screen-menu .btn-start { padding-top: 10px; padding-bottom: 10px; min-height: 44px; margin-bottom: 8px; }
+}
