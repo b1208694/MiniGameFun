@@ -14,6 +14,7 @@
 
     const KEY_ON = "mg_sfx_on";        // "1" | "0"
     const KEY_MUSIC = "mg_music_on";   // "1" | "0"
+    const KEY_VOICE = "mg_voice_on";   // "1" | "0" (giọng đọc Web Speech của game)
     const KEY_VOL = "mg_sfx_vol";      // 0..1
 
     // Thư mục assets: suy ra từ vị trí file này (…/games/shared/sfx.js -> …/assets/)
@@ -101,6 +102,7 @@
 
     function isEnabled() { return read(KEY_ON, "1") !== "0"; }
     function isMusicEnabled() { return read(KEY_MUSIC, "1") !== "0"; }
+    function isVoiceEnabled() { return read(KEY_VOICE, "1") !== "0"; }
 
     function unlock() {
         const c = ensureCtx();
@@ -237,6 +239,11 @@
         write(KEY_MUSIC, on ? "1" : "0");
         if (!on) stopMusic();
     }
+    function setVoiceEnabled(on) {
+        write(KEY_VOICE, on ? "1" : "0");
+        if (!on) { try { if (global.speechSynthesis) global.speechSynthesis.cancel(); } catch (_) {} }
+        try { global.dispatchEvent(new CustomEvent("sfx-change", { detail: { enabled: isEnabled(), voice: !!on } })); } catch (_) {}
+    }
     function setVolume(v) {
         write(KEY_VOL, Math.min(1, Math.max(0, v)));
         if (master) master.gain.value = volume();
@@ -251,5 +258,5 @@
         } catch (_) {}
     }
 
-    global.Sfx = { play, combo, preload, playMusic, stopMusic, duck, setEnabled, isEnabled, setMusicEnabled, isMusicEnabled, setVolume, getVolume: volume, vibrate, unlock, names: Object.keys(SOUNDS) };
+    global.Sfx = { play, combo, preload, playMusic, stopMusic, duck, setEnabled, isEnabled, setMusicEnabled, isMusicEnabled, setVoiceEnabled, isVoiceEnabled, setVolume, getVolume: volume, vibrate, unlock, names: Object.keys(SOUNDS) };
 })(window);

@@ -59,6 +59,9 @@
                 const fxEnabled = localStorage.getItem("mg_fx_3d") !== "off";
                 const motionLevel = global.Motion ? global.Motion.level() : "full";
                 const sfxOn = global.Sfx ? global.Sfx.isEnabled() : true;
+                const musicOn = global.Sfx && global.Sfx.isMusicEnabled ? global.Sfx.isMusicEnabled() : true;
+                const voiceOn = global.Sfx && global.Sfx.isVoiceEnabled ? global.Sfx.isVoiceEnabled() : true;
+                const volPct = global.Sfx && global.Sfx.getVolume ? Math.round(global.Sfx.getVolume() * 100) : 80;
                 this.profileBox.innerHTML = `
                     <div class="profile-card-3d">
                         <div class="profile-top">
@@ -73,6 +76,12 @@
                                 <button id="btn-toggle-3d-fx" class="btn-3d-ghost">
                                     ${fxEnabled ? "✨ 3D WebGL: Bật" : "⚡ 3D WebGL: Tắt"}
                                 </button>
+                            </div>
+                            <div class="motion-setting audio-setting">
+                                <strong>Âm thanh:</strong>
+                                <button type="button" id="btn-toggle-music" class="btn-3d-ghost" aria-pressed="${musicOn}">${musicOn ? "🎵 Nhạc: Bật" : "🎵 Nhạc: Tắt"}</button>
+                                <button type="button" id="btn-toggle-voice" class="btn-3d-ghost" aria-pressed="${voiceOn}">${voiceOn ? "🗣️ Giọng đọc: Bật" : "🗣️ Giọng đọc: Tắt"}</button>
+                                <label class="audio-vol">🔉 Âm lượng <input type="range" id="rng-volume" min="0" max="100" step="5" value="${volPct}" aria-label="Âm lượng"></label>
                             </div>
                             <div class="motion-setting">
                                 <strong>Hiệu ứng:</strong>
@@ -128,6 +137,20 @@
                         if (next) global.Sfx.play("confirm");
                         this.renderAll();
                     });
+                }
+
+                const btnMusic = document.getElementById("btn-toggle-music");
+                if (btnMusic && global.Sfx && global.Sfx.setMusicEnabled) {
+                    btnMusic.addEventListener("click", () => { global.Sfx.setMusicEnabled(!global.Sfx.isMusicEnabled()); this.renderAll(); });
+                }
+                const btnVoice = document.getElementById("btn-toggle-voice");
+                if (btnVoice && global.Sfx && global.Sfx.setVoiceEnabled) {
+                    btnVoice.addEventListener("click", () => { global.Sfx.setVoiceEnabled(!global.Sfx.isVoiceEnabled()); this.renderAll(); });
+                }
+                const rngVol = document.getElementById("rng-volume");
+                if (rngVol && global.Sfx && global.Sfx.setVolume) {
+                    rngVol.addEventListener("input", () => global.Sfx.setVolume(Number(rngVol.value) / 100));
+                    rngVol.addEventListener("change", () => global.Sfx.play("confirm"));
                 }
 
                 const btnFx = document.getElementById("btn-toggle-3d-fx");

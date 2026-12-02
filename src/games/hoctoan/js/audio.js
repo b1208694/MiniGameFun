@@ -256,7 +256,7 @@ class MathAudioManager {
    * speak: API chính — đọc 1 đoạn text, gọi onEnd khi xong
    * ------------------------------------------------------ */
   speak(text, lang = "vi", slow = false, onEnd = null) {
-    if (this.muted || !("speechSynthesis" in window) || !text) {
+    if (this.muted || !("speechSynthesis" in window) || !text || (window.Sfx && Sfx.isVoiceEnabled && !Sfx.isVoiceEnabled())) {
       if (onEnd) setTimeout(onEnd, 500);
       return;
     }

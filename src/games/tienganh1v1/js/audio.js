@@ -78,7 +78,7 @@ class AudioManager {
      * Phát âm từ vựng tiếng Anh bằng giọng đọc bản xứ
      */
     speakWord(word, onEnd = null) {
-        if (this.isMuted || !this.synth) {
+        if (this.isMuted || !this.synth || (typeof Sfx !== "undefined" && Sfx.isVoiceEnabled && !Sfx.isVoiceEnabled())) {
             if (onEnd) setTimeout(onEnd, 600);
             return;
         }
