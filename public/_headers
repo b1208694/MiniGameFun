@@ -1,0 +1,26 @@
+# Cloudflare Pages - header & cache (H.3). Cloudflare đọc file này từ gốc thư mục deploy (dist/).
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://blogger.googleusercontent.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://0.peerjs.com wss://0.peerjs.com; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+# Không cache để cập nhật bản mới ngay (service worker + vỏ trang + manifest)
+/sw.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+
+# Tài nguyên không có hash trong tên: cache 7 ngày rồi kiểm tra lại
+/assets/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# Thư viện bên thứ ba có số phiên bản trong tên file: cache dài hạn
+/vendor/*
+  Cache-Control: public, max-age=2592000, immutable
