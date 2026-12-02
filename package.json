@@ -8,6 +8,7 @@
     "dev": "node scripts/dev.mjs",
     "check": "node scripts/check.mjs",
     "build": "node scripts/check.mjs && node scripts/build.mjs",
-    "preview": "node scripts/dev.mjs --dist"
+    "preview": "node scripts/dev.mjs --dist",
+    "test:smoke": "node scripts/smoke.mjs"
   }
 }
