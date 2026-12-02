@@ -366,3 +366,19 @@ html.in-portal body.in-arena .arena-container {
     .btn-copy, .btn-secondary, .header-pill, .icon-btn, .btn-boost { transition: none; }
     .game-screen, .result-card, .status-dot { animation: none; }
 }
+
+/* 6B.2 - Menu gọn vừa một màn hình điện thoại (dọc) */
+@media (max-width: 600px), (max-height: 800px) {
+    #screen-menu .welcome-banner { padding: 6px 12px; margin-bottom: 6px; }
+    #screen-menu .welcome-banner p { display: none; }
+    #screen-menu .section-label { margin-top: 2px; margin-bottom: 4px; }
+    #screen-menu .mode-desc, #screen-menu .diff-desc { display: none; }
+    #screen-menu .mode-card { padding-top: 8px; padding-bottom: 8px; }
+    #screen-menu .diff-btn { padding-top: 6px; padding-bottom: 6px; min-height: 44px; }
+    #screen-menu .difficulty-section { padding: 6px 8px; margin-bottom: 6px; }
+}
+@media (max-height: 800px) {
+    #screen-menu .skin-chip { padding-top: 4px; padding-bottom: 4px; }
+    #screen-menu .mode-card { padding-top: 4px; padding-bottom: 4px; }
+    #screen-menu .btn-start { padding-top: 10px; padding-bottom: 10px; }
+}

@@ -122,7 +122,8 @@
             </div>
 
             <!-- Ràng buộc thông minh -->
-            <div class="smart-toggles mt-12">
+            <details class="adv-opts"><summary>⚙️ Tùy chọn thêm</summary>
+<div class="smart-toggles mt-12">
               <label class="toggle-chip">
                 <input type="checkbox" id="chk-no-negative" checked="checked" />
                 <span data-i18n="optNoNegative">Trừ không ra số âm</span>
@@ -135,7 +136,7 @@
                 <input type="checkbox" id="chk-visual-count" checked="checked" />
                 <span data-i18n="optVisual">Hình minh họa đếm số (≤ 20)</span>
               </label>
-            </div>
+            </div></details>
           </div>
 
           <!-- Cột phải: Chế độ chơi, Cách trả lời, Giọng đọc -->
@@ -188,7 +189,8 @@
               </div>
             </div>
 
-            <h2 class="section-title mt-16">🧩 <span data-i18n="setupFormat">4. Dạng Bài & Cách Trả Lời</span></h2>
+            <details class="adv-opts"><summary>⚙️ Dạng bài &amp; cách trả lời</summary>
+<h2 class="section-title mt-16">🧩 <span data-i18n="setupFormat">4. Dạng Bài & Cách Trả Lời</span></h2>
             <div class="format-row">
               <select id="select-question-type" class="kids-select">
                 <option value="standard" data-i18n="qStandard">Tính kết quả (A + B = ?)</option>
@@ -212,7 +214,7 @@
                 <input type="checkbox" id="chk-slow-speak" />
                 <span data-i18n="optSlowSpeak">Đọc chậm cho bé</span>
               </label>
-            </div>
+            </div></details>
           </div>
         </div>
 
@@ -478,6 +480,6 @@
   <script src="js/game.js"></script>
     <script src="../shared/mini-game-bridge.js"></script>
   <script src="../shared/how-to-play.js"></script>
-  <script>document.addEventListener('DOMContentLoaded',function(){HowToPlay.attach({sources:['.seo-learning-section'],headerTarget:'.menu-header'});});</script>
+  <script>document.addEventListener('DOMContentLoaded',function(){if(window.matchMedia&&window.matchMedia('(min-width:601px)').matches)document.querySelectorAll('.adv-opts').forEach(function(d){d.open=true;});HowToPlay.attach({sources:['.seo-learning-section'],headerTarget:'.menu-header'});});</script>
 </body>
 </html>

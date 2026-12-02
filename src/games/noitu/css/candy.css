@@ -395,3 +395,14 @@ html.in-portal body:not(.in-game) .game-screen { max-width: 760px; margin-left: 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* 6B.2 - Menu gọn khi màn hình thấp (≤ 800px) */
+@media (max-height: 800px) {
+    #screen-menu .welcome-text p { display: none; }
+    #screen-menu .welcome-banner { padding-top: 6px; padding-bottom: 6px; }
+}
+@media (max-height: 800px) {
+    #screen-menu .section-label { margin-top: 2px; margin-bottom: 4px; }
+    #screen-menu .mode-card, #screen-menu .diff-btn { padding-top: 6px; padding-bottom: 6px; }
+    #screen-menu .btn-start { padding-top: 10px; padding-bottom: 10px; }
+}
