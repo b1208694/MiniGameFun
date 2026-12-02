@@ -6,7 +6,7 @@
     <script src="../shared/sfx.js"></script>
     <script src="../shared/fx.js"></script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Nối Từ Vui – Game Nối Từ Tiếng Việt Online Miễn Phí</title>
     <meta name="description" content="Game nối từ tiếng Việt vui nhộn: đấu với Bot AI 3 cấp độ, chơi 2 người cùng máy hoặc tạo phòng thách đấu bạn bè online. Từ điển hơn 56.000 từ, chơi ngay không cần cài đặt!">
     <meta property="og:title" content="Nối Từ Vui – Thách Đấu Nối Từ Tiếng Việt">
@@ -37,7 +37,7 @@
         <button id="btn-portal-back" class="header-pill btn-portal" title="Về Sảnh Game">
             ⬅️ <span class="pill-text">Sảnh Game</span>
         </button>
-        <button id="btn-sound" class="icon-btn" title="Bật/Tắt âm thanh">🔊</button>
+        <button id="btn-sound" class="icon-btn" title="Bật/Tắt âm thanh" aria-label="Bật hoặc tắt âm thanh">🔊</button>
     </div>
 </header>
 
@@ -180,7 +180,7 @@
             </div>
         </div>
 
-        <div class="timer-wrap">
+        <div class="timer-wrap" role="status" aria-live="polite" aria-label="Thời gian lượt chơi">
             <div class="timer-track"><div id="timer-bar" class="timer-bar"></div></div>
             <span id="timer-text" class="timer-text">20</span>
         </div>
@@ -209,7 +209,7 @@
     </section>
 
     <!-- KẾT QUẢ -->
-    <div id="modal-result" class="modal-overlay hidden">
+    <div id="modal-result" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
         <div class="result-card">
             <div id="result-emoji" class="result-emoji">🏆</div>
             <h2 id="result-title" class="result-title">Chiến Thắng Tuyệt Đối!</h2>
@@ -240,7 +240,7 @@
         </div>
     </div>
 
-    <div id="toast-msg" class="toast-msg hidden"></div>
+    <div id="toast-msg" class="toast-msg hidden" role="status" aria-live="polite"></div>
 
     <!-- NỘI DUNG HƯỚNG DẪN & SEO -->
     <article class="seo-content">

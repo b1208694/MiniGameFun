@@ -7,7 +7,7 @@
     <script src="../shared/fx.js"></script>
     <script src="../shared/result-screen.js"></script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>English Kids Duel 1v1 - Đấu Trường Từ Vựng Tiếng Anh Cho Bé</title>
     <meta name="description" content="Trò chơi học từ vựng tiếng Anh vui nhộn dành cho trẻ em với phát âm chuẩn bản xứ, hình ảnh sinh động và chế độ thi đấu 1v1 kích thích phản xạ.">
     
@@ -41,8 +41,8 @@
             <button id="btn-toggle-orientation" class="header-action-pill btn-orient" title="Màn hình dọc / Thoát xoay ngang">
                 <span>📱</span> <span class="action-text">Màn Dọc</span>
             </button>
-            <button id="btn-sound" class="icon-btn" title="Bật/Tắt âm thanh">🔊</button>
-            <button id="btn-home" class="icon-btn" title="Về menu chính">🏠</button>
+            <button id="btn-sound" class="icon-btn" title="Bật/Tắt âm thanh" aria-label="Bật hoặc tắt âm thanh">🔊</button>
+            <button id="btn-home" class="icon-btn" title="Về menu chính" aria-label="Về menu chính">🏠</button>
         </div>
     </header>
 
@@ -108,7 +108,7 @@
         <section id="screen-game" class="game-screen hidden">
             <!-- Thanh trạng thái và điểm số -->
             <div class="arena-header">
-                <div class="player-scoreboard p1">
+                <div class="player-scoreboard p1" aria-live="polite">
                     <span class="player-avatar">👦</span>
                     <span id="p1-name">Bé: </span>
                     <span id="p1-score" class="player-score">0</span>
@@ -116,7 +116,7 @@
 
                 <div id="round-indicator" class="round-badge">1/10</div>
 
-                <div class="player-scoreboard p2">
+                <div class="player-scoreboard p2" aria-live="polite">
                     <span id="p2-avatar" class="player-avatar">🐱</span>
                     <span id="p2-name">Mèo Vui: </span>
                     <span id="p2-score" class="player-score">0</span>
@@ -124,13 +124,13 @@
             </div>
 
             <!-- Thanh đếm ngược thời gian -->
-            <div class="timer-container">
+            <div class="timer-container" role="status" aria-live="polite" aria-label="Thời gian lượt chơi">
                 <div id="timer-bar" class="timer-bar"></div>
             </div>
 
             <!-- Khung phát âm từ vựng -->
             <div class="audio-prompt-box">
-                <button id="prompt-speaker-btn" class="speaker-big-btn pulse" title="Bấm để nghe lại">
+                <button id="prompt-speaker-btn" class="speaker-big-btn pulse" title="Bấm để nghe lại" aria-label="Nghe lại từ vựng">
                     🔊
                 </button>
                 <div id="prompt-word-hint" class="prompt-hint-text">Loading...</div>
@@ -172,7 +172,7 @@
                     <!-- Trọng Tài Trung Tâm (Dành cho màn hình ngang) -->
                     <div class="split-center-hub">
                         <div class="split-round-label" id="split-round-badge">1/10</div>
-                        <button id="split-speaker-btn" class="speaker-big-btn pulse" title="Bấm để nghe lại">
+                        <button id="split-speaker-btn" class="speaker-big-btn pulse" title="Bấm để nghe lại" aria-label="Nghe lại từ vựng">
                             🔊
                         </button>
                         <div id="split-word-hint" class="split-word-hint">Loading...</div>
@@ -194,12 +194,12 @@
             </div>
 
             <!-- Thông báo điểm nhanh (Toast) -->
-            <div id="round-toast" class="round-toast hidden"></div>
+            <div id="round-toast" class="round-toast hidden" role="status" aria-live="polite"></div>
         </section>
 
         <!-- 3. MÀN HÌNH KẾT THÚC (GAME OVER) -->
         <section id="screen-gameover" class="game-screen hidden">
-            <div class="gameover-box">
+            <div class="gameover-box" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
                 <div class="trophy-icon">🏆</div>
                 <h2 id="gameover-title" class="gameover-title">CHÚC MỪNG BÉ CHIẾN THẮNG!</h2>
                 <div id="gameover-banner" class="gameover-banner">Bé nghe tiếng Anh thật siêu phàm!</div>

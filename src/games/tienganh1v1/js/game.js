@@ -595,6 +595,9 @@ class EnglishKidsGame {
         const card = document.createElement("div");
         card.className = "game-card";
         card.dataset.id = item.id;
+        card.setAttribute("role", "button");
+        card.tabIndex = 0;
+        card.setAttribute("aria-label", `Chọn hình ${item.vi}, tiếng Anh là ${item.word}`);
 
         const visualHtml = (typeof getCardVisualHtml === "function") 
             ? getCardVisualHtml(item) 
@@ -610,6 +613,12 @@ class EnglishKidsGame {
             if (!this.canAnswer) return;
             if (this.lockedWrong[playerId].has(item.id)) return; // thẻ đã chọn sai: khóa
             this.handleChoice(playerId, item.id, card);
+        });
+        card.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                card.click();
+            }
         });
 
         return card;
@@ -695,20 +704,27 @@ class EnglishKidsGame {
         const toast = document.getElementById("round-toast");
         if (!toast) return;
 
+        const splitToast = this.currentMode === "split_screen";
+
         if (isSuccess) {
             const winnerName = winnerId === 1 ? this.p1Name : (this.currentMode === "vs_bot" ? this.bot.getInfo().name : this.p2PlayerName);
-            toast.innerHTML = `🎉 <strong>${winnerName}</strong> đã chọn chính xác! (+${gained}đ)`;
+            toast.textContent = `🎉 ${winnerName} đã chọn chính xác! (+${gained}đ)`;
             toast.className = "round-toast success";
         } else {
-            toast.innerHTML = `⏰ ${customMsg || "Chưa ai chọn đúng!"} Đáp án là: <strong>${this.targetItem.word}</strong>`;
+            toast.textContent = `⏰ ${customMsg || "Chưa ai chọn đúng!"} Đáp án là: ${this.targetItem.word}`;
             toast.className = "round-toast warning";
         }
+
+        toast.classList.toggle("split-toast", splitToast);
+        (splitToast ? document.querySelector(".split-center-hub") : this.screenGame)?.appendChild(toast);
 
         toast.classList.remove("hidden");
         if (this.toastTimer) clearTimeout(this.toastTimer);
         this.toastTimer = setTimeout(() => {
             this.toastTimer = null;
             toast.classList.add("hidden");
+            toast.classList.remove("split-toast");
+            this.screenGame?.appendChild(toast);
         }, 1200);
     }
 

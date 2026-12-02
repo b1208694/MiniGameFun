@@ -611,3 +611,9 @@ html.in-portal .ai-versus-strip { margin-left: var(--hud); }
 .adv-opts { margin-top: 10px; }
 .adv-opts > summary { cursor: pointer; font-weight: 800; color: var(--cp-ink, #2A1B5D); min-height: 44px; display: flex; align-items: center; }
 @media (min-width: 601px) { .adv-opts > summary { display: none; } }
+
+
+/* K?ch th??c t?i thi?u cho v?ng nh?p ??p ?n v? c?c l?a ch?n. */
+@media (pointer: coarse), (max-width: 900px) {
+  #screen-play button, #screen-menu button, #screen-play .choice-card, #screen-play .mode-btn, #screen-play .key-btn, #screen-play .keypad-submit-btn { min-height: 44px; min-width: 44px; }
+}

@@ -7,7 +7,7 @@
     <script src="../shared/fx.js"></script>
     <script src="../shared/result-screen.js"></script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Chém Trái Cây Vui – Game Vuốt Chém Hoa Quả Online Miễn Phí</title>
     <meta name="description" content="Game chém trái cây vui nhộn: vuốt ngón tay hoặc kéo chuột để chém dưa hấu, cam, dâu... tránh bom, ăn combo liên hoàn. Chơi ngay trên điện thoại và máy tính, không cần cài đặt!">
     <meta property="og:title" content="Chém Trái Cây Vui – Vuốt Chém Hoa Quả">
@@ -37,7 +37,7 @@
         <button id="btn-portal-back" class="header-pill btn-portal cp-btn cp-btn--ghost" title="Về Sảnh Game">
             ⬅️ <span class="pill-text">Sảnh Game</span>
         </button>
-        <button id="btn-sound" class="icon-btn cp-icon-btn" title="Bật/Tắt âm thanh">🔊</button>
+        <button id="btn-sound" class="icon-btn cp-icon-btn" type="button" title="Bật âm thanh" aria-label="Bật âm thanh">🔊</button>
     </div>
 </header>
 
@@ -67,13 +67,13 @@
 
         <div class="section-label">🎮 Chọn Chế Độ Chơi:</div>
         <div class="modes-container">
-            <div class="mode-card cp-card active" data-mode="classic">
+            <div class="mode-card cp-card active" data-mode="classic" role="button" tabindex="0" aria-pressed="true">
                 <div class="mode-badge">Phổ Biến</div>
                 <div class="mode-emoji">❤️</div>
                 <div class="mode-title">Cổ Điển</div>
                 <div class="mode-desc">3 mạng • rơi mất trái cây hoặc chém bom là mất mạng</div>
             </div>
-            <div class="mode-card cp-card" data-mode="timed">
+            <div class="mode-card cp-card" data-mode="timed" role="button" tabindex="0" aria-pressed="false">
                 <div class="mode-badge">Tốc Độ</div>
                 <div class="mode-emoji">⏱️</div>
                 <div class="mode-title">Đua 60 Giây</div>
@@ -99,24 +99,25 @@
     <!-- MÀN HÌNH CHƠI -->
     <section id="screen-game" class="game-screen hidden">
         <div class="hud">
-            <div class="hud-box"><span class="hud-label">Điểm</span><b id="hud-score">0</b></div>
+            <div class="hud-box"><span class="hud-label">Điểm</span><b id="hud-score" aria-live="polite" role="status">0</b></div>
             <div class="hud-box hud-center">
                 <span id="hud-name" class="hud-label">Bạn</span>
-                <b id="hud-lives" class="hud-lives">❤️❤️❤️</b>
-                <b id="hud-time" class="hud-time hidden">60</b>
+                <b id="hud-lives" class="hud-lives" aria-live="polite" role="status" aria-label="3 mạng">❤️❤️❤️</b>
+                <b id="hud-time" class="hud-time hidden" aria-live="polite" role="status" aria-label="Thời gian còn lại">60</b>
             </div>
             <div class="hud-box"><span class="hud-label">Kỷ lục</span><b id="hud-best">0</b></div>
-            <button id="btn-pause" class="icon-btn cp-icon-btn hud-pause" title="Tạm dừng">⏸️</button>
+            <button id="btn-pause" class="icon-btn cp-icon-btn hud-pause" type="button" title="Tạm dừng ván chơi" aria-label="Tạm dừng ván chơi">⏸️</button>
+            <button id="btn-sound-hud" class="icon-btn cp-icon-btn hud-sound" type="button" title="Bật âm thanh" aria-label="Bật âm thanh">🔊</button>
         </div>
 
         <div id="stage" class="stage">
             <canvas id="game-canvas"></canvas>
-            <div id="combo-pop" class="combo-pop hidden"></div>
+            <div id="combo-pop" class="combo-pop hidden" aria-live="polite" role="status"></div>
 
             <div id="overlay-pause" class="overlay hidden">
-                <div class="overlay-card cp-modal-card">
+                <div class="overlay-card cp-modal-card" role="dialog" aria-modal="true" aria-labelledby="pause-title">
                     <div class="overlay-emoji">⏸️</div>
-                    <h3>Tạm Dừng</h3>
+                    <h3 id="pause-title">Tạm Dừng</h3>
                     <button id="btn-resume" class="btn-primary cp-btn">▶️ Chơi Tiếp</button>
                     <button id="btn-quit" class="btn-secondary cp-btn cp-btn--ghost">🏠 Về Menu</button>
                 </div>

@@ -6,7 +6,7 @@
     <script src="../shared/sfx.js"></script>
     <script src="../shared/fx.js"></script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Cờ Caro Vui – Chơi Cùng Bé | Gomoku Online Miễn Phí</title>
     <meta name="description" content="Trò chơi Cờ Caro (Gomoku) vui nhộn dành cho bé và gia đình. Chơi với Bot AI thông minh 3 cấp độ hoặc đấu 1v1 với bạn bè. Miễn phí 100%!">
     <meta property="og:title" content="Cờ Caro Vui – Trò Chơi Cho Bé & Gia Đình">
@@ -189,7 +189,7 @@
             </div>
 
             <!-- Lượt chơi / Đồng hồ -->
-            <div class="turn-indicator" id="turn-indicator">
+            <div class="turn-indicator" id="turn-indicator" aria-live="polite" role="status">
                 <div class="turn-stone" id="turn-stone">❌</div>
                 <div class="turn-label">Lượt của</div>
                 <div class="turn-name" id="turn-name">Bé</div>
@@ -207,7 +207,7 @@
 
         <!-- Bàn cờ 15×15 -->
         <div class="board-wrapper">
-            <div id="game-board" class="game-board">
+            <div id="game-board" class="game-board" role="grid" aria-label="Bàn cờ Caro 15 hàng, 15 cột. Chạm một ô trống để đặt quân." tabindex="0">
                 <!-- 225 ô .cell được sinh bởi JS -->
             </div>
         </div>
@@ -230,7 +230,7 @@
     <!-- ═══════════════════════════════════════════
          MÀN HÌNH 3: KẾT THÚC VÁN (OVERLAY)
     ═══════════════════════════════════════════ -->
-    <section id="screen-gameover" class="game-screen hidden">
+    <section id="screen-gameover" class="game-screen hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
         <!-- Pháo hoa confetti -->
         <div id="confetti-container" class="confetti-container"></div>
 
@@ -332,7 +332,7 @@
 </div><!-- /.main-wrapper -->
 
 <!-- Toast thông báo nhanh -->
-<div id="toast" class="toast hidden"></div>
+<div id="toast" class="toast hidden" aria-live="polite" role="status"></div>
 
 <!-- Scripts -->
 <script src="../../vendor/peerjs-1.5.4.min.js"></script>

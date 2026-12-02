@@ -128,6 +128,8 @@ class AdManager {
         if (!toast) {
             toast = document.createElement('div');
             toast.id = 'game-toast';
+            toast.setAttribute('role', 'status');
+            toast.setAttribute('aria-live', 'polite');
             document.body.appendChild(toast);
         }
         toast.textContent = message;

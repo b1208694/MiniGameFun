@@ -7,7 +7,7 @@
     <script src="../shared/fx.js"></script>
     <script src="../shared/result-screen.js"></script>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="description" content="Game học toán song ngữ Việt - Anh cho trẻ em: Cộng, trừ, nhân, chia trong phạm vi tùy chỉnh với giọng đọc bản xứ, hiệu ứng sinh động trên điện thoại, máy tính bảng và laptop." />
   <title>Bé Học Toán Vui Nhộn - Kids Math Arena (VI / EN)</title>
   <link rel="stylesheet" href="css/style.css" />
@@ -265,7 +265,7 @@
          MÀN HÌNH 2: SAFE PLAY ZONE (CHƠI ĐƠN / ĐẤU BOT AI)
          Thiết kế 3 vùng tách biệt theo chiều dọc, ZERO OVERLAP
          ========================================================= -->
-    <section id="screen-play" class="screen play-safe-zone">
+    <section id="screen-play" class="screen play-safe-zone" aria-live="polite">
       <!-- VÙNG 1: TOP BAR MẢNH CỐ ĐỊNH (Không bao giờ đè lên câu hỏi) -->
       <header class="play-topbar">
         <div class="topbar-left">
@@ -350,7 +350,7 @@
         <!-- Kiểu 2: Bàn Phím Số Tự Nhập -->
         <div class="keypad-wrapper hidden" id="keypad-wrapper">
           <div class="keypad-display-row">
-            <div class="keypad-display" id="keypad-display">?</div>
+            <div class="keypad-display" id="keypad-display" aria-live="polite" role="status">?</div>
             <button type="button" class="keypad-submit-btn" id="btn-keypad-submit">
               ✓ <span data-i18n="btnCheck">Trả lời</span>
             </button>
@@ -460,9 +460,10 @@
   </div>
 
   <!-- MODAL CỬA HÀNG NHÂN VẬT (Đổi bằng sao tích lũy) -->
-  <div id="modal-shop" class="modal-overlay hidden" role="dialog" aria-modal="true">
+  <div id="modal-shop" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title">
     <div class="modal-card card-box">
       <div class="modal-header">
+          <h2 id="shop-title" class="sr-only">Cửa hàng</h2>
         <h3>🎨 <span data-i18n="shopTitle">Chọn Bạn Đồng Hành</span></h3>
         <button id="btn-close-shop" class="icon-btn" type="button">✕</button>
       </div>

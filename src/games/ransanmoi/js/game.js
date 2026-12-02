@@ -163,8 +163,10 @@ function resizeCanvases() {
     const canvas = document.getElementById('game-canvas');
     if (!canvas || !canvas.parentElement) return;
     const rect = canvas.parentElement.getBoundingClientRect();
-    canvas.width = Math.max(320, Math.floor(rect.width));
-    canvas.height = Math.max(300, Math.floor(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(320, Math.floor(rect.width)) * dpr;
+    canvas.height = Math.max(300, Math.floor(rect.height)) * dpr;
+    canvas.dataset.dpr = String(dpr);
 }
 
 function getOpponentSkin(playerSkin) {
@@ -1073,7 +1075,9 @@ function tick(now) {
     const canvas = document.getElementById('game-canvas');
     if (canvas) {
         const ctx = canvas.getContext('2d');
-        Renderer.drawArena(ctx, canvas.width, canvas.height, GameLoop);
+        const dpr = Number(canvas.dataset.dpr) || 1;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        Renderer.drawArena(ctx, canvas.width / dpr, canvas.height / dpr, GameLoop);
     }
 
     const mini = document.getElementById('minimap-canvas');
@@ -1165,8 +1169,16 @@ function initArenaControls() {
     };
 
     joystickZone?.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch' && e.clientX > window.innerWidth / 2) return;
         e.preventDefault();
-        joystickZone.setPointerCapture(e.pointerId);
+        try { joystickZone.setPointerCapture(e.pointerId); } catch (_) {}
+        if (e.pointerType === 'touch') {
+            joystickZone.classList.add('joystick-visible');
+            joystickZone.style.left = `${e.clientX}px`;
+            joystickZone.style.top = `${e.clientY}px`;
+            joystickZone.style.width = '0px';
+            joystickZone.style.height = '0px';
+        }
         GameLoop.input.joystickActive = true;
         GameLoop.input.joystickPointerId = e.pointerId;
         updateJoystick(e.clientX, e.clientY);
@@ -1183,6 +1195,11 @@ function initArenaControls() {
             GameLoop.input.joystickActive = false;
             GameLoop.input.joystickPointerId = null;
             if (joystickKnob) joystickKnob.style.transform = 'translate(0px, 0px)';
+            joystickZone.classList.remove('joystick-visible');
+            joystickZone.style.left = '';
+            joystickZone.style.top = '';
+            joystickZone.style.width = '';
+            joystickZone.style.height = '';
         }
     };
     joystickZone?.addEventListener('pointerup', resetJoystick);

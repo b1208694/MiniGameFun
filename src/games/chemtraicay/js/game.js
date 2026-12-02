@@ -349,6 +349,7 @@ function syncHud() {
     if (!G) return;
     $('hud-score').textContent = G.score;
     $('hud-lives').textContent = G.lives > 0 ? '❤️'.repeat(G.lives) + '🖤'.repeat(CONFIG.LIVES - G.lives) : '🖤🖤🖤';
+    $('hud-lives').setAttribute('aria-label', 'Còn ' + G.lives + ' mạng');
     const best = readBest();
     $('hud-best').textContent = Math.max(best, G.score);
 }
@@ -667,10 +668,20 @@ function leaveToPortal() {
 }
 
 function bindUI() {
-    const btnSound = $('btn-sound');
-    const syncSound = () => { btnSound.textContent = audio.isMuted ? '🔇' : '🔊'; };
+    const soundButtons = [$('btn-sound'), $('btn-sound-hud')];
+    const syncSound = () => {
+        const enabled = !audio.isMuted;
+        soundButtons.forEach((button) => {
+            button.textContent = enabled ? '🔊' : '🔇';
+            button.setAttribute('aria-label', enabled ? 'Tắt âm thanh' : 'Bật âm thanh');
+            button.title = enabled ? 'Tắt âm thanh' : 'Bật âm thanh';
+        });
+    };
     syncSound();
-    btnSound.addEventListener('click', () => { audio.toggleMute(); syncSound(); audio.playClick(); });
+    soundButtons.forEach((button) => button.addEventListener('click', () => {
+        audio.toggleMute(); syncSound(); audio.playClick();
+    }));
+    window.addEventListener('sfx-change', syncSound);
 
     // Trong Cổng Game đã có nút "Về Sảnh" ở thanh trên → ẩn nút này để khỏi trùng lặp
     if (window.parent && window.parent !== window) $('btn-portal-back').classList.add('hidden');
@@ -678,11 +689,16 @@ function bindUI() {
 
     document.querySelectorAll('.mode-card').forEach((card) => {
         card.classList.toggle('active', card.dataset.mode === State.mode);
+        card.setAttribute('aria-pressed', String(card.dataset.mode === State.mode));
         card.addEventListener('click', () => {
             audio.playClick();
             document.querySelectorAll('.mode-card').forEach((c) => c.classList.remove('active'));
             card.classList.add('active');
+            document.querySelectorAll('.mode-card').forEach((c) => c.setAttribute('aria-pressed', String(c === card)));
             State.mode = card.dataset.mode;
+        });
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
         });
     });
     document.querySelectorAll('.diff-btn').forEach((btn) => {
@@ -700,6 +716,7 @@ function bindUI() {
     $('btn-again').addEventListener('click', () => { audio.playClick(); startMatch(); });
     $('btn-menu').addEventListener('click', () => { audio.playClick(); goMenu(); });
     $('btn-pause').addEventListener('click', () => { audio.playClick(); setPaused(true); });
+    $('btn-pause').setAttribute('aria-label', 'Tạm dừng ván chơi');
     $('btn-resume').addEventListener('click', () => { audio.playClick(); setPaused(false); });
     $('btn-quit').addEventListener('click', () => { audio.playClick(); goMenu(); });
 
@@ -728,6 +745,7 @@ function init() {
     refreshMenuBest();
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe($('stage'));
     window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', () => requestAnimationFrame(resize));
     showScreen('screen-menu');
 }
 

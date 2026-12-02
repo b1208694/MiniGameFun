@@ -165,6 +165,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid #7C5CFF; outline-
     content: ''; display: block; height: 4px; margin: 4px auto 0; width: 44%; border-radius: 999px; background: var(--ink);
 }
 .pc-name { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 15px; line-height: 1.2; }
+.player-card { min-width: 0; }
+.pc-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pc-lives {
     display: inline-block; font-size: 13px; line-height: 1.2; padding: 0 6px; white-space: nowrap; margin: 2px 0;
     background: #fff; border: 2px solid var(--ink); border-radius: 999px;
@@ -182,7 +184,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid #7C5CFF; outline-
     height: 22px; border: 3px solid var(--ink); border-radius: 999px; background: #fff; overflow: hidden;
     box-shadow: 0 3px 0 var(--ink);
 }
-.timer-bar { background: linear-gradient(90deg, #FFC93C, #2FE0A0 65%); border-radius: 999px; }
+.timer-bar { background: #22C55E; border-radius: 999px; }
+.timer-bar.warning { background: #FACC15; }
 .timer-bar.danger { background: linear-gradient(90deg, #FF4D4D, #FF8A3D); animation: pulseBar .45s infinite alternate; }
 .timer-text {
     min-width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
@@ -394,6 +397,10 @@ html.in-portal body:not(.in-game) .game-screen { max-width: 760px; margin-left: 
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media (pointer: coarse), (max-width: 900px) {
+    button, [role="button"], .mode-card { min-width: 44px; min-height: 44px; }
 }
 
 /* 6B.2 - Menu gọn khi màn hình thấp (≤ 800px) */

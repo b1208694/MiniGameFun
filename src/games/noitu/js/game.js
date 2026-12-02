@@ -157,7 +157,8 @@ function onTick() {
     const pct = (remainMs / (M.timeLimit * 1000)) * 100;
     const bar = $('timer-bar');
     bar.style.width = pct + '%';
-    bar.classList.toggle('danger', sec <= 5);
+    bar.classList.toggle('warning', pct <= 50 && pct >= 25);
+    bar.classList.toggle('danger', pct < 25);
     $('timer-text').textContent = sec;
 
     if (sec <= 5 && sec > 0 && sec !== M.lastTickSec && isHumanTurn()) {
@@ -467,7 +468,11 @@ function renderPlayers() {
     for (let i = 0; i < 2; i++) {
         const p = M.players[i];
         const youTag = (M.mode === 'online' && i === M.me) || (M.mode === 'vs_bot' && i === 0) ? ' (Bạn)' : '';
-        $(`pc-${i}-name`).textContent = `${p.emoji} ${p.name}${youTag}`;
+        const nameEl = $(`pc-${i}-name`);
+        const fullName = `${p.emoji} ${p.name}${youTag}`;
+        nameEl.textContent = fullName;
+        nameEl.title = fullName;
+        nameEl.setAttribute('aria-label', fullName);
         $(`pc-${i}-lives`).textContent = '❤️'.repeat(Math.max(0, p.lives)) + '🖤'.repeat(NOITU_CONFIG.LIVES - Math.max(0, p.lives));
         $(`pc-${i}-score`).textContent = p.score;
     }

@@ -527,6 +527,13 @@ html.in-portal .cards-grid {
 }
 html.in-portal .game-card { padding: 6px 4px; }
 html.in-portal .round-toast { top: 40%; padding: 10px 18px; font-size: 1.05rem; }
+.round-toast.split-toast {
+    position: static; inset: auto; transform: none; width: 100%; max-width: 100%;
+    padding: 6px 10px; font-size: 0.88rem; line-height: 1.2;
+    border-radius: 14px; overflow-wrap: anywhere;
+}
+.split-center-hub .round-toast.split-toast { grid-column: 1 / -1; }
+.split-center-hub .round-toast.split-toast { animation: none !important; transform: none !important; position: static !important; left: auto; right: auto; top: auto; bottom: auto; align-self: stretch; box-sizing: border-box; width: 100%; text-align: center; }
 
 /* Split */
 html.in-portal .split-arena-container { flex: 1 1 auto; min-height: 0; gap: 6px; }
@@ -669,12 +676,10 @@ html.in-portal .flashcard-section > div[style] { background: var(--cp-paper); bo
 
 /* ── Giảm chuyển động ── */
 @media (prefers-reduced-motion: reduce) {
-    .speaker-big-btn.pulse, .trophy-icon, .logo-icon, .timer-bar.urgent { animation: none; }
-    .game-card.correct-highlight { animation: none; }
-    .game-card.wrong-shake { animation: none; }
-    .floating-score { animation: none; }
-    .round-toast { animation: none; }
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     .confetti-piece { display: none; }
-    .game-card, .mode-btn, .theme-card, .diff-badge, .action-btn, .speaker-big-btn,
-    .header-action-pill, .icon-btn, .split-control-btn, .split-player-zone { transition: none; }
+}
+
+@media (pointer: coarse), (max-width: 900px) {
+    button, [role="button"], .game-card, .mode-btn, .theme-card, .diff-badge { min-width: 44px; min-height: 44px; }
 }

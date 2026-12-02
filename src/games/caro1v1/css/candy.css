@@ -893,3 +893,12 @@ html:not(.in-portal) .seo-section { border: var(--cp-border); border-radius: var
     #screen-menu .skin-name { font-size: .68rem; }
     #screen-menu .btn-start { padding-top: 10px; padding-bottom: 10px; min-height: 44px; margin-bottom: 8px; }
 }
+
+
+/* V?ng ?i?u khi?n d? ch?m; gi? nguy?n k?ch th??c ? b?n c? 15?15. */
+@media (pointer: coarse), (max-width: 900px) {
+  .btn-start, .btn-secondary, .ctrl-btn, .header-pill, .icon-btn, .diff-btn, .online-tab { min-height: 44px; min-width: 44px; }
+  .mode-card, .skin-chip { min-height: 44px; }
+  .board-wrapper { min-width: min(100%, 300px); min-height: min(100vw, 300px); touch-action: manipulation; }
+}
+.game-board:focus-visible { outline: 3px solid #5b46d6; outline-offset: 3px; }

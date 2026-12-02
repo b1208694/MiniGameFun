@@ -147,6 +147,7 @@ body.in-game #screen-game { position: fixed; inset: 0; width: 100%; height: 100d
     box-shadow: 0 3px 0 var(--cp-ink); min-width: 72px; text-align: center;
 }
 .hud-pause.cp-icon-btn { flex: 0 0 auto; width: 46px; height: 46px; }
+.hud-sound.cp-icon-btn { flex: 0 0 auto; width: 46px; height: 46px; }
 html.in-portal .hud { padding-left: calc(var(--g-safe-left) + var(--portal-hud-offset)); }
 @media (min-width: 700px) { .hud-center #hud-name { display: inline; } }
 
@@ -196,6 +197,15 @@ html.in-portal .hud { padding-left: calc(var(--g-safe-left) + var(--portal-hud-o
     .hud-label { font-size: .62rem; }
     .hud-time { font-size: 1.35rem !important; min-width: 60px; padding: 0 12px; }
     .hud-pause.cp-icon-btn { width: 44px; height: 44px; }
+    .hud-sound.cp-icon-btn { width: 44px; height: 44px; }
+}
+
+/* Vùng chạm tối thiểu cho menu và các nút điều khiển. */
+.header-pill, .icon-btn, .diff-btn, .btn-primary, .btn-secondary { min-width: 44px; min-height: 44px; }
+.mode-card { min-height: 44px; }
+@media (pointer: coarse), (max-width: 900px) {
+    .mode-card, .diff-btn { min-height: 60px; }
+    .hud-box { min-height: 44px; }
 }
 /* Điện thoại ngang: gọn */
 @media (max-height: 480px) and (orientation: landscape) {

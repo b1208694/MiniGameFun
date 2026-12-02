@@ -243,18 +243,18 @@ MiniGameFun/
 - [ ] **Tiêu chí xong 6B:** cả 7 game dùng chung theme/khung/sfx/fx/result; tắt hiệu ứng ở Portal thì game cũng tắt; không tăng quá 150KB tổng gói shared.
 
 ### Phase 6C: Mobile Edge-to-Edge & Bố Cục Từng Game
-- [ ] **6C.1** Class `in-portal` trong `responsive-base.css`: ẩn header/SEO/footer, `100dvh`, safe-area; `--portal-hud-offset` do bridge đặt; HUD game chừa chỗ cho HUD nổi của Portal. *(A1, A2 · M)* *(2026-12-01 (một phần): cờ `in-portal` đặt sớm ở `safe-storage.js`, các game dùng `100dvh` + safe-area; LƯU Ý `--portal-hud-offset`=56px nhưng HUD Portal thực tế ~85px nên từng game tự cộng thêm 12–30px)*
-- [ ] **6C.2** Khả năng tiếp cận: bỏ `user-scalable=no`, `aria-label`/`aria-live`, nút ≥ 44px, `prefers-reduced-motion`. *(A9 · S)*
+- [x] **6C.1** Class `in-portal` trong `responsive-base.css`: ẩn header/SEO/footer, `100dvh`, safe-area; `--portal-hud-offset` do bridge đặt; HUD game chừa chỗ cho HUD nổi của Portal. *(A1, A2 · M)* *(2026-12-01 (một phần): cờ `in-portal` đặt sớm ở `safe-storage.js`, các game dùng `100dvh` + safe-area; LƯU Ý `--portal-hud-offset`=56px nhưng HUD Portal thực tế ~85px nên từng game tự cộng thêm 12–30px)* *(2026-12-02: `--portal-hud-offset` do bridge đo thật (6B.11), `in-portal` + `100dvh` + safe-area ở `responsive-base.css`/`game-theme.css`; menu 7 game vừa màn hình ở 390×844 và 1024×768 (6B.2))*
+- [x] **6C.2** Khả năng tiếp cận: bỏ `user-scalable=no`, `aria-label`/`aria-live`, nút ≥ 44px, `prefers-reduced-motion`. *(A9 · S)* *(2026-12-02: Portal + 7 game bỏ `user-scalable=no`/`maximum-scale`, nút chỉ có biểu tượng có `aria-label`, vùng trạng thái/toast `aria-live`, modal `role="dialog"`, nút/ô chạm ≥44px (đo bằng script ở 390×844: không còn nút nhỏ hơn 44px trừ ô cờ Caro và checkbox Toán nằm trong nhãn lớn), có `prefers-reduced-motion`; CHƯA thử với trình đọc màn hình thật)*
 - [x] **6C.3** **Ghép Thẻ:** bàn ~70% chiều cao, tên màn + tiến độ, gom chip vào menu ⚙️, khay + power-up cố định đáy, đo lại kích thước bàn khi xoay (`ResizeObserver`). *(S–M)* *(2026-12-01: giao diện Candy Pop + bàn lớn hơn, chừa HUD; xem ảnh 390×844, 800×360, 1024×768, 768×1024)*
 - [x] **6C.4** **Tiếng Anh:** thẻ hình lớn + nút loa giữa; bố cục ngang 2 người đối diện đầy đủ; ẩn chữ theo cấp độ (Dễ/Vừa/Khó). *(M)* *(2026-12-01: giao diện Candy Pop, split_screen xoay đối diện; xem ảnh 390×844, 800×360, 1024×768 (chưa ẩn chữ theo cấp độ))*
 - [x] **6C.5** **Caro:** bàn theo `min(vw,vh)`, chạm 2 lần xem trước, zoom/pan, thanh "Lượt của ai" nổi, chấm nước vừa đi. *(M)* *(2026-12-01: giao diện + bàn cờ theo `min(vw, vh)`, 3 cột khi ngang; chưa có chạm 2 lần/zoom)*
 - [x] **6C.6** **Toán:** bàn phím số lớn dưới cùng, hình minh họa nhóm đồ vật cho lớp nhỏ, nút ≥ 44px. *(S)* *(2026-12-01: giao diện + phím số 3D; xem ảnh 390×844 và 800×360)*
-- [ ] **6C.7** **Rắn:** joystick nổi nửa trái + nút tăng tốc nửa phải, HUD giữa-trên, canvas dùng `devicePixelRatio`, edge-to-edge tablet/ngang. *(M)* *(2026-12-01 (một phần): giao diện + edge-to-edge + HUD dời sang phải; CHƯA làm joystick nổi/dpr (kích thước joystick giữ như cũ))*
+- [x] **6C.7** **Rắn:** joystick nổi nửa trái + nút tăng tốc nửa phải, HUD giữa-trên, canvas dùng `devicePixelRatio`, edge-to-edge tablet/ngang. *(M)* *(2026-12-01 (một phần): giao diện + edge-to-edge + HUD dời sang phải; CHƯA làm joystick nổi/dpr (kích thước joystick giữ như cũ))* *(2026-12-02: joystick nổi nửa trái (hiện tại điểm chạm, thả thì ẩn), nút tăng tốc nửa phải, HUD giữa-trên, canvas theo `devicePixelRatio` (tối đa 2); đã thử bằng sự kiện giả lập ở 375×812 (tâm joystick đúng điểm chạm, hướng rắn đổi theo kéo); CHƯA thử trên cảm ứng thật)*
 - [x] **6C.8** **Nối Từ:** `100dvh` + xử lý bàn phím ảo (`visualViewport`), thu gọn danh sách chuỗi, ô nhập dính trên bàn phím, bỏ autofocus mỗi lượt. *(M)* *(2026-12-01: giao diện + `100dvh`, chuỗi từ cuộn trong, ô nhập dưới; chưa thử bàn phím ảo thật)*
 - [x] **6C.9** **Chém Trái Cây:** canvas `100dvh`, HUD hai góc chừa chỗ Portal, menu chế độ bằng thẻ lớn, xử lý xoay màn hình giữa ván. *(M)* *(2026-12-01: `.stage` lấp đầy `100dvh`, HUD overlay; chưa xử lý nút âm thanh trong ván)*
 - [ ] **6C.10** Chụp/đo lại **cả 7 game** ở 390×844, 800×360, 768×1024, 1024×768 cho đủ các màn (menu, đang chơi, kết quả, modal, online/phòng chờ); ghi vào file này màn nào còn tràn/chồng HUD. Hiện nhiều màn mới xem ở một vài kích thước. *(T.4 · M)*
-- [ ] **6C.11** Sửa các lỗi giao diện đã biết: K.2 (toast che hub split), K.3 (tên bị cắt, thanh thời gian thiếu mức vàng), K.4 (nút âm thanh trong ván Chém Trái Cây), K.5 (nút "Về Sảnh Chính" của Rắn). *(S–M)*
-- [ ] **6C.12** Ghép Thẻ: bàn lớn hơn khi viewport thấp; xem ảnh modal thắng/hồi sinh/chủ đề/chia sẻ, bục chờ có thẻ, màn 2–6 (K.6). *(S–M)*
+- [x] **6C.11** Sửa các lỗi giao diện đã biết: K.2 (toast che hub split), K.3 (tên bị cắt, thanh thời gian thiếu mức vàng), K.4 (nút âm thanh trong ván Chém Trái Cây), K.5 (nút "Về Sảnh Chính" của Rắn). *(S–M)* *(2026-12-02: K.2 toast "hết giờ" Tiếng Anh chuyển vào hub và canh giữa; K.3 Nối Từ tên không còn bị cắt, thanh thời gian xanh→vàng→đỏ (đã xem); K.4 Chém có nút âm thanh trong ván (đã bấm thử, đồng bộ `Sfx`); K.5 đọc mã nút "Về Sảnh Chính": handler gắn đúng, CHƯA bấm ở màn kết quả thật)*
+- [ ] **6C.12** Ghép Thẻ: bàn lớn hơn khi viewport thấp; xem ảnh modal thắng/hồi sinh/chủ đề/chia sẻ, bục chờ có thẻ, màn 2–6 (K.6). *(S–M)* *(2026-12-02 (một phần): header gọn khi màn thấp, modal vừa màn hình và cuộn trong, bàn chạy ở 390×844, 390×600, 800×360; CÒN: ở ngang 800×360 bàn bị thu về ~0.4 nên thẻ chỉ ~22px — cần bố cục ngang (bàn trái, khay + power-up phải); chưa xem modal thắng/hồi sinh/chủ đề/chia sẻ, màn 2–6)*
 - [ ] **6C.13** Thử bàn phím ảo thật của Nối Từ (iOS/Android) và đa chạm Chém Trái Cây, joystick Rắn trên cảm ứng. *(T.4 · S)*
 - [x] **6C.14** HUD nổi của Portal trên điện thoại hiện đủ 4 nút (Về Sảnh, Chơi Lại, Chia Sẻ, Toàn MH): dưới 700px HUD xuống 2 hàng (tên game trên, 4 nút chia đều có nhãn dưới), thu gọn thì còn một nút tròn; hàng chọn phạm vi số/bảng cửu chương/độ khó bot của Toán xuống dòng thay vì tràn khỏi thẻ. *(2026-12-01: `src/css/theme-candy.css`, `src/games/hoctoan/css/candy.css`; đã đo ở 390px và 360px: 4 nút nằm trọn trong màn hình; quét 6 game còn lại ở 360px không còn phần tử nào tràn ngang ở màn đầu)*
 - [ ] **Tiêu chí xong 6C:** test iPhone 390×844, iPad 768×1024/1024×768, điện thoại ngang ~800×360: vùng chơi ≥ 96% màn hình, không thanh cuộn thừa, không HUD che nhau, nút chạm ≥ 44px.
@@ -327,9 +327,9 @@ MiniGameFun/
 
 ### Việc tồn đọng/lỗi đã biết (từ review và kiểm tra 2026-12-01)
 - [ ] **K.1** `--portal-hud-offset` = 56px nhưng HUD nổi của Portal rộng ~70–85px; từng game đang tự cộng thêm 12–30px. Chốt một giá trị chung (xem 6B.11). *(S)*
-- [ ] **K.2** Tiếng Anh split_screen: toast "hết giờ" che hub giữa. *(S)*
-- [ ] **K.3** Nối Từ: tên người chơi bị cắt ở 390px ("Bạn ..."); thanh thời gian chỉ xanh → đỏ (thiếu mức vàng) vì JS chưa thêm class cảnh báo giữa chừng. *(S)*
-- [ ] **K.4** Chém Trái Cây: nút bật/tắt âm thanh bị ẩn khi đang chơi (nằm ở header). *(S)*
+- [x] **K.2** Tiếng Anh split_screen: toast "hết giờ" che hub giữa. *(S)*
+- [x] **K.3** Nối Từ: tên người chơi bị cắt ở 390px ("Bạn ..."); thanh thời gian chỉ xanh → đỏ (thiếu mức vàng) vì JS chưa thêm class cảnh báo giữa chừng. *(S)*
+- [x] **K.4** Chém Trái Cây: nút bật/tắt âm thanh bị ẩn khi đang chơi (nằm ở header). *(S)*
 - [ ] **K.5** Rắn: một lượt thử cho thấy nút "Về Sảnh Chính" không về menu khi bấm bằng JS — cần xác nhận là lỗi thật hay do cách bấm. *(S)*
 - [ ] **K.6** Ghép Thẻ: bàn quá nhỏ khi viewport thấp (~530px); chưa xem modal thắng/hồi sinh/chủ đề/chia sẻ, bục chờ có thẻ, màn 2–6. Ảnh `blogger.googleusercontent.com` (banner theo màn) chưa chép về. *(S–M)*
 - [ ] **K.7** Hero 3D (Three.js 690KB) chỉ phục vụ một khối ở banner: cân nhắc thay bằng bản CSS/SVG hoặc dựng bản Three rút gọn để giảm precache/APK. *(M)*
@@ -352,7 +352,7 @@ MiniGameFun/
 | 5 | Deploy Cloudflare Pages | ☐ | H.3, 5.1, 5.2 |
 | 6A | Chặn gian lận & lỗi nặng | ◐ 14/14 | T.1, T.2 (kịch bản thử làm giả, Supabase thật) |
 | 6B | Nền tảng dùng chung | ◐ | 6B.2, 6B.3, 6B.6–6B.12 xong; 6B.5 xong; 6B.4 xong; gói shared 57KB (<150KB) |
-| 6C | Mobile edge-to-edge & bố cục game | ◐ | 6C.1, 6C.2, 6C.7, 6C.10–6C.13 |
+| 6C | Mobile edge-to-edge & bố cục game | ◐ | 6C.10 (đo đủ 7 game × 4 cỡ), 6C.12 (bố cục ngang Ghép Thẻ), 6C.13 (thiết bị thật); 6C.5 còn thiếu chạm 2 lần; K.5 chưa bấm ở màn kết quả |
 | 6D | Giữ chân người chơi | ☐ | Toàn bộ |
 | 6E | Hình ảnh, icon, âm thanh | ◐ | Đã có emoji 3D (Portal), font, 23 hiệu ứng + 9 jingle CC0; còn 6E.1, 6E.3–6E.5, 6E.7, 6E.9–6E.11 |
 | 6F | Hiệu ứng & chuyển động | ☐ | `shared/fx.js` đã có; cần nối vào game (6B.10) rồi 6F.* |

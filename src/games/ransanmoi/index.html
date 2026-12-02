@@ -7,7 +7,7 @@
     <script src="../shared/fx.js"></script>
     <script src="../shared/result-screen.js"></script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Rắn Săn Mồi 1v1 Online – Sweet Snake Arena Miễn Phí</title>
     <meta name="description" content="Game Rắn Săn Mồi 1v1 đồ họa dễ thương: tạo phòng mời bạn bè vào chơi đối kháng 2 người hoặc luyện tập cùng Bot AI 3 cấp độ. Chơi ngay không cần cài đặt!">
     <meta property="og:title" content="Rắn Săn Mồi 1v1 Online – Đấu Trường Kẹo Ngọt">
@@ -39,10 +39,10 @@
         </div>
     </div>
     <div class="header-actions">
-        <button id="btn-portal-back" class="header-pill btn-portal" title="Về Sảnh Game">
+        <button id="btn-portal-back" class="header-pill btn-portal" title="Về Sảnh Game" aria-label="Quay về sảnh game">
             ⬅️ <span class="pill-text">Sảnh Game</span>
         </button>
-        <button id="btn-sound" class="icon-btn" title="Bật/Tắt âm thanh">🔊</button>
+        <button id="btn-sound" class="icon-btn" title="Bật/Tắt âm thanh" aria-label="Bật hoặc tắt âm thanh">🔊</button>
     </div>
 </header>
 
@@ -202,7 +202,7 @@
             <canvas id="game-canvas"></canvas>
 
             <!-- HUD Góc Trên Trái: Bảng điểm 2 người -->
-            <div class="hud-scoreboard">
+            <div class="hud-scoreboard" aria-live="polite">
                 <div class="hud-title">
                     <span>🏆 Đấu Trường 1v1</span>
                     <span id="hud-timer" class="hud-timer hidden">02:00</span>
@@ -238,7 +238,7 @@
                         <div id="joystick-knob" class="joystick-knob"></div>
                     </div>
                 </div>
-                <button id="btn-boost" class="btn-boost" title="Tăng tốc (Space)">
+                <button id="btn-boost" class="btn-boost" title="Tăng tốc (Space)" aria-label="Nhấn giữ để tăng tốc">
                     <span class="boost-icon">⚡</span>
                     <span class="boost-text">TĂNG TỐC</span>
                 </button>
@@ -249,7 +249,7 @@
     <!-- ═══════════════════════════════════════════
          MODAL KẾT QUẢ VÁN ĐẤU
     ═══════════════════════════════════════════ -->
-    <div id="modal-result" class="modal-overlay hidden">
+    <div id="modal-result" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
         <div class="result-card cp-modal-card">
             <div id="result-emoji" class="result-emoji">🏆</div>
             <h2 id="result-title" class="result-title">Chiến Thắng Tuyệt Đối!</h2>
@@ -275,7 +275,7 @@
     </div>
 
     <!-- Toast thông báo nổi -->
-    <div id="toast-msg" class="toast-msg hidden"></div>
+    <div id="toast-msg" class="toast-msg hidden" role="status" aria-live="polite"></div>
 
     <!-- ═══════════════════════════════════════════
          PHẦN NỘI DUNG HƯỚNG DẪN & SEO (ADSENSE)
