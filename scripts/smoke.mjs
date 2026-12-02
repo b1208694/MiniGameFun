@@ -27,7 +27,7 @@ for (const f of htmls) {
   const html = fs.readFileSync(f, 'utf8');
   for (const m of html.matchAll(/\b(?:src|href)=["']([^"'#?]+)(?:[?#][^"']*)?["']/g)) {
     const u = m[1];
-    if (/^(https?:|data:|mailto:|tel:|javascript:|\/\/)/i.test(u) || u === '') continue;
+    if (/^(https?:|data:|mailto:|tel:|javascript:|about:|\/\/)/i.test(u) || u === '') continue;
     refs++;
     const target = u.startsWith('/') ? path.join(DIST, u) : path.resolve(path.dirname(f), u);
     if (!fs.existsSync(target)) errors.push(`${path.relative(DIST, f)}: ${u} không tồn tại`);
