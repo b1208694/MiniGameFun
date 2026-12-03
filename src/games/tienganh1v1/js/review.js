@@ -41,6 +41,7 @@
             return due[Math.floor(Math.random() * due.length)];
         },
         isDue(theme, id) { return Boolean(load()[k(theme, id)]); },
-        count(theme) { const p = theme + ":"; return Object.keys(load()).filter((x) => x.indexOf(p) === 0).length; }
+        list(theme) { const p = theme + ":"; return Object.keys(load()).filter((x) => x.indexOf(p) === 0).map((x) => x.slice(p.length)); },
+        count(theme) { return this.list(theme).length; }
     };
 })(window);

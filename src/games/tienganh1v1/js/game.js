@@ -31,10 +31,22 @@ class EnglishKidsGame {
         this.sessionId = 0;      // token ván: callback trễ của ván cũ sẽ bị bỏ qua
         this.lockedWrong = { 1: new Set(), 2: new Set() }; // thẻ đã chọn sai trong vòng (khóa, không dò đáp án)
         this.usedWordIds = new Set();
+        this.reviewWordIds = null;
         this.initDOM();
         this.bindEvents();
         this.renderThemeSelector();
         this.renderFlashcardSection();
+        this.reviewButton = document.getElementById("btn-review-words");
+        this.reviewModal = document.getElementById("review-words-modal");
+        this.updateReviewButton();
+        this.reviewButton.addEventListener("click", () => this.openWordReview());
+        document.getElementById("btn-review-close").addEventListener("click", () => this.reviewModal.classList.add("hidden"));
+        document.getElementById("btn-review-start").addEventListener("click", () => {
+            this.reviewModal.classList.add("hidden");
+            this.reviewWordIds = window.WordReview.list(this.currentThemeKey);
+            this.currentMode = "vs_bot";
+            this.startGame();
+        });
     }
 
     initDOM() {
@@ -382,12 +394,29 @@ class EnglishKidsGame {
                 card.classList.add("active");
                 this.currentThemeKey = key;
                 this.renderFlashcardSection();
+                this.updateReviewButton();
             });
             container.appendChild(card);
         });
     }
 
+    updateReviewButton() {
+        const count = window.WordReview ? window.WordReview.count(this.currentThemeKey) : 0;
+        document.getElementById("review-word-count").textContent = String(count);
+        this.reviewButton.classList.toggle("hidden", count === 0);
+    }
+
+    openWordReview() {
+        const ids = window.WordReview.list(this.currentThemeKey);
+        const items = VOCABULARY_THEMES[this.currentThemeKey].items.filter((item) => ids.includes(String(item.id)));
+        const list = document.getElementById("review-words-list");
+        list.innerHTML = items.map((item) => `<div class="review-word-row"><span class="emoji">${item.emoji}</span><span><strong>${item.word}</strong><br><span>${item.vi}</span></span></div>`).join("");
+        this.reviewModal.classList.remove("hidden");
+    }
+
     selectMode(mode) {
+        this.reviewWordIds = null;
+        this.roundCount = 10;
         this.currentMode = mode;
         if (mode === "flashcard") {
             this.showScreen("flashcard");
@@ -449,6 +478,8 @@ class EnglishKidsGame {
         this.p1Streak = 0;
         this.p2Streak = 0;
         this.usedWordIds.clear();
+        if (!this.reviewWordIds) this.roundCount = 10;
+        else this.roundCount = Math.max(10, this.reviewWordIds.length);
 
         // Cấu hình giao diện tùy theo chế độ
         if (this.currentMode === "vs_bot") {
@@ -500,7 +531,10 @@ class EnglishKidsGame {
         }
 
         // Chọn 1 từ đích (6D.6: ưu tiên từ từng trả lời sai khi chơi với Bot)
-        const reviewPick = (this.currentMode === "vs_bot" && window.WordReview) ? window.WordReview.pick(this.currentThemeKey, candidateItems) : null;
+        const reviewItems = this.reviewWordIds && this.currentMode === "vs_bot"
+            ? allItems.filter((item) => this.reviewWordIds.includes(String(item.id))) : null;
+        const forcedReview = reviewItems && reviewItems.length ? reviewItems[(this.currentRound - 1) % reviewItems.length] : null;
+        const reviewPick = forcedReview || ((this.currentMode === "vs_bot" && window.WordReview) ? window.WordReview.pick(this.currentThemeKey, candidateItems) : null);
         const target = reviewPick || candidateItems[Math.floor(Math.random() * candidateItems.length)];
         this.isReviewRound = Boolean(reviewPick);
         this.usedWordIds.add(target.id);
@@ -511,7 +545,8 @@ class EnglishKidsGame {
         }
 
         // Chọn 3 đáp án nhiễu (Tổng cộng 4 thẻ)
-        const distractors = allItems.filter(item => item.id !== target.id)
+        const choicePool = reviewItems && reviewItems.length >= 4 ? reviewItems : allItems;
+        const distractors = choicePool.filter(item => item.id !== target.id)
             .sort(() => 0.5 - Math.random())
             .slice(0, 3);
 
@@ -643,7 +678,7 @@ class EnglishKidsGame {
             this.bot.cancel();
             this.canAnswer = false;
             window.audioMgr.playCorrect();
-            if (playerId === 1 && this.currentMode === "vs_bot" && window.WordReview) window.WordReview.hit(this.currentThemeKey, this.targetItem.id);
+            if (playerId === 1 && window.WordReview) window.WordReview.hit(this.currentThemeKey, this.targetItem.id);
 
             // Tính điểm thưởng theo thời gian phản xạ
             const speedBonus = Math.round(this.timeLeft * 10);
@@ -677,7 +712,7 @@ class EnglishKidsGame {
         } else {
             // Chọn sai
             window.audioMgr.playWrong();
-            if (playerId === 1 && this.currentMode === "vs_bot" && window.WordReview && !this.lockedWrong[1].size) window.WordReview.miss(this.currentThemeKey, this.targetItem.id);
+            if (playerId === 1 && window.WordReview && !this.lockedWrong[1].size) window.WordReview.miss(this.currentThemeKey, this.targetItem.id);
             // Khóa thẻ sai (Bot chỉ đi một lần mỗi vòng nên tự bị khóa)
             this.lockedWrong[playerId].add(chosenId);
             if (cardElement) {
@@ -703,7 +738,7 @@ class EnglishKidsGame {
         this.canAnswer = false;
         this.bot.cancel();
         window.audioMgr.playWrong();
-        if (this.currentMode === "vs_bot" && window.WordReview && this.targetItem) window.WordReview.miss(this.currentThemeKey, this.targetItem.id);
+        if (window.WordReview && this.targetItem) window.WordReview.miss(this.currentThemeKey, this.targetItem.id);
         this.showRoundResult(0, false, "Hết giờ mất rồi!");
 
         this.scheduleNextRound(1500);
@@ -773,6 +808,8 @@ class EnglishKidsGame {
     }
 
     finishGame() {
+        this.updateReviewButton();
+        this.reviewWordIds = null;
         // Không kết thúc từ menu / khi ván đã kết thúc
         if (this.screenGame.classList.contains("hidden")) return;
         this.clearRoundTimers();
@@ -874,6 +911,7 @@ class EnglishKidsGame {
         this.sessionId++;
         this.canAnswer = false;
         this.showScreen("menu");
+        this.updateReviewButton();
     }
 
     /**

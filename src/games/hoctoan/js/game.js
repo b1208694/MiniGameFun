@@ -60,7 +60,10 @@ class KidsMathGame {
       botScore: 0,
       p1Score: 0,
       p2Score: 0,
-      seoTable: 2
+      seoTable: 2,
+      replayMode: false,
+      replayQueue: [],
+      replayCorrect: 0
     };
 
 
@@ -318,6 +321,7 @@ class KidsMathGame {
     document.getElementById("btn-play-again").addEventListener("click", () => {
       window.mathAds.showInterstitial(() => this.startGame());
     });
+    document.getElementById("btn-review-wrong-again").addEventListener("click", () => this.startMistakeReview());
     document.getElementById("btn-back-menu").addEventListener("click", () => this.exitToMenu());
 
     // Speak buttons
@@ -500,20 +504,22 @@ class KidsMathGame {
     this.clearTimers();
     // Token ván mới: mọi callback trễ của ván cũ (bot, split, giọng đọc) sẽ bị bỏ qua
     this.state.sessionId++;
-    try { if (window.MiniGameBridge) MiniGameBridge.startRound(); } catch (e) {}
+    try { if (window.MiniGameBridge && !this.state.replayMode) MiniGameBridge.startRound(); } catch (e) {}
 
+    const replayMode = this.state.replayMode;
     this.state.diff = this.computeDifficulty();
     this.state.firstTry = 0;
     this.state.questionWrong = false;
     this.state.questionIndex = 0;
-    this.state.totalQuestions = this.config.mode === "speed" ? 999 : 10;
+    this.state.totalQuestions = replayMode ? this.state.replayQueue.length : this.config.mode === "speed" ? 999 : 10;
     this.state.score = 0;
     this.state.correctCount = 0;
     this.state.combo = 0;
     this.state.bestCombo = 0;
     this.state.earnedStars = 0;
     this.state.timeLeft = 60;
-    this.state.mistakes = [];
+    if (!replayMode) this.state.mistakes = [];
+    this.state.replayCorrect = 0;
     this.state.locked = false;
     this.state.botScore = 0;
     this.state.p1Score = 0;
@@ -536,7 +542,7 @@ class KidsMathGame {
     this.stageFeedbackEl.textContent = this.t("readyMsg");
 
     // Timer for Speed Mode
-    if (this.config.mode === "speed") {
+    if (this.config.mode === "speed" && !replayMode) {
       this.pillTimer.classList.remove("hidden");
       this.playTimerEl.textContent = "60s";
       this.state.timerId = setInterval(() => {
@@ -552,7 +558,7 @@ class KidsMathGame {
     }
 
     // AI Strip
-    if (this.config.mode === "ai") {
+    if (this.config.mode === "ai" && !this.state.replayMode) {
       const bot = window.mathBot.getProfile(this.config.aiLevel, this.lang);
       this.aiVersusStrip.classList.remove("hidden");
       this.vsBotAvatar.textContent = bot.avatar;
@@ -565,6 +571,14 @@ class KidsMathGame {
     }
 
     this.nextQuestion();
+  }
+
+  startMistakeReview() {
+    const queue = this.state.mistakes.map((mistake) => mistake.question).filter(Boolean);
+    if (!queue.length) return;
+    this.state.replayQueue = queue;
+    this.state.replayMode = true;
+    this.startGame();
   }
 
   /** Độ khó suy ra từ phạm vi số & phép toán: easy | medium | hard */
@@ -591,7 +605,9 @@ class KidsMathGame {
     this.state.keypadValue = "";
     this.keypadDisplay.textContent = "?";
 
-    const q = window.mathEngine.generateQuestion(this.config);
+    const q = this.state.replayMode
+      ? this.state.replayQueue[this.state.questionIndex - 1]
+      : window.mathEngine.generateQuestion(this.config);
     this.state.currentQ = q;
 
     if (this.config.mode === "split") {
@@ -651,7 +667,7 @@ class KidsMathGame {
       this.speakCurrentQuestion();
     }
 
-    if (this.config.mode === "ai") {
+    if (this.config.mode === "ai" && !this.state.replayMode) {
       const sid = this.state.sessionId;
       window.mathBot.scheduleAnswer(this.config.aiLevel, (botCorrect) => {
         if (sid !== this.state.sessionId || this.state.locked || this.state.activeScreen !== "play") return;
@@ -764,19 +780,20 @@ class KidsMathGame {
       // Chỉ câu đúng ngay lần đầu mới tính correctCount / combo / điểm / sao
       const firstTry = !this.state.questionWrong;
       let bonus = 0;
-      if (firstTry) {
+      if (this.state.replayMode) {
+        this.state.replayCorrect++;
+      } else if (firstTry) {
         this.state.correctCount++;
         this.state.firstTry++;
         this.state.combo++;
         if (this.state.combo > this.state.bestCombo) this.state.bestCombo = this.state.combo;
-
         bonus = this.state.combo >= 3 ? 2 : 1;
         this.state.earnedStars += bonus;
         this.state.score += 10 * bonus;
         this.playScoreEl.textContent = this.state.score;
       }
 
-      if (firstTry && this.state.combo >= 2) {
+      if (!this.state.replayMode && firstTry && this.state.combo >= 2) {
         this.pillCombo.classList.remove("hidden");
         this.playComboEl.textContent = `x${this.state.combo}`;
         window.mathAudio.playCombo();
@@ -850,9 +867,13 @@ class KidsMathGame {
           this.state.mistakes.push({
             key: q.display,
             display: q.display.replace("?", q.answer),
-            explain: this.explainQuestion(q)
+            explain: this.explainQuestion(q),
+            question: q
           });
         }
+      }
+      if (this.state.replayMode) {
+        this.stageFeedbackEl.textContent = `${encourages[Math.floor(Math.random() * encourages.length)]} 💡 ${this.explainQuestion(q)}`;
       }
 
       if (this.config.inputType === "keypad") {
@@ -918,6 +939,19 @@ class KidsMathGame {
     // Chỉ kết thúc một lần, và chỉ khi đang trong ván
     if (this.state.activeScreen !== "play" && this.state.activeScreen !== "split") return;
     this.clearTimers();
+    if (this.state.replayMode) {
+      const total = this.state.replayQueue.length;
+      this.state.replayMode = false;
+      this.state.replayQueue = [];
+      this.state.mistakes = [];
+      this.reviewMistakes.classList.add("hidden");
+      this.resultTrophy.textContent = "✅";
+      this.resultTitle.textContent = "Đã sửa " + this.state.replayCorrect + "/" + total + " câu";
+      this.resultSubtitle.textContent = "Con đã hoàn thành lượt ôn tập!";
+      document.getElementById("btn-review-wrong-again").classList.add("hidden");
+      this.showScreen("result");
+      return;
+    }
     const hasResultScreen = typeof ResultScreen !== "undefined" && ResultScreen.show;
     if (!hasResultScreen) {
       window.mathAudio.playWin();
@@ -977,6 +1011,7 @@ class KidsMathGame {
     } else {
       this.reviewMistakes.classList.add("hidden");
     }
+    document.getElementById("btn-review-wrong-again").classList.toggle("hidden", this.state.mistakes.length === 0);
 
     if (hasResultScreen) {
       const resultScore = this.config.mode === "split" ? this.state.p1Score : this.computeSubmitScore();
@@ -999,7 +1034,11 @@ class KidsMathGame {
           { label: this.lang === "vi" ? "Sao nhận được" : "Stars earned", value: this.state.earnedStars }
         ],
         onReplay: () => window.mathAds.showInterstitial(() => this.startGame()),
-        replayLabel: this.lang === "vi" ? "Chơi ván mới" : "Play again"
+        replayLabel: this.lang === "vi" ? "Chơi ván mới" : "Play again",
+        extraAction: this.state.mistakes.length ? {
+          label: this.lang === "vi" ? "🔁 Làm lại các câu sai" : "🔁 Retry mistakes",
+          onClick: () => this.startMistakeReview()
+        } : null
       });
     } else {
       this.showScreen("result");

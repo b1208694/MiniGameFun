@@ -16,6 +16,11 @@
         { id: "word_chain", icon: "🔗", title: "Vua Nối Từ", desc: "Nối được 20 từ trong một ván Nối Từ Vui.", target: 20, kind: "metric", gameId: "noitu" },
         { id: "sheep_clear", icon: "🐑", title: "Bậc Thầy Ghép Thẻ", desc: "Vượt qua Màn 2 Siêu Thử Thách Ghép Thẻ.", target: 2, kind: "metric", gameId: "ghepthe" },
         { id: "fruit_combo", icon: "🍉", title: "Kiếm Khách Hoa Quả", desc: "Đạt Combo x10 trong Chém Trái Cây.", target: 10, kind: "metric", gameId: "chemtraicay" },
+        { id: "sheep_lvl7", icon: "👑", title: "Huyền Thoại Ghép Thẻ", desc: "Vượt qua Màn 7 Siêu Thử Thách Ghép Thẻ.", target: 7, kind: "metric", gameId: "ghepthe" },
+        { id: "sheep_pure", icon: "🧠", title: "Ghép Thẻ Thuần Túy", desc: "Thắng một màn mà không dùng hoàn tác hay trợ giúp.", target: 1, kind: "metric", gameId: "ghepthe" },
+        { id: "caro_hard", icon: "🤖", title: "Hạ Bot Caro Khó", desc: "Thắng Bot Caro ở độ khó Khó.", target: 1, kind: "metric", gameId: "caro1v1" },
+        { id: "snake_hard", icon: "🐍", title: "Thuần Phục Rồng Lửa", desc: "Thắng Bot Rắn ở độ khó Rồng Lửa.", target: 1, kind: "metric", gameId: "ransanmoi" },
+        { id: "fruit_score", icon: "🍓", title: "Cơn Lốc Trái Cây", desc: "Đạt 300 điểm trong một ván Chém Trái Cây.", target: 300, kind: "metric", gameId: "chemtraicay" },
         { id: "math_genius", icon: "🧮", title: "Thần Đồng Toán Học", desc: "Trả lời đúng 30 phép tính liên tiếp.", target: 30, kind: "metric", gameId: "hoctoan" }
     ];
 

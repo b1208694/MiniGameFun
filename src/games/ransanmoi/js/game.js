@@ -855,6 +855,7 @@ function endMatch(outcome, reason, fromNetwork = false, opts = {}) {
                     isWin,
                     meta: { diff: State.mode === 'online_p2p' ? 'medium' : State.difficulty, byForfeit: false }
                 });
+                if (isWin && State.mode === 'vs_bot' && State.difficulty === 'hard') MiniGameBridge.unlockAchievement({ achievementKey: 'snake_hard', value: 1 });
             }
         } catch (e) {}
     }

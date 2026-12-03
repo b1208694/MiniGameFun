@@ -67,6 +67,7 @@
                 <!-- Được render tự động từ vocabulary.js -->
             </div>
 
+            <button id="btn-review-words" class="review-words-btn hidden" type="button">🔁 Ôn từ sai (<span id="review-word-count">0</span>)</button>
             <!-- Chọn độ khó cho Bạn Gấu AI -->
             <div class="section-label">🤖 2. Chọn Cấp Độ Bạn Gấu AI:</div>
             <div class="bot-diff-row">
@@ -241,6 +242,10 @@
                 </ul>
             </div>
         </section>
+    </div>
+
+    <div id="review-words-modal" class="review-words-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="review-words-title">
+        <div class="review-words-card"><h2 id="review-words-title">🔁 Các từ cần ôn</h2><div id="review-words-list"></div><div class="review-words-actions"><button id="btn-review-start" type="button">Luyện các từ này</button><button id="btn-review-close" type="button">Đóng</button></div></div>
     </div>
 
     <!-- JavaScripts -->

@@ -1070,6 +1070,8 @@ button, input, select {
   gap: 12px;
 }
 
+.result-actions #btn-review-wrong-again { min-height: 48px; }
+
 /* Modal Shop & Ads */
 .modal-overlay {
   position: fixed;

@@ -1062,7 +1062,11 @@ class MiniGameEngine {
                         isWin: isWin,
                         meta: { diff: '', usedUndo: this.usedUndo, usedHint: this.usedHelp }
                     });
-                    if (isWin) MiniGameBridge.unlockAchievement({ achievementKey: 'sheep_clear', value: this.currentLevel });
+                    if (isWin) {
+                        MiniGameBridge.unlockAchievement({ achievementKey: 'sheep_clear', value: this.currentLevel });
+                        MiniGameBridge.unlockAchievement({ achievementKey: 'sheep_lvl7', value: this.currentLevel });
+                        if (!this.usedHelp) MiniGameBridge.unlockAchievement({ achievementKey: 'sheep_pure', value: 1 });
+                    }
                 }
             } catch (e) {}
         }

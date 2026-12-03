@@ -384,6 +384,7 @@ function endMatch() {
                 Math.floor(G.score * (CONFIG.SCORE_MULT[State.diff] || 1))));
             MiniGameBridge.submitScore({ mode: State.mode, score: portalScore, isWin: false, meta: { diff: State.diff } });
             MiniGameBridge.unlockAchievement({ achievementKey: 'fruit_combo', value: G.maxCombo });
+            MiniGameBridge.unlockAchievement({ achievementKey: 'fruit_score', value: G.score });
         }
     } catch (e) {}
 

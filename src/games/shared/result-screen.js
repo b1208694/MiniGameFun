@@ -74,6 +74,14 @@
         $(".rs-replay").addEventListener("click", onReplay);
         $(".rs-lobby").addEventListener("click", onLobby);
         if (opts.onShare) $(".rs-share").addEventListener("click", () => opts.onShare());
+        if (opts.extraAction && typeof opts.extraAction.onClick === "function") {
+            const extra = document.createElement("button");
+            extra.type = "button";
+            extra.className = "cp-btn cp-btn--yellow rs-extra-action";
+            extra.textContent = String(opts.extraAction.label || "");
+            extra.addEventListener("click", () => { hide(); opts.extraAction.onClick(); });
+            $(".rs-actions").appendChild(extra);
+        }
         const onKey = (event) => { if (event.key === "Tab") {
             const buttons = Array.from(overlay.querySelectorAll("button:not([hidden])"));
             if (buttons.length && (event.shiftKey && document.activeElement === buttons[0] || !event.shiftKey && document.activeElement === buttons[buttons.length - 1])) { event.preventDefault(); (event.shiftKey ? buttons[buttons.length - 1] : buttons[0]).focus(); }

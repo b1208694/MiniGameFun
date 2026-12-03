@@ -371,6 +371,7 @@ function reportMatchToPortal(winner) {
             mode, score, isWin,
             meta: { diff: mode === 'vs_bot' ? diff : 'online', usedUndo: !!State.usedUndo, usedHint: false, byForfeit: false }
         });
+        if (isWin && mode === 'vs_bot' && diff === 'hard') MiniGameBridge.unlockAchievement({ achievementKey: 'caro_hard', value: 1 });
     } catch (e) {}
 }
 
