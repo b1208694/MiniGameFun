@@ -48,6 +48,8 @@ class GamePortal {
         this.renderCategories();
         this.renderGames();
         this.handleInitialRoute();
+        window.addEventListener("resize", () => this.updateDockPill());
+        window.addEventListener("load", () => this.updateDockPill());
     }
 
     initDOM() {
@@ -258,6 +260,7 @@ class GamePortal {
         document.querySelectorAll("[data-nav-tab]").forEach((btn) => {
             btn.classList.toggle("active", btn.getAttribute("data-nav-tab") === target);
         });
+        this.updateDockPill();
     }
 
     openInfoModal(tab = "about") {
@@ -299,6 +302,11 @@ class GamePortal {
 
     renderGames() {
         if (!this.gamesGrid) return;
+        const oldRects = new Map();
+        this.gamesGrid.querySelectorAll(".game-portal-card[data-game-id]").forEach((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.width > 0) oldRects.set(el.dataset.gameId, r);
+        });
         this.gamesGrid.innerHTML = "";
 
         const filtered = PORTAL_GAMES.filter((g) => {
@@ -327,6 +335,7 @@ class GamePortal {
         filtered.forEach((game, idx) => {
             const card = document.createElement("div");
             card.className = "game-portal-card card-enter";
+            card.dataset.gameId = game.id;
             card.style.setProperty("--enter-delay", `${Math.min(idx, 10) * 50}ms`);
             card.innerHTML = `
                 <div class="card-hero" style="background: ${game.gradient}">
@@ -376,6 +385,50 @@ class GamePortal {
 
             this.gamesGrid.appendChild(card);
         });
+
+        // FLIP: the cac the da co truoc do truot tu cho cu sang cho moi (chi transform)
+        if (oldRects.size && this.fxAllowed() && typeof Element.prototype.animate === "function") {
+            this.gamesGrid.querySelectorAll(".game-portal-card[data-game-id]").forEach((el) => {
+                const old = oldRects.get(el.dataset.gameId);
+                if (!old) return;
+                const now = el.getBoundingClientRect();
+                const dx = old.left - now.left;
+                const dy = old.top - now.top;
+                if (!dx && !dy) { el.classList.remove("card-enter"); return; }
+                el.classList.remove("card-enter");
+                el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(0.34, 1.2, 0.64, 1)" });
+            });
+        }
+    }
+
+    fxAllowed() {
+        return !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+            document.documentElement.getAttribute("data-fx-level") !== "off";
+    }
+
+    withTransition(fn) {
+        if (typeof document.startViewTransition === "function" && this.fxAllowed()) {
+            try { document.startViewTransition(fn); return; } catch (e) { /* fallback */ }
+        }
+        fn();
+    }
+
+    updateDockPill() {
+        const dock = document.getElementById("bottom-dock");
+        if (!dock) return;
+        let pill = dock.querySelector(".dock-pill");
+        if (!pill) {
+            pill = document.createElement("span");
+            pill.className = "dock-pill";
+            pill.setAttribute("aria-hidden", "true");
+            dock.insertBefore(pill, dock.firstChild);
+        }
+        const active = dock.querySelector(".dock-item.active");
+        if (!active || !active.offsetWidth) { dock.classList.remove("has-pill"); return; }
+        pill.style.width = `${active.offsetWidth}px`;
+        pill.style.height = `${active.offsetHeight}px`;
+        pill.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+        dock.classList.add("has-pill");
     }
 
     launchGame(game) {
@@ -383,7 +436,7 @@ class GamePortal {
         if (window.Sfx) window.Sfx.play("whoosh");
         try {
             history.pushState(null, "", `${window.location.pathname}#${game.hash}`);
-            this.showPlayerScreen(game);
+            this.withTransition(() => this.showPlayerScreen(game));
         } catch (e) {
             window.location.hash = `#${game.hash}`;
         }
@@ -502,7 +555,7 @@ class GamePortal {
             }
         } catch (e) {}
         this.cleanUrlToLobby();
-        this.showLobbyScreen();
+        this.withTransition(() => this.showLobbyScreen());
     }
 
     cleanUrlToLobby() {
