@@ -263,7 +263,7 @@ MiniGameFun/
 - [x] **6D.1** Kỷ lục cá nhân hiển thị trên thẻ game và màn kết quả ("+120 so với kỷ lục"). *(S)* *(2026-12-03: thẻ game Portal đã có "🏆 Kỷ lục: N điểm"; màn kết quả chung giờ ghi "Kỷ lục mới! +120 so với kỷ lục cũ" khi game truyền `best` là kỷ lục trước ván; đã thử bằng `ResultScreen.show` giả, CHƯA thử bằng ván thật của từng game — một số game có thể chưa truyền `best`)*
 - [ ] **6D.2** Thử thách hằng ngày: seed theo ngày, mỗi game khai báo 2–3 nhiệm vụ; tiến độ + chuỗi ngày + thưởng XP trong Portal (bảng `daily_challenges`, RPC). *(A12 · M)*
 - [ ] **6D.3** Chiến tích bậc thang (10/25/50, đồng/bạc/vàng) và chiến tích mới theo từng game (qua màn 7, không dùng power-up, hạ bot Khó, 100 kẹo…). *(S–M)*
-- [ ] **6D.4** Lưu tiến trình: màn đã mở khóa (Ghép Thẻ), nút "Tiếp tục". *(S)*
+- [ ] **6D.4** Lưu tiến trình: màn đã mở khóa (Ghép Thẻ), nút "Tiếp tục". *(S)* *(2026-12-03 (một phần): Ghép Thẻ lưu `sheep_last_level` và tự vào màn gần nhất nếu đã mở khóa (đã thử 2 trường hợp: mở/chưa mở); CÒN nút "Tiếp tục" rõ ràng, chọn lại màn cũ, và tiến trình các game khác)*
 - [ ] **6D.5** Elo online cho Caro (cần server xác nhận kết quả hai phía) + BXH Elo. *(M)*
 - [ ] **6D.6** Ôn tập lặp lại ngắt quãng + "Ôn từ sai" (Tiếng Anh); ôn câu sai có giải thích (Toán). *(M)*
 - [ ] **Tiêu chí xong 6D:** người chơi có lý do quay lại mỗi ngày (nhiệm vụ + chuỗi), thấy rõ tiến bộ (kỷ lục, chiến tích bậc thang), tất cả đồng bộ với tài khoản khi đăng nhập.

@@ -156,6 +156,11 @@ class MiniGameEngine {
                 }
             }
         } catch (e) {}
+        // 6D.4: không có chỉ định trong URL thì tiếp tục màn chơi gần nhất (nếu đã mở khóa)
+        try {
+            const last = parseInt(localStorage.getItem('sheep_last_level') || '1', 10);
+            if (last >= 1 && last <= this.getUnlockedLevel()) return last;
+        } catch (e) {}
         return 1;
     }
 
@@ -355,6 +360,7 @@ class MiniGameEngine {
         if (this.scoreEl) this.scoreEl.textContent = 0;
         try { if (window.MiniGameBridge && MiniGameBridge.startRound) MiniGameBridge.startRound(); } catch (e) {}
         this.currentLevel = Math.min(Math.max(1, levelNumber), MAX_LEVEL);
+        try { localStorage.setItem('sheep_last_level', String(this.currentLevel)); } catch (e) {}
         this.isGameOver = false;
         this.isAnimating = false;
         this.boardTiles = [];
