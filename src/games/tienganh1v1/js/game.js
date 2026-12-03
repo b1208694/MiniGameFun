@@ -36,6 +36,7 @@ class EnglishKidsGame {
         this.bindEvents();
         this.renderThemeSelector();
         this.renderFlashcardSection();
+        this.bindContinueSaved();
         this.reviewButton = document.getElementById("btn-review-words");
         this.reviewModal = document.getElementById("review-words-modal");
         this.updateReviewButton();
@@ -465,7 +466,35 @@ class EnglishKidsGame {
         }, delayMs);
     }
 
+    bindContinueSaved() {
+        const button = document.getElementById("btn-continue-saved");
+        if (!button) return;
+        try {
+            const saved = JSON.parse(localStorage.getItem("tienganh1v1_last_match"));
+            if (!saved || !Object.prototype.hasOwnProperty.call(VOCABULARY_THEMES, saved.theme) || !["easy", "medium", "hard"].includes(saved.difficulty) || !["vs_bot", "split_screen"].includes(saved.mode)) return;
+            const theme = VOCABULARY_THEMES[saved.theme];
+            const diffNames = { easy: "D\u1ec5", medium: "V\u1eeba", hard: "Kh\u00f3" };
+            const modeName = saved.mode === "vs_bot" ? "\u0110\u1ea5u Bot" : "Hai ng\u01b0\u1eddi";
+            button.textContent = `\u25b6 Ch\u01a1i ti\u1ebfp: ${theme.name} \u00b7 ${diffNames[saved.difficulty]} \u00b7 ${modeName}`;
+            button.hidden = false;
+            button.addEventListener("click", () => {
+                this.currentThemeKey = saved.theme;
+                this.botDifficulty = saved.difficulty;
+                this.bot.setDifficulty(saved.difficulty);
+                this.currentMode = saved.mode;
+                this.reviewWordIds = null;
+                document.querySelectorAll(".theme-card").forEach(card => card.classList.toggle("active", card.dataset.theme === saved.theme));
+                document.querySelectorAll(".diff-badge").forEach(card => card.classList.toggle("active", card.dataset.diff === saved.difficulty));
+                document.querySelectorAll(".mode-btn").forEach(card => card.classList.toggle("active", card.dataset.mode === saved.mode));
+                this.startGame();
+            });
+        } catch (e) {}
+    }
+
     startGame() {
+        if (["vs_bot", "split_screen"].includes(this.currentMode) && !this.reviewWordIds) {
+            try { localStorage.setItem("tienganh1v1_last_match", JSON.stringify({ theme: this.currentThemeKey, difficulty: this.botDifficulty, mode: this.currentMode })); } catch (e) {}
+        }
         this.clearRoundTimers();
         this.sessionId++;
         this.canAnswer = false;
@@ -586,10 +615,10 @@ class EnglishKidsGame {
     startTimer() {
         clearInterval(this.roundTimer);
         this.timeLeft = this.maxRoundTime;
-        this.timerBar.style.width = "100%";
+        this.timerBar.style.transform = "scaleX(1)";
         this.timerBar.classList.remove("urgent");
         if (this.splitTimerBar) {
-            this.splitTimerBar.style.width = "100%";
+            this.splitTimerBar.style.transform = "scaleX(1)";
             this.splitTimerBar.classList.remove("urgent");
         }
 
@@ -599,8 +628,8 @@ class EnglishKidsGame {
         this.roundTimer = setInterval(() => {
             this.timeLeft -= decrement;
             const pct = Math.max(0, (this.timeLeft / this.maxRoundTime) * 100);
-            this.timerBar.style.width = `${pct}%`;
-            if (this.splitTimerBar) this.splitTimerBar.style.width = `${pct}%`;
+            this.timerBar.style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
+            if (this.splitTimerBar) this.splitTimerBar.style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
 
             if (this.timeLeft <= 2) {
                 this.timerBar.classList.add("urgent");

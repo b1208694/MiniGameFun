@@ -501,7 +501,7 @@ class MiniGameEngine {
 
         const pct = this.initialTime > 0 ? Math.max(0, Math.min(100, (total / this.initialTime) * 100)) : 0;
         if (this.timerProgressBarEl) {
-            this.timerProgressBarEl.style.width = `${pct}%`;
+            this.timerProgressBarEl.style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
         }
 
         const isUrgent = total <= 15 || pct <= 15;

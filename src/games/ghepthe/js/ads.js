@@ -84,7 +84,7 @@ class AdManager {
             videoMock.appendChild(note);
         }
 
-        if (progressBar) progressBar.style.width = '100%';
+        if (progressBar) progressBar.style.transform = 'scaleX(1)';
         if (timerEl) timerEl.textContent = 'Sẵn sàng!';
 
         if (claimBtn) {

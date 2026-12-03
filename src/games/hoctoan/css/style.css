@@ -235,7 +235,7 @@ button, input, select {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   box-shadow: 0 3px 0 #e2e8f0;
 }
 
@@ -278,7 +278,7 @@ button, input, select {
   font-weight: 800;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .preset-btn.active, .times-pill.active, .ai-pill.active {
@@ -375,7 +375,7 @@ button, input, select {
   background: #f8fafc;
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .mode-btn .mode-ico {
@@ -1171,7 +1171,9 @@ button, input, select {
 .ad-progress-fill {
   height: 100%;
   background: var(--primary);
-  width: 0%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
   animation: adFill linear forwards;
 }
 
@@ -1182,8 +1184,8 @@ button, input, select {
 
 /* Keyframes */
 @keyframes adFill {
-  from { width: 0%; }
-  to { width: 100%; }
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 @keyframes gentleBounce {
@@ -1216,3 +1218,6 @@ button, input, select {
   font-family: inherit; font-size: 1rem; font-weight: 700;
 }
 .name-input:focus { outline: none; border-color: #6c8cff; box-shadow: 0 0 0 4px rgba(108,140,255,0.18); }
+
+.continue-saved{display:block;width:min(100%,420px);min-height:48px;margin:12px auto;padding:12px 16px;border:0;border-radius:16px;background:#fff;color:#245b9e;font:inherit;font-weight:900;box-shadow:0 5px 0 #9ac4f2;cursor:pointer}
+.continue-saved[hidden]{display:none}

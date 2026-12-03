@@ -178,7 +178,7 @@ body {
     font-weight: 800;
     cursor: pointer;
     box-shadow: 0 4px 0 rgba(7, 11, 25, 0.65);
-    transition: all 0.16s ease;
+    transition: transform 0.16s ease, opacity 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .nav-tab-btn.active {
@@ -618,7 +618,7 @@ body.is-playing .desktop-nav-tabs {
         font-size: 0.72rem;
         font-weight: 800;
         cursor: pointer;
-        transition: all 0.15s ease;
+        transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .dock-item-icon {

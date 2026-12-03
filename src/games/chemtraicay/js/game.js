@@ -616,6 +616,8 @@ function bindPointer() {
    LUỒNG GAME
    ========================================================= */
 function startMatch() {
+    try { localStorage.setItem('fruit_last_match', JSON.stringify({ mode: State.mode, diff: State.diff })); } catch (e) {}
+
     audio.resume();
     State.name = ($('input-name').value || '').trim().slice(0, 14);
     saveSetting('fruit_name', State.name);
@@ -714,6 +716,20 @@ function bindUI() {
     });
 
     $('btn-start').addEventListener('click', () => { audio.playClick(); startMatch(); });
+    const continueButton = $('btn-continue-saved');
+    try {
+        const saved = JSON.parse(localStorage.getItem('fruit_last_match'));
+        if (saved && ['classic', 'timed'].includes(saved.mode) && Object.hasOwn(CONFIG.DIFFS, saved.diff)) {
+            continueButton.textContent = `▶ Chơi tiếp: ${saved.diff === 'easy' ? 'Dễ' : saved.diff === 'hard' ? 'Khó' : 'Vừa'} · ${saved.mode === 'timed' ? '60 giây' : 'Cổ điển'}`;
+            continueButton.hidden = false;
+            continueButton.addEventListener('click', () => {
+                State.mode = saved.mode; State.diff = saved.diff;
+                document.querySelectorAll('.mode-card').forEach(card => card.classList.toggle('active', card.dataset.mode === saved.mode));
+                document.querySelectorAll('.diff-btn').forEach(button => button.classList.toggle('active', button.dataset.diff === saved.diff));
+                startMatch();
+            });
+        }
+    } catch (e) {}
     $('btn-again').addEventListener('click', () => { audio.playClick(); startMatch(); });
     $('btn-menu').addEventListener('click', () => { audio.playClick(); goMenu(); });
     $('btn-pause').addEventListener('click', () => { audio.playClick(); setPaused(true); });

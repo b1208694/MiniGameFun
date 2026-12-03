@@ -156,7 +156,7 @@ function onTick() {
     const sec = Math.ceil(remainMs / 1000);
     const pct = (remainMs / (M.timeLimit * 1000)) * 100;
     const bar = $('timer-bar');
-    bar.style.width = pct + '%';
+    bar.style.transform = 'scaleX(' + (pct / 100).toFixed(4) + ')';
     bar.classList.toggle('warning', pct <= 50 && pct >= 25);
     bar.classList.toggle('danger', pct < 25);
     $('timer-text').textContent = sec;
@@ -575,6 +575,8 @@ function useHint() {
    MENU & SỰ KIỆN
    ========================================================= */
 function startFromMenu() {
+    if (State.mode !== 'online') { try { localStorage.setItem('noitu_last_match', JSON.stringify({ mode: State.mode, diff: State.diff, rule: State.rule })); } catch (e) {} }
+
     State.name = ($('input-name').value || '').trim().slice(0, 14) || 'Bạn';
     saveSetting('noitu_name', State.name);
 
@@ -713,6 +715,22 @@ function bindUI() {
     });
 
     $('btn-start-game').addEventListener('click', () => { audio.playClick(); startFromMenu(); });
+    const continueButton = $('btn-continue-saved');
+    try {
+        const saved = JSON.parse(localStorage.getItem('noitu_last_match'));
+        if (saved && ['vs_bot', 'local'].includes(saved.mode) && ['easy', 'medium', 'hard'].includes(saved.diff) && ['easy', 'hard'].includes(saved.rule)) {
+            const modeName = saved.mode === 'vs_bot' ? 'Đấu Bot' : 'Hai người';
+            continueButton.textContent = `▶ Chơi tiếp: ${modeName} · ${saved.diff === 'easy' ? 'Dễ' : saved.diff === 'hard' ? 'Khó' : 'Vừa'} · ${saved.rule === 'hard' ? 'Đúng dấu' : 'Bỏ dấu'}`;
+            continueButton.hidden = false;
+            continueButton.addEventListener('click', () => {
+                State.mode = saved.mode; State.diff = saved.diff; State.rule = saved.rule;
+                document.querySelectorAll('.mode-card').forEach(card => card.classList.toggle('active', card.dataset.mode === saved.mode));
+                document.querySelectorAll('.difficulty-btn, .diff-btn').forEach(button => button.classList.toggle('active', button.dataset.diff === saved.diff));
+                document.querySelectorAll('.rule-btn').forEach(button => button.classList.toggle('active', button.dataset.rule === saved.rule));
+                startFromMenu();
+            });
+        }
+    } catch (e) {}
 
     // Form gõ từ
     $('word-form').addEventListener('submit', (e) => {
@@ -810,7 +828,7 @@ async function loadDictionary() {
     switchScreen('screen-loading');
     const ok = await Dict.loadAll((done, total) => {
         const pct = Math.round((done / total) * 100);
-        $('loading-bar').style.width = pct + '%';
+        $('loading-bar').style.transform = 'scaleX(' + (Math.max(0, Math.min(100, pct)) / 100).toFixed(4) + ')';
         $('loading-text').textContent = `Đang nạp từ điển... ${pct}%`;
     });
     if (ok) { enterMenu(); return; }

@@ -205,3 +205,9 @@ body {
 
 /* Đang chơi: ẩn SEO cho gọn */
 body.in-game .seo-content { display: none; }
+
+
+/* Tiếp tục ván gần nhất */
+.continue-saved { display:block; width:100%; min-height:48px; margin:0 auto 12px; padding:10px 14px; border:1px solid rgba(255,255,255,.28); border-radius:14px; background:linear-gradient(135deg,#5b4de8,#8a43c6); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+.continue-saved[hidden] { display:none; }
+@media (max-width:420px) { .continue-saved { max-width:100%; } }

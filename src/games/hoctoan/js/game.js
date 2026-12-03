@@ -316,6 +316,7 @@ class KidsMathGame {
 
     // Start & Navigation
     document.getElementById("btn-start-game").addEventListener("click", () => this.startGame());
+    this.bindContinueSaved();
     document.getElementById("btn-exit-play").addEventListener("click", () => this.exitToMenu());
     document.getElementById("btn-split-exit").addEventListener("click", () => this.exitToMenu());
     document.getElementById("btn-play-again").addEventListener("click", () => {
@@ -499,7 +500,38 @@ class KidsMathGame {
     });
   }
 
+  bindContinueSaved() {
+    const button = document.getElementById("btn-continue-saved");
+    if (!button) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem("hoctoan_last_match"));
+      const validOps = ["+", "-", "*", "/"];
+      if (!saved || !Array.isArray(saved.operations) || !saved.operations.length || saved.operations.some(op => !validOps.includes(op)) || !Number.isInteger(saved.min) || !Number.isInteger(saved.max) || saved.min < 0 || saved.max <= saved.min || !["zen", "speed", "ai", "split"].includes(saved.mode) || !["easy", "medium", "hard"].includes(saved.aiLevel) || !["standard", "missing", "compare", "mixed"].includes(saved.questionType) || !["choice", "keypad"].includes(saved.inputType) || (saved.timesTable !== "all" && !/^[2-9]$/.test(String(saved.timesTable)))) return;
+      const opNames = { "+": this.t("opAdd"), "-": this.t("opSub"), "*": this.t("opMul"), "/": this.t("opDiv") };
+      const modeNames = { zen: "Luy\u1ec7n t\u1eadp", speed: "60 gi\u00e2y", ai: "Bot", split: "Hai ng\u01b0\u1eddi" };
+      button.textContent = `\u25b6 Ch\u01a1i ti\u1ebfp: ${saved.operations.map(op => opNames[op]).join("/")} \u00b7 ${saved.min}-${saved.max} \u00b7 ${modeNames[saved.mode]}`;
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        this.config.operations = saved.operations.slice(); this.config.min = saved.min; this.config.max = saved.max;
+        this.config.timesTable = saved.timesTable; this.config.mode = saved.mode; this.config.aiLevel = saved.aiLevel;
+        this.config.questionType = saved.questionType; this.config.inputType = saved.inputType;
+        document.querySelectorAll("#op-selector .op-btn").forEach(b => b.classList.toggle("active", saved.operations.includes(b.dataset.op)));
+        document.querySelectorAll("#range-presets .preset-btn").forEach(b => b.classList.toggle("active", b.dataset.min === String(saved.min) && b.dataset.max === String(saved.max) || b.dataset.custom === "true" && !["10", "20", "100", "1000"].includes(String(saved.max))));
+        const preset = document.querySelector(`#range-presets .preset-btn[data-min="${saved.min}"][data-max="${saved.max}"]`);
+        if (preset) preset.classList.add("active"); else { document.querySelector('#range-presets [data-custom="true"]')?.classList.add("active"); this.customRangeBox.classList.remove("hidden"); this.inputMin.value = saved.min; this.inputMax.value = saved.max; }
+        document.querySelectorAll("#mode-selector .mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === saved.mode));
+        document.querySelectorAll("#ai-pills .ai-pill").forEach(b => b.classList.toggle("active", b.dataset.ai === saved.aiLevel));
+        document.querySelectorAll("#times-pills .times-pill").forEach(b => b.classList.toggle("active", b.dataset.table === String(saved.timesTable)));
+        this.selectQuestionType.value = saved.questionType; this.selectInputType.value = saved.inputType;
+        this.syncSetupVisibility(); this.state.replayMode = false; this.startGame();
+      });
+    } catch (e) {}
+  }
+
   startGame() {
+    if (!this.state.replayMode) {
+      try { localStorage.setItem("hoctoan_last_match", JSON.stringify({ operations: this.config.operations, min: this.config.min, max: this.config.max, timesTable: this.config.timesTable, mode: this.config.mode, aiLevel: this.config.aiLevel, questionType: this.config.questionType, inputType: this.config.inputType, diff: this.computeDifficulty() })); } catch (e) {}
+    }
     window.mathAudio.playPop();
     this.clearTimers();
     // Token ván mới: mọi callback trễ của ván cũ (bot, split, giọng đọc) sẽ bị bỏ qua
