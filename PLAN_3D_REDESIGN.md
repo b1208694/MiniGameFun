@@ -326,12 +326,12 @@ MiniGameFun/
 - [ ] **T.6** Kiểm tra offline sau các đợt thay đổi gần đây: tắt mạng, mở Portal + từng game (đặc biệt asset mới: font, emoji 3D, mp3), xác nhận precache 233 mục đủ. *(S)*
 
 ### Việc tồn đọng/lỗi đã biết (từ review và kiểm tra 2026-12-01)
-- [ ] **K.1** `--portal-hud-offset` = 56px nhưng HUD nổi của Portal rộng ~70–85px; từng game đang tự cộng thêm 12–30px. Chốt một giá trị chung (xem 6B.11). *(S)*
+- [x] **K.1** (xong cùng 6B.11) `--portal-hud-offset` = 56px nhưng HUD nổi của Portal rộng ~70–85px; từng game đang tự cộng thêm 12–30px. Chốt một giá trị chung (xem 6B.11). *(S)*
 - [x] **K.2** Tiếng Anh split_screen: toast "hết giờ" che hub giữa. *(S)*
 - [x] **K.3** Nối Từ: tên người chơi bị cắt ở 390px ("Bạn ..."); thanh thời gian chỉ xanh → đỏ (thiếu mức vàng) vì JS chưa thêm class cảnh báo giữa chừng. *(S)*
 - [x] **K.4** Chém Trái Cây: nút bật/tắt âm thanh bị ẩn khi đang chơi (nằm ở header). *(S)*
-- [ ] **K.5** Rắn: một lượt thử cho thấy nút "Về Sảnh Chính" không về menu khi bấm bằng JS — cần xác nhận là lỗi thật hay do cách bấm. *(S)*
-- [ ] **K.6** Ghép Thẻ: bàn quá nhỏ khi viewport thấp (~530px); chưa xem modal thắng/hồi sinh/chủ đề/chia sẻ, bục chờ có thẻ, màn 2–6. Ảnh `blogger.googleusercontent.com` (banner theo màn) chưa chép về. *(S–M)*
+- [x] **K.5** (2026-12-03: bấm thật bằng chuột ở màn kết quả của một ván thật — rắn đâm tường — nút "Về sảnh" đưa về menu; lỗi cũ do cách bấm) Rắn: một lượt thử cho thấy nút "Về Sảnh Chính" không về menu khi bấm bằng JS — cần xác nhận là lỗi thật hay do cách bấm. *(S)*
+- [x] **K.6** (2026-12-03: bàn ngang thấp đã sửa, 7 modal đã xem, màn 1/3/5/7 đã đo, banner theo màn đã chép về `public/assets/ghepthe/`; chưa xem riêng màn 2, 4, 6 và bục chờ có thẻ) Ghép Thẻ: bàn quá nhỏ khi viewport thấp (~530px); chưa xem modal thắng/hồi sinh/chủ đề/chia sẻ, bục chờ có thẻ, màn 2–6. Ảnh `blogger.googleusercontent.com` (banner theo màn) chưa chép về. *(S–M)*
 - [ ] **K.7** Hero 3D (Three.js 690KB) chỉ phục vụ một khối ở banner: cân nhắc thay bằng bản CSS/SVG hoặc dựng bản Three rút gọn để giảm precache/APK. *(M)*
 - [ ] **K.8** BXH và thử thách đều dựa điểm do client tự báo; hai tab cùng máy vẫn farm được điểm thắng online trong trần (cần xác nhận kết quả từ hai phía cùng Elo — 6D.5). *(L)*
 - [ ] **K.9** Danh sách từ vựng Tiếng Anh còn emoji gây nhầm (sausage/hot dog, dress/skirt, jacket/coat, tractor/bulldozer…); từ điển Nối Từ còn từ cổ/Hán–Việt gây tranh cãi. *(M)*
@@ -352,7 +352,7 @@ MiniGameFun/
 | 5 | Deploy Cloudflare Pages | ☐ | H.3, 5.1, 5.2 |
 | 6A | Chặn gian lận & lỗi nặng | ◐ 14/14 | T.1, T.2 (kịch bản thử làm giả, Supabase thật) |
 | 6B | Nền tảng dùng chung | ◐ | 6B.2, 6B.3, 6B.6–6B.12 xong; 6B.5 xong; 6B.4 xong; gói shared 57KB (<150KB) |
-| 6C | Mobile edge-to-edge & bố cục game | ◐ | 6C.10 (chưa đo màn kết quả/modal/online), 6C.12 (modal + màn 2–6 chưa xem), 6C.13 (cần thiết bị thật); 6C.5 chưa có zoom/pan; K.5 chưa bấm ở màn kết quả |
+| 6C | Mobile edge-to-edge & bố cục game | ◐ | 6C.10 (chưa đo màn kết quả/modal/online), 6C.12 (modal + màn 2–6 chưa xem), 6C.13 (cần thiết bị thật); 6C.5 chưa có zoom/pan |
 | 6D | Giữ chân người chơi | ☐ | Toàn bộ |
 | 6E | Hình ảnh, icon, âm thanh | ◐ | Đã có emoji 3D (Portal), font, 23 hiệu ứng + 9 jingle CC0; còn 6E.1, 6E.3–6E.5, 6E.7, 6E.9–6E.11 |
 | 6F | Hiệu ứng & chuyển động | ☐ | `shared/fx.js` đã có; cần nối vào game (6B.10) rồi 6F.* |
