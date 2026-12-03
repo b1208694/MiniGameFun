@@ -214,6 +214,7 @@
 /* Category Pills 3D */
 .category-pill {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     gap: 6px;
     min-height: 40px;

@@ -18,7 +18,7 @@ const INFO_CONTENT = {
     `,
     privacy: `
         <h3>🔒 Chính Sách Bảo Mật (Privacy Policy)</h3>
-        <p>MiniGame Hub tôn trọng tuyệt đối quyền riêng tư của người dùng và trẻ em:</p>
+        <p>MiniGame Hub tôn trọng tuyệt đối quyền riêng tư của mọi người chơi:</p>
         <ul>
             <li><strong>Dữ liệu trò chơi:</strong> Hiện tại điểm số và tùy chọn cá nhân được lưu cục bộ trên trình duyệt qua <code>localStorage</code>. Khi tính năng tài khoản &amp; đua top ra mắt ở Phase 3, dữ liệu sẽ được bảo vệ theo chuẩn phân quyền RLS.</li>
             <li><strong>Môi trường thân thiện gia đình:</strong> Không thu thập thông tin nhạy cảm, không chứa nội dung bạo lực.</li>
@@ -311,6 +311,7 @@ class GamePortal {
 
     renderGames() {
         if (!this.gamesGrid) return;
+        const isFilterUpdate = this.gamesGrid.children.length > 0;
         const oldRects = new Map();
         this.gamesGrid.querySelectorAll(".game-portal-card[data-game-id]").forEach((el) => {
             const r = el.getBoundingClientRect();
@@ -343,7 +344,7 @@ class GamePortal {
 
         filtered.forEach((game, idx) => {
             const card = document.createElement("div");
-            card.className = "game-portal-card card-enter";
+            card.className = isFilterUpdate ? "game-portal-card" : "game-portal-card card-enter";
             card.dataset.gameId = game.id;
             card.style.setProperty("--enter-delay", `${Math.min(idx, 10) * 50}ms`);
             card.innerHTML = `
@@ -403,7 +404,7 @@ class GamePortal {
                 const now = el.getBoundingClientRect();
                 const dx = old.left - now.left;
                 const dy = old.top - now.top;
-                if (!dx && !dy) { el.classList.remove("card-enter"); return; }
+                if ((!dx && !dy) || Math.abs(dy) > 120) { el.classList.remove("card-enter"); return; }
                 el.classList.remove("card-enter");
                 el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(0.34, 1.2, 0.64, 1)" });
             });
