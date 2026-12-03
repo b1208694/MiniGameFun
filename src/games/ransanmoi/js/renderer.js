@@ -21,6 +21,7 @@ const Renderer = {
 
         this.drawGrassGrid(ctx, width, height, camera, worldSize);
         this.drawWorldBorder(ctx, worldSize);
+        if (gameState.stormActive && gameState.time >= 20) this.drawStormBorder(ctx, gameState);
         this.drawFoods(ctx, foods, camera, width, height, time);
         this.drawParticles(ctx, particles);
 
@@ -35,6 +36,17 @@ const Renderer = {
         });
 
         this.drawFloatingTexts(ctx, floatingTexts);
+        ctx.restore();
+    },
+
+    drawStormBorder(ctx, gameState) {
+        const half = gameState.stormHalfSize || gameState.worldSize * 0.5;
+        const reduced = document.documentElement.getAttribute('data-fx-level') === 'off' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        ctx.save();
+        ctx.globalAlpha = reduced ? 0.82 : 0.55 + 0.35 * (0.5 + 0.5 * Math.sin(gameState.time * 3));
+        ctx.strokeStyle = '#F97316';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(gameState.worldSize / 2 - half, gameState.worldSize / 2 - half, half * 2, half * 2);
         ctx.restore();
     },
 

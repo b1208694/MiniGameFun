@@ -929,3 +929,9 @@ body {
 }
 .continue-saved[hidden] { display: none; }
 .continue-saved:active { transform: translateY(2px); }
+
+
+/* Storm menu option */
+.storm-option { display: inline-flex; align-items: center; gap: 8px; margin: 8px 0; padding: 8px 12px; border: 1px solid #fb923c; border-radius: 999px; color: #7c2d12; font-weight: 800; cursor: pointer; }
+.storm-option[hidden] { display: none; }
+.storm-option input { accent-color: #ea580c; width: 18px; height: 18px; }

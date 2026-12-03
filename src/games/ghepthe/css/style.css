@@ -1151,3 +1151,21 @@ body {
     cursor: pointer;
 }
 .level-option-btn:hover { background: #fff0df; border-color: #e67e22; }
+
+
+/* 6G.1 daily challenge menu button */
+.btn-daily-challenge {
+    width: 100%;
+    min-height: 48px;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border: 2px solid #7b4be0;
+    border-radius: 12px;
+    background: #f1eaff;
+    color: #39206f;
+    font-size: 15px;
+    font-weight: 800;
+    text-align: left;
+    cursor: pointer;
+}
+.btn-daily-challenge:hover { background: #e7dcff; }

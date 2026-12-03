@@ -55,6 +55,23 @@ const LEVEL_CONFIGS = [
 
 const MAX_LEVEL = LEVEL_CONFIGS.length; // 7
 
+function dailyDateKey(date) { return 'ghepthe_daily_' + date; }
+function dailySeed(date) {
+    let hash = 2166136261;
+    for (let i = 0; i < date.length; i++) { hash ^= date.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+    return hash >>> 0;
+}
+function dailyMulberry32(seed) {
+    let state = seed >>> 0;
+    return function () {
+        state = (state + 0x6D2B79F5) >>> 0;
+        let value = state;
+        value = Math.imul(value ^ (value >>> 15), value | 1);
+        value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+        return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
 // ===== Quy tắc điểm gửi lên Portal (số nguyên, có trần) =====
 // Điểm = min(combo, 600*màn) + 2*giây còn lại (<= 2*timeLimit) + 50*power-up chưa dùng (<= 150).
 // Trần tổng mỗi màn = 600*màn + 2*timeLimit + 150 => 870/1530/2190/2850/3510/4170/4830 (màn 1..7).
@@ -93,6 +110,8 @@ class MiniGameEngine {
         };
         this.reviveClaimed = false;
         this._scoreSent = false;
+        this.dailyDate = null;
+        this.dailyPowerupsUsed = 0;
         this._pendingLoss = null; // điểm thua chờ gửi (nếu còn quyền hồi sinh)
         this.usedUndo = false;
         this.usedHelp = false;
@@ -185,6 +204,11 @@ class MiniGameEngine {
 
     bindEvents() {
         document.getElementById('btn-level-select')?.addEventListener('click', () => this.openLevelSelect());
+        document.getElementById('btn-daily-challenge')?.addEventListener('click', () => {
+            const date = this.getLocalDateKey();
+            document.getElementById('level-select-modal').classList.add('hidden');
+            this.startLevel(3, date);
+        });
         document.getElementById('btn-continue-level')?.addEventListener('click', () => {
             const level = this.getSavedUnlockedLevel();
             if (level > 1) {
@@ -371,6 +395,13 @@ class MiniGameEngine {
         if (!list || !continueBtn) return;
         const unlocked = this.getUnlockedLevel();
         const saved = this.getSavedUnlockedLevel();
+        const dailyButton = document.getElementById('btn-daily-challenge');
+        if (dailyButton) {
+            const result = this.readDailyResult(this.getLocalDateKey());
+            dailyButton.textContent = result
+                ? 'M\u00e0n h\u1eb1ng ng\u00e0y - \u0111\u00e3 ch\u01a1i (' + result.stars + '/3 sao) - ch\u01a1i l\u1ea1i'
+                : 'M\u00e0n h\u1eb1ng ng\u00e0y';
+        }
         continueBtn.classList.toggle('hidden', saved <= 1);
         continueBtn.textContent = `Tiếp tục (Màn ${saved})`;
         list.replaceChildren();
@@ -389,9 +420,55 @@ class MiniGameEngine {
         document.getElementById('level-select-modal').classList.remove('hidden');
     }
 
-    startLevel(levelNumber) {
+    getLocalDateKey() {
+        const now = new Date();
+        return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    }
+
+    readDailyResult(date) {
+        try {
+            const value = JSON.parse(localStorage.getItem(dailyDateKey(date)) || 'null');
+            if (!value || !Number.isInteger(value.stars) || value.stars < 0 || value.stars > 3 ||
+                !Number.isFinite(value.time) || value.time < 0 || value.time > 120) return null;
+            return { stars: value.stars, time: value.time };
+        } catch (e) { return null; }
+    }
+
+    saveDailyResult(date, stars, time) {
+        const previous = this.readDailyResult(date);
+        const result = previous && (previous.stars > stars || (previous.stars === stars && previous.time >= time))
+            ? previous : { stars, time };
+        try { localStorage.setItem(dailyDateKey(date), JSON.stringify(result)); } catch (e) {}
+        return result;
+    }
+
+    showDailyResult(isWin, score, stars) {
+        if (!this.dailyDate || typeof ResultScreen === 'undefined') return;
+        const date = this.dailyDate;
+        const remaining = Math.max(0, Math.floor(this.timeRemaining));
+        this.saveDailyResult(date, stars, remaining);
+        document.getElementById('game-over-modal')?.classList.add('hidden');
+        document.getElementById('win-modal')?.classList.add('hidden');
+        ResultScreen.show({
+            title: isWin ? 'M\u00e0n h\u1eb1ng ng\u00e0y ho\u00e0n th\u00e0nh!' : 'Th\u1eed th\u00e1ch h\u00f4m nay k\u1ebft th\u00fac',
+            isWin, score, scoreLabel: '\u0111i\u1ec3m', stars, best: null,
+            stats: [
+                { label: 'Ng\u00e0y', value: date },
+                { label: 'Sao', value: String(stars) + '/3' },
+                { label: 'Th\u1eddi gian c\u00f2n', value: String(remaining) + ' gi\u00e2y' },
+                { label: 'Power-up da dung', value: String(this.dailyPowerupsUsed) }
+            ],
+            replayLabel: 'Choi lai thu thach',
+            onReplay: () => this.startLevel(3, date),
+            onShare: () => this.openShareModal(isWin ? 'win_level_1' : 'game_over')
+        });
+    }
+
+    startLevel(levelNumber, dailyDate = null) {
         // Gửi nốt điểm thua đang chờ (nếu người chơi bỏ hồi sinh và chơi lại)
         this.flushPendingLoss();
+        this.dailyDate = dailyDate;
+        this.dailyPowerupsUsed = 0;
         this._scoreSent = false;
         this._pendingLoss = null;
         this.usedUndo = false;
@@ -400,7 +477,7 @@ class MiniGameEngine {
         if (this.scoreEl) this.scoreEl.textContent = 0;
         try { if (window.MiniGameBridge && MiniGameBridge.startRound) MiniGameBridge.startRound(); } catch (e) {}
         this.currentLevel = Math.min(Math.max(1, levelNumber), MAX_LEVEL);
-        try { localStorage.setItem('sheep_last_level', String(this.currentLevel)); } catch (e) {}
+        if (!this.dailyDate) { try { localStorage.setItem('sheep_last_level', String(this.currentLevel)); } catch (e) {} }
         this.isGameOver = false;
         this.isAnimating = false;
         this.boardTiles = [];
@@ -427,8 +504,8 @@ class MiniGameEngine {
         this.renderTray();
         this.renderStash();
 
-        const theme = window.GAME_THEMES[this.currentThemeId];
-        this.generateLevel(this.currentLevel, theme, cfg);
+        const theme = window.GAME_THEMES[this.dailyDate ? 'vietnam_food' : this.currentThemeId];
+        this.generateLevel(this.currentLevel, theme, cfg, this.dailyDate ? dailyMulberry32(dailySeed(this.dailyDate)) : null);
 
         this.renderBoard();
         this.updateOverlaps();
@@ -527,7 +604,7 @@ class MiniGameEngine {
     /**
      * Sinh bàn cờ theo cấu hình màn — tăng dần từ màn 1 đến màn 7
      */
-    generateLevel(levelNumber, theme, cfg) {
+    generateLevel(levelNumber, theme, cfg, rng = null) {
         const boardWidth  = (this.boardEl && this.boardEl.clientWidth  > 250) ? this.boardEl.clientWidth  : 360;
         const boardHeight = (this.boardEl && this.boardEl.clientHeight > 250) ? this.boardEl.clientHeight : 380;
         const cx = boardWidth  / 2 - this.tileWidth  / 2;
@@ -743,7 +820,7 @@ class MiniGameEngine {
 
         // Lấy numTypes loại thẻ từ chủ đề (đủ để lấp hết)
         const availableItems = [...theme.items];
-        this.shuffleArray(availableItems);
+        this.shuffleArray(availableItems, rng);
         const numTypes = Math.min(cfg.numTypes, availableItems.length);
 
         const pool = [];
@@ -754,7 +831,7 @@ class MiniGameEngine {
                 pool.push({ itemId: item.id, icon: item.icon, name: item.name });
             itemIndex++;
         }
-        this.shuffleArray(pool);
+        this.shuffleArray(pool, rng);
 
         this.boardTiles = positions.map((pos, idx) => ({
             id: `tile_${levelNumber}_${idx}`,
@@ -1103,12 +1180,12 @@ class MiniGameEngine {
         const nextCfg = LEVEL_CONFIGS[this.currentLevel]; // undefined nếu là màn cuối
 
         // Mở khóa màn kế tiếp (tiến độ cá nhân)
-        this.unlockLevel(this.currentLevel + 1);
+        if (!this.dailyDate) this.unlockLevel(this.currentLevel + 1);
 
         // Gửi điểm đúng một lần cho mỗi lần bắt đầu màn
         if (!this._scoreSent) {
             this._scoreSent = true;
-            const isWin = !this.usedUndo; // dùng hoàn tác thì không tính thắng xếp hạng
+            const isWin = this.dailyDate ? true : !this.usedUndo; // Daily clears count as wins.
             try {
                 if (window.MiniGameBridge) {
                     MiniGameBridge.submitScore({
@@ -1153,7 +1230,10 @@ class MiniGameEngine {
         if (typeof ResultScreen !== 'undefined') {
             document.getElementById('win-modal').classList.add('hidden');
             document.getElementById('game-over-modal').classList.add('hidden');
-            const stars = windowStartTime >= this.initialTime * 0.5 ? 3 : windowStartTime >= this.initialTime * 0.25 ? 2 : 1;
+            const stars = this.dailyDate
+                ? (this.dailyPowerupsUsed <= 1 && windowStartTime > this.initialTime * 0.4 ? 3 : 2)
+                : (windowStartTime >= this.initialTime * 0.5 ? 3 : windowStartTime >= this.initialTime * 0.25 ? 2 : 1);
+            if (this.dailyDate) { this.showDailyResult(true, finalScore, stars); return; }
             ResultScreen.show({
                 title: this.currentLevel >= MAX_LEVEL ? '👑 Huyền thoại chiến thắng!' : `Vượt qua ${cfg.name}!`,
                 isWin: true, score: finalScore, scoreLabel: 'điểm', stars, best: null,
@@ -1187,6 +1267,12 @@ class MiniGameEngine {
         }
         this.isGameOver = true;
         this.stopTimer();
+        if (this.dailyDate) {
+            const finalScore = this.computeFinalScore(false);
+            this.sendLoss(finalScore);
+            this.showDailyResult(false, finalScore, 0);
+            return;
+        }
         const modal = document.getElementById('game-over-modal');
         if (typeof ResultScreen === 'undefined' && typeof FX !== 'undefined' && FX && FX.shake && modal) FX.shake(modal);
         const reviveBtn = document.getElementById('btn-revive-game');
@@ -1443,6 +1529,7 @@ class MiniGameEngine {
                 this.updateOverlaps();
                 window.soundManager.playPowerup();
                 this.usedUndo = true;
+                if (this.dailyDate) this.dailyPowerupsUsed++;
                 this.updatePowerupButtonsUI();
                 return true;
             }
@@ -1508,6 +1595,7 @@ class MiniGameEngine {
             }));
             this.shuffleArray(items);
 
+            if (this.dailyDate) this.dailyPowerupsUsed++;
             this.boardTiles.forEach((tile, idx) => {
                 tile.itemId = items[idx].itemId;
                 tile.icon = items[idx].icon;
@@ -1588,9 +1676,9 @@ class MiniGameEngine {
         updateBadge('badge-shuffle', this.powerups.shuffle);
     }
 
-    shuffleArray(array) {
+    shuffleArray(array, rng = null) {
         for (let i = array.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
+            const j = Math.floor((rng || Math.random)() * (i + 1));
             [array[i], array[j]] = [array[j], array[i]];
         }
         return array;

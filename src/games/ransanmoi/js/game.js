@@ -57,6 +57,7 @@ function isValidSkinKey(k) {
 const State = {
     mode: 'vs_bot',        // 'vs_bot' | 'online_p2p'
     difficulty: 'medium',
+    stormEnabled: (() => { try { const v = localStorage.getItem('snake_storm'); return v === 'true' ? true : v === 'false' ? false : false; } catch (e) { return false; } })(),
     rule: 'survival',      // 'survival' | 'timed'
     skin: (() => { try { const k = localStorage.getItem('snake_skin'); return k && Object.hasOwn(SKINS, k) ? k : 'whale'; } catch (e) { return 'whale'; } })(),
     roomCode: '',
@@ -82,6 +83,9 @@ const GameLoop = {
     particles: [],
     floatingTexts: [],
     foodPulseUntil: 0,
+    stormActive: false,
+    stormDrain: {},
+    stormHalfSize: CONFIG.WORLD_SIZE / 2,
     camera: { x: CONFIG.WORLD_SIZE / 2, y: CONFIG.WORLD_SIZE / 2 },
     input: {
         targetAngle: 0,
@@ -183,7 +187,7 @@ function notifyRoundStart() {
 function startMatch() {
     if (State.mode === 'vs_bot') {
         try {
-            localStorage.setItem('snake_last_match', JSON.stringify({ mode: 'vs_bot', difficulty: State.difficulty, rule: State.rule, skin: State.skin }));
+            localStorage.setItem('snake_last_match', JSON.stringify({ mode: 'vs_bot', difficulty: State.difficulty, rule: State.rule, skin: State.skin, storm: State.stormEnabled === true }));
         } catch (e) {}
     }
     stopMatch();
@@ -234,6 +238,8 @@ function startMatch() {
     GameLoop.camera.x = player.segments[0].x;
     GameLoop.camera.y = player.segments[0].y;
     GameLoop.time = 0;
+    GameLoop.stormActive = State.mode === 'vs_bot' && State.stormEnabled === true;
+    GameLoop.stormDrain = {};
     GameLoop.timeLeft = CONFIG.TIMED_DURATION;
     GameLoop.countdown = 0;
     document.getElementById('countdown-overlay')?.classList.add('hidden');
@@ -250,6 +256,8 @@ function startOnlineMatchAsHost(guestSkinKey) {
     switchScreen('screen-game');
     stopMatch();
     resizeCanvases();
+    GameLoop.stormActive = false;
+    GameLoop.stormDrain = {};
     GameLoop.matchEnded = false;
     resetInputState();
     document.getElementById('modal-result')?.classList.add('hidden');
@@ -308,6 +316,8 @@ function startOnlineMatchAsGuest(hostSkinKey, guestSkinKey) {
     switchScreen('screen-game');
     stopMatch();
     resizeCanvases();
+    GameLoop.stormActive = false;
+    GameLoop.stormDrain = {};
     GameLoop.matchEnded = false;
     resetInputState();
     // Host bấm "Đấu lại" → guest phải ẩn modal kết quả của ván trước
@@ -1055,6 +1065,7 @@ function tick(now) {
             }
 
             const p1 = GameLoop.snakes[0];
+            GameLoop.stormHalfSize = GameLoop.stormActive && GameLoop.time >= 20 ? CONFIG.WORLD_SIZE * 0.5 * Math.max(0.35, 1 - 0.006 * (GameLoop.time - 20)) : CONFIG.WORLD_SIZE * 0.5;
             GameLoop.snakes.forEach((snake) => {
                 if (!GameLoop.running) return; // ván đã kết thúc giữa vòng lặp (vd: rắn kia đã đâm tường)
                 if (!snake.alive && State.rule === 'timed' && snake.respawnTimer > 0) {
@@ -1066,10 +1077,28 @@ function tick(now) {
                 }
                 if (snake.isBot && typeof BotAI !== 'undefined') {
                     BotAI.update(snake, p1, GameLoop.foods, CONFIG.WORLD_SIZE, State.difficulty, dt);
+                    if (GameLoop.stormActive && GameLoop.time >= 20) {
+                        const head = snake.segments[0];
+                        const edgeGap = GameLoop.stormHalfSize - Math.max(Math.abs(head.x - CONFIG.WORLD_SIZE / 2), Math.abs(head.y - CONFIG.WORLD_SIZE / 2));
+                        if (edgeGap < 130) snake.targetAngle = Math.atan2(CONFIG.WORLD_SIZE / 2 - head.y, CONFIG.WORLD_SIZE / 2 - head.x);
+                    }
                 } else if (isOnlineHost && snake.id === 'p2') {
                     snake.targetAngle = NetworkManager.guestInput.angle;
                     snake.boosting = NetworkManager.guestInput.boosting && snake.segments.length > CONFIG.INITIAL_LENGTH;
                 }
+                if (GameLoop.stormActive && GameLoop.time >= 20 && snake.alive) {
+                    const head = snake.segments[0];
+                    const outside = Math.abs(head.x - CONFIG.WORLD_SIZE / 2) > GameLoop.stormHalfSize || Math.abs(head.y - CONFIG.WORLD_SIZE / 2) > GameLoop.stormHalfSize;
+                    if (outside) {
+                        GameLoop.stormDrain[snake.id] = (GameLoop.stormDrain[snake.id] || 0) + dt;
+                        while (GameLoop.stormDrain[snake.id] >= 1 && snake.alive) {
+                            GameLoop.stormDrain[snake.id] -= 1;
+                            if (snake.targetLength <= CONFIG.INITIAL_LENGTH) handleSnakeEliminated(snake, { code: 'wall', who: whoOf(snake) });
+                            else { snake.targetLength -= 1; if (snake.segments.length > snake.targetLength) snake.segments.pop(); }
+                        }
+                    } else GameLoop.stormDrain[snake.id] = 0;
+                }
+                if (!GameLoop.running) return;
                 updateSnake(snake, dt);
                 checkFoodCollisions(snake);
             });
@@ -1281,8 +1310,19 @@ function initUIEvents() {
             card.classList.add('active');
             State.mode = card.dataset.mode;
             document.getElementById('difficulty-section')?.classList.toggle('hidden', State.mode !== 'vs_bot');
+            const stormOption = document.getElementById('storm-option');
+            if (stormOption) stormOption.hidden = State.mode !== 'vs_bot';
         });
     });
+
+    const stormToggle = document.getElementById('toggle-storm');
+    if (stormToggle) {
+        stormToggle.checked = State.stormEnabled;
+        stormToggle.addEventListener('change', () => {
+            State.stormEnabled = stormToggle.checked === true;
+            try { localStorage.setItem('snake_storm', State.stormEnabled ? 'true' : 'false'); } catch (e) {}
+        });
+    }
 
     document.querySelectorAll('.diff-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1317,7 +1357,7 @@ function initUIEvents() {
     if (continueButton) {
         try {
             const saved = JSON.parse(localStorage.getItem('snake_last_match'));
-            if (saved && saved.mode === 'vs_bot' && ['easy', 'medium', 'hard'].includes(saved.difficulty) && ['survival', 'timed'].includes(saved.rule) && isValidSkinKey(saved.skin)) {
+            if (saved && saved.mode === 'vs_bot' && ['easy', 'medium', 'hard'].includes(saved.difficulty) && ['survival', 'timed'].includes(saved.rule) && isValidSkinKey(saved.skin) && (saved.storm === undefined || typeof saved.storm === 'boolean')) {
                 const difficultyNames = { easy: '\u1ed0c S\u00ean', medium: 'C\u00e1o Ranh', hard: 'R\u1ed3ng L\u1eeda' };
                 continueButton.textContent = `\u25b6 Ch\u01a1i ti\u1ebfp: ${difficultyNames[saved.difficulty]} \u00b7 ${SKINS[saved.skin].name}`;
                 continueButton.hidden = false;
@@ -1326,6 +1366,8 @@ function initUIEvents() {
                     State.difficulty = saved.difficulty;
                     State.rule = saved.rule;
                     State.skin = saved.skin;
+                    State.stormEnabled = saved.storm === true;
+                    if (stormToggle) stormToggle.checked = State.stormEnabled;
                     document.querySelectorAll('.mode-card').forEach((card) => card.classList.toggle('active', card.dataset.mode === 'vs_bot'));
                     document.getElementById('difficulty-section')?.classList.remove('hidden');
                     document.querySelectorAll('.diff-btn').forEach((button) => button.classList.toggle('active', button.dataset.diff === saved.difficulty));
