@@ -15,6 +15,7 @@ const SKINS = {
     pets:    { id: 'pets',    x: '🐱', o: '🐶', name: 'Thú Cưng', isFree: false },
     gems:    { id: 'gems',    x: '🔴', o: '🔵', name: 'Ngọc Bi',  isFree: false },
 };
+window.caroRuleProvider = () => State.gameMode === 'online_p2p' ? 'free' : State.rule;
 
 /* ═══════════════════════════════════════════
    TRẠNG THÁI TOÀN CỤC (STATE)
@@ -28,6 +29,7 @@ const State = {
     currentPlayer: 1,         // 1 = X, 2 = O
     gameMode:      'vs_bot',  // 'vs_bot' | 'local_1v1' | 'online_p2p'
     difficulty:    'medium',  // 'easy' | 'medium' | 'hard'
+    rule:          (() => { try { const value = localStorage.getItem('caro_rule'); return ['free', 'exact', 'blocked'].includes(value) ? value : 'free'; } catch (e) { return 'free'; } })(),
     moveHistory:   [],        // [{row, col, player}]
     scoreX:        0,
     scoreO:        0,
@@ -297,28 +299,24 @@ function placeStone(row, col, player, isLocal = true) {
 /** Kiểm tra 5 quân liên tiếp */
 function checkWin(row, col, player) {
     const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
-
+    const rule = State.gameMode === 'online_p2p' ? 'free' : State.rule;
     for (const [dr, dc] of directions) {
         const line = [{ row, col }];
-
-        for (let i = 1; i < 5; i++) {
-            const r = row + dr * i, c = col + dc * i;
-            if (r < 0 || r >= 15 || c < 0 || c >= 15 || State.board[r][c] !== player) break;
-            line.push({ row: r, col: c });
-        }
-
-        for (let i = 1; i < 5; i++) {
-            const r = row - dr * i, c = col - dc * i;
-            if (r < 0 || r >= 15 || c < 0 || c >= 15 || State.board[r][c] !== player) break;
-            line.unshift({ row: r, col: c });
-        }
-
-        if (line.length >= 5) {
-            return line;
-        }
+        let r = row + dr, c = col + dc;
+        while (r >= 0 && r < 15 && c >= 0 && c < 15 && State.board[r][c] === player) { line.push({ row: r, col: c }); r += dr; c += dc; }
+        const endA = { row: r, col: c };
+        r = row - dr; c = col - dc;
+        while (r >= 0 && r < 15 && c >= 0 && c < 15 && State.board[r][c] === player) { line.unshift({ row: r, col: c }); r -= dr; c -= dc; }
+        const endB = { row: r, col: c };
+        if (line.length < 5) continue;
+        if (rule === 'exact' && line.length !== 5) continue;
+        if (rule === 'blocked' && State.board[endA.row]?.[endA.col] === (player === 1 ? 2 : 1) && State.board[endB.row]?.[endB.col] === (player === 1 ? 2 : 1)) continue;
+        return line;
     }
     return null;
 }
+
+function ruleName(rule) { return ({ free: 'T\u1ef1 do', exact: '\u0110\u00fang 5', blocked: 'Ch\u1eb7n 2 \u0111\u1ea7u' })[rule] || 'T\u1ef1 do'; }
 
 function checkDraw() {
     return State.moveHistory.length >= 225;
@@ -487,7 +485,7 @@ function endGame(winner, winningCells = null) {
                 ResultScreen.show({
                     title, isWin, score: State.moveHistory.length, scoreLabel: 'Nước cờ',
                     stars: isDraw ? 1 : isWin ? 3 : 0,
-                    stats: [{ label: 'Số nước đã đi', value: State.moveHistory.length }],
+                    stats: [{ label: 'S\u1ED1 n\u01B0\u1EDBc \u0111\u00E3 \u0111i', value: State.moveHistory.length }, ...(State.gameMode !== 'online_p2p' ? [{ label: 'Lu\u1EADt', value: ruleName(State.rule) }] : [])],
                     replayLabel: State.gameMode === 'online_p2p' ? 'Xin đấu lại' : 'Chơi lại',
                     onReplay: () => {
                         if (State.gameMode === 'online_p2p') requestRematch();
@@ -1151,6 +1149,7 @@ function initMenuListeners() {
             audioMgr.playPlace();
 
             const diffSection = document.getElementById('difficulty-section');
+            document.getElementById('rule-section')?.classList.toggle('hidden', State.gameMode === 'online_p2p');
             const onlinePanel = document.getElementById('online-panel');
             const startBtn    = document.getElementById('btn-start-game');
 
@@ -1174,6 +1173,9 @@ function initMenuListeners() {
     });
 
     // 2. Chọn độ khó Bot
+    const ruleSelect = document.getElementById('rule-select');
+    if (ruleSelect) { ruleSelect.value = State.rule; ruleSelect.addEventListener('change', () => { if (['free', 'exact', 'blocked'].includes(ruleSelect.value)) { State.rule = ruleSelect.value; try { localStorage.setItem('caro_rule', State.rule); } catch (e) {} } }); }
+
     document.querySelectorAll('.diff-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
@@ -1193,12 +1195,15 @@ function initMenuListeners() {
     try {
         const saved = JSON.parse(localStorage.getItem('caro_last_match'));
         if (continueBtn && saved && saved.mode === 'vs_bot' && ['easy', 'medium', 'hard'].includes(saved.diff)) {
+            const savedRule = ['free', 'exact', 'blocked'].includes(saved.rule) ? saved.rule : 'free';
             const diffName = { easy: 'Dễ', medium: 'Vừa', hard: 'Khó' }[saved.diff];
-            continueBtn.textContent = `▶ Chơi tiếp: Đấu Bot · ${diffName}`;
+            continueBtn.textContent = `\u25B6 Ch\u01A1i ti\u1EBFp: \u0110\u1EA5u Bot \u00B7 ${diffName} \u00B7 ${ruleName(savedRule)}`;
             continueBtn.hidden = false;
             continueBtn.addEventListener('click', () => {
                 State.gameMode = 'vs_bot';
                 State.difficulty = saved.diff;
+                State.rule = savedRule;
+                if (ruleSelect) ruleSelect.value = savedRule;
                 document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('selected', c.dataset.mode === 'vs_bot'));
                 document.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diff === saved.diff));
                 if (window.caroAI) {
@@ -1454,7 +1459,7 @@ function initPortalBack() {
 ═══════════════════════════════════════════ */
 
 function startGame() {
-    if (State.gameMode === 'vs_bot') { try { localStorage.setItem('caro_last_match', JSON.stringify({ mode: 'vs_bot', diff: State.difficulty })); } catch (e) {} }
+    if (State.gameMode === 'vs_bot') { try { localStorage.setItem('caro_last_match', JSON.stringify({ mode: 'vs_bot', diff: State.difficulty, rule: State.rule })); } catch (e) {} }
     updatePlayerNames();
     updateScoreUI();
     resetBoard();

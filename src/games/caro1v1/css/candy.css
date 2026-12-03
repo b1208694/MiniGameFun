@@ -952,3 +952,9 @@ html[data-fx-level="off"] .mode-card:hover, html[data-fx-level="off"] .diff-btn:
 }
 html[data-fx-level="off"] .cell.juice-drop, html[data-fx-level="off"] .cell.juice-drop::before, html[data-fx-level="off"] .cell.juice-win, html[data-fx-level="off"] .cell .juice-dot { animation: none !important; }
 html[data-fx-level="off"] .cell.juice-drop::before, html[data-fx-level="off"] .cell .juice-dot { display: none !important; }
+
+
+/* Rule selector */
+.rule-section { display:flex; align-items:center; gap:10px; margin:0 0 12px; padding:10px 12px; border:2px solid rgba(255,255,255,.55); border-radius:14px; background:rgba(255,255,255,.72); font-weight:800; }
+.rule-section select { flex:1; min-height:44px; padding:8px 10px; border:2px solid #d8d4cb; border-radius:10px; background:#fff; color:inherit; font:inherit; }
+@media (max-width:520px) { .rule-section { margin-bottom:8px; padding:7px 9px; } .rule-section select { min-height:44px; } }

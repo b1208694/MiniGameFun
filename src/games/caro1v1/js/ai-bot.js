@@ -361,19 +361,19 @@ class CaroAI {
      */
     _checkWinMove(board, row, col, player) {
         const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
+        const rule = window.caroRuleProvider ? window.caroRuleProvider() : 'free';
         for (const [dr, dc] of directions) {
             let count = 1;
             let r = row + dr, c = col + dc;
-            while (r >= 0 && r < 15 && c >= 0 && c < 15 && board[r][c] === player) {
-                count++;
-                r += dr; c += dc;
-            }
+            while (r >= 0 && r < 15 && c >= 0 && c < 15 && board[r][c] === player) { count++; r += dr; c += dc; }
+            const endA = board[r]?.[c];
             r = row - dr; c = col - dc;
-            while (r >= 0 && r < 15 && c >= 0 && c < 15 && board[r][c] === player) {
-                count++;
-                r -= dr; c -= dc;
-            }
-            if (count >= 5) return true;
+            while (r >= 0 && r < 15 && c >= 0 && c < 15 && board[r][c] === player) { count++; r -= dr; c -= dc; }
+            const endB = board[r]?.[c];
+            if (count < 5) continue;
+            if (rule === 'exact' && count !== 5) continue;
+            if (rule === 'blocked' && endA && endA !== player && endB && endB !== player) continue;
+            return true;
         }
         return false;
     }

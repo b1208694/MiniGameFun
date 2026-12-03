@@ -446,3 +446,9 @@ html[data-fx-level="off"] .btn-primary:hover, html[data-fx-level="off"] .btn-sta
     @keyframes noitu-urgent { to { transform: scale(1.08); opacity: .65; } }
 }
 html[data-fx-level="off"] .current-word .juice-syllable, html[data-fx-level="off"] .word-form.juice-shake, html[data-fx-level="off"] .timer-text.juice-urgent { animation: none !important; }
+
+/* 6G.6 solo 60-second mode */
+#screen-menu .mode-card[data-mode="solo60"] { border-color: #f59e0b; }
+body.solo60 #pc-1, body.solo60 #pc-0 .pc-lives { display: none; }
+body.solo60 #modal-result .stat-vs, body.solo60 #modal-result .stat-box:nth-of-type(3) { display: none; }
+#btn-skip { min-width: 44px; }

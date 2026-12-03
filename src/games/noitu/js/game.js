@@ -74,7 +74,9 @@ function createMatch({ mode, diff, rule, names, emojis, me }) {
         botTimer: null,
         lastTickSec: -1,
         suspect: false, // đã phải dùng deadline dự phòng (đối thủ không phản hồi) → không gửi điểm thắng
-        over: false
+        over: false,
+        soloSkips: mode === 'solo60' ? 3 : 0,
+        soloWords: []
     };
 }
 
@@ -94,6 +96,11 @@ function stopMatch() {
 function startMatch(opts) {
     stopMatch();
     M = createMatch(opts);
+    document.body.classList.toggle('solo60', M.mode === 'solo60');
+    if (M.mode === 'solo60') {
+        M.timeLimit = 60;
+        M.deadline = Date.now() + 60000;
+    }
     // Báo Portal bắt đầu ván (để tính durationSec) – mọi đường vào ván đều đi qua đây
     try { if (window.MiniGameBridge) MiniGameBridge.startRound(); } catch (e) {}
     $('modal-result')?.classList.add('hidden');
@@ -138,6 +145,13 @@ function currentTimeLimit() {
 
 function startTurn() {
     stopTimers();
+    if (M.mode === 'solo60') {
+        renderTurn();
+        clearFeedback();
+        M.tickTimer = setInterval(onTick, 100);
+        onTick();
+        return;
+    }
     M.timeLimit = currentTimeLimit();
     M.deadline = Date.now() + M.timeLimit * 1000;
     M.lastTickSec = -1;
@@ -153,6 +167,11 @@ function startTurn() {
 function onTick() {
     if (!M || M.over) return;
     const remainMs = Math.max(0, M.deadline - Date.now());
+    if (M.mode === 'solo60' && remainMs <= 0) {
+        $('timer-text').textContent = '0';
+        endMatch(0, '60 gi\u00e2y \u0111\u00e3 k\u1ebft th\u00fac.');
+        return;
+    }
     const sec = Math.ceil(remainMs / 1000);
     const pct = (remainMs / (M.timeLimit * 1000)) * 100;
     const bar = $('timer-bar');
@@ -229,6 +248,26 @@ function submitWord(raw) {
     if (!isHumanTurn()) return;
     const res = Dict.resolve(raw, M.required, M.rule, M.used);
     if (!res.ok) return rejectInput(res);
+
+    if (M.mode === 'solo60') {
+        const points = res.word.split(' ').length >= 3 ? 2 : 1;
+        M.players[0].score += points;
+        M.players[0].words++;
+        M.used.add(res.word);
+        M.chain.push({ word: res.word, by: 0 });
+        M.soloWords.push(res.word);
+        M.totalWords++;
+        M.roundWords++;
+        M.longestRound = M.totalWords;
+        M.required = Dict.lastSyl(res.word);
+        audio.playCorrect();
+        addChainChip(res.word, 0);
+        renderWord(res.word);
+        renderPlayers();
+        clearFeedback();
+        $('word-input').value = M.required + ' ';
+        return;
+    }
 
     if (Dict.isDeadEnd(res.word, M.rule, M.used)) {
         return rejectInput({ ok: false, reason: 'deadend', word: res.word });
@@ -319,7 +358,7 @@ function endMatch(winner, reason, opts) {
             const myWords = M.players[M.mode === 'online' ? M.me : 0].words;
             const meta = { rule: M.rule, byForfeit: false };
             if (M.mode === 'vs_bot') meta.diff = M.diff;
-            MiniGameBridge.submitScore({ mode: M.mode, score: calcSubmitScore(myWords), isWin: youWin, meta });
+            if (M.mode !== 'solo60') MiniGameBridge.submitScore({ mode: M.mode, score: calcSubmitScore(myWords), isWin: youWin, meta });
             MiniGameBridge.unlockAchievement({ achievementKey: 'word_chain', value: myWords });
             if (youWin && M.rule === 'hard' && (M.mode === 'vs_bot' || M.mode === 'online')) {
                 MiniGameBridge.unlockAchievement({ achievementKey: 'noitu_hard_win', value: 1 });
@@ -331,7 +370,9 @@ function endMatch(winner, reason, opts) {
     const wp = M.players[winner];
     $('result-emoji').textContent = youWin === null ? '🏆' : youWin ? '🏆' : '😅';
     $('result-title').textContent = youWin === null ? `${wp.name} chiến thắng!` : youWin ? 'Chiến thắng tuyệt đối!' : 'Tiếc quá, thua rồi!';
-    $('result-subtitle').textContent = reason || '';
+    $('result-subtitle').textContent = M.mode === 'solo60'
+        ? `${reason || ''} ${'T\u1eeb \u0111\u00e3 d\u00f9ng: '}${M.chain.map((item) => item.word).join(', ') || 'ch\u01b0a c\u00f3 t\u1eeb n\u00e0o'}`
+        : (reason || '');
     $('res-p1-label').textContent = `${M.players[0].emoji} ${M.players[0].name}`;
     $('res-p2-label').textContent = `${M.players[1].emoji} ${M.players[1].name}`;
     $('res-p1-score').textContent = M.players[0].score;
@@ -350,16 +391,17 @@ function endMatch(winner, reason, opts) {
     setTimeout(() => {
         if (typeof ResultScreen !== 'undefined') {
             const myWords = M.players[M.mode === 'online' ? M.me : 0].words;
-            const resultScore = calcSubmitScore(myWords);
+            const resultScore = M.mode === 'solo60' ? M.players[0].score : calcSubmitScore(myWords);
             ResultScreen.show({
                 title: youWin === null ? `${wp.name} chiến thắng!` : youWin ? 'Chiến thắng tuyệt đối!' : 'Tiếc quá, thua rồi!',
                 isWin: youWin, score: resultScore, scoreLabel: 'Điểm', best: calcSubmitScore(best),
                 stars: youWin === null ? undefined : youWin ? (newBest ? 3 : 2) : 0,
                 stats: [
+                    ...(M.mode === 'solo60' ? [{ label: 'T\u1eeb \u0111\u00e3 d\u00f9ng', value: M.chain.map((item) => item.word).join(', ') }] : []),
                     { label: 'Tổng số từ', value: M.totalWords },
                     { label: 'Từ dài nhất trong vòng', value: M.longestRound },
                     { label: 'Điểm của bạn', value: M.players[M.mode === 'online' ? M.me : 0].score },
-                    { label: 'Điểm đối thủ', value: M.players[M.mode === 'online' ? 1 - M.me : 1].score }
+                    ...(M.mode === 'solo60' ? [] : [{ label: 'Điểm đối thủ', value: M.players[M.mode === 'online' ? 1 - M.me : 1].score }])
                 ],
                 onReplay: playAgain,
                 onShare: shareResult
@@ -492,7 +534,9 @@ function renderTurn() {
 
     const name = M.players[M.turn].name;
     const human = isHumanTurn();
-    if (M.mode === 'vs_bot') {
+    if (M.mode === 'solo60') {
+        $('turn-label').textContent = '\u004e\u1ed1i chu\u1ed7i th\u1eadt nhanh!';
+    } else if (M.mode === 'vs_bot') {
         $('turn-label').textContent = human ? '✏️ Đến lượt bạn!' : `${M.players[1].emoji} ${name} đang nghĩ...`;
     } else if (M.mode === 'local') {
         $('turn-label').textContent = `✏️ Lượt của ${name}`;
@@ -506,6 +550,10 @@ function renderTurn() {
     input.disabled = !human;
     btn.disabled = !human;
     $('btn-hint').disabled = !human;
+    $('btn-hint').classList.toggle('hidden', M.mode === 'solo60');
+    $('btn-skip').classList.toggle('hidden', M.mode !== 'solo60');
+    $('btn-skip').disabled = M.mode === 'solo60' && M.soloSkips <= 0;
+    if (M.mode === 'solo60') $('btn-skip').textContent = `B\u1ecf qua (${M.soloSkips})`;
     $('btn-hint').textContent = `💡 Gợi ý (${human ? M.players[M.turn].hints : 0})`;
     if (human) {
         input.value = M.required + ' ';
@@ -595,7 +643,11 @@ function startFromMenu() {
         return;
     }
 
-    if (State.mode === 'vs_bot') {
+    if (State.mode === 'solo60') {
+        startMatch({ mode: 'solo60', diff: State.diff, rule: State.rule, names: [State.name, 'Solo'], emojis: ['\u{1F464}', '\u{23F1}'], me: 0 });
+        startRound(Dict.pickStart(State.rule, M.used), 0, 'B\u1eaft \u0111\u1ea7u 60 gi\u00e2y!');
+        return;
+    } else if (State.mode === 'vs_bot') {
         const prof = BotAI.profiles[State.diff];
         startMatch({
             mode: 'vs_bot', diff: State.diff, rule: State.rule,
@@ -728,8 +780,8 @@ function bindUI() {
     const continueButton = $('btn-continue-saved');
     try {
         const saved = JSON.parse(localStorage.getItem('noitu_last_match'));
-        if (saved && ['vs_bot', 'local'].includes(saved.mode) && ['easy', 'medium', 'hard'].includes(saved.diff) && ['easy', 'hard'].includes(saved.rule)) {
-            const modeName = saved.mode === 'vs_bot' ? 'Đấu Bot' : 'Hai người';
+        if (saved && ['vs_bot', 'local', 'solo60'].includes(saved.mode) && ['easy', 'medium', 'hard'].includes(saved.diff) && ['easy', 'hard'].includes(saved.rule)) {
+            const modeName = saved.mode === 'vs_bot' ? '\u0110\u1ea5u Bot' : saved.mode === 'solo60' ? 'Solo 60 gi\u00e2y' : 'Hai ng\u01b0\u1eddi';
             continueButton.textContent = `▶ Chơi tiếp: ${modeName} · ${saved.diff === 'easy' ? 'Dễ' : saved.diff === 'hard' ? 'Khó' : 'Vừa'} · ${saved.rule === 'hard' ? 'Đúng dấu' : 'Bỏ dấu'}`;
             continueButton.hidden = false;
             continueButton.addEventListener('click', () => {
@@ -757,6 +809,24 @@ function bindUI() {
         if (e.key === 'Enter' && (composing || e.isComposing || e.keyCode === 229)) e.preventDefault();
     });
     $('btn-hint').addEventListener('click', useHint);
+    $('btn-skip').addEventListener('click', () => {
+        if (!M || M.over || M.mode !== 'solo60' || M.soloSkips <= 0) return;
+        M.soloSkips--;
+        M.deadline = Math.max(Date.now(), M.deadline - 1000);
+        let next = Dict.pickStart(M.rule, M.used);
+        if (M.used.has(next)) {
+            const available = Array.from(Dict.set).filter((word) => !M.used.has(word));
+            next = available[Math.floor(Math.random() * available.length)];
+        }
+        if (!next) return;
+        M.used.add(next);
+        M.required = Dict.lastSyl(next);
+        M.chain.push({ word: next, by: -1 });
+        addChainChip(next, -1, 'B\u1ecf qua -1 gi\u00e2y');
+        renderWord(next);
+        renderTurn();
+        onTick();
+    });
     $('btn-exit-game').addEventListener('click', exitGame);
 
     // Kết quả
