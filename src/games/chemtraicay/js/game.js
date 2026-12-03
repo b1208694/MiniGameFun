@@ -100,6 +100,7 @@ function newMatch() {
         trail: [],            // { x, y, t, pid }
         comboCount: 0, comboLast: -10,
         flash: 0, flashColor: '#EF4444',
+        hitStop: 0, shake: 0, ring: null,
         pointers: new Map()   // pointerId -> { last: {x,y} } (đa chạm)
     };
     syncHud();
@@ -151,6 +152,7 @@ function spawnWave() {
    ========================================================= */
 function update(dt) {
     if (G.over || G.paused) return;
+    if (G.hitStop > 0) dt = 0;
     G.elapsed += dt;
 
     if (State.mode === 'timed') {
@@ -208,6 +210,8 @@ function update(dt) {
     if (G.comboCount > 0 && now - G.comboLast > CONFIG.COMBO_WINDOW) flushCombo(true);
 
     if (G.flash > 0) G.flash = Math.max(0, G.flash - dt * 2.2);
+    if (G.ring) { G.ring.life -= dt; if (G.ring.life <= 0) G.ring = null; }
+    if (G.shake > 0) G.shake = Math.max(0, G.shake - dt);
 }
 
 // Chốt combo đang chạy: cập nhật maxCombo, thưởng điểm (chuỗi >= 3, thưởng = độ dài chuỗi nên không tăng vọt)
@@ -275,7 +279,7 @@ function sliceFruit(it, dx, dy) {
     G.sliced++;
     addJuice(it.x, it.y, it.golden ? '#FDE047' : it.type.color, it.golden ? 22 : 14);
     G.floaters.push({ x: it.x, y: it.y - it.r * 0.6, text: '+' + pts, life: 0.8, golden: it.golden });
-    if (typeof FX !== 'undefined') {
+    if (fxAllowed() && typeof FX !== 'undefined') {
         const rect = canvas.getBoundingClientRect();
         const fx = rect.left + (it.x / W) * rect.width;
         const fy = rect.top + (it.y / H) * rect.height;
@@ -286,10 +290,11 @@ function sliceFruit(it, dx, dy) {
 
     // Combo
     G.comboCount = (G.elapsed - G.comboLast <= CONFIG.COMBO_WINDOW) ? G.comboCount + 1 : 1;
+    if (fxAllowed() && (it.golden || G.comboCount >= 3)) G.hitStop = Math.max(G.hitStop, 0.07);
     G.comboLast = G.elapsed;
     G.maxCombo = Math.max(G.maxCombo, G.comboCount);
     audio.playSlice(Math.min(G.comboCount, 8));
-    if (G.comboCount >= 3 && (G.comboCount === 3 || G.comboCount % 5 === 0) && typeof FX !== 'undefined') {
+    if (fxAllowed() && G.comboCount >= 3 && (G.comboCount === 3 || G.comboCount % 5 === 0) && typeof FX !== 'undefined') {
         const rect = canvas.getBoundingClientRect();
         FX.floatText('COMBO x' + G.comboCount, rect.left + rect.width / 2, rect.top + rect.height * 0.35, { color: '#FFC93C', size: 28 });
     }
@@ -298,13 +303,14 @@ function sliceFruit(it, dx, dy) {
 
 function hitBomb(it) {
     audio.playBomb();
-    if (typeof FX !== 'undefined') {
+    if (fxAllowed()) { G.shake = 0.18; }
+    if (fxAllowed() && typeof FX !== 'undefined') {
         const rect = canvas.getBoundingClientRect();
-        FX.shake($('screen-game'), 1.2);
-        FX.preset('hit', rect.left + (it.x / W) * rect.width, rect.top + (it.y / H) * rect.height);
+        if (fxAllowed()) FX.preset('hit', rect.left + (it.x / W) * rect.width, rect.top + (it.y / H) * rect.height);
     }
     addJuice(it.x, it.y, '#FDBA74', 26);
     addJuice(it.x, it.y, '#475569', 14);
+    if (fxAllowed()) { G.ring = { x: it.x, y: it.y, life: 0.24 }; G.shake = 0.18; }
     G.flash = 1; G.flashColor = '#EF4444';
     flushCombo(false);   // combo đang chạy bị bom cắt: vẫn tính thưởng và maxCombo
     if (State.mode === 'classic') {
@@ -324,15 +330,18 @@ function onMiss(it) {
     if (State.mode !== 'classic') return;
     G.lives--;
     audio.playMiss();
-    if (typeof FX !== 'undefined') FX.shake($('screen-game'), 0.8);
+    if (fxAllowed()) G.shake = 0.14;
     G.flash = 0.6; G.flashColor = '#F59E0B';
     G.floaters.push({ x: Math.max(30, Math.min(W - 30, it.x)), y: H - 40, text: '-1 ❤️', life: 1, golden: false });
     syncHud();
     if (G.lives <= 0) endMatch('miss');
 }
 
+function fxAllowed() { return document.documentElement.getAttribute('data-fx-level') !== 'off' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
 function addJuice(x, y, color, n) {
-    n = Math.min(n, CONFIG.MAX_PARTICLES - G.particles.length);
+    if (!fxAllowed()) return;
+    n = Math.min(n, 40, CONFIG.MAX_PARTICLES - G.particles.length);
     for (let i = 0; i < n; i++) {
         const a = rand(0, Math.PI * 2), s = rand(60, 260);
         G.particles.push({
@@ -470,6 +479,7 @@ function drawEmoji(emoji, size) {
 
 function render() {
     ctx.clearRect(0, 0, W, H);
+    if (G) $('stage').style.transform = G.shake > 0 && fxAllowed() ? 'translate(' + ((Math.random() - 0.5) * 8) + 'px,' + ((Math.random() - 0.5) * 8) + 'px)' : '';
     if (!G) return;
 
     // Vật phẩm
@@ -536,13 +546,15 @@ function render() {
             if (a.pid !== b.pid) continue;   // không nối vệt của hai ngón khác nhau
             const age = 1 - (G.elapsed - b.t) / CONFIG.TRAIL_LIFE;
             if (age <= 0) continue;
-            ctx.strokeStyle = 'rgba(224,242,254,' + age.toFixed(2) + ')';
-            ctx.lineWidth = 2 + 9 * age;
+            const level = Math.min(1, Math.max(0, (G.comboCount - 1) / 7));
+            ctx.strokeStyle = level > 0 ? 'rgba(255,201,60,' + age.toFixed(2) + ')' : 'rgba(224,242,254,' + age.toFixed(2) + ')';
+            ctx.lineWidth = 2 + 9 * age + level * 5;
             ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
         }
     }
 
     // Nháy màn hình khi chém bom / rơi mất quả
+    if (G.ring) { ctx.save(); ctx.globalAlpha = G.ring.life / 0.24; ctx.strokeStyle = '#FDBA74'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(G.ring.x, G.ring.y, 24 + (1 - G.ring.life / 0.24) * 90, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
     if (G.flash > 0) {
         ctx.globalAlpha = G.flash * 0.45;
         ctx.fillStyle = G.flashColor;
@@ -556,7 +568,8 @@ function render() {
    ========================================================= */
 function loop(ts) {
     rafId = requestAnimationFrame(loop);
-    const dt = Math.min(0.033, (ts - lastTs) / 1000 || 0);
+    let dt = Math.min(0.033, (ts - lastTs) / 1000 || 0);
+    if (G && G.hitStop > 0) { G.hitStop = Math.max(0, G.hitStop - dt); dt = 0; }
     lastTs = ts;
     if (G) { update(dt); render(); }
 }

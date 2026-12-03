@@ -257,3 +257,8 @@ html.in-portal .hud { padding-left: calc(var(--g-safe-left) + var(--portal-hud-o
 .logo-icon, .mode-badge, .new-best, .overlay-emoji { background-image: var(--j-gloss); box-shadow: 0 3px 0 var(--text-main), inset 0 0 0 2px rgba(255, 255, 255, .55); }
 @media (prefers-reduced-motion: reduce) { .header-pill:hover, .icon-btn:hover, .diff-btn:hover, .btn-primary:hover, .btn-secondary:hover, .continue-saved:hover, .mode-card:hover { transform: none; } }
 html[data-fx-level="off"] .header-pill:hover, html[data-fx-level="off"] .icon-btn:hover, html[data-fx-level="off"] .diff-btn:hover, html[data-fx-level="off"] .btn-primary:hover, html[data-fx-level="off"] .btn-secondary:hover, html[data-fx-level="off"] .continue-saved:hover, html[data-fx-level="off"] .mode-card:hover { transform: none; }
+
+/* Canvas juice */
+@media (prefers-reduced-motion: no-preference) {
+    html:not([data-fx-level="off"]) #stage { will-change: transform; }
+}

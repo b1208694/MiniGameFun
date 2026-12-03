@@ -398,3 +398,9 @@ html.in-portal body.in-arena .arena-container {
 
 @media (prefers-reduced-motion: reduce) { .btn-start:hover, .btn-primary:hover, .btn-copy:hover, .btn-secondary:hover, .btn-back-small:hover, .btn-mini:hover, .header-pill:hover, .icon-btn:hover, .diff-btn:hover, .rule-btn:hover, .skin-chip:hover, .room-tab:hover, .mode-card:hover { transform: none; } }
 html[data-fx-level="off"] .btn-start:hover, html[data-fx-level="off"] .btn-primary:hover, html[data-fx-level="off"] .btn-copy:hover, html[data-fx-level="off"] .btn-secondary:hover, html[data-fx-level="off"] .btn-back-small:hover, html[data-fx-level="off"] .btn-mini:hover, html[data-fx-level="off"] .header-pill:hover, html[data-fx-level="off"] .icon-btn:hover, html[data-fx-level="off"] .diff-btn:hover, html[data-fx-level="off"] .rule-btn:hover, html[data-fx-level="off"] .skin-chip:hover, html[data-fx-level="off"] .room-tab:hover, html[data-fx-level="off"] .mode-card:hover { transform: none; }
+
+/* Canvas juice */
+@media (prefers-reduced-motion: no-preference) {
+    html:not([data-fx-level="off"]) #arena-container.fx-death-shake { animation: snake-death-shake 220ms ease-out; }
+    @keyframes snake-death-shake { 0%,100% { transform: translate(0,0); } 25% { transform: translate(4px,-2px); } 50% { transform: translate(-3px,2px); } 75% { transform: translate(2px,1px); } }
+}

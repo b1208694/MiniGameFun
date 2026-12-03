@@ -28,6 +28,9 @@ const Renderer = {
         snakes.forEach((snake) => {
             if (snake.alive) {
                 this.drawSnake(ctx, snake, time);
+                if (snake.isPlayer && time < gameState.foodPulseUntil) {
+                    ctx.save(); ctx.globalAlpha = (gameState.foodPulseUntil - time) / 0.22; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(snake.segments[0].x, snake.segments[0].y, snake.radius + 8, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+                }
             }
         });
 
@@ -226,9 +229,11 @@ const Renderer = {
             ctx.save();
             ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
             ctx.fillStyle = p.color;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fill();
+            if (p.speedLine) {
+                ctx.strokeStyle = p.color; ctx.lineWidth = p.size; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.045, p.y - p.vy * 0.045); ctx.stroke();
+            } else {
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+            }
             ctx.restore();
         }
     },

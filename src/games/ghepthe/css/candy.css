@@ -600,3 +600,61 @@ html body .modal-close-btn { min-height: 44px; min-width: 44px; }
     .btn-primary:hover, .btn-secondary:hover, .share-social-btn:hover, .theme-pill-btn:hover, .modal-close-btn:hover, .btn-icon:hover, .powerup-btn:hover { transform: none; }
 }
 html[data-fx-level="off"] .btn-primary:hover, html[data-fx-level="off"] .btn-secondary:hover, html[data-fx-level="off"] .share-social-btn:hover, html[data-fx-level="off"] .theme-pill-btn:hover, html[data-fx-level="off"] .modal-close-btn:hover, html[data-fx-level="off"] .btn-icon:hover, html[data-fx-level="off"] .powerup-btn:hover { transform: none; }
+
+
+/* 6F.4 group M: restrained tray and timer feedback */
+@media (prefers-reduced-motion: no-preference) {
+    html:not([data-fx-level="off"]) .game-tile.tile-fly {
+        position: fixed;
+        z-index: 9999;
+        pointer-events: none;
+        margin: 0;
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+    }
+    html:not([data-fx-level="off"]) .game-tile.tile-fly.is-flying {
+        animation: ghep-tile-fly 380ms cubic-bezier(.2,.75,.25,1) forwards;
+    }
+    html:not([data-fx-level="off"]) .game-tile.shake {
+        animation: ghep-blocked-shake 260ms ease;
+    }
+    html:not([data-fx-level="off"]) .timer-digits.last-ten {
+        color: #E64B65;
+        animation: ghep-timer-pulse 520ms ease-in-out infinite alternate;
+    }
+    html:not([data-fx-level="off"]) .game-tile.tray-slide {
+        transition: transform 260ms cubic-bezier(.2,.75,.25,1);
+    }
+    @keyframes ghep-tile-fly {
+        55% { transform: translate(calc(var(--fly-x) * .52), calc(var(--fly-y) * .52 - 22px)) scale(1.08); opacity: 1; }
+        100% { transform: translate(var(--fly-x), var(--fly-y)) scale(.82); opacity: .15; }
+    }
+    @keyframes ghep-blocked-shake {
+        25% { transform: translateX(-4px); }
+        50% { transform: translateX(4px); }
+        75% { transform: translateX(-2px); }
+    }
+    @keyframes ghep-timer-pulse {
+        to { transform: scale(1.12); }
+    }
+}
+
+
+@media (prefers-reduced-motion: no-preference) {
+    html:not([data-fx-level="off"]) .match-particle {
+        position: fixed;
+        z-index: 10000;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--particle-color);
+        opacity: 0;
+        pointer-events: none;
+    }
+    html:not([data-fx-level="off"]) .match-particle.is-bursting {
+        animation: ghep-match-burst 360ms ease-out forwards;
+    }
+    @keyframes ghep-match-burst {
+        to { transform: translate(var(--particle-x), var(--particle-y)) scale(.35); opacity: 0; }
+    }
+}

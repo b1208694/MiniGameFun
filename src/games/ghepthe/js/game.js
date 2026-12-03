@@ -507,6 +507,7 @@ class MiniGameEngine {
         const isUrgent = total <= 15 || pct <= 15;
         const isWarning = !isUrgent && (total <= 30 || pct <= 35);
 
+        this.timerDisplayEl.classList.toggle('last-ten', total <= 10 && total > 0);
         if (this.timerBarStripEl) {
             this.timerBarStripEl.classList.toggle('warning', isWarning);
             this.timerBarStripEl.classList.toggle('urgent', isUrgent);
@@ -857,6 +858,23 @@ class MiniGameEngine {
         });
 
         // Xóa thẻ khỏi danh sách bàn cờ
+        if (tile.el && document.documentElement.getAttribute('data-fx-level') !== 'off' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const from = tile.el.getBoundingClientRect();
+            const to = this.trayEl.getBoundingClientRect();
+            const ghost = tile.el.cloneNode(true);
+            ghost.classList.remove('free', 'blocked');
+            ghost.classList.add('tile-fly');
+            ghost.style.left = `${from.left}px`;
+            ghost.style.top = `${from.top}px`;
+            ghost.style.width = `${from.width}px`;
+            ghost.style.height = `${from.height}px`;
+            ghost.style.setProperty('--fly-x', `${to.left + to.width / 2 - from.left - from.width / 2}px`);
+            ghost.style.setProperty('--fly-y', `${to.top + to.height / 2 - from.top - from.height / 2}px`);
+            document.body.appendChild(ghost);
+            void ghost.offsetWidth;
+            ghost.classList.add('is-flying');
+            setTimeout(() => ghost.remove(), 420);
+        }
         const boardIndex = this.boardTiles.findIndex(t => t.id === tile.id);
         if (boardIndex !== -1) {
             this.boardTiles.splice(boardIndex, 1);
@@ -901,6 +919,8 @@ class MiniGameEngine {
     }
 
     renderTray() {
+        const oldPositions = new Map();
+        if (this._animateTrayReflow) this.trayEl.querySelectorAll('.game-tile[data-tile-id]').forEach((el, index) => oldPositions.set(el.dataset.tileId, index));
         this.trayEl.innerHTML = '';
         for (let i = 0; i < 7; i++) {
             const slot = document.createElement('div');
@@ -910,6 +930,7 @@ class MiniGameEngine {
                 const tile = this.trayTiles[i];
                 const tileEl = document.createElement('div');
                 tileEl.className = 'game-tile in-tray';
+                tileEl.dataset.tileId = String(tile.id);
                 tileEl.innerHTML = `
                     <div class="tile-inner">
                         <span class="tile-icon">${tile.icon}</span>
@@ -919,6 +940,18 @@ class MiniGameEngine {
             }
 
             this.trayEl.appendChild(slot);
+        }
+        if (this._animateTrayReflow) {
+            this.trayTiles.forEach((tile, index) => {
+                const el = this.trayEl.querySelector(`[data-tile-id="${tile.id}"]`);
+                const oldIndex = oldPositions.get(String(tile.id));
+                if (!el || oldIndex === undefined || oldIndex === index) return;
+                el.style.transform = `translateX(${(oldIndex - index) * 48}px)`;
+                void el.offsetWidth;
+                el.classList.add('tray-slide');
+                requestAnimationFrame(() => { el.style.transform = ''; });
+            });
+            this._animateTrayReflow = false;
         }
     }
 
@@ -949,6 +982,27 @@ class MiniGameEngine {
                 if (FX.pop && matchedSlot) FX.pop(matchedSlot);
                 if (this.combo >= 2 && FX.floatText) FX.floatText(`COMBO x${this.combo}`, null, null, { color: '#FFC93C' });
             }
+            if (document.documentElement.getAttribute('data-fx-level') !== 'off' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                const burstTarget = this.trayEl.querySelector('.tray-slot .tile-inner');
+                if (burstTarget) {
+                    const rect = burstTarget.getBoundingClientRect();
+                    const color = getComputedStyle(burstTarget).backgroundColor;
+                    for (let i = 0; i < 12; i++) {
+                        const particle = document.createElement('i');
+                        const angle = (Math.PI * 2 * i) / 12;
+                        particle.className = 'match-particle';
+                        particle.style.left = `${rect.left + rect.width / 2}px`;
+                        particle.style.top = `${rect.top + rect.height / 2}px`;
+                        particle.style.setProperty('--particle-x', `${Math.cos(angle) * 34}px`);
+                        particle.style.setProperty('--particle-y', `${Math.sin(angle) * 28}px`);
+                        particle.style.setProperty('--particle-color', color);
+                        document.body.appendChild(particle);
+                        void particle.offsetWidth;
+                        particle.classList.add('is-bursting');
+                        setTimeout(() => particle.remove(), 420);
+                    }
+                }
+            }
             this.score += 30 * this.combo;
             if (this.scoreEl) this.scoreEl.textContent = this.score;
 
@@ -973,6 +1027,7 @@ class MiniGameEngine {
             setTimeout(() => {
                 // Lọc bỏ ĐÚNG 3 thẻ đã nổ, bảo toàn nguyên vẹn mọi thẻ khác
                 this.trayTiles = this.trayTiles.filter(t => !matchTileIds.has(t.id));
+                this._animateTrayReflow = true;
                 this.renderTray();
 
                 // Kiểm tra xem trong khay còn bộ 3 nào khác cần nổ tiếp không (cascade combo)

@@ -81,6 +81,7 @@ const GameLoop = {
     foods: [],
     particles: [],
     floatingTexts: [],
+    foodPulseUntil: 0,
     camera: { x: CONFIG.WORLD_SIZE / 2, y: CONFIG.WORLD_SIZE / 2 },
     input: {
         targetAngle: 0,
@@ -623,12 +624,16 @@ function dropSnakeAsFood(snake, budget) {
 function handleSnakeEliminated(snake, reason) {
     if (!snake.alive || GameLoop.matchEnded) return;
     snake.alive = false;
-    if (typeof FX !== 'undefined') FX.shake(document.getElementById('game-canvas'), 1.1);
+    if (fxAllowed()) {
+        const wrap = document.getElementById('arena-container');
+        wrap.classList.remove('fx-death-shake'); void wrap.offsetWidth; wrap.classList.add('fx-death-shake');
+        setTimeout(() => wrap.classList.remove('fx-death-shake'), 220);
+    }
     audio.playCrash();
 
     const head = snake.segments[0];
-    if (head) {
-        spawnBurst(head.x, head.y, '#EF4444', 20);
+    if (head && fxAllowed()) {
+        snake.segments.slice(0, 40).forEach((seg, i) => spawnBurst(seg.x, seg.y, i % 2 ? (SKINS[snake.skin] || SKINS.whale).body : (SKINS[snake.skin] || SKINS.whale).color, 1));
     }
 
     if (State.rule === 'survival') {
@@ -742,9 +747,14 @@ function checkFoodCollisions(snake) {
             snake.targetLength = Math.min(180, CONFIG.INITIAL_LENGTH + Math.floor(snake.score / 2));
 
             if (snake.isPlayer) {
+                if (fxAllowed()) {
+                    GameLoop.foodPulseUntil = GameLoop.time + 0.22;
+                    const head = snake.segments[0];
+                    for (let n = 0; n < 5; n++) GameLoop.particles.push({ x: f.x, y: f.y, vx: (head.x - f.x) * 3, vy: (head.y - f.y) * 3, size: 2.5, color: f.color || '#FDE047', life: 0.22, maxLife: 0.22 });
+                }
                 audio.playEat();
                 const now = performance.now();
-                if (typeof FX !== 'undefined' && now - lastFoodFxAt >= 110) {
+                if (fxAllowed() && typeof FX !== 'undefined' && now - lastFoodFxAt >= 110) {
                     lastFoodFxAt = now;
                     FX.pop(document.getElementById('hud-p1-score'));
                     const rect = document.getElementById('game-canvas')?.getBoundingClientRect();
@@ -770,7 +780,11 @@ function checkFoodCollisions(snake) {
     }
 }
 
+function fxAllowed() { return document.documentElement.getAttribute('data-fx-level') !== 'off' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
 function spawnBurst(x, y, color, count) {
+    if (!fxAllowed()) return;
+    count = Math.min(count, 40, Math.max(0, 40 - GameLoop.particles.length));
     for (let i = 0; i < count; i++) {
         const a = Math.random() * Math.PI * 2;
         const spd = 40 + Math.random() * 140;
@@ -973,6 +987,13 @@ function tick(now) {
     const dt = Math.max(0, Math.min(0.05, (now - GameLoop.lastTime) / 1000));
     GameLoop.lastTime = now;
     GameLoop.time += dt;
+    if (fxAllowed()) {
+        const player = GameLoop.snakes.find((s) => s.isPlayer && s.alive);
+        if (player && player.boosting && Math.random() < 0.3 && GameLoop.particles.length < 36) {
+            const h = player.segments[0]; const a = player.angle + Math.PI + (Math.random() - 0.5);
+            if (GameLoop.particles.length < 36) GameLoop.particles.push({ x: h.x + Math.cos(a) * 22, y: h.y + Math.sin(a) * 22, vx: Math.cos(a) * 90, vy: Math.sin(a) * 90, size: 2, color: '#FDE047', life: 0.18, maxLife: 0.18, speedLine: true });
+        }
+    }
 
     const isOnlineGuest = State.mode === 'online_p2p' && !NetworkManager.isHost;
     const isOnlineHost = State.mode === 'online_p2p' && NetworkManager.isHost;
