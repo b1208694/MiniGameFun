@@ -285,7 +285,7 @@ MiniGameFun/
 
 ### Phase 6F: Hiệu Ứng & Chuyển Động
 - [ ] **6F.1** Ngân sách hiệu năng: chỉ animate `transform`/`opacity`; thanh thời gian dùng `scaleX`; `contain`/`will-change` có chọn lọc. *(E1.3 · S)*
-- [ ] **6F.2** Màn kết quả có hiệu ứng: sao nảy lần lượt, điểm đếm tăng, lên cấp bùng sáng, ruy băng "Kỷ lục!". *(E4 · M)*
+- [ ] **6F.2** Màn kết quả có hiệu ứng: sao nảy lần lượt, điểm đếm tăng, lên cấp bùng sáng, ruy băng "Kỷ lục!". *(E4 · M)* *(2026-12-03 (một phần): sao nảy lần lượt và điểm đếm tăng đã có từ trước; thêm ruy băng vàng "Kỷ lục mới!" (`.rs-record.is-new`) và bùng sáng "Lên cấp!" (`.rs-level.is-up`), chỉ animate transform/opacity, tắt khi Motion=off hoặc prefers-reduced-motion; đã thử bằng dữ liệu giả, class + animation được áp, ảnh chụp thấy ruy băng nhưng nhỏ/mờ; CHƯA thử ván thật, chưa chỉnh độ nổi bật)*
 - [ ] **6F.3** Toast mở khóa chiến tích dạng huy hiệu xoay 3D + âm thanh + rung. *(E4 · S)*
 - [ ] **6F.4** Hiệu ứng từng game: Caro, Tiếng Anh, Toán, Nối Từ (nhóm S), rồi Ghép Thẻ, Rắn, Chém Trái Cây (nhóm M) theo bảng E3. *(S–M mỗi game)*
 - [ ] **6F.5** Portal: View Transitions (thẻ → khung chơi, tab), thẻ vào lần lượt + FLIP khi lọc, chỉ báo dock trượt, HUD co dãn, màn tải có linh vật. *(E2 · M)*
