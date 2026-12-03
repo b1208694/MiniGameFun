@@ -138,3 +138,26 @@ html[data-fx-level="off"] .btn-3d::after { display: none; }
     body::before { height: 30vh; }
     .hero-title { -webkit-text-stroke-width: 2.5px; }
 }
+
+/* ───── Linh vat Keo o hero ───── */
+.hero-visual-3d.hero-mascot {
+    width: 168px;
+    height: 168px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    align-self: flex-end;
+    margin-bottom: -14px;
+    animation: j-mascot-bob 2.8s ease-in-out infinite;
+    transform-origin: 50% 90%;
+}
+.hero-mascot img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 0 rgba(42, 27, 93, 0.25)); }
+@keyframes j-mascot-bob {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-8px) rotate(2deg); }
+}
+@media (max-width: 640px) {
+    .hero-visual-3d.hero-mascot { width: 104px; height: 104px; margin-top: -48px; margin-bottom: -10px; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-visual-3d.hero-mascot { animation: none; } }
+html[data-fx-level="off"] .hero-visual-3d.hero-mascot { animation: none; }

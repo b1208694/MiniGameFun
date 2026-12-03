@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Linh vat Keo (wave)">
+<ellipse cx="100" cy="188" rx="52" ry="8" fill="rgba(42,27,93,.22)"/>
+<circle cx="52" cy="48" r="22" fill="#FF5C9D" stroke="#2A1B5D" stroke-width="6"/><circle cx="52" cy="48" r="10" fill="#FFB3D1"/>
+<circle cx="148" cy="48" r="22" fill="#FF5C9D" stroke="#2A1B5D" stroke-width="6"/><circle cx="148" cy="48" r="10" fill="#FFB3D1"/>
+<path d="M46 118 C28 112 20 92 26 74" fill="none" stroke="#2A1B5D" stroke-width="22" stroke-linecap="round"/><path d="M46 118 C28 112 20 92 26 74" fill="none" stroke="#FF5C9D" stroke-width="12" stroke-linecap="round"/><path d="M154 126 C170 134 178 148 172 160" fill="none" stroke="#2A1B5D" stroke-width="22" stroke-linecap="round"/><path d="M154 126 C170 134 178 148 172 160" fill="none" stroke="#FF5C9D" stroke-width="12" stroke-linecap="round"/>
+<rect x="62" y="150" width="30" height="30" rx="14" fill="#FFC93C" stroke="#2A1B5D" stroke-width="6"/><rect x="108" y="150" width="30" height="30" rx="14" fill="#FFC93C" stroke="#2A1B5D" stroke-width="6"/>
+<ellipse cx="100" cy="112" rx="68" ry="64" fill="#FF5C9D" stroke="#2A1B5D" stroke-width="6"/>
+<ellipse cx="100" cy="132" rx="38" ry="28" fill="#FFE3EE"/>
+<path d="M62 70 Q80 52 112 56" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".6"/>
+<ellipse cx="78" cy="94" rx="11" ry="14" fill="#2A1B5D"/><ellipse cx="122" cy="94" rx="11" ry="14" fill="#2A1B5D"/><circle cx="82" cy="88" r="4.5" fill="#fff"/><circle cx="126" cy="88" r="4.5" fill="#fff"/>
+<ellipse cx="60" cy="112" rx="10" ry="6" fill="#FF9BBF" opacity=".85"/><ellipse cx="140" cy="112" rx="10" ry="6" fill="#FF9BBF" opacity=".85"/>
+<path d="M80 114 Q100 138 120 114 Z" fill="#8B1E4D" stroke="#2A1B5D" stroke-width="5" stroke-linejoin="round"/><path d="M90 124 Q100 132 110 124 Q100 120 90 124Z" fill="#FF7FA8"/>
+</svg>

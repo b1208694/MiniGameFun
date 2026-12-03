@@ -72,3 +72,20 @@
     .cp-btn:hover, .cp-icon-btn:hover { transform: none; }
 }
 html[data-fx-level="off"] .cp-btn::after { display: none; }
+
+/* Linh vat Keo tren man ket qua: thang = cheer, thua = sad (lay duong dan theo file css nay) */
+.rs-main::before {
+    content: "";
+    display: block;
+    width: 92px;
+    height: 92px;
+    margin: -6px auto 2px;
+    background: url("../../assets/mascot/keo-cheer.svg") center / contain no-repeat;
+    filter: drop-shadow(0 4px 0 rgba(42, 27, 93, 0.22));
+    animation: j-rs-pop 0.55s var(--j-pop) both;
+}
+.rs-main:has(.rs-title.is-loss)::before { background-image: url("../../assets/mascot/keo-sad.svg"); }
+@keyframes j-rs-pop { from { transform: scale(0.4) rotate(-10deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+@media (max-height: 430px) and (orientation: landscape) { .rs-main::before { display: none; } }
+@media (prefers-reduced-motion: reduce) { .rs-main::before { animation: none; } }
+html[data-fx-level="off"] .rs-main::before { animation: none; }
