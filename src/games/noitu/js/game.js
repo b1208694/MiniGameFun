@@ -160,6 +160,7 @@ function onTick() {
     bar.classList.toggle('warning', pct <= 50 && pct >= 25);
     bar.classList.toggle('danger', pct < 25);
     $('timer-text').textContent = sec;
+    $('timer-text').classList.toggle('juice-urgent', sec <= 5 && sec > 0);
 
     if (sec <= 5 && sec > 0 && sec !== M.lastTickSec && isHumanTurn()) {
         M.lastTickSec = sec;
@@ -254,8 +255,11 @@ function rejectInput(res) {
     setFeedback('❌ ' + (msgs[res.reason] || 'Từ không hợp lệ.'), 'error');
     const form = $('word-form');
     form.classList.remove('shake');
+    form.classList.remove('juice-shake');
     void form.offsetWidth; // chạy lại animation
     form.classList.add('shake');
+    form.classList.add('juice-shake');
+    setTimeout(() => form.classList.remove('juice-shake'), 360);
 }
 
 /* =========================================================
@@ -522,7 +526,9 @@ function renderWord(word) {
     const last = parts.pop();
     const rest = parts.length ? escapeHtml(parts.join(' ')) + ' ' : '';
     const el = $('current-word');
-    el.innerHTML = `<span class="w-rest">${rest}</span><span class="w-last">${escapeHtml(last)}</span>`;
+    const syllables = parts.concat(last);
+    const restHtml = parts.map((part, index) => `<span class="juice-syllable w-rest" style="--syllable-delay:${index * 70}ms">${escapeHtml(part)}</span>`).join(' ');
+    el.innerHTML = `${restHtml}${restHtml ? ' ' : ''}<span class="juice-syllable w-last" style="--syllable-delay:${(syllables.length - 1) * 70}ms">${escapeHtml(last)}</span>`;
     el.classList.remove('pop');
     void el.offsetWidth;
     el.classList.add('pop');

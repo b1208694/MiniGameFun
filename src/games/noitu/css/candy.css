@@ -435,3 +435,14 @@ html.in-portal body:not(.in-game) .game-screen { max-width: 760px; margin-left: 
 .mode-badge, .badge-hot, .logo-icon, .chain-count, .pc-lives { background-image: var(--j-gloss); box-shadow: 0 3px 0 var(--ink), inset 0 0 0 2px rgba(255, 255, 255, .55); }
 @media (prefers-reduced-motion: reduce) { .btn-primary:hover, .btn-start:hover, .btn-secondary:hover, .btn-copy:hover, .btn-back-small:hover, .btn-submit:hover, .btn-hint:hover, .btn-exit:hover, .header-pill:hover, .icon-btn:hover, .diff-btn:hover, .rule-btn:hover, .room-tab:hover, .mode-card:hover { transform: none; } }
 html[data-fx-level="off"] .btn-primary:hover, html[data-fx-level="off"] .btn-start:hover, html[data-fx-level="off"] .btn-secondary:hover, html[data-fx-level="off"] .btn-copy:hover, html[data-fx-level="off"] .btn-back-small:hover, html[data-fx-level="off"] .btn-submit:hover, html[data-fx-level="off"] .btn-hint:hover, html[data-fx-level="off"] .btn-exit:hover, html[data-fx-level="off"] .header-pill:hover, html[data-fx-level="off"] .icon-btn:hover, html[data-fx-level="off"] .diff-btn:hover, html[data-fx-level="off"] .rule-btn:hover, html[data-fx-level="off"] .room-tab:hover, html[data-fx-level="off"] .mode-card:hover { transform: none; }
+
+/* 6F.4 word-chain feedback */
+@media (prefers-reduced-motion: no-preference) {
+    .current-word .juice-syllable { display: inline-block; animation: noitu-syllable 360ms ease-out both; animation-delay: var(--syllable-delay, 0ms); }
+    .word-form.juice-shake { animation: noitu-shake 320ms ease-in-out both; }
+    .timer-text.juice-urgent { color: #e3344b; animation: noitu-urgent 500ms ease-in-out infinite alternate; }
+    @keyframes noitu-syllable { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes noitu-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    @keyframes noitu-urgent { to { transform: scale(1.08); opacity: .65; } }
+}
+html[data-fx-level="off"] .current-word .juice-syllable, html[data-fx-level="off"] .word-form.juice-shake, html[data-fx-level="off"] .timer-text.juice-urgent { animation: none !important; }

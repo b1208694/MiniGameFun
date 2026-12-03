@@ -161,3 +161,20 @@ html[data-fx-level="off"] .btn-3d::after { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-visual-3d.hero-mascot { animation: none; } }
 html[data-fx-level="off"] .hero-visual-3d.hero-mascot { animation: none; }
+
+/* ───── 6F.5: card stagger entry, tab enter, dock icon bounce (transform/opacity only) ───── */
+@media (prefers-reduced-motion: no-preference) {
+    html:not([data-fx-level="off"]) .game-portal-card.card-enter {
+        animation: j-card-in 0.5s var(--j-pop) both;
+        animation-delay: var(--enter-delay, 0ms);
+    }
+    html:not([data-fx-level="off"]) .tab-enter { animation: j-tab-in 0.32s ease both; }
+    html:not([data-fx-level="off"]) .dock-item.active .dock-item-icon { animation: j-dock-bounce 0.45s var(--j-pop); }
+    ::view-transition-old(root) { animation: j-vt-out 0.14s ease both; }
+    ::view-transition-new(root) { animation: j-vt-in 0.24s ease both; }
+}
+@keyframes j-card-in { from { opacity: 0; transform: translateY(26px) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes j-tab-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes j-dock-bounce { 0% { transform: scale(0.7); } 60% { transform: scale(1.25) translateY(-4px); } 100% { transform: none; } }
+@keyframes j-vt-out { to { opacity: 0; } }
+@keyframes j-vt-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

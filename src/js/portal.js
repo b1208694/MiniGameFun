@@ -225,6 +225,26 @@ class GamePortal {
 
     switchTab(tabId) {
         const target = this.tabScreens[tabId] ? tabId : "lobby";
+        const changed = this.currentTab && this.currentTab !== target;
+        const canVT = changed && typeof document.startViewTransition === "function" &&
+            !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+            document.documentElement.getAttribute("data-fx-level") !== "off";
+        if (canVT) {
+            try {
+                document.startViewTransition(() => this.applyTab(target));
+                return;
+            } catch (e) { /* fallback below */ }
+        }
+        this.applyTab(target);
+        if (changed && this.tabScreens[target]) {
+            const el = this.tabScreens[target];
+            el.classList.remove("tab-enter");
+            void el.offsetWidth;
+            el.classList.add("tab-enter");
+        }
+    }
+
+    applyTab(target) {
         this.currentTab = target;
 
         Object.entries(this.tabScreens).forEach(([key, el]) => {
@@ -304,9 +324,10 @@ class GamePortal {
         const allowTilt = window.matchMedia("(pointer: fine)").matches &&
             !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-        filtered.forEach((game) => {
+        filtered.forEach((game, idx) => {
             const card = document.createElement("div");
-            card.className = "game-portal-card";
+            card.className = "game-portal-card card-enter";
+            card.style.setProperty("--enter-delay", `${Math.min(idx, 10) * 50}ms`);
             card.innerHTML = `
                 <div class="card-hero" style="background: ${game.gradient}">
                     <div class="card-badge" style="background: ${game.badgeColor}">${game.badge}</div>

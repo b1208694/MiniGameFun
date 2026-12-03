@@ -151,6 +151,7 @@ function renderBoard() {
         const r = +cell.dataset.row;
         const c = +cell.dataset.col;
         cell.className = 'cell';
+        cell.querySelector('.juice-dot')?.remove();
 
         const val = State.board[r][c];
         if (val === 1) cell.classList.add('stone-x');
@@ -253,9 +254,20 @@ function placeStone(row, col, player, isLocal = true) {
     // Cập nhật DOM ô cờ
     const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
     if (cell) {
-        document.querySelectorAll('.cell.last-move').forEach(c => c.classList.remove('last-move'));
+        document.querySelectorAll('.cell.last-move').forEach(c => {
+            c.classList.remove('last-move');
+            c.querySelector('.juice-dot')?.remove();
+        });
         cell.classList.add(player === 1 ? 'stone-x' : 'stone-o');
         cell.classList.add('last-move');
+        cell.querySelector('.juice-dot')?.remove();
+        const dot = document.createElement('i');
+        dot.className = 'juice-dot';
+        cell.appendChild(dot);
+        cell.classList.remove('juice-drop');
+        void cell.offsetWidth;
+        cell.classList.add('juice-drop');
+        setTimeout(() => cell.classList.remove('juice-drop'), 520);
     }
 
     // 1. Kiểm tra Thắng
@@ -313,9 +325,12 @@ function checkDraw() {
 }
 
 function highlightWinLine(winningCells) {
-    winningCells.forEach(pos => {
+    winningCells.forEach((pos, index) => {
         const cell = document.querySelector(`.cell[data-row="${pos.row}"][data-col="${pos.col}"]`);
-        if (cell) cell.classList.add('win-cell');
+        if (cell) {
+            cell.style.setProperty('--win-delay', `${index * 90}ms`);
+            cell.classList.add('win-cell', 'juice-win');
+        }
     });
 }
 

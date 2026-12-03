@@ -938,3 +938,17 @@ html:not(.in-portal) .seo-section { border: var(--cp-border); border-radius: var
     .mode-card:hover, .diff-btn:hover, .skin-chip:hover, .btn-start:hover, .btn-secondary:hover, .ctrl-btn:hover, .online-tab:hover, .header-pill:hover, #rematch-prompt button:hover, .icon-btn:hover { transform: none; }
 }
 html[data-fx-level="off"] .mode-card:hover, html[data-fx-level="off"] .diff-btn:hover, html[data-fx-level="off"] .skin-chip:hover, html[data-fx-level="off"] .btn-start:hover, html[data-fx-level="off"] .btn-secondary:hover, html[data-fx-level="off"] .ctrl-btn:hover, html[data-fx-level="off"] .online-tab:hover, html[data-fx-level="off"] .header-pill:hover, html[data-fx-level="off"] #rematch-prompt button:hover, html[data-fx-level="off"] .icon-btn:hover { transform: none; }
+
+/* 6F.4 move feedback */
+@media (prefers-reduced-motion: no-preference) {
+    .cell.juice-drop::before { content: ""; position: absolute; inset: 18%; border: 2px solid currentColor; border-radius: 50%; pointer-events: none; animation: caro-ripple 420ms ease-out both; }
+    .cell.juice-drop.stone-x, .cell.juice-drop.stone-o { animation: caro-drop 360ms cubic-bezier(.2,.8,.25,1) both; }
+    .cell .juice-dot { position: absolute; width: 5px; height: 5px; right: 2px; top: 2px; border-radius: 50%; background: currentColor; pointer-events: none; animation: caro-dot 1.2s ease-in-out infinite; }
+    .cell.juice-win { animation: caro-win 420ms ease both !important; animation-delay: var(--win-delay, 0ms) !important; }
+    @keyframes caro-drop { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes caro-ripple { from { transform: scale(.25); opacity: .75; } to { transform: scale(1.8); opacity: 0; } }
+    @keyframes caro-dot { 50% { transform: scale(.7); opacity: .45; } }
+    @keyframes caro-win { 50% { transform: scale(1.12); opacity: .65; } }
+}
+html[data-fx-level="off"] .cell.juice-drop, html[data-fx-level="off"] .cell.juice-drop::before, html[data-fx-level="off"] .cell.juice-win, html[data-fx-level="off"] .cell .juice-dot { animation: none !important; }
+html[data-fx-level="off"] .cell.juice-drop::before, html[data-fx-level="off"] .cell .juice-dot { display: none !important; }

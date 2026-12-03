@@ -646,6 +646,12 @@ class KidsMathGame {
       this.splitRoundText.textContent = `${this.state.questionIndex} / ${this.state.totalQuestions}`;
       this.splitQP1.textContent = q.display;
       this.splitQP2.textContent = q.display;
+      [this.splitQP1, this.splitQP2].forEach((el) => {
+        el.classList.remove("juice-question");
+        void el.offsetWidth;
+        el.classList.add("juice-question");
+        setTimeout(() => el.classList.remove("juice-question"), 420);
+      });
       [...this.splitBtnsP1, ...this.splitBtnsP2].forEach((btn) => {
         btn.classList.remove("correct", "wrong");
         const idx = Number(btn.dataset.idx);
@@ -668,6 +674,10 @@ class KidsMathGame {
         : `${this.state.questionIndex} / ${this.state.totalQuestions}`;
 
     this.questionTextEl.textContent = q.display;
+    this.questionTextEl.classList.remove("juice-question");
+    void this.questionTextEl.offsetWidth;
+    this.questionTextEl.classList.add("juice-question");
+    setTimeout(() => this.questionTextEl.classList.remove("juice-question"), 420);
     this.renderVisualHint(q);
 
     const useKeypad = this.config.inputType === "keypad" && q.type !== "compare";
@@ -833,7 +843,13 @@ class KidsMathGame {
         window.mathAudio.playCorrect();
       }
 
-      if (targetEl) targetEl.classList.add("correct");
+      if (targetEl) {
+        targetEl.classList.add("correct");
+        targetEl.classList.remove("juice-answer-pop");
+        void targetEl.offsetWidth;
+        targetEl.classList.add("juice-answer-pop");
+        setTimeout(() => targetEl.classList.remove("juice-answer-pop"), 420);
+      }
       this.stageMascotEl.classList.add("happy");
       setTimeout(() => this.stageMascotEl.classList.remove("happy"), 550);
 
@@ -880,6 +896,10 @@ class KidsMathGame {
       window.mathAudio.playWrong();
       if (typeof FX !== "undefined" && targetEl && FX.shake) FX.shake(targetEl);
       if (targetEl) {
+        targetEl.classList.remove("juice-answer-shake");
+        void targetEl.offsetWidth;
+        targetEl.classList.add("juice-answer-shake");
+        setTimeout(() => targetEl.classList.remove("juice-answer-shake"), 360);
         targetEl.classList.add("wrong");
         if (isChoiceBtn) {
           // Khóa nút sai đã bấm để không bấm lại (đến khi sang câu mới)
@@ -920,6 +940,10 @@ class KidsMathGame {
     if (String(rawVal) === String(q.answer)) {
       this.state.locked = true;
       btnEl.classList.add("correct");
+      btnEl.classList.remove("juice-answer-pop");
+      void btnEl.offsetWidth;
+      btnEl.classList.add("juice-answer-pop");
+      setTimeout(() => btnEl.classList.remove("juice-answer-pop"), 420);
       window.mathAudio.playCorrect();
       if (typeof FX !== "undefined") {
         if (btnEl && FX.pop) FX.pop(btnEl);
@@ -941,6 +965,10 @@ class KidsMathGame {
       }, 800);
     } else {
       btnEl.classList.add("wrong");
+      btnEl.classList.remove("juice-answer-shake");
+      void btnEl.offsetWidth;
+      btnEl.classList.add("juice-answer-shake");
+      setTimeout(() => btnEl.classList.remove("juice-answer-shake"), 360);
       window.mathAudio.playWrong();
       if (typeof FX !== "undefined" && FX.shake) FX.shake(btnEl);
       setTimeout(() => btnEl.classList.remove("wrong"), 350);

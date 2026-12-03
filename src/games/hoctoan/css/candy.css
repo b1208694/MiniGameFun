@@ -639,3 +639,14 @@ html.in-portal .ai-versus-strip { margin-left: var(--hud); }
     .pill-btn:hover, .icon-btn:hover, .secondary-btn:hover, .op-btn:hover, .preset-btn:hover, .times-pill:hover, .ai-pill:hover, .mode-btn:hover, .primary-cta-btn:hover, .seo-tab:hover { transform: none; }
 }
 html[data-fx-level="off"] .pill-btn:hover, html[data-fx-level="off"] .icon-btn:hover, html[data-fx-level="off"] .secondary-btn:hover, html[data-fx-level="off"] .op-btn:hover, html[data-fx-level="off"] .preset-btn:hover, html[data-fx-level="off"] .times-pill:hover, html[data-fx-level="off"] .ai-pill:hover, html[data-fx-level="off"] .mode-btn:hover, html[data-fx-level="off"] .primary-cta-btn:hover, html[data-fx-level="off"] .seo-tab:hover { transform: none; }
+
+/* 6F.4 answer and question feedback */
+@media (prefers-reduced-motion: no-preference) {
+    #question-text.juice-question, .split-question.juice-question { animation: math-question-in 360ms ease-out both; }
+    .choice-card.juice-answer-pop, .split-choice-btn.juice-answer-pop { animation: math-answer-pop 380ms cubic-bezier(.2,.8,.25,1) both; }
+    .choice-card.juice-answer-shake, .split-choice-btn.juice-answer-shake { animation: math-answer-shake 300ms ease-in-out both; }
+    @keyframes math-question-in { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes math-answer-pop { 45% { transform: scale(1.12); } 75% { transform: scale(.97); } to { transform: scale(1); } }
+    @keyframes math-answer-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+}
+html[data-fx-level="off"] #question-text.juice-question, html[data-fx-level="off"] .juice-answer-pop, html[data-fx-level="off"] .juice-answer-shake { animation: none !important; }

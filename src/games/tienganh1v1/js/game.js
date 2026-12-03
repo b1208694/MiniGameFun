@@ -721,7 +721,7 @@ class EnglishKidsGame {
                 if (this.p1Streak === 3 && typeof Sfx !== "undefined" && Sfx.combo) Sfx.combo(3);
                 this.showFloatingScore(cardElement || this.cardsGridP1, `+${gainedScore} ⭐`);
                 if (cardElement) {
-                    cardElement.classList.add("correct-highlight");
+                    cardElement.classList.add("correct-highlight", "juice-correct");
                     if (typeof FX !== "undefined" && FX.pop) FX.pop(cardElement);
                 }
             } else {
@@ -730,7 +730,7 @@ class EnglishKidsGame {
                 if (this.p2Streak === 3 && typeof Sfx !== "undefined" && Sfx.combo) Sfx.combo(3);
                 this.showFloatingScore(cardElement || this.p2ScoreEl, `+${gainedScore} ⭐`);
                 if (cardElement) {
-                    cardElement.classList.add("correct-highlight");
+                    cardElement.classList.add("correct-highlight", "juice-correct");
                     if (typeof FX !== "undefined" && FX.pop) FX.pop(cardElement);
                 }
             }
@@ -748,6 +748,9 @@ class EnglishKidsGame {
             this.lockedWrong[playerId].add(chosenId);
             if (cardElement) {
                 cardElement.classList.add("wrong-shake");
+                cardElement.classList.remove("juice-wrong");
+                void cardElement.offsetWidth;
+                cardElement.classList.add("juice-wrong");
                 if (typeof FX !== "undefined" && FX.shake) FX.shake(cardElement);
                 cardElement.style.opacity = "0.45";
                 cardElement.style.pointerEvents = "none";
@@ -806,7 +809,7 @@ class EnglishKidsGame {
     showFloatingScore(anchorEl, text) {
         if (!anchorEl) return;
         const floater = document.createElement("div");
-        floater.className = "floating-score";
+        floater.className = "floating-score juice-float";
         floater.textContent = text;
         const rect = anchorEl.getBoundingClientRect();
         floater.style.left = `${rect.left + rect.width / 2}px`;
