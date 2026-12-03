@@ -19,6 +19,24 @@
         { id: "math_genius", icon: "🧮", title: "Thần Đồng Toán Học", desc: "Trả lời đúng 30 phép tính liên tiếp.", target: 30, kind: "metric", gameId: "hoctoan" }
     ];
 
+    // 6D.3: chiến tích bậc thang theo số ván thắng từng game (Đồng 10 / Bạc 25 / Vàng 50).
+    // id phải khớp bảng achievements ở server (supabase/migrations/004_tiered_achievements.sql).
+    const WIN_TIERS = [
+        { n: 10, name: "Đồng", icon: "🥉" },
+        { n: 25, name: "Bạc", icon: "🥈" },
+        { n: 50, name: "Vàng", icon: "🥇" }
+    ];
+    const WIN_GAMES = [
+        { id: "ghepthe", name: "Ghép Thẻ" }, { id: "tienganh1v1", name: "Tiếng Anh" },
+        { id: "caro1v1", name: "Caro" }, { id: "hoctoan", name: "Học Toán" },
+        { id: "ransanmoi", name: "Rắn Săn Mồi" }, { id: "noitu", name: "Nối Từ" },
+        { id: "chemtraicay", name: "Chém Trái Cây" }
+    ];
+    WIN_GAMES.forEach((g) => WIN_TIERS.forEach((t) => {
+        if (g.id === "caro1v1" && t.n === 10) return; // đã có caro_master (cùng ngưỡng)
+        ACHIEVEMENTS.push({ id: `win_${g.id}_${t.n}`, icon: t.icon, title: `${g.name} ${t.name}`, desc: `Thắng ${t.n} ván ${g.name}.`, target: t.n, kind: "wins", gameId: g.id });
+    }));
+
     // Giới hạn điểm hợp lệ mỗi game (phải khớp bảng game_limits ở server)
     const MAX_SCORE = { ghepthe: 4830, tienganh1v1: 1600, caro1v1: 100, hoctoan: 1200, ransanmoi: 1200, noitu: 120, chemtraicay: 1500 };
 
