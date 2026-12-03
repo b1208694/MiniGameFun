@@ -89,3 +89,24 @@ html[data-fx-level="off"] .cp-btn::after { display: none; }
 @media (max-height: 430px) and (orientation: landscape) { .rs-main::before { display: none; } }
 @media (prefers-reduced-motion: reduce) { .rs-main::before { animation: none; } }
 html[data-fx-level="off"] .rs-main::before { animation: none; }
+
+/* Linh vat Keo thay bieu tuong trang tri cuoi hang tren banner chao (Caro, Noi Tu, Ran, Chem Trai Cay) */
+.welcome-banner .mascot-row > .mascot:last-child {
+    font-size: 0;
+    flex: 0 0 auto;
+    width: 64px;
+    height: 64px;
+    background: url("../../assets/mascot/keo-wave.svg") center / contain no-repeat;
+    filter: drop-shadow(0 3px 0 rgba(42, 27, 93, 0.2));
+}
+/* Tieng Anh: Keo canh tieu de chao */
+.menu-welcome::before {
+    content: "";
+    display: block;
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 4px;
+    background: url("../../assets/mascot/keo-wave.svg") center / contain no-repeat;
+    filter: drop-shadow(0 3px 0 rgba(42, 27, 93, 0.2));
+}
+@media (max-height: 430px) and (orientation: landscape) { .menu-welcome::before { display: none; } }

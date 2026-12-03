@@ -1006,6 +1006,12 @@ class KidsMathGame {
         if (this.state.diff !== "easy") {
           MiniGameBridge.unlockAchievement({ achievementKey: "math_genius", value: this.state.bestCombo });
         }
+        if (this.config.mode !== "speed" && this.config.mode !== "split" && !this.state.replayMode && this.state.totalQuestions >= 10 && this.state.mistakes.length === 0) {
+          MiniGameBridge.unlockAchievement({ achievementKey: "math_perfect", value: 1 });
+        }
+        if (this.config.mode === "ai" && this.config.aiLevel === "hard" && won) {
+          MiniGameBridge.unlockAchievement({ achievementKey: "math_bot_hard", value: 1 });
+        }
       }
     } catch (e) {}
 

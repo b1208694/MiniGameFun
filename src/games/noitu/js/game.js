@@ -317,6 +317,10 @@ function endMatch(winner, reason, opts) {
             if (M.mode === 'vs_bot') meta.diff = M.diff;
             MiniGameBridge.submitScore({ mode: M.mode, score: calcSubmitScore(myWords), isWin: youWin, meta });
             MiniGameBridge.unlockAchievement({ achievementKey: 'word_chain', value: myWords });
+            if (youWin && M.rule === 'hard' && (M.mode === 'vs_bot' || M.mode === 'online')) {
+                MiniGameBridge.unlockAchievement({ achievementKey: 'noitu_hard_win', value: 1 });
+            }
+            MiniGameBridge.unlockAchievement({ achievementKey: 'noitu_streak_40', value: myWords });
         }
     } catch (e) {}
 

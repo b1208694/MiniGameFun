@@ -492,6 +492,7 @@ class EnglishKidsGame {
     }
 
     startGame() {
+        this.firstTryCorrectRounds = 0;
         if (["vs_bot", "split_screen"].includes(this.currentMode) && !this.reviewWordIds) {
             try { localStorage.setItem("tienganh1v1_last_match", JSON.stringify({ theme: this.currentThemeKey, difficulty: this.botDifficulty, mode: this.currentMode })); } catch (e) {}
         }
@@ -707,6 +708,7 @@ class EnglishKidsGame {
             this.bot.cancel();
             this.canAnswer = false;
             window.audioMgr.playCorrect();
+            if (playerId === 1 && !this.lockedWrong[1].size) this.firstTryCorrectRounds++;
             if (playerId === 1 && window.WordReview) window.WordReview.hit(this.currentThemeKey, this.targetItem.id);
 
             // Tính điểm thưởng theo thời gian phản xạ
@@ -837,6 +839,7 @@ class EnglishKidsGame {
     }
 
     finishGame() {
+        const wasReviewMatch = Boolean(this.reviewWordIds);
         this.updateReviewButton();
         this.reviewWordIds = null;
         // Không kết thúc từ menu / khi ván đã kết thúc
@@ -856,6 +859,12 @@ class EnglishKidsGame {
                     mode: this.currentMode, score: score, isWin: this.p1Score > this.p2Score,
                     meta: { diff: this.botDifficulty, usedUndo: false, usedHint: false }
                 });
+                if (this.botDifficulty === "hard" && this.p1Score > this.p2Score) {
+                    MiniGameBridge.unlockAchievement({ achievementKey: "eng_bot_hard", value: 1 });
+                }
+                if (!wasReviewMatch && this.firstTryCorrectRounds === this.roundCount) {
+                    MiniGameBridge.unlockAchievement({ achievementKey: "eng_perfect", value: 1 });
+                }
             }
         } catch (e) {}
         const hasResultScreen = typeof ResultScreen !== "undefined" && ResultScreen.show;

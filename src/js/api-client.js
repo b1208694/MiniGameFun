@@ -21,6 +21,12 @@
         { id: "caro_hard", icon: "🤖", title: "Hạ Bot Caro Khó", desc: "Thắng Bot Caro ở độ khó Khó.", target: 1, kind: "metric", gameId: "caro1v1" },
         { id: "snake_hard", icon: "🐍", title: "Thuần Phục Rồng Lửa", desc: "Thắng Bot Rắn ở độ khó Rồng Lửa.", target: 1, kind: "metric", gameId: "ransanmoi" },
         { id: "fruit_score", icon: "🍓", title: "Cơn Lốc Trái Cây", desc: "Đạt 300 điểm trong một ván Chém Trái Cây.", target: 300, kind: "metric", gameId: "chemtraicay" },
+        { id: "math_perfect", icon: "💯", title: "Ván Toán Hoàn Hảo", desc: "Làm đúng hết một ván Toán từ 10 câu trở lên, không sai câu nào.", target: 1, kind: "metric", gameId: "hoctoan" },
+        { id: "math_bot_hard", icon: "🦁", title: "Hạ Sư Tử Toán Học", desc: "Thắng Bot Toán ở mức Khó.", target: 1, kind: "metric", gameId: "hoctoan" },
+        { id: "eng_bot_hard", icon: "🐰", title: "Hạ Thỏ Nhanh", desc: "Thắng Bot Tiếng Anh ở mức Khó.", target: 1, kind: "metric", gameId: "tienganh1v1" },
+        { id: "eng_perfect", icon: "🌟", title: "Tai Thính Mắt Tinh", desc: "Trả lời đúng cả 10 vòng trong một ván Tiếng Anh.", target: 1, kind: "metric", gameId: "tienganh1v1" },
+        { id: "noitu_hard_win", icon: "🎯", title: "Chuẩn Từng Dấu", desc: "Thắng một ván Nối Từ luật Khó (khớp cả dấu thanh).", target: 1, kind: "metric", gameId: "noitu" },
+        { id: "noitu_streak_40", icon: "🚀", title: "Chuỗi Từ Siêu Dài", desc: "Nối được 40 từ trong một ván Nối Từ.", target: 40, kind: "metric", gameId: "noitu" },
         { id: "math_genius", icon: "🧮", title: "Thần Đồng Toán Học", desc: "Trả lời đúng 30 phép tính liên tiếp.", target: 30, kind: "metric", gameId: "hoctoan" }
     ];
 
