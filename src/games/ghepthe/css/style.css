@@ -1116,3 +1116,34 @@ body {
 .copy-btn:hover {
     background: #e4e7eb;
 }
+
+
+/* Chọn màn: vùng chạm tối thiểu 44px, dùng được trên mobile và offline. */
+.level-select-btn {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #d35400;
+    border-radius: 22px;
+    background: #fff4e8;
+    color: #a84300;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.level-select-card { max-height: min(80dvh, 620px); overflow: auto; }
+.level-continue-btn { width: 100%; min-height: 48px; margin-bottom: 12px; }
+.level-options-list { display: grid; gap: 8px; }
+.level-option-btn {
+    min-height: 48px;
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #ead8c5;
+    border-radius: 12px;
+    background: #fffaf4;
+    color: #4b6584;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+.level-option-btn:hover { background: #fff0df; border-color: #e67e22; }

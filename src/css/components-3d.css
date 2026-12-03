@@ -522,9 +522,30 @@
 .toast-3d-icon { font-size: 1.8rem; line-height: 1; }
 .toast-3d-title { font-weight: 900; font-size: 0.95rem; }
 .toast-3d-text { font-size: 0.82rem; opacity: 0.85; margin-top: 2px; }
+/* Huy hiệu xoay 3D: chỉ animate transform; đứng yên khi giảm chuyển động */
+.toast-3d-stack { perspective: 600px; }
+.toast-3d-badge {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff6c8, #fbbf24 60%, #b45309);
+    box-shadow: 0 3px 0 rgba(146, 100, 0, 0.6), inset 0 0 0 3px rgba(255, 255, 255, 0.55);
+    transform-style: preserve-3d;
+    backface-visibility: visible;
+}
+.toast-3d.show .toast-3d-badge { animation: toast-badge-spin 1.1s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes toast-badge-spin {
+    0% { transform: rotateY(-540deg) scale(0.4); }
+    70% { transform: rotateY(12deg) scale(1.12); }
+    100% { transform: rotateY(0) scale(1); }
+}
 @media (prefers-reduced-motion: reduce) {
     .toast-3d { transition: opacity 0.01s; transform: none; }
+    .toast-3d.show .toast-3d-badge { animation: none; }
 }
+html[data-fx-level="off"] .toast-3d.show .toast-3d-badge { animation: none; }
 
 /* ───────── Modal Đăng nhập ───────── */
 .auth-card { max-width: 420px; }

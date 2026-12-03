@@ -40,6 +40,7 @@
             <!-- Header trên cùng -->
             <header class="game-header">
                 <div class="header-left">
+                    <button id="btn-level-select" class="level-select-btn" aria-haspopup="dialog" aria-controls="level-select-modal">Ch&#7885;n m&#224;n</button>
                     <button id="btn-theme-modal" class="theme-pill-btn" title="Đổi chủ đề hình ảnh">
                         <span id="current-theme-name">🍜 Ẩm thực Việt</span>
                     </button>
@@ -138,6 +139,13 @@
     </div>
 
     <!-- ==================== CÁC MODAL HỆ THỐNG ==================== -->
+
+    <div id="level-select-modal" class="modal-backdrop hidden">
+        <div class="modal-card level-select-card" role="dialog" aria-modal="true" aria-labelledby="level-select-title">
+            <div class="modal-header"><h3 id="level-select-title">Chọn màn chơi</h3><button class="modal-close-btn" aria-label="Đóng hộp thoại">&times;</button></div>
+            <div class="modal-body"><button id="btn-continue-level" class="btn-primary level-continue-btn hidden"></button><div id="level-options-list" class="level-options-list"></div></div>
+        </div>
+    </div>
 
     <!-- 1. Modal Chọn Chủ Đề (Themes) -->
     <div id="theme-modal" class="modal-backdrop hidden">

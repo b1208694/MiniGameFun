@@ -184,6 +184,15 @@ class MiniGameEngine {
     }
 
     bindEvents() {
+        document.getElementById('btn-level-select')?.addEventListener('click', () => this.openLevelSelect());
+        document.getElementById('btn-continue-level')?.addEventListener('click', () => {
+            const level = this.getSavedUnlockedLevel();
+            if (level > 1) {
+                document.getElementById('level-select-modal').classList.add('hidden');
+                this.startLevel(level);
+            }
+        });
+
         // Nút Quyền Trợ Giúp
         document.getElementById('btn-powerup-stash').addEventListener('click', () => this.useStashPowerup());
         document.getElementById('btn-powerup-undo').addEventListener('click', () => this.useUndoPowerup());
@@ -349,6 +358,37 @@ class MiniGameEngine {
     /**
      * Bắt đầu một màn chơi mới (hỗ trợ 7 màn tăng dần)
      */
+    getSavedUnlockedLevel() {
+        let last = 1;
+        try { last = parseInt(localStorage.getItem('sheep_last_level') || '1', 10); } catch (e) {}
+        if (!Number.isFinite(last) || last < 1) return 1;
+        return Math.min(last, this.getUnlockedLevel(), MAX_LEVEL);
+    }
+
+    openLevelSelect() {
+        const list = document.getElementById('level-options-list');
+        const continueBtn = document.getElementById('btn-continue-level');
+        if (!list || !continueBtn) return;
+        const unlocked = this.getUnlockedLevel();
+        const saved = this.getSavedUnlockedLevel();
+        continueBtn.classList.toggle('hidden', saved <= 1);
+        continueBtn.textContent = `Tiếp tục (Màn ${saved})`;
+        list.replaceChildren();
+        LEVEL_CONFIGS.slice(0, unlocked).forEach((config, index) => {
+            const level = index + 1;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'level-option-btn';
+            button.textContent = `Chơi lại ${config.name}`;
+            button.addEventListener('click', () => {
+                document.getElementById('level-select-modal').classList.add('hidden');
+                this.startLevel(level);
+            });
+            list.appendChild(button);
+        });
+        document.getElementById('level-select-modal').classList.remove('hidden');
+    }
+
     startLevel(levelNumber) {
         // Gửi nốt điểm thua đang chờ (nếu người chơi bỏ hồi sinh và chơi lại)
         this.flushPendingLoss();

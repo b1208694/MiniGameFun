@@ -19,7 +19,8 @@
         const el = document.createElement("div");
         el.className = `toast-3d toast-${kind}`;
         const i = document.createElement("div");
-        i.className = "toast-3d-icon";
+        // kind "gold" (mở khóa chiến tích): huy hiệu xoay 3D quanh trục dọc
+        i.className = kind === "gold" ? "toast-3d-icon toast-3d-badge" : "toast-3d-icon";
         if (global.Emoji3D) i.appendChild(global.Emoji3D.element(icon)); else i.textContent = icon;
         const body = document.createElement("div");
         const t = document.createElement("div");
