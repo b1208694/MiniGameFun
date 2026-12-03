@@ -617,3 +617,8 @@ html.in-portal .ai-versus-strip { margin-left: var(--hud); }
 @media (pointer: coarse), (max-width: 900px) {
   #screen-play button, #screen-menu button, #screen-play .choice-card, #screen-play .mode-btn, #screen-play .key-btn, #screen-play .keypad-submit-btn { min-height: 44px; min-width: 44px; }
 }
+
+/* 6D.6: lời giải ngắn cho câu làm sai */
+.mistakes-list { flex-direction: column; align-items: stretch; gap: 6px; }
+.mistake-item { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.mistake-explain { font-size: .8rem; font-weight: 700; color: var(--cp-text-soft, #5c4a7a); line-height: 1.3; }

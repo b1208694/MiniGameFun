@@ -723,6 +723,29 @@ class KidsMathGame {
     }
   }
 
+  /** 6D.6: lời giải ngắn, dễ hiểu cho câu làm sai (theo ngôn ngữ đang chọn). */
+  explainQuestion(q) {
+    const en = this.lang === "en";
+    const sym = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+    const op = q.op;
+    if (q.type === "compare") {
+      return en
+        ? `Work out the left side first: ${q.leftText} = ${q.leftVal}. Then compare ${q.leftVal} with ${q.right}.`
+        : `Tính vế trái trước: ${q.leftText} = ${q.leftVal}. Rồi so sánh ${q.leftVal} với ${q.right}.`;
+    }
+    const a = q.a, b = q.b, r = q.result;
+    if (q.type === "missing") {
+      return en
+        ? `Think backwards: ${a} ${sym[op] || op} ? = ${r}, so the missing number is ${b}.`
+        : `Nghĩ ngược lại: ${a} ${sym[op] || op} ? = ${r}, nên số còn thiếu là ${b}.`;
+    }
+    if (op === "+") return en ? `Start at ${a} and count up ${b} more: ${a} + ${b} = ${r}.` : `Bắt đầu từ ${a}, đếm thêm ${b}: ${a} + ${b} = ${r}.`;
+    if (op === "-") return en ? `Start at ${a} and take away ${b}: ${a} − ${b} = ${r}.` : `Có ${a}, bớt đi ${b}: ${a} − ${b} = ${r}.`;
+    if (op === "*") return en ? `${a} groups of ${b}: ${a} × ${b} = ${r}.` : `${a} nhóm, mỗi nhóm ${b}: ${a} × ${b} = ${r}.`;
+    if (op === "/") return en ? `${a} ÷ ${b} = ${r} because ${r} × ${b} = ${a}.` : `${a} ÷ ${b} = ${r} vì ${r} × ${b} = ${a}.`;
+    return "";
+  }
+
   submitAnswer(rawVal, targetEl) {
     const q = this.state.currentQ;
     if (!q || this.state.locked) return;
@@ -826,7 +849,8 @@ class KidsMathGame {
         if (!this.state.mistakes.some((m) => m.key === q.display)) {
           this.state.mistakes.push({
             key: q.display,
-            display: q.display.replace("?", q.answer)
+            display: q.display.replace("?", q.answer),
+            explain: this.explainQuestion(q)
           });
         }
       }
@@ -948,7 +972,7 @@ class KidsMathGame {
     if (this.state.mistakes.length > 0) {
       this.reviewMistakes.classList.remove("hidden");
       this.mistakesList.innerHTML = this.state.mistakes
-        .map((m) => `<span class="mistake-chip">${m.display}</span>`)
+        .map((m) => `<div class="mistake-item"><span class="mistake-chip">${m.display}</span>${m.explain ? `<small class="mistake-explain">💡 ${m.explain}</small>` : ""}</div>`)
         .join("");
     } else {
       this.reviewMistakes.classList.add("hidden");
