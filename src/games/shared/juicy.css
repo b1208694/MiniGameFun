@@ -110,3 +110,26 @@ html[data-fx-level="off"] .rs-main::before { animation: none; }
     filter: drop-shadow(0 3px 0 rgba(42, 27, 93, 0.2));
 }
 @media (max-height: 430px) and (orientation: landscape) { .menu-welcome::before { display: none; } }
+
+/* 6E.5: Keo o Toan (thanh chao) va Ghep The (hop chon man, hop thua cu) */
+.mascot-bar-left::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 56px;
+    height: 56px;
+    margin-right: 8px;
+    background: url("../../assets/mascot/keo-wave.svg") center / contain no-repeat;
+    filter: drop-shadow(0 3px 0 rgba(42, 27, 93, 0.2));
+}
+.mascot-bar-left { display: flex; align-items: center; }
+#level-select-modal .modal-body::before {
+    content: "";
+    display: block;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 6px;
+    background: url("../../assets/mascot/keo-think.svg") center / contain no-repeat;
+    filter: drop-shadow(0 3px 0 rgba(42, 27, 93, 0.2));
+}
+#game-over-icon { font-size: 0 !important; height: 84px; margin-bottom: 6px !important; background: url("../../assets/mascot/keo-sad.svg") center / contain no-repeat; }
+@media (max-height: 430px) and (orientation: landscape) { .mascot-bar-left::before, #level-select-modal .modal-body::before { display: none; } #game-over-icon { height: 48px; } }
