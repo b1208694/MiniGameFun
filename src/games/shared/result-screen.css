@@ -7,3 +7,12 @@
 @keyframes rs-levelup{0%{opacity:0;transform:scale(.6);}40%{opacity:1;transform:scale(1.25);}100%{opacity:1;transform:scale(1);}}
 .rs-static .rs-record.is-new,.rs-static .rs-level.is-up{animation:none;}
 @media (prefers-reduced-motion:reduce){.rs-record.is-new,.rs-level.is-up{animation:none;}}
+
+/* 6F.2 polish: ribbon record noi bat hon (vien muc, bong cung, vet sang quet; chi transform/opacity) */
+.rs-record.is-new{position:relative;overflow:hidden;padding:5px 18px;font-size:1.05rem;font-weight:900;letter-spacing:.3px;border:3px solid var(--cp-ink,#2A1B5D);box-shadow:0 4px 0 var(--cp-ink,#2A1B5D),inset 0 3px 0 rgba(255,255,255,.6);background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 55%);}
+.rs-record.is-new::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:translateX(0) skewX(-18deg);animation:rs-ribbon-shine 1.6s ease-in-out .6s infinite;pointer-events:none;}
+@keyframes rs-ribbon-shine{0%{transform:translateX(0) skewX(-18deg);}60%,100%{transform:translateX(480%) skewX(-18deg);}}
+.rs-level.is-up{font-weight:900;text-shadow:0 2px 0 rgba(42,27,93,.35);}
+.rs-static .rs-record.is-new::after{animation:none;display:none;}
+@media (prefers-reduced-motion:reduce){.rs-record.is-new::after{animation:none;display:none;}}
+html[data-fx-level="off"] .rs-record.is-new::after{animation:none;display:none;}
