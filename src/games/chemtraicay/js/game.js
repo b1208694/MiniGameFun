@@ -6,6 +6,7 @@
 const CONFIG = {
     LIVES: 3,
     TIMED_SECONDS: 60,
+    ZEN_SECONDS: 90,
     BOMB_TIME_PENALTY_SCORE: 10,
     COMBO_WINDOW: 0.28,       // giây: các nhát chém cách nhau ít hơn mức này tính là 1 combo
     GOLDEN_CHANCE: 0.07,
@@ -48,12 +49,12 @@ function saveSetting(key, value) {
 }
 
 const State = {
-    mode: loadSetting('fruit_mode', 'classic'),   // 'classic' | 'timed'
+    mode: loadSetting('fruit_mode', 'classic'),   // 'classic' | 'timed' | 'zen'
     diff: loadSetting('fruit_diff', 'medium'),
     name: ''
 };
 if (!CONFIG.DIFFS[State.diff]) State.diff = 'medium';
-if (State.mode !== 'classic' && State.mode !== 'timed') State.mode = 'classic';
+if (!['classic', 'timed', 'zen'].includes(State.mode)) State.mode = 'classic';
 
 const audio = new AudioManager();
 
@@ -79,7 +80,7 @@ function bestKey(mode, diff) { return 'fruit_best_' + (mode || State.mode) + '_'
 function readBest(mode, diff) { return parseInt(loadSetting(bestKey(mode, diff), '0'), 10) || 0; }
 // Di cư kỷ lục cũ (chung mọi độ khó) thành kỷ lục của độ khó 'medium'
 function migrateBest() {
-    ['classic', 'timed'].forEach((m) => {
+    ['classic', 'timed', 'zen'].forEach((m) => {
         const oldV = parseInt(loadSetting('fruit_best_' + m, '0'), 10) || 0;
         if (oldV > 0 && readBest(m, 'medium') < oldV) saveSetting(bestKey(m, 'medium'), String(oldV));
     });
@@ -91,7 +92,7 @@ function newMatch() {
         d,
         score: 0, sliced: 0, maxCombo: 0,
         lives: CONFIG.LIVES,
-        timeLeft: CONFIG.TIMED_SECONDS,
+        timeLeft: State.mode === 'zen' ? CONFIG.ZEN_SECONDS : CONFIG.TIMED_SECONDS,
         elapsed: 0,
         over: false, paused: false,
         spawnIn: 0.6,
@@ -113,7 +114,7 @@ function fruitRadius() { return Math.max(26, Math.min(46, Math.min(W, H) * 0.085
    ========================================================= */
 function makeItem(delay) {
     const d = G.d;
-    const isBomb = Math.random() < d.bomb * (State.mode === 'timed' ? 0.8 : 1);
+    const isBomb = State.mode !== 'zen' && Math.random() < d.bomb * (State.mode === 'timed' ? 0.8 : 1);
     const r = fruitRadius();
     const g = H * d.gravity;
     const peak = H * rand(0.55, 0.88);
@@ -144,7 +145,7 @@ function spawnWave() {
     const ramp = Math.max(0.7, 1 - G.elapsed / 180);
     const n = 1 + Math.floor(Math.random() * d.wave);
     for (let i = 0; i < n; i++) makeItem(i * rand(0.05, 0.22));
-    G.spawnIn = d.interval * ramp * rand(0.85, 1.2) + n * 0.12;
+    G.spawnIn = d.interval * (State.mode === 'zen' ? 1 / 0.7 : 1) * ramp * rand(0.85, 1.2) + n * 0.12;
 }
 
 /* =========================================================
@@ -155,7 +156,7 @@ function update(dt) {
     if (G.hitStop > 0) dt = 0;
     G.elapsed += dt;
 
-    if (State.mode === 'timed') {
+    if (State.mode === 'timed' || State.mode === 'zen') {
         G.timeLeft -= dt;
         if (G.timeLeft <= 0) { G.timeLeft = 0; syncHud(); endMatch('time'); return; }
         $('hud-time').textContent = Math.ceil(G.timeLeft);
@@ -180,7 +181,7 @@ function update(dt) {
         if (!it.seen && it.x > 0 && it.x < W && it.y < H - it.r * 0.5) it.seen = true;
         if (it.y - it.r > H && it.vy > 0) {
             G.items.splice(i, 1);
-            if (!it.bomb && !it.sliced && it.seen) onMiss(it);
+            if (State.mode !== 'zen' && !it.bomb && !it.sliced && it.seen) onMiss(it);
             if (G.over) return;
         }
     }
@@ -390,9 +391,10 @@ function endMatch() {
     try {
         if (window.MiniGameBridge) {
             // Điểm gửi Portal = điểm × hệ số độ khó, có trần theo chế độ; mỗi ván gửi đúng một lần
-            const portalScore = Math.max(0, Math.min(CONFIG.SCORE_CAP[State.mode],
+            const scoreMode = State.mode === 'zen' ? 'timed' : State.mode;
+            const portalScore = Math.max(0, Math.min(CONFIG.SCORE_CAP[scoreMode],
                 Math.floor(G.score * (CONFIG.SCORE_MULT[State.diff] || 1))));
-            MiniGameBridge.submitScore({ mode: State.mode, score: portalScore, isWin: false, meta: { diff: State.diff } });
+            MiniGameBridge.submitScore({ mode: scoreMode, score: portalScore, isWin: false, meta: { diff: State.diff, sourceMode: State.mode } });
             MiniGameBridge.unlockAchievement({ achievementKey: 'fruit_combo', value: G.maxCombo });
             MiniGameBridge.unlockAchievement({ achievementKey: 'fruit_score', value: G.score });
         }
@@ -404,7 +406,7 @@ function endMatch() {
     $('over-best').textContent = Math.max(best, G.score);
     $('over-new-best').classList.toggle('hidden', !isNew);
     $('over-emoji').textContent = isNew ? '🏆' : (G.score >= 30 ? '🎉' : '🍉');
-    $('over-title').textContent = State.mode === 'timed' ? 'Hết Giờ!' : 'Hết Mạng Rồi!';
+    $('over-title').textContent = State.mode !== 'classic' ? 'H\u1ebft Gi\u1edd!' : 'H\u1ebft M\u1ea1ng R\u1ed3i!';
 
     // Cho người chơi nhìn thấy khoảnh khắc cuối một chút rồi mới chuyển màn
     const match = G;
@@ -415,16 +417,16 @@ function endMatch() {
             showScreen('screen-game');
             document.getElementById('screen-over')?.classList.add('hidden');
             ResultScreen.show({
-                title: State.mode === 'timed' ? 'H\u1ebft Gi\u1edd!' : 'H\u1ebft M\u1ea1ng R\u1ed3i!',
+                title: State.mode !== 'classic' ? 'H\u1ebft Gi\u1edd!' : 'H\u1ebft M\u1ea1ng R\u1ed3i!',
                 isWin: false,
-                score: Math.max(0, Math.min(CONFIG.SCORE_CAP[State.mode], Math.floor(G.score * (CONFIG.SCORE_MULT[State.diff] || 1)))),
+                score: Math.max(0, Math.min(CONFIG.SCORE_CAP[State.mode === 'zen' ? 'timed' : State.mode], Math.floor(G.score * (CONFIG.SCORE_MULT[State.diff] || 1)))),
                 scoreLabel: '\u0110i\u1ec3m',
-                best: Math.max(0, Math.min(CONFIG.SCORE_CAP[State.mode], Math.floor(best * (CONFIG.SCORE_MULT[State.diff] || 1)))),
+                best: Math.max(0, Math.min(CONFIG.SCORE_CAP[State.mode === 'zen' ? 'timed' : State.mode], Math.floor(best * (CONFIG.SCORE_MULT[State.diff] || 1)))),
                 stats: [
                     { label: '\u0110\u00e3 ch\u00e9m', value: G.sliced },
                     { label: 'Combo cao nh\u1ea5t', value: G.maxCombo },
                     { label: '\u0110i\u1ec3m tr\u01b0\u1edbc h\u1ec7 s\u1ed1', value: G.score },
-                    { label: 'Ch\u1ebf \u0111\u1ed9', value: State.mode === 'timed' ? '60 gi\u00e2y' : 'C\u1ed5 \u0110i\u1ec3n' }
+                    { label: 'Ch\u1ebf \u0111\u1ed9', value: State.mode === 'zen' ? 'Zen 90 gi\u00e2y' : State.mode === 'timed' ? '60 gi\u00e2y' : 'C\u1ed5 \u0110i\u1ec3n' }
                 ],
                 onReplay: () => document.getElementById('btn-again')?.click(),
                 onLobby: () => document.getElementById('btn-menu')?.click()
@@ -640,8 +642,8 @@ function startMatch() {
 
     $('hud-name').textContent = State.name ? '🙂 ' + State.name : '🙂 Bạn';
     $('hud-lives').classList.toggle('hidden', State.mode !== 'classic');
-    $('hud-time').classList.toggle('hidden', State.mode !== 'timed');
-    $('hud-time').textContent = CONFIG.TIMED_SECONDS;
+    $('hud-time').classList.toggle('hidden', State.mode === 'classic');
+    $('hud-time').textContent = State.mode === 'zen' ? CONFIG.ZEN_SECONDS : CONFIG.TIMED_SECONDS;
     $('overlay-pause').classList.add('hidden');
     $('combo-pop').classList.add('hidden');
 
@@ -733,12 +735,15 @@ function bindUI() {
     const continueButton = $('btn-continue-saved');
     try {
         const saved = JSON.parse(localStorage.getItem('fruit_last_match'));
-        if (saved && ['classic', 'timed'].includes(saved.mode) && Object.hasOwn(CONFIG.DIFFS, saved.diff)) {
-            continueButton.textContent = `▶ Chơi tiếp: ${saved.diff === 'easy' ? 'Dễ' : saved.diff === 'hard' ? 'Khó' : 'Vừa'} · ${saved.mode === 'timed' ? '60 giây' : 'Cổ điển'}`;
+        if (saved && ['classic', 'timed', 'zen'].includes(saved.mode) && Object.hasOwn(CONFIG.DIFFS, saved.diff)) {
+            continueButton.textContent = `▶ Chơi tiếp: ${saved.diff === 'easy' ? 'Dễ' : saved.diff === 'hard' ? 'Khó' : 'Vừa'} · ${saved.mode === 'zen' ? 'Zen 90 giây' : saved.mode === 'timed' ? '60 giây' : 'Cổ điển'}`;
             continueButton.hidden = false;
             continueButton.addEventListener('click', () => {
                 State.mode = saved.mode; State.diff = saved.diff;
-                document.querySelectorAll('.mode-card').forEach(card => card.classList.toggle('active', card.dataset.mode === saved.mode));
+                document.querySelectorAll('.mode-card').forEach(card => {
+                    card.classList.toggle('active', card.dataset.mode === saved.mode);
+                    card.setAttribute('aria-pressed', String(card.dataset.mode === saved.mode));
+                });
                 document.querySelectorAll('.diff-btn').forEach(button => button.classList.toggle('active', button.dataset.diff === saved.diff));
                 startMatch();
             });

@@ -61,6 +61,8 @@ class KidsMathGame {
       p1Score: 0,
       p2Score: 0,
       seoTable: 2,
+      tablePractice: "all",
+      tablePracticeBs: [],
       replayMode: false,
       replayQueue: [],
       replayCorrect: 0
@@ -281,6 +283,15 @@ class KidsMathGame {
       });
     });
 
+    document.querySelectorAll("#table-practice-options .table-practice-option").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        window.mathAudio.playPop();
+        document.querySelectorAll("#table-practice-options .table-practice-option").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        this.state.tablePractice = btn.dataset.table;
+      });
+    });
+
     // AI level
     document.querySelectorAll("#ai-pills .ai-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -484,6 +495,7 @@ class KidsMathGame {
     const hasMulDiv = this.config.operations.includes("*") || this.config.operations.includes("/");
     this.timesTableBox.classList.toggle("hidden", !hasMulDiv);
     this.aiLevelBox.classList.toggle("hidden", this.config.mode !== "ai");
+    document.getElementById("table-practice-picker").classList.toggle("hidden", this.config.mode !== "tables");
   }
 
   updateWalletUI() {
@@ -544,6 +556,7 @@ class KidsMathGame {
     this.state.questionWrong = false;
     this.state.questionIndex = 0;
     this.state.totalQuestions = replayMode ? this.state.replayQueue.length : this.config.mode === "speed" ? 999 : 10;
+    if (!replayMode && this.config.mode === "tables") this.state.tablePracticeBs = this.shuffle(Array.from({ length: 10 }, (_, i) => i + 1));
     this.state.score = 0;
     this.state.correctCount = 0;
     this.state.combo = 0;
@@ -639,7 +652,7 @@ class KidsMathGame {
 
     const q = this.state.replayMode
       ? this.state.replayQueue[this.state.questionIndex - 1]
-      : window.mathEngine.generateQuestion(this.config);
+      : this.config.mode === "tables" ? this.generateTablePracticeQuestion() : window.mathEngine.generateQuestion(this.config);
     this.state.currentQ = q;
 
     if (this.config.mode === "split") {
@@ -729,6 +742,29 @@ class KidsMathGame {
         }
       });
     }
+  }
+
+  shuffle(items) {
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
+  }
+
+  generateTablePracticeQuestion() {
+    const b = this.state.tablePracticeBs[this.state.questionIndex - 1];
+    const a = this.state.tablePractice === "all" ? 2 + Math.floor(Math.random() * 8) : Number(this.state.tablePractice);
+    const answer = a * b;
+    const candidates = [answer - a, answer + a, a * Math.max(1, b - 1), a * Math.min(10, b + 1)];
+    const choices = [...new Set(candidates.filter((n) => Number.isInteger(n) && n >= 0 && n !== answer))];
+    while (choices.length < 3) {
+      const offset = (choices.length + 1) * a;
+      const candidate = answer + (choices.length % 2 ? offset : -offset);
+      if (candidate >= 0 && candidate !== answer && !choices.includes(candidate)) choices.push(candidate);
+    }
+    const options = this.shuffle([answer, ...choices.slice(0, 3)]);
+    return { type: "standard", a, b, op: "*", result: answer, answer, display: `${a} × ${b} = ?`, choices: options, canVisual: false };
   }
 
   renderVisualHint(q) {
@@ -1025,7 +1061,7 @@ class KidsMathGame {
       if (window.MiniGameBridge && this.config.mode !== "split") {
         const won = this.config.mode === "ai" ? aiWon : true;
         MiniGameBridge.submitScore({
-          mode: this.config.mode,
+          mode: this.config.mode === "tables" ? "zen" : this.config.mode,
           score: this.computeSubmitScore(),
           isWin: won,
           meta: { diff: this.state.diff, usedUndo: false, usedHint: false }
@@ -1081,10 +1117,13 @@ class KidsMathGame {
 
     if (hasResultScreen) {
       const resultScore = this.config.mode === "split" ? this.state.p1Score : this.computeSubmitScore();
-      const bestKey = `kidsMath_best_${this.config.mode}_${this.state.diff}`;
+      const bestMode = this.config.mode === "tables" ? "zen" : this.config.mode;
+      const bestKey = `kidsMath_best_${bestMode}_${this.state.diff}`;
       const previousBest = Number(this.storeGet(bestKey, "0")) || 0;
       this.storeSet(bestKey, String(Math.max(previousBest, resultScore)));
-      const resultStars = this.config.mode === "speed"
+      const resultStars = this.config.mode === "tables"
+        ? (this.state.correctCount >= 9 ? 3 : this.state.correctCount >= 7 ? 2 : 1)
+        : this.config.mode === "speed"
         ? (this.state.correctCount >= 20 ? 3 : this.state.correctCount >= 12 ? 2 : this.state.correctCount >= 5 ? 1 : 0)
         : Math.max(0, Math.min(3, Math.round(this.state.correctCount / Math.max(1, this.state.totalQuestions) * 3)));
       ResultScreen.show({

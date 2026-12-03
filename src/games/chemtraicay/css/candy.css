@@ -258,6 +258,12 @@ html.in-portal .hud { padding-left: calc(var(--g-safe-left) + var(--portal-hud-o
 @media (prefers-reduced-motion: reduce) { .header-pill:hover, .icon-btn:hover, .diff-btn:hover, .btn-primary:hover, .btn-secondary:hover, .continue-saved:hover, .mode-card:hover { transform: none; } }
 html[data-fx-level="off"] .header-pill:hover, html[data-fx-level="off"] .icon-btn:hover, html[data-fx-level="off"] .diff-btn:hover, html[data-fx-level="off"] .btn-primary:hover, html[data-fx-level="off"] .btn-secondary:hover, html[data-fx-level="off"] .continue-saved:hover, html[data-fx-level="off"] .mode-card:hover { transform: none; }
 
+/* Zen mode card layout */
+.modes-container { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mode-card[data-mode="zen"] { border-color: #A7F3D0; }
+.mode-card[data-mode="zen"].active { background: #D1FAE5; border-color: #059669; color: #065F46; }
+.mode-card[data-mode="zen"].active .mode-desc { color: #065F46; }
+
 /* Canvas juice */
 @media (prefers-reduced-motion: no-preference) {
     html:not([data-fx-level="off"]) #stage { will-change: transform; }

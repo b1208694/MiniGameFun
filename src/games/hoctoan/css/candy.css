@@ -650,3 +650,9 @@ html[data-fx-level="off"] .pill-btn:hover, html[data-fx-level="off"] .icon-btn:h
     @keyframes math-answer-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 }
 html[data-fx-level="off"] #question-text.juice-question, html[data-fx-level="off"] .juice-answer-pop, html[data-fx-level="off"] .juice-answer-shake { animation: none !important; }
+.table-practice-picker { margin-top: 12px; padding: 10px; border: 2px solid var(--cp-ink); border-radius: 14px; background: var(--cp-surface, #fff); }
+.table-practice-picker > span { display: block; margin-bottom: 8px; font-weight: 800; }
+.table-practice-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.table-practice-option { min-height: 40px; min-width: 42px; padding: 6px 10px; border: 2px solid var(--cp-ink); border-radius: 10px; background: #fff; color: var(--cp-ink); font: inherit; font-weight: 800; cursor: pointer; }
+.table-practice-option.active { background: var(--cp-accent); color: var(--cp-accent-ink); box-shadow: 0 3px 0 var(--cp-ink); }
+@media (max-width: 600px) { .table-practice-option { min-height: 44px; } }

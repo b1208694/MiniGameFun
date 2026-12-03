@@ -297,10 +297,10 @@ MiniGameFun/
 - [ ] **6G.1 Ghép Thẻ:** màn hằng ngày cùng seed, chấm 1–3 sao, sinh bàn bảo đảm giải được, chế độ vô tận, chủ đề mở bằng XP. *(M–L)*
 - [ ] **6G.2 Tiếng Anh:** chế độ nghe–gõ/xếp chữ, nghe–chọn nghĩa Việt, chế độ phụ huynh. *(M)*
 - [ ] **6G.3 Caro:** chọn luật (Freestyle/đúng 5/chặn 2 đầu), replay, gợi ý có giới hạn, AI alpha-beta trong Web Worker. *(M–L)*
-- [ ] **6G.4 Toán:** lộ trình lớp 1–5, bảng cửu chương, toán đố song ngữ, báo cáo phụ huynh. *(M–L)*
+- [ ] **6G.4 Toán:** lộ trình lớp 1–5, bảng cửu chương, toán đố song ngữ, báo cáo phụ huynh. *(M–L)* *(2026-12-03 (một phần): chế độ "Bảng cửu chương" — chọn bảng 2–9 hoặc tất cả, 10 câu trắc nghiệm không giới hạn thời gian, tiến độ x/10, sao theo độ chính xác (≥90% 3 sao, ≥70% 2 sao), tái dùng ôn câu sai và màn kết quả; điểm báo lên Portal dưới id chế độ `zen` sẵn có. Codex làm, đã thử trong Browser pane: bấm chế độ hiện bộ chọn bảng, chọn bảng 7 → câu "7 × 7 = ?". CHƯA chơi hết một vòng 10 câu, CHƯA thử bản tiếng Anh; CÒN lộ trình lớp 1–5, toán đố song ngữ, báo cáo phụ huynh)*
 - [ ] **6G.5 Rắn:** bão thu hẹp bản đồ, power-up, skin mở bằng XP, sinh tồn 3–6 người. *(M–L)*
 - [ ] **6G.6 Nối Từ:** đua chuỗi solo 60 giây, giải nghĩa, chủ đề từ, từ điển phân cấp độ. *(M–L)*
-- [ ] **6G.7 Chém Trái Cây:** power-up, chế độ Zen, skin lưỡi kiếm, boss, độ khó tăng theo thời gian. *(M–L)*
+- [ ] **6G.7 Chém Trái Cây:** power-up, chế độ Zen, skin lưỡi kiếm, boss, độ khó tăng theo thời gian. *(M–L)* *(2026-12-03 (một phần): chế độ Zen 90 giây — không bom, không mất mạng, nhịp ~70% cổ điển, combo và quả vàng vẫn có, điểm báo Portal dưới id `timed`, "Chơi tiếp" nhận mode zen. Codex làm, đã thử trong Browser pane: chọn Zen → HUD đếm 90 giây, ẩn mạng, không lỗi. CHƯA chơi hết ván; CÒN power-up, skin lưỡi kiếm, boss, độ khó tăng theo thời gian)*
 
 ---
 
