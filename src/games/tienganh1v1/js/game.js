@@ -499,10 +499,16 @@ class EnglishKidsGame {
             candidateItems = allItems;
         }
 
-        // Chọn 1 từ đích
-        const target = candidateItems[Math.floor(Math.random() * candidateItems.length)];
+        // Chọn 1 từ đích (6D.6: ưu tiên từ từng trả lời sai khi chơi với Bot)
+        const reviewPick = (this.currentMode === "vs_bot" && window.WordReview) ? window.WordReview.pick(this.currentThemeKey, candidateItems) : null;
+        const target = reviewPick || candidateItems[Math.floor(Math.random() * candidateItems.length)];
+        this.isReviewRound = Boolean(reviewPick);
         this.usedWordIds.add(target.id);
         this.targetItem = target;
+        if (this.isReviewRound) {
+            const t = `${this.currentRound}/${this.roundCount} · 🔁 Ôn lại`;
+            this.roundIndicator.textContent = t;
+        }
 
         // Chọn 3 đáp án nhiễu (Tổng cộng 4 thẻ)
         const distractors = allItems.filter(item => item.id !== target.id)
@@ -637,6 +643,7 @@ class EnglishKidsGame {
             this.bot.cancel();
             this.canAnswer = false;
             window.audioMgr.playCorrect();
+            if (playerId === 1 && this.currentMode === "vs_bot" && window.WordReview) window.WordReview.hit(this.currentThemeKey, this.targetItem.id);
 
             // Tính điểm thưởng theo thời gian phản xạ
             const speedBonus = Math.round(this.timeLeft * 10);
@@ -670,6 +677,7 @@ class EnglishKidsGame {
         } else {
             // Chọn sai
             window.audioMgr.playWrong();
+            if (playerId === 1 && this.currentMode === "vs_bot" && window.WordReview && !this.lockedWrong[1].size) window.WordReview.miss(this.currentThemeKey, this.targetItem.id);
             // Khóa thẻ sai (Bot chỉ đi một lần mỗi vòng nên tự bị khóa)
             this.lockedWrong[playerId].add(chosenId);
             if (cardElement) {
@@ -695,6 +703,7 @@ class EnglishKidsGame {
         this.canAnswer = false;
         this.bot.cancel();
         window.audioMgr.playWrong();
+        if (this.currentMode === "vs_bot" && window.WordReview && this.targetItem) window.WordReview.miss(this.currentThemeKey, this.targetItem.id);
         this.showRoundResult(0, false, "Hết giờ mất rồi!");
 
         this.scheduleNextRound(1500);
