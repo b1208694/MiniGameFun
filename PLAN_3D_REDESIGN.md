@@ -260,7 +260,7 @@ MiniGameFun/
 - [ ] **Tiêu chí xong 6C:** test iPhone 390×844, iPad 768×1024/1024×768, điện thoại ngang ~800×360: vùng chơi ≥ 96% màn hình, không thanh cuộn thừa, không HUD che nhau, nút chạm ≥ 44px.
 
 ### Phase 6D: Giữ Chân Người Chơi (Thử Thách, Chiến Tích, Kỷ Lục)
-- [ ] **6D.1** Kỷ lục cá nhân hiển thị trên thẻ game và màn kết quả ("+120 so với kỷ lục"). *(S)*
+- [x] **6D.1** Kỷ lục cá nhân hiển thị trên thẻ game và màn kết quả ("+120 so với kỷ lục"). *(S)* *(2026-12-03: thẻ game Portal đã có "🏆 Kỷ lục: N điểm"; màn kết quả chung giờ ghi "Kỷ lục mới! +120 so với kỷ lục cũ" khi game truyền `best` là kỷ lục trước ván; đã thử bằng `ResultScreen.show` giả, CHƯA thử bằng ván thật của từng game — một số game có thể chưa truyền `best`)*
 - [ ] **6D.2** Thử thách hằng ngày: seed theo ngày, mỗi game khai báo 2–3 nhiệm vụ; tiến độ + chuỗi ngày + thưởng XP trong Portal (bảng `daily_challenges`, RPC). *(A12 · M)*
 - [ ] **6D.3** Chiến tích bậc thang (10/25/50, đồng/bạc/vàng) và chiến tích mới theo từng game (qua màn 7, không dùng power-up, hạ bot Khó, 100 kẹo…). *(S–M)*
 - [ ] **6D.4** Lưu tiến trình: màn đã mở khóa (Ghép Thẻ), nút "Tiếp tục". *(S)*

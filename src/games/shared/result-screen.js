@@ -54,7 +54,7 @@
         const record = $(".rs-record");
         function localRecord() {
             if (best == null) { record.textContent = ""; return; }
-            if (score > best) record.textContent = "Kỷ lục mới!";
+            if (score > best) record.textContent = best > 0 ? `Kỷ lục mới! +${(score - best).toLocaleString()} so với kỷ lục cũ` : "Kỷ lục mới!";
             else if (score < best) record.textContent = `Còn ${ (best - score).toLocaleString() } điểm tới kỷ lục`;
             else record.textContent = "+0 so với kỷ lục";
         }
@@ -99,7 +99,7 @@
                 icon.textContent = achievement.icon || "🏆"; name.textContent = achievement.name || achievement.key || "Chiến tích mới";
                 li.append(icon, name); achievements.appendChild(li);
             });
-            if (data.isNewBest) record.textContent = "Kỷ lục mới!";
+            if (data.isNewBest) record.textContent = (best != null && best > 0 && score > best) ? `Kỷ lục mới! +${(score - best).toLocaleString()} so với kỷ lục cũ` : "Kỷ lục mới!";
             else if (data.bestScore != null && number(data.bestScore) > score) record.textContent = `Còn ${(number(data.bestScore) - score).toLocaleString()} điểm tới kỷ lục`;
             else if (data.bestScore != null) record.textContent = `+${Math.max(0, score - number(data.bestScore)).toLocaleString()} so với kỷ lục`;
             overlay.classList.add("has-portal-result");
