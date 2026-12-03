@@ -141,8 +141,15 @@
     /* ───────────── Hồ sơ Khách (LocalStorage) ───────────── */
     function getGuestProfile() {
         const s = readJSON(LS_PROFILE, {});
+        // Khach chua dat ten: tu tao ten "Khách ####" va luu lai de giu nguyen cac lan sau
+        if (!s.displayName || s.displayName === "Người Chơi Khách") {
+            s.displayName = "Khách " + (1000 + Math.floor(Math.random() * 9000));
+            s.nameSet = false;
+            writeJSON(LS_PROFILE, s);
+        }
         return {
-            displayName: s.displayName || "Người Chơi Khách",
+            displayName: s.displayName,
+            nameSet: Boolean(s.nameSet),
             avatar: s.avatar || "🧑‍🚀",
             xp: Number(s.xp || 0),
             wins: Number(s.wins || 0),

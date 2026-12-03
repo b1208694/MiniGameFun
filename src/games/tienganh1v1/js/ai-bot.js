@@ -1,5 +1,5 @@
 /**
- * ai-bot.js - Trí tuệ nhân tạo Bạn Gấu AI mô phỏng đối thủ 1v1 cho bé
+ * ai-bot.js - Trí tuệ nhân tạo Bạn Gấu AI mô phỏng đối thủ 1v1
  */
 
 class AIBot {

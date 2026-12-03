@@ -8,8 +8,8 @@
     <script src="../shared/result-screen.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>English Kids Duel 1v1 - Đấu Trường Từ Vựng Tiếng Anh Cho Bé</title>
-    <meta name="description" content="Trò chơi học từ vựng tiếng Anh vui nhộn dành cho trẻ em với phát âm chuẩn bản xứ, hình ảnh sinh động và chế độ thi đấu 1v1 kích thích phản xạ.">
+    <title>English Duel 1v1 - Đấu Trường Từ Vựng Tiếng Anh Cho Mọi Người</title>
+    <meta name="description" content="Trò chơi học từ vựng tiếng Anh vui nhộn dành cho mọi lứa tuổi với phát âm chuẩn bản xứ, hình ảnh sinh động và chế độ thi đấu 1v1 kích thích phản xạ.">
     
     <!-- Google Fonts -->
     
@@ -31,7 +31,7 @@
         <div class="logo-area">
             <div class="logo-icon">🎈</div>
             <div>
-                <h1 class="app-title">Kids Duel 1v1</h1>
+                <h1 class="app-title">English Duel 1v1</h1>
                 <div class="app-subtitle">Học Tiếng Anh Qua Âm Thanh & Hình Ảnh</div>
             </div>
         </div>
@@ -51,7 +51,7 @@
         <!-- 1. MÀN HÌNH MENU CHÍNH -->
         <section id="screen-menu" class="game-screen">
             <div class="menu-welcome">
-                <h2>🎉 Chào mừng bé đến với Đấu Trường Từ Vựng!</h2>
+                <h2>🎉 Chào mừng bạn đến với Đấu Trường Từ Vựng!</h2>
                 <p>Nghe giọng đọc tiếng Anh chuẩn bản xứ và chạm thật nhanh vào hình đúng nhé!</p>
             </div>
 
@@ -60,8 +60,8 @@
             <!-- Nhập tên người chơi -->
             <div class="section-label">🙂 Tên Của Các Bạn Nhỏ:</div>
             <div class="name-row">
-                <input id="input-name1" class="name-input" type="text" maxlength="14" placeholder="👦 Tên Bé 1" autocomplete="off">
-                <input id="input-name2" class="name-input" type="text" maxlength="14" placeholder="👧 Tên Bé 2 (đấu 2 người)" autocomplete="off">
+                <input id="input-name1" class="name-input" type="text" maxlength="14" placeholder="👤 Tên người chơi 1" autocomplete="off">
+                <input id="input-name2" class="name-input" type="text" maxlength="14" placeholder="👤 Tên người chơi 2 (đấu 2 người)" autocomplete="off">
             </div>
 
             <!-- Chọn chủ đề -->
@@ -86,7 +86,7 @@
                     <div class="mode-icon">🤖</div>
                     <div>
                         <div class="mode-title">Chơi Với Bạn Gấu AI</div>
-                        <div class="mode-desc">Bé tự luyện tập phản xạ cùng đối thủ máy thông minh</div>
+                        <div class="mode-desc">Tự luyện tập phản xạ cùng đối thủ máy thông minh</div>
                     </div>
                 </div>
 
@@ -94,7 +94,7 @@
                     <div class="mode-icon">📱</div>
                     <div>
                         <div class="mode-title">Đấu 2 Người Trên 1 Màn Hình</div>
-                        <div class="mode-desc">Màn hình chia đôi: Ba mẹ cùng chơi với bé hoặc 2 anh em thi tài</div>
+                        <div class="mode-desc">Màn hình chia đôi: Hai người cùng chơi trên một thiết bị</div>
                     </div>
                 </div>
 
@@ -119,7 +119,7 @@
             <div class="arena-header">
                 <div class="player-scoreboard p1" aria-live="polite">
                     <span class="player-avatar">👦</span>
-                    <span id="p1-name">Bé: </span>
+                    <span id="p1-name">Bạn: </span>
                     <span id="p1-score" class="player-score">0</span>
                 </div>
 
@@ -143,7 +143,7 @@
                     🔊
                 </button>
                 <div id="prompt-word-hint" class="prompt-hint-text">Loading...</div>
-                <div class="prompt-subhint">Chạm vào nút loa nếu bé muốn nghe lại</div>
+                <div class="prompt-subhint">Chạm vào nút loa nếu bạn muốn nghe lại</div>
             </div>
 
             <!-- Đấu trường Đơn / Chơi với Bot -->
@@ -178,7 +178,7 @@
                     <div class="split-player-zone p1-zone">
                         <div class="split-player-header">
                             <span class="player-avatar">👦</span>
-                            <span id="split-p1-name" class="player-label">Bé 1</span>
+                            <span id="split-p1-name" class="player-label">Người chơi 1</span>
                             <span id="split-p1-score" class="split-score-badge">0 ⭐</span>
                         </div>
                         <div id="split-grid-p1" class="split-cards-grid"></div>
@@ -200,7 +200,7 @@
                     <div id="p2-zone" class="split-player-zone p2-zone">
                         <div class="split-player-header">
                             <span class="player-avatar">👧</span>
-                            <span id="split-p2-name" class="player-label">Bé 2</span>
+                            <span id="split-p2-name" class="player-label">Người chơi 2</span>
                             <span id="split-p2-score" class="split-score-badge">0 ⭐</span>
                         </div>
                         <div id="split-grid-p2" class="split-cards-grid"></div>
@@ -217,12 +217,12 @@
             <div class="gameover-box" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
                 <div class="trophy-icon">🏆</div>
                 <h2 id="gameover-title" class="gameover-title">CHÚC MỪNG BÉ CHIẾN THẮNG!</h2>
-                <div id="gameover-banner" class="gameover-banner">Bé nghe tiếng Anh thật siêu phàm!</div>
+                <div id="gameover-banner" class="gameover-banner">Bạn nghe tiếng Anh thật siêu phàm!</div>
                 <div id="gameover-stars" class="gameover-stars">⭐⭐⭐</div>
 
                 <div class="final-scores-card">
                     <div>
-                        <div id="final-p1-title" class="score-item-title">Điểm Của Bé</div>
+                        <div id="final-p1-title" class="score-item-title">Điểm Của Bạn</div>
                         <div id="final-p1-score" class="score-item-val">0</div>
                     </div>
                     <div>
@@ -241,19 +241,10 @@
         <!-- 4. KHU VỰC TỪ ĐIỂN FLASHCARD & BÀI HỌC CHO PHỤ HUYNH -->
         <section id="screen-flashcard" class="game-screen flashcard-section hidden">
             <button id="btn-flashcard-back" class="action-btn secondary" type="button">⬅️ Về Menu</button>
-            <h3 class="flashcard-title">📖 Từ Điển Nhí & Học Phát Âm Chuẩn</h3>
-            <p class="flashcard-subtitle">Phụ huynh có thể bấm vào từng loa để cùng bé luyện đọc chuẩn bản xứ trước khi thi đấu:</p>
+            <h3 class="flashcard-title">📖 Từ Điển & Học Phát Âm Chuẩn</h3>
+            <p class="flashcard-subtitle">Bấm vào từng loa để luyện đọc chuẩn bản xứ trước khi thi đấu:</p>
             <div id="flashcard-grid" class="flashcard-grid">
                 <!-- Render từ vocabulary.js -->
-            </div>
-
-            <div class="parent-guide" style="margin-top: 30px; line-height: 1.6; color: #546E7A; font-size: 0.95rem;">
-                <h4 style="color: #2C3E50; margin-bottom: 8px;">💡 Hướng dẫn phụ huynh cùng bé chơi hiệu quả:</h4>
-                <ul style="padding-left: 20px;">
-                    <li><strong>Lắng nghe trước, bấm sau:</strong> Khuyến khích bé lắng nghe trọn vẹn từ vựng trước khi chọn hình.</li>
-                    <li><strong>Nhắc lại từ vựng:</strong> Mỗi khi chọn đúng, ba mẹ hãy cùng bé đọc to từ tiếng Anh đó lên 1 - 2 lần để khắc sâu trí nhớ.</li>
-                    <li><strong>Bắt đầu từ cấp độ Rùa con:</strong> Cho bé làm quen với tốc độ của Rùa Chậm trước khi tăng lên Mèo Vui hoặc Thỏ Nhanh.</li>
-                </ul>
             </div>
         </section>
     </div>
@@ -270,6 +261,7 @@
     <script src="js/review.js"></script>
 <script src="js/game.js"></script>
     <script src="../shared/mini-game-bridge.js"></script>
+    <script src="../shared/player-name.js"></script>
     <script src="../shared/how-to-play.js"></script>
     <script>document.addEventListener('DOMContentLoaded',function(){HowToPlay.attach({sources:['.parent-guide'],headerTarget:'.app-header'});});</script>
 </body>

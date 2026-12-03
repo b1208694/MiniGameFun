@@ -1,7 +1,7 @@
 /**
  * ai-bot.js – Trí tuệ nhân tạo Bot AI Cờ Caro (Gomoku) Đỉnh Cao
  * Hỗ trợ 3 cấp độ:
- * - 🐌 Ốc Sên (Dễ): Thân thiện, cho bé làm quen, thi thoảng đi sơ hở để bé thắng
+ * - 🐌 Ốc Sên (Dễ): Thân thiện, cho người mới làm quen, thi thoảng đi sơ hở để người chơi thắng
  * - 🦊 Cáo Ranh (Vừa): Đánh bài bản, biết chặn 3, chặn 4, tìm thế cờ công thủ toàn diện
  * - 🐉 Rồng Lửa (Khó): Trí tuệ kiện tướng! Đánh giá thế cờ đa tầng, đòn kép (3-3, 4-3), Minimax Lookahead
  */
@@ -54,7 +54,7 @@ class CaroAI {
 
     /**
      * Lấy nước đi tốt nhất của Bot AI
-     * @param {number[][]} board - Bàn cờ 15×15 (0=trống, 1=Bé/X, 2=Bot/O)
+     * @param {number[][]} board - Bàn cờ 15×15 (0=trống, 1=Người chơi/X, 2=Bot/O)
      * @param {number} aiPlayer - Số hiệu của Bot (mặc định là 2)
      * @returns {{row: number, col: number}}
      */
@@ -101,7 +101,7 @@ class CaroAI {
             }
         }
 
-        // 3. Với tỉ lệ 35%, Bot đánh ngẫu nhiên vào các ô gần để bé dễ chiến thắng
+        // 3. Với tỉ lệ 35%, Bot đánh ngẫu nhiên vào các ô gần để người chơi dễ chiến thắng
         if (Math.random() < 0.35) {
             return candidates[Math.floor(Math.random() * candidates.length)];
         }

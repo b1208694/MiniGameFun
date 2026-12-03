@@ -1,5 +1,5 @@
 /**
- * audio.js - Hệ thống âm thanh tổng hợp Web Audio & Web Speech API cho bé
+ * audio.js - Hệ thống âm thanh tổng hợp Web Audio & Web Speech API
  * Không cần bất kỳ file MP3 nào, tải tức thì, miễn phí trọn đời
  */
 
@@ -11,7 +11,7 @@ class AudioManager {
         if (typeof Sfx !== "undefined" && Sfx.isEnabled) this.isMuted = !Sfx.isEnabled();
         this.synth = window.speechSynthesis || null;
         this.selectedVoice = null;
-        this.speechRate = 0.85; // Tốc độ đọc chậm vừa phải cho bé nghe rõ
+        this.speechRate = 0.85; // Tốc độ đọc chậm vừa phải để nghe rõ
         this.speechPitch = 1.05; // Giọng hơi cao nhẹ, vui tươi, ấm áp
 
         if (typeof Sfx === "undefined") this.initAudioContext();
@@ -135,7 +135,7 @@ class AudioManager {
     }
 
     /**
-     * SFX: Tiếng chọn sai (Boing nhẹ nhàng, không dọa bé)
+     * SFX: Tiếng chọn sai (Boing nhẹ nhàng, không gây giật mình)
      */
     playWrong() {
         if (this.isMuted) return;

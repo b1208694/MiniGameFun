@@ -32,7 +32,7 @@ const GAME_THEMES = {
         id: 'cute_pets',
         name: 'Thú cưng cute',
         badge: '🐶',
-        description: 'Các bé cưng siêu đáng yêu & nghịch ngợm',
+        description: 'Những người bạn thú cưng siêu đáng yêu & nghịch ngợm',
         primaryColor: '#ff7675',
         bgGradient: 'linear-gradient(135deg, #fff1eb 0%, #ace0f9 100%)',
         accentColor: '#d63031',

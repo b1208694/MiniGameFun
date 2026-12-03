@@ -28,7 +28,7 @@
                     <div class="portal-modal-body auth-body">
                         <div id="auth-unconfigured" class="auth-note hidden"></div>
                         <form id="auth-form" class="auth-form" novalidate>
-                            <input id="auth-name" class="auth-input hidden" type="text" maxlength="24" placeholder="Tên hiển thị" autocomplete="nickname">
+                            <input id="auth-name" class="auth-input hidden" type="text" maxlength="24" placeholder="Tên hiển thị (bắt buộc)" autocomplete="nickname" required>
                             <input id="auth-email" class="auth-input" type="email" placeholder="Email" autocomplete="email" required>
                             <input id="auth-password" class="auth-input" type="password" minlength="6" placeholder="Mật khẩu (từ 6 ký tự)" autocomplete="current-password" required>
                             <div id="auth-msg" class="auth-msg" role="alert"></div>
@@ -85,6 +85,51 @@
 
         close() { this.el.classList.add("hidden"); }
 
+        /** Hop thoai dat/doi ten hien thi. first=true: lan dau cho khach (co nut dung ten tu dong). */
+        promptName(first = false) {
+            const api = global.MiniGameAPI;
+            if (!api) return;
+            const profile = api.getProfile();
+            let box = document.getElementById("name-modal");
+            if (box) box.remove();
+            box = document.createElement("div");
+            box.id = "name-modal";
+            box.className = "portal-modal-backdrop";
+            box.setAttribute("role", "dialog");
+            box.setAttribute("aria-modal", "true");
+            box.setAttribute("aria-label", "Đặt tên người chơi");
+            const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+            box.innerHTML = `
+                <div class="portal-modal-card auth-card">
+                    <div class="portal-modal-header"><strong>${first ? "👋 Chào bạn! Đặt tên người chơi" : "✏️ Đổi tên hiển thị"}</strong>
+                        <button class="portal-modal-close" data-name-close aria-label="Đóng">✕</button></div>
+                    <div class="portal-modal-body auth-body">
+                        <form id="name-form" class="auth-form" novalidate>
+                            <input id="name-input" class="auth-input" type="text" maxlength="14" value="${esc(profile.displayName)}" placeholder="Tên của bạn (tối đa 14 ký tự)" autocomplete="nickname">
+                            <div id="name-msg" class="auth-msg" role="alert"></div>
+                            <button type="submit" class="btn-3d">Lưu tên</button>
+                        </form>
+                        ${first ? `<button id="name-auto" class="btn-3d-ghost" type="button">🎲 Dùng tên tự động: ${esc(profile.displayName)}</button>` : ""}
+                    </div>
+                </div>`;
+            document.body.appendChild(box);
+            const input = box.querySelector("#name-input");
+            const close = () => box.remove();
+            const save = async (name) => {
+                const clean = String(name || "").replace(/\s+/g, " ").trim().slice(0, 14);
+                if (clean.length < 2) { box.querySelector("#name-msg").textContent = "Tên cần ít nhất 2 ký tự."; return; }
+                try { await api.updateProfile({ displayName: clean, nameSet: true }); } catch (_) {}
+                close();
+            };
+            box.querySelector("#name-form").addEventListener("submit", (e) => { e.preventDefault(); save(input.value); });
+            const auto = box.querySelector("#name-auto");
+            if (auto) auto.addEventListener("click", () => save(profile.displayName));
+            box.querySelector("[data-name-close]").addEventListener("click", () => {
+                if (first) save(profile.displayName); else close();
+            });
+            setTimeout(() => { input.focus(); input.select(); }, 50);
+        }
+
         async run(fn) {
             try { this.setMsg(""); await fn(); } catch (err) { this.setMsg(this.humanize(err)); }
         }
@@ -106,6 +151,7 @@
             try {
                 const api = global.MiniGameAPI;
                 if (this.mode === "register") {
+                    if (!this.nameInput.value.trim()) { this.setMsg("Vui lòng nhập tên hiển thị."); return; }
                     const r = await api.signUp(email, password, this.nameInput.value.trim());
                     if (r.needsConfirm) {
                         this.setMsg("Đã gửi email xác nhận. Hãy bấm liên kết trong email rồi đăng nhập.", true);

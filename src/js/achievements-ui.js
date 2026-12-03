@@ -70,6 +70,7 @@
                             <div style="flex:1;min-width:180px;">
                                 <h3 style="font-size:1.3rem;font-weight:900;">${esc(p.displayName)}</h3>
                                 <p style="font-size:0.85rem;color:var(--text-muted);">${p.isGuest ? "Chế độ Khách — điểm lưu trên thiết bị này." : "Đã đăng nhập — điểm lưu lên bảng xếp hạng."} · Cấp ${p.level || 1}</p>
+                                <button id="btn-rename" class="btn-3d-ghost" style="margin-top:8px;">✏️ Đổi tên</button>
                                 <button id="btn-auth-action" class="btn-3d-ghost" style="margin-top:8px;">${p.isGuest ? "🔑 Đăng nhập / Đăng ký" : "🚪 Đăng xuất"}</button>
                             </div>
                             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -122,6 +123,9 @@
                         this.saveProfile({ avatar: btn.getAttribute("data-pick-avatar") });
                     });
                 });
+
+                const btnRename = document.getElementById("btn-rename");
+                if (btnRename) btnRename.addEventListener("click", () => { if (global.authUI) global.authUI.promptName(false); });
 
                 const btnAuth = document.getElementById("btn-auth-action");
                 if (btnAuth) {

@@ -48,3 +48,6 @@ Tài liệu này giúp bất kỳ AI Agent nào (**Codex, Claude Code, Antigravi
    - Mọi game phải chạy được ở chế độ **Guest (Offline/LocalStorage)** trước khi người chơi đăng nhập.
 5. **Không Quảng Cáo trong giai đoạn 3D & App:**
    - Không chèn banner AdSense vào layout mới; giữ cờ `APP_CONFIG.adsEnabled = false` để mở lại sau khi hoàn thiện sản phẩm.
+
+6. **Mọi đối tượng, không nhắm riêng trẻ em:** không dùng chữ "bé", "ba mẹ", "phụ huynh" trong giao diện/nội dung; không làm chế độ phụ huynh. Gọi người chơi là "bạn".
+7. **Tên người chơi:** lấy từ tài khoản (đăng ký bắt buộc tên hiển thị); khách có tên tự sinh "Khách ####" và được hỏi đặt tên. Game dùng `shared/player-name.js`, không tự hỏi tên riêng cho người chơi 1.

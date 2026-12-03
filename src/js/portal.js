@@ -7,7 +7,7 @@ const INFO_CONTENT = {
         <h3>🏠 Giới Thiệu MiniGame Hub 3D</h3>
         <p><strong>MiniGame Hub 3D</strong> là nền tảng trò chơi giáo dục và giải trí trực tuyến siêu nhẹ, hoạt động mượt mà trên điện thoại, máy tính bảng và máy tính.</p>
         <ul>
-            <li><strong>🧮 Bé Học Toán Vui Nhộn:</strong> Luyện cộng, trừ, nhân, chia song ngữ Việt – Anh, đấu Bot AI &amp; 2 người.</li>
+            <li><strong>🧮 Học Toán Vui Nhộn:</strong> Luyện cộng, trừ, nhân, chia song ngữ Việt – Anh, đấu Bot AI &amp; 2 người.</li>
             <li><strong>🎈 Đấu Trường Từ Vựng Tiếng Anh 1v1:</strong> Hơn 310 từ vựng phát âm chuẩn bản xứ.</li>
             <li><strong>🐑 Siêu Thử Thách Ghép Thẻ 3 Tầng:</strong> 7 màn chơi rèn luyện trí nhớ &amp; tư duy chiến thuật.</li>
             <li><strong>❌⭕ Cờ Caro Vui 1v1 Online:</strong> Bàn 15×15 đấu Bot AI 3 cấp độ hoặc P2P với bạn bè.</li>
@@ -86,6 +86,15 @@ class GamePortal {
     initSubModules() {
         this.stage3d = typeof HeroStage3D === "function" ? new HeroStage3D("hero-3d-canvas") : null;
         window.authUI = typeof AuthUI === "function" ? new AuthUI() : null;
+        // Khach chua dat ten: hoi ten mot lan (co nut dung ten tu dong)
+        setTimeout(() => {
+            try {
+                const api = window.MiniGameAPI;
+                if (!api || !window.authUI || !window.authUI.promptName) return;
+                const p = api.getProfile();
+                if (p.isGuest && !p.nameSet) window.authUI.promptName(true);
+            } catch (e) { /* khong chan portal */ }
+        }, 700);
         if (window.MiniGameAPI) {
             window.MiniGameAPI.onChange((evt, data) => {
                 if (evt === "unlock" && data && window.Toast3D) {

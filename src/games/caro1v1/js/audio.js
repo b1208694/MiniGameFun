@@ -85,7 +85,7 @@ class AudioManager {
     }
 
     /**
-     * SFX: Khúc ca chiến thắng rộn rã dành cho bé (Fanfare Đô - Mi - Sol - Đô cao)
+     * SFX: Khúc ca chiến thắng rộn rã dành cho người chơi (Fanfare Đô - Mi - Sol - Đô cao)
      */
     playWin() {
         if (this.playShared("win")) return;
@@ -123,7 +123,7 @@ class AudioManager {
     }
 
     /**
-     * SFX: Âm báo thua hoặc đối thủ thắng (âm hạ nhẹ nhàng, dỗ dành bé cố gắng lần sau)
+     * SFX: Âm báo thua hoặc đối thủ thắng (âm hạ nhẹ nhàng, động viên người chơi cố gắng lần sau)
      */
     playLose() {
         if (this.playShared("lose")) return;

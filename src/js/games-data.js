@@ -24,9 +24,9 @@ const PORTAL_GAMES = [
     {
         id: "tienganh1v1",
         title: "Đấu Trường Từ Vựng Tiếng Anh 1v1",
-        titleEn: "Kids English Duel 1v1",
+        titleEn: "English Vocabulary Duel 1v1",
         category: "kids",
-        categoryName: "Giáo Dục & Trẻ Em",
+        categoryName: "Học Tập & Giáo Dục",
         icon: "🎈",
         rating: "5.0",
         plays: "98.000+ lượt chơi",
@@ -37,12 +37,12 @@ const PORTAL_GAMES = [
         features: ["Giọng Đọc Web Speech", "Đấu Với Bạn Gấu AI", "Đấu 2 Người Màn Hình Ngang", "11 Chủ Đề & 310+ Từ Vựng"],
         url: "./games/tienganh1v1/index.html",
         hash: "tienganh1v1",
-        tags: ["Học Tiếng Anh", "Đối Kháng 1v1", "Trẻ Em", "Số Đếm & Quốc Kỳ"]
+        tags: ["Học Tiếng Anh", "Đối Kháng 1v1", "Mọi Lứa Tuổi", "Số Đếm & Quốc Kỳ"]
     },
     {
         id: "caro1v1",
         title: "Cờ Caro Vui 1v1 Online",
-        titleEn: "Caro Vui – Kids & Family Gomoku",
+        titleEn: "Caro Vui – Family Gomoku",
         category: "pvp",
         categoryName: "Đối Kháng 1v1",
         icon: "❌⭕",
@@ -55,14 +55,14 @@ const PORTAL_GAMES = [
         features: ["Bàn Cờ 15x15", "Bot AI Kiện Tướng", "Đấu Online P2P", "Skin Quân Cờ Đa Dạng"],
         url: "./games/caro1v1/index.html",
         hash: "caro1v1",
-        tags: ["Cờ Caro", "Gomoku", "Trẻ Em & Gia Đình", "1v1 Online"]
+        tags: ["Cờ Caro", "Gomoku", "Gia Đình", "1v1 Online"]
     },
     {
         id: "hoctoan",
-        title: "Bé Học Toán Vui Nhộn (Việt – Anh)",
-        titleEn: "Kids Math Arena (VI / EN)",
+        title: "Học Toán Vui Nhộn (Việt – Anh)",
+        titleEn: "Math Arena (VI / EN)",
         category: "kids",
-        categoryName: "Giáo Dục & Trẻ Em",
+        categoryName: "Học Tập & Giáo Dục",
         icon: "🧮",
         rating: "5.0",
         plays: "42.000+ lượt chơi",
@@ -73,7 +73,7 @@ const PORTAL_GAMES = [
         features: ["Song Ngữ Việt - Anh", "Giọng Đọc Web Speech", "Tùy Chỉnh Phép Tính & Phạm Vi", "Đấu Bot AI & 2 Người"],
         url: "./games/hoctoan/index.html",
         hash: "hoctoan",
-        tags: ["Học Toán", "Song Ngữ", "Trẻ Em", "Cộng Trừ Nhân Chia"]
+        tags: ["Học Toán", "Song Ngữ", "Mọi Lứa Tuổi", "Cộng Trừ Nhân Chia"]
     },
     {
         id: "ransanmoi",
@@ -134,7 +134,7 @@ const PORTAL_GAMES = [
 const PORTAL_CATEGORIES = [
     { id: "all", name: "Tất Cả Game", icon: "🎮" },
     { id: "puzzle", name: "Trí Tuệ & Giải Đố", icon: "🧩" },
-    { id: "kids", name: "Giáo Dục & Trẻ Em", icon: "👶" },
+    { id: "kids", name: "Học Tập & Giáo Dục", icon: "👶" },
     { id: "pvp", name: "Đối Kháng 1v1", icon: "⚔️" },
     { id: "action", name: "Hành Động", icon: "🗡️" }
 ];

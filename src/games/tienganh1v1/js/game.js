@@ -1,11 +1,11 @@
 /**
- * game.js - Bộ điều khiển chính của game English Kids Duel 1v1
+ * game.js - Bộ điều khiển chính của game English Duel 1v1
  */
 
 class EnglishKidsGame {
     constructor() {
-        this.p1Name = "Bé 1";
-        this.p2PlayerName = "Bé 2";
+        this.p1Name = "Người chơi 1";
+        this.p2PlayerName = "Người chơi 2";
         this.currentMode = "vs_bot"; // "vs_bot" | "split_screen" | "flashcard" | "listening"
         this.currentThemeKey = "animals";
         this.botDifficulty = "medium";
@@ -462,8 +462,8 @@ class EnglishKidsGame {
             if (i1) localStorage.setItem("eng_name1", i1.value.trim());
             if (i2) localStorage.setItem("eng_name2", i2.value.trim());
         } catch (e) {}
-        this.p1Name = clean(i1 && i1.value, "Bé 1");
-        this.p2PlayerName = clean(i2 && i2.value, "Bé 2");
+        this.p1Name = clean(i1 && i1.value, "Người chơi 1");
+        this.p2PlayerName = clean(i2 && i2.value, "Người chơi 2");
         const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
         set("p1-name", `${this.p1Name}: `);
         set("split-p1-name", this.p1Name);
@@ -966,7 +966,7 @@ class EnglishKidsGame {
         this.canAnswer = false;
         try {
             // Chỉ tính điểm khi đấu với Bot (2 người chung máy không tính), mỗi ván gửi đúng 1 lần.
-            // Điểm gửi = điểm bé * hệ số độ khó, TRẦN: 10 vòng x (100 + bonus tối đa 60) = 1600 (hard);
+            // Điểm gửi = điểm người chơi * hệ số độ khó, TRẦN: 10 vòng x (100 + bonus tối đa 60) = 1600 (hard);
             // easy x0.5 -> 800, medium x0.75 -> 1200. Hòa/thua isWin=false.
             if (window.MiniGameBridge && this.currentMode === "vs_bot") {
                 const mult = { easy: 0.5, medium: 0.75, hard: 1 }[this.botDifficulty] || 0.75;
@@ -999,7 +999,7 @@ class EnglishKidsGame {
 
         if (this.p1Score > this.p2Score) {
             winnerTitle.textContent = `🏆 CHÚC MỪNG ${this.p1Name.toUpperCase()} CHIẾN THẮNG!`;
-            winnerBanner.textContent = "Bé nghe tiếng Anh thật siêu phàm! 🌟";
+            winnerBanner.textContent = "Bạn nghe tiếng Anh thật siêu phàm! 🌟";
             starContainer.innerHTML = "⭐⭐⭐";
         } else if (this.p1Score === this.p2Score) {
             winnerTitle.textContent = "🤝 TRẬN ĐẤU BẤT PHÂN THẮNG BẠI!";
@@ -1035,7 +1035,7 @@ class EnglishKidsGame {
                 stars: won ? 3 : tied ? 2 : 1,
                 best: previousBest,
                 stats: [
-                    { label: this.p1Name || "Bé 1", value: this.p1Score },
+                    { label: this.p1Name || "Người chơi 1", value: this.p1Score },
                     { label: this.currentMode === "vs_bot" ? this.bot.getInfo().name : this.p2PlayerName, value: this.p2Score },
                     { label: "Số vòng", value: `${this.currentRound}/${this.roundCount}` }
                 ],
@@ -1070,7 +1070,7 @@ class EnglishKidsGame {
     }
 
     /**
-     * Từ điển nhí (flashcard) hỗ trợ phụ huynh luyện phát âm cùng bé
+     * Từ điển nhí (flashcard) hỗ trợ luyện phát âm
      */
     renderFlashcardSection() {
         const grid = document.getElementById("flashcard-grid");

@@ -1,5 +1,5 @@
 /**
- * game.js - Bộ điều khiển chính Kids Math Arena (VI / EN)
+ * game.js - Bộ điều khiển chính Math Arena (VI / EN)
  */
 
 class KidsMathGame {

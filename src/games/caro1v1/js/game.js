@@ -35,7 +35,7 @@ const State = {
     scoreO:        0,
     isGameOver:    false,
     isThinking:    false,     // Bot đang tính toán
-    p1Name:        'Bé',
+    p1Name:        'Bạn',
     p2Name:        'Robot 🤖',
     selectedSkin:  (() => {
         // Đọc skin đã lưu; bọc try/catch vì storage có thể bị chặn
@@ -549,7 +549,7 @@ function getName2() {
 function applyOfflineNames() {
     const me = getMyName();
     if (State.gameMode === 'vs_bot') {
-        State.p1Name = me || 'Bé';
+        State.p1Name = me || 'Bạn';
         State.p2Name = window.caroAI ? `${window.caroAI.getInfo().name}` : 'Robot 🤖';
     } else if (State.gameMode === 'local_1v1') {
         State.p1Name = me || 'Bạn 1';
@@ -1274,7 +1274,7 @@ function initMenuListeners() {
         copyToClipboard(shareUrl, () => {
             showToast(`✅ Đã sao chép link mời bạn bè! (Mã: ${code})`);
         }, () => {
-            showToast(`Mã phòng của bé: ${code}`);
+            showToast(`Mã phòng của bạn: ${code}`);
         });
     });
 
