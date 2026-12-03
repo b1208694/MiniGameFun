@@ -6,7 +6,7 @@ class EnglishKidsGame {
     constructor() {
         this.p1Name = "Bé 1";
         this.p2PlayerName = "Bé 2";
-        this.currentMode = "vs_bot"; // "vs_bot" | "split_screen" | "flashcard"
+        this.currentMode = "vs_bot"; // "vs_bot" | "split_screen" | "flashcard" | "listening"
         this.currentThemeKey = "animals";
         this.botDifficulty = "medium";
         this.bot = new AIBot("medium");
@@ -32,6 +32,11 @@ class EnglishKidsGame {
         this.lockedWrong = { 1: new Set(), 2: new Set() }; // thẻ đã chọn sai trong vòng (khóa, không dò đáp án)
         this.usedWordIds = new Set();
         this.reviewWordIds = null;
+        this.listeningIndex = 0;
+        this.listeningCorrect = 0;
+        this.listeningItems = [];
+        this.listeningWrongIds = new Set();
+        this.listeningTopicKey = "all";
         this.initDOM();
         this.bindEvents();
         this.renderThemeSelector();
@@ -78,6 +83,8 @@ class EnglishKidsGame {
 
         // Khung thi đấu chia đôi màn hình (Split screen)
         this.splitArena = document.getElementById("split-arena");
+        this.listeningArena = document.getElementById("listening-arena");
+        this.listeningOptions = document.getElementById("listening-options");
         this.splitGridP1 = document.getElementById("split-grid-p1");
         this.splitGridP2 = document.getElementById("split-grid-p2");
         this.p2Zone = document.getElementById("p2-zone");
@@ -377,6 +384,17 @@ class EnglishKidsGame {
         if (!container) return;
         container.innerHTML = "";
 
+        const allCard = document.createElement("div");
+        allCard.className = "theme-card active";
+        allCard.dataset.theme = "all";
+        allCard.innerHTML = '<div class="theme-icon">&#x1F30D;</div><div class="theme-info"><div class="theme-name">T&#x1EA5;t c&#x1EA3; ch&#x1EE7; &#x0111;&#x1EC1;</div><div class="theme-en">All topics</div></div>';
+        allCard.addEventListener("click", () => {
+            window.audioMgr.playClick();
+            document.querySelectorAll(".theme-card").forEach(c => c.classList.remove("active"));
+            allCard.classList.add("active");
+            this.listeningTopicKey = "all";
+        });
+        container.appendChild(allCard);
         Object.keys(VOCABULARY_THEMES).forEach(key => {
             const theme = VOCABULARY_THEMES[key];
             const card = document.createElement("div");
@@ -394,6 +412,7 @@ class EnglishKidsGame {
                 document.querySelectorAll(".theme-card").forEach(c => c.classList.remove("active"));
                 card.classList.add("active");
                 this.currentThemeKey = key;
+                this.listeningTopicKey = key;
                 this.renderFlashcardSection();
                 this.updateReviewButton();
             });
@@ -402,7 +421,11 @@ class EnglishKidsGame {
     }
 
     updateReviewButton() {
-        const count = window.WordReview ? window.WordReview.count(this.currentThemeKey) : 0;
+        const count = window.WordReview
+            ? (this.currentMode === "listening" && this.listeningTopicKey === "all"
+                ? Object.keys(VOCABULARY_THEMES).reduce((sum, key) => sum + window.WordReview.count(key), 0)
+                : window.WordReview.count(this.currentThemeKey))
+            : 0;
         document.getElementById("review-word-count").textContent = String(count);
         this.reviewButton.classList.toggle("hidden", count === 0);
     }
@@ -421,6 +444,10 @@ class EnglishKidsGame {
         this.currentMode = mode;
         if (mode === "flashcard") {
             this.showScreen("flashcard");
+        } else if (mode === "listening") {
+            this.listeningTopicKey = "all";
+            document.querySelectorAll(".theme-card").forEach(card => card.classList.toggle("active", card.dataset.theme === "all"));
+            this.startGame();
         } else {
             this.startGame();
         }
@@ -529,6 +556,27 @@ class EnglishKidsGame {
             this.splitArena.classList.remove("hidden");
         }
 
+        if (this.currentMode === "listening") {
+            this.singleArena.classList.add("hidden");
+            this.audioPromptBox.classList.add("hidden");
+            this.arenaHeader.classList.add("hidden");
+            this.timerContainer.classList.add("hidden");
+            this.splitArena.classList.add("hidden");
+            this.listeningArena.classList.remove("hidden");
+            const pool = this.listeningTopicKey === "all"
+                ? Object.values(VOCABULARY_THEMES).flatMap(theme => theme.items.map(item => ({ item, theme: theme.id })))
+                : (VOCABULARY_THEMES[this.listeningTopicKey] || VOCABULARY_THEMES.animals).items.map(item => ({ item, theme: this.listeningTopicKey }));
+            this.listeningItems = pool.sort(() => Math.random() - 0.5).slice(0, 10);
+            this.listeningIndex = 0;
+            this.listeningCorrect = 0;
+            this.listeningWrongIds = new Set();
+            this.roundCount = this.listeningItems.length;
+            document.getElementById("p1-name").textContent = "";
+            this.showScreen("game");
+            this.nextListeningQuestion();
+            return;
+        }
+        this.listeningArena.classList.add("hidden");
         this.updateScoreUI();
         this.showScreen("game");
         this.nextRound();
@@ -537,6 +585,7 @@ class EnglishKidsGame {
     nextRound() {
         // Không chạy khi đang ở menu / ngoài màn chơi
         if (this.screenGame.classList.contains("hidden")) return;
+        if (this.currentMode === "listening") return;
         if (this.currentRound >= this.roundCount) {
             this.finishGame();
             return;
@@ -828,7 +877,72 @@ class EnglishKidsGame {
         if (this.splitP2Score) this.splitP2Score.textContent = `${this.p2Score} ⭐`;
     }
 
+    nextListeningQuestion() {
+        if (this.listeningIndex >= this.listeningItems.length) { this.finishListening(); return; }
+        const entry = this.listeningItems[this.listeningIndex];
+        this.targetItem = entry.item;
+        document.getElementById("listening-progress").textContent = `${this.listeningIndex + 1}/10`;
+        const hasSpeech = "speechSynthesis" in window && !!window.speechSynthesis;
+        document.getElementById("listening-word").textContent = hasSpeech ? "" : entry.item.word;
+        document.getElementById("listening-word").classList.toggle("hidden", hasSpeech);
+        document.getElementById("listening-note").classList.toggle("hidden", hasSpeech);
+        const sameTopic = this.listeningTopicKey === "all"
+            ? VOCABULARY_THEMES[entry.theme].items
+            : VOCABULARY_THEMES[this.listeningTopicKey].items;
+        const distractors = sameTopic.filter(item => item.id !== entry.item.id).sort(() => Math.random() - 0.5).slice(0, 3);
+        const options = [entry.item, ...distractors].sort(() => Math.random() - 0.5);
+        this.listeningOptions.replaceChildren();
+        options.forEach(item => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "game-card listening-option";
+            button.innerHTML = `<span class="card-emoji">${item.emoji || ""}</span><span class="card-word">${item.vi}</span>`;
+            button.addEventListener("click", () => {
+                if (this.currentMode !== "listening" || this.screenGame.classList.contains("hidden")) return;
+                this.listeningOptions.querySelectorAll("button").forEach(option => { option.disabled = true; });
+                if (item.id === entry.item.id) this.listeningCorrect++;
+                else {
+                    this.listeningWrongIds.add(`${entry.theme}:${entry.item.id}`);
+                    if (window.WordReview) window.WordReview.miss(entry.theme, entry.item.id);
+                }
+                this.listeningIndex++;
+                this.nextTimer = setTimeout(() => { this.nextTimer = null; this.nextListeningQuestion(); }, 450);
+            });
+            this.listeningOptions.appendChild(button);
+        });
+        window.audioMgr.speakWord(entry.item.word);
+    }
+
+    finishListening() {
+        if (this.screenGame.classList.contains("hidden")) return;
+        this.clearRoundTimers();
+        const total = this.listeningItems.length || 10;
+        const accuracy = Math.round(this.listeningCorrect * 100 / total);
+        const stars = accuracy >= 90 ? 3 : accuracy >= 70 ? 2 : 1;
+        this.updateReviewButton();
+        this.showScreen("gameover");
+        this.screenGameOver.classList.add("hidden");
+        ResultScreen.show({
+            title: "Nghe và chọn nghĩa",
+            isWin: accuracy >= 70,
+            score: this.listeningCorrect,
+            scoreLabel: "đúng / " + total,
+            stars,
+            stats: [
+                { label: "Độ chính xác", value: accuracy + "%" },
+                { label: "Từ cần ôn", value: this.listeningWrongIds.size }
+            ],
+            onReplay: () => this.startGame(),
+            replayLabel: "Luyện lại"
+        });
+    }
+
     repeatWord() {
+        if (this.currentMode === "listening" && this.targetItem) {
+            window.audioMgr.playClick();
+            window.audioMgr.speakWord(this.targetItem.word);
+            return;
+        }
         if (this.targetItem) {
             window.audioMgr.playClick();
             this.promptSpeakerBtn.classList.add("pulse");

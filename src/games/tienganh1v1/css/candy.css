@@ -715,3 +715,14 @@ html[data-fx-level="off"] .header-action-pill:hover, html[data-fx-level="off"] .
     @keyframes eng-float { from { transform: translate(-50%, 8px); opacity: 0; } to { transform: translate(-50%, -28px); opacity: 1; } }
 }
 html[data-fx-level="off"] .game-card.juice-correct, html[data-fx-level="off"] .game-card.juice-wrong, html[data-fx-level="off"] .floating-score.juice-float { animation: none !important; }
+
+/* 6G.2 solo listening practice */
+.listening-arena { width: min(100%, 900px); margin: auto; display: flex; flex-direction: column; gap: 14px; }
+.listening-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 800; font-size: 1.15rem; }
+.listening-word { padding: 18px; border: var(--cp-border); border-radius: var(--cp-radius); background: var(--cp-paper); box-shadow: var(--cp-shadow); text-align: center; font: 900 clamp(2rem, 8vw, 4rem)/1.1 var(--cp-font-display); }
+.listening-note { margin: 0; text-align: center; color: var(--cp-text-soft); font-weight: 700; }
+.listening-options { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; }
+.listening-option { min-height: 100px; gap: 8px; }
+.listening-option .card-emoji { font-size: clamp(1.8rem, 5vw, 2.8rem); }
+.listening-option .card-word { font-size: clamp(1rem, 3vw, 1.4rem); }
+@media (max-width: 520px) { .listening-options { gap: 8px; } .listening-option { padding: 8px 4px; } }
