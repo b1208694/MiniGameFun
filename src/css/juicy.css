@@ -178,3 +178,17 @@ html[data-fx-level="off"] .hero-visual-3d.hero-mascot { animation: none; }
 @keyframes j-dock-bounce { 0% { transform: scale(0.7); } 60% { transform: scale(1.25) translateY(-4px); } 100% { transform: none; } }
 @keyframes j-vt-out { to { opacity: 0; } }
 @keyframes j-vt-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ───── 6F.6: hero nghieng + parallax (bien --hx/--hy tu js/hero-fx.js) ───── */
+@media (prefers-reduced-motion: no-preference) {
+    html:not([data-fx-level="off"]) body:not(.is-playing) .hero-showcase {
+        transform: perspective(900px) rotateX(calc(var(--hy, 0) * -3deg)) rotateY(calc(var(--hx, 0) * 3deg));
+        transition: transform 0.18s ease-out;
+        will-change: transform;
+    }
+    html:not([data-fx-level="off"]) body:not(.is-playing) .hero-showcase .hero-info { translate: calc(var(--hx, 0) * -6px) calc(var(--hy, 0) * -4px); transition: translate 0.18s ease-out; }
+    html:not([data-fx-level="off"]) body:not(.is-playing) .hero-mascot { translate: calc(var(--hx, 0) * 14px) calc(var(--hy, 0) * 9px); transition: translate 0.18s ease-out; }
+}
+.hero-tilt-toggle { padding-inline: 12px; }
+.hero-tilt-toggle.is-off { opacity: 0.6; }
+body.is-playing::before { animation-play-state: paused; }
