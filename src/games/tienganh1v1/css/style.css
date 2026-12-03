@@ -933,27 +933,6 @@ body {
     color: white;
 }
 
-/* AdSense Containers */
-.ads-banner-footer {
-    width: 100%;
-    margin-top: 20px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 60px;
-    background: #F8FAFC;
-    border: 1px dashed #CBD5E1;
-    border-radius: var(--border-radius-md);
-    padding: 10px;
-}
-
-.ad-label {
-    font-size: 0.75rem;
-    color: #94A3B8;
-    text-transform: uppercase;
-    font-weight: 700;
-}
-
 /* Ad Simulation Modal */
 .ad-simulation-overlay {
     position: fixed;

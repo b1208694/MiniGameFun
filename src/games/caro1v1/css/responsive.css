@@ -303,7 +303,6 @@
     #screen-game,
     #screen-gameover,
     .ads-in-article,
-    .ads-banner-footer { display: none !important; }
 
     .seo-content { column-count: 1; padding: 0; }
 }
