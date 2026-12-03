@@ -10,11 +10,121 @@
   "lang": "vi",
   "background_color": "#0B1021",
   "theme_color": "#0F1631",
-  "categories": ["games", "education", "entertainment"],
+  "categories": [
+    "games",
+    "education",
+    "entertainment"
+  ],
   "icons": [
-    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ghép Thẻ",
+      "short_name": "Ghép Thẻ",
+      "url": "./index.html#ghepthe",
+      "icons": [
+        {
+          "src": "assets/gameicons/ghepthe.svg",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Tiếng Anh 1v1",
+      "short_name": "Tiếng Anh 1v1",
+      "url": "./index.html#tienganh1v1",
+      "icons": [
+        {
+          "src": "assets/gameicons/tienganh1v1.svg",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Cờ Caro",
+      "short_name": "Cờ Caro",
+      "url": "./index.html#caro1v1",
+      "icons": [
+        {
+          "src": "assets/gameicons/caro1v1.svg",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Bé Học Toán",
+      "short_name": "Bé Học Toán",
+      "url": "./index.html#hoctoan",
+      "icons": [
+        {
+          "src": "assets/gameicons/hoctoan.svg",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Rắn Săn Mồi",
+      "short_name": "Rắn Săn Mồi",
+      "url": "./index.html#ransanmoi",
+      "icons": [
+        {
+          "src": "assets/gameicons/ransanmoi.svg",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Nối Từ",
+      "short_name": "Nối Từ",
+      "url": "./index.html#noitu",
+      "icons": [
+        {
+          "src": "assets/gameicons/noitu.svg",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Chém Trái Cây",
+      "short_name": "Chém Trái Cây",
+      "url": "./index.html#chemtraicay",
+      "icons": [
+        {
+          "src": "assets/gameicons/chemtraicay.svg",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
   ]
 }

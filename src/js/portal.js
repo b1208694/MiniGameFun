@@ -401,6 +401,20 @@ class GamePortal {
         }
     }
 
+    setGameFavicon(game) {
+        try {
+            const links = document.querySelectorAll('link[rel="icon"]');
+            links.forEach((l) => {
+                if (!l.dataset.orig) l.dataset.orig = l.getAttribute("href");
+                if (game) { l.setAttribute("href", `assets/gameicons/${game.id}.svg`); l.setAttribute("type", "image/svg+xml"); }
+                else { l.setAttribute("href", l.dataset.orig); }
+            });
+            if (!game) {
+                links.forEach((l) => { if (/\.png$/.test(l.dataset.orig || "")) l.setAttribute("type", "image/png"); });
+            }
+        } catch (e) { /* favicon la phan phu */ }
+    }
+
     fxAllowed() {
         return !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
             document.documentElement.getAttribute("data-fx-level") !== "off";
@@ -519,6 +533,7 @@ class GamePortal {
         this.playerTitle.textContent = game.title;
         this.playerIcon.innerHTML = Emoji3D.render(game.icon);
         document.title = `${game.title} - MiniGame Hub 3D`;
+        this.setGameFavicon(game);
 
         this.frameLoader.classList.remove("hidden");
         this.gameIframe.removeAttribute("srcdoc");
@@ -581,6 +596,7 @@ class GamePortal {
         this.playerScreen.classList.add("hidden");
         this.switchTab(this.currentTab || "lobby");
         document.title = "MiniGame Hub 3D - Cổng Game Trực Tuyến Đa Năng";
+        this.setGameFavicon(null);
         this.cleanUrlToLobby();
 
         if (this.gameIframe) {
