@@ -75,8 +75,8 @@ class AudioManager {
     }
 
     /** Tiếng ăn kẹo/mồi ("pop" vui tai) */
-    playEat() {
-        if (this._shared('pop')) return;
+    playEat(pan) {
+        if (this._shared('pop', { pan: pan || 0, rate: 1 + (Math.random() - 0.5) * 0.12 })) return;
         if (this.isMuted) return;
         if (!this.ctx) this.initAudioContext();
         if (!this.ctx) return;
@@ -100,7 +100,7 @@ class AudioManager {
 
     /** Tiếng kích hoạt tăng tốc (Boost) */
     playBoost() {
-        if (this._shared('whoosh')) return;
+        if (this._shared('whoosh', { volume: 0.7 })) return;
         if (this.isMuted) return;
         if (!this.ctx) this.initAudioContext();
         if (!this.ctx) return;
@@ -123,8 +123,8 @@ class AudioManager {
     }
 
     /** Tiếng va chạm / bị hạ */
-    playCrash() {
-        if (this._shared('error')) return;
+    playCrash(pan) {
+        if (this._shared('error', { pan: pan || 0 })) return;
         if (this.isMuted) return;
         if (!this.ctx) this.initAudioContext();
         if (!this.ctx) return;

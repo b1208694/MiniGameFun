@@ -61,6 +61,7 @@
                 const sfxOn = global.Sfx ? global.Sfx.isEnabled() : true;
                 const musicOn = global.Sfx && global.Sfx.isMusicEnabled ? global.Sfx.isMusicEnabled() : true;
                 const voiceOn = global.Sfx && global.Sfx.isVoiceEnabled ? global.Sfx.isVoiceEnabled() : true;
+                const hapticOn = global.Sfx && global.Sfx.isHapticsEnabled ? global.Sfx.isHapticsEnabled() : true;
                 const volPct = global.Sfx && global.Sfx.getVolume ? Math.round(global.Sfx.getVolume() * 100) : 80;
                 this.profileBox.innerHTML = `
                     <div class="profile-card-3d">
@@ -81,6 +82,7 @@
                                 <strong>Âm thanh:</strong>
                                 <button type="button" id="btn-toggle-music" class="btn-3d-ghost" aria-pressed="${musicOn}">${musicOn ? "🎵 Nhạc: Bật" : "🎵 Nhạc: Tắt"}</button>
                                 <button type="button" id="btn-toggle-voice" class="btn-3d-ghost" aria-pressed="${voiceOn}">${voiceOn ? "🗣️ Giọng đọc: Bật" : "🗣️ Giọng đọc: Tắt"}</button>
+                                <button type="button" id="btn-toggle-haptic" class="btn-3d-ghost" aria-pressed="${hapticOn}">${hapticOn ? "📳 Rung: Bật" : "📳 Rung: Tắt"}</button>
                                 <label class="audio-vol">🔉 Âm lượng <input type="range" id="rng-volume" min="0" max="100" step="5" value="${volPct}" aria-label="Âm lượng"></label>
                             </div>
                             <div class="motion-setting">
@@ -142,6 +144,15 @@
                 const btnMusic = document.getElementById("btn-toggle-music");
                 if (btnMusic && global.Sfx && global.Sfx.setMusicEnabled) {
                     btnMusic.addEventListener("click", () => { global.Sfx.setMusicEnabled(!global.Sfx.isMusicEnabled()); this.renderAll(); });
+                }
+                const btnHaptic = document.getElementById("btn-toggle-haptic");
+                if (btnHaptic && global.Sfx && global.Sfx.setHapticsEnabled) {
+                    btnHaptic.addEventListener("click", () => {
+                        const on = !global.Sfx.isHapticsEnabled();
+                        global.Sfx.setHapticsEnabled(on);
+                        if (on) global.Sfx.vibrate(30);
+                        this.renderAll();
+                    });
                 }
                 const btnVoice = document.getElementById("btn-toggle-voice");
                 if (btnVoice && global.Sfx && global.Sfx.setVoiceEnabled) {

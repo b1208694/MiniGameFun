@@ -630,6 +630,7 @@ function handleSnakeEliminated(snake, reason) {
         setTimeout(() => wrap.classList.remove('fx-death-shake'), 220);
     }
     audio.playCrash();
+    if (typeof Sfx !== 'undefined' && Sfx.vibrate) Sfx.vibrate(50);
 
     const head = snake.segments[0];
     if (head && fxAllowed()) {
@@ -752,7 +753,7 @@ function checkFoodCollisions(snake) {
                     const head = snake.segments[0];
                     for (let n = 0; n < 5; n++) GameLoop.particles.push({ x: f.x, y: f.y, vx: (head.x - f.x) * 3, vy: (head.y - f.y) * 3, size: 2.5, color: f.color || '#FDE047', life: 0.22, maxLife: 0.22 });
                 }
-                audio.playEat();
+                audio.playEat(typeof Sfx !== 'undefined' && Sfx.panFor ? Sfx.panFor(f.x, CONFIG.WORLD_SIZE) : 0);
                 const now = performance.now();
                 if (fxAllowed() && typeof FX !== 'undefined' && now - lastFoodFxAt >= 110) {
                     lastFoodFxAt = now;

@@ -7,7 +7,7 @@
  *  - Tự mở khóa AudioContext ở lần chạm đầu tiên (chính sách autoplay), tạm dừng khi tab ẩn.
  * API: Sfx.play(name, {volume, rate, pan}), Sfx.combo(n), Sfx.playMusic(url, opts), Sfx.stopMusic(),
  *      Sfx.duck(ms), Sfx.setEnabled(b), Sfx.isEnabled(), Sfx.setMusicEnabled(b), Sfx.setVolume(v),
- *      Sfx.vibrate(pattern), Sfx.preload([names]).
+ *      Sfx.vibrate(pattern), Sfx.isHapticsEnabled()/setHapticsEnabled(b), Sfx.panFor(x, width), Sfx.preload([names]).
  */
 (function (global) {
     "use strict";
@@ -16,6 +16,9 @@
     const KEY_MUSIC = "mg_music_on";   // "1" | "0"
     const KEY_VOICE = "mg_voice_on";   // "1" | "0" (giọng đọc Web Speech của game)
     const KEY_VOL = "mg_sfx_vol";      // 0..1
+    const KEY_HAPTIC = "mg_haptic_on"; // "1" | "0" (rung)
+    const MAX_VOICES = 8;              // gioi han am chong nhau (tranh vo tieng)
+    let voices = 0;
 
     // Thư mục assets: suy ra từ vị trí file này (…/games/shared/sfx.js -> …/assets/)
     const script = document.currentScript;
@@ -167,6 +170,8 @@
             g.connect(p); node = p;
         }
         src.connect(g); node.connect(sfxBus);
+        voices++;
+        src.onended = () => { voices = Math.max(0, voices - 1); };
         src.start();
     }
 
@@ -178,6 +183,7 @@
         if (!def) return;
         const c = ensureCtx();
         if (!c || c.state === "closed") return;
+        if (voices >= MAX_VOICES && name !== "win" && name !== "lose" && name !== "record" && name !== "level") return;
         if (c.state === "suspended") c.resume().catch(() => {});
         const file = def.files[Math.floor(Math.random() * def.files.length)];
         const have = buffers.get(file);
@@ -249,14 +255,30 @@
         if (master) master.gain.value = volume();
     }
 
-    /** Rung nhẹ (điện thoại). Tôn trọng cài đặt âm thanh và giảm chuyển động. */
+    function isHapticsEnabled() { return read(KEY_HAPTIC, "1") !== "0"; }
+    function setHapticsEnabled(on) { write(KEY_HAPTIC, on ? "1" : "0"); }
+
+    /** Pan -1..1 theo vi tri ngang (x trong [0,width]); dung cho am thanh khong gian. */
+    function panFor(x, width) {
+        if (!width) return 0;
+        return Math.max(-1, Math.min(1, ((x / width) - 0.5) * 1.6));
+    }
+
+    /** Rung nhẹ (web navigator.vibrate hoac Capacitor Haptics). Ton trong cong tac rung va giam chuyen dong. */
     function vibrate(pattern) {
         try {
-            if (!isEnabled()) return;
+            if (!isHapticsEnabled()) return;
             if (global.Motion ? global.Motion.level() !== "full" : (global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+            const cap = global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.Haptics;
+            if (cap) {
+                const total = Array.isArray(pattern) ? pattern.reduce((a, b) => a + b, 0) : (pattern || 15);
+                if (cap.vibrate) cap.vibrate({ duration: Math.min(total, 400) });
+                else if (cap.impact) cap.impact({ style: total > 40 ? "HEAVY" : "LIGHT" });
+                return;
+            }
             if (navigator.vibrate) navigator.vibrate(pattern || 15);
         } catch (_) {}
     }
 
-    global.Sfx = { play, combo, preload, playMusic, stopMusic, duck, setEnabled, isEnabled, setMusicEnabled, isMusicEnabled, setVoiceEnabled, isVoiceEnabled, setVolume, getVolume: volume, vibrate, unlock, names: Object.keys(SOUNDS) };
+    global.Sfx = { play, combo, preload, playMusic, stopMusic, duck, setEnabled, isEnabled, setMusicEnabled, isMusicEnabled, setVoiceEnabled, isVoiceEnabled, setVolume, getVolume: volume, vibrate, isHapticsEnabled, setHapticsEnabled, panFor, unlock, names: Object.keys(SOUNDS) };
 })(window);

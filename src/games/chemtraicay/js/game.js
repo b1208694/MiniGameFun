@@ -293,7 +293,7 @@ function sliceFruit(it, dx, dy) {
     if (fxAllowed() && (it.golden || G.comboCount >= 3)) G.hitStop = Math.max(G.hitStop, 0.07);
     G.comboLast = G.elapsed;
     G.maxCombo = Math.max(G.maxCombo, G.comboCount);
-    audio.playSlice(Math.min(G.comboCount, 8));
+    audio.playSlice(Math.min(G.comboCount, 8), typeof Sfx !== 'undefined' && Sfx.panFor ? Sfx.panFor(it.x, W) : 0);
     if (fxAllowed() && G.comboCount >= 3 && (G.comboCount === 3 || G.comboCount % 5 === 0) && typeof FX !== 'undefined') {
         const rect = canvas.getBoundingClientRect();
         FX.floatText('COMBO x' + G.comboCount, rect.left + rect.width / 2, rect.top + rect.height * 0.35, { color: '#FFC93C', size: 28 });
@@ -302,7 +302,8 @@ function sliceFruit(it, dx, dy) {
 }
 
 function hitBomb(it) {
-    audio.playBomb();
+    if (typeof Sfx !== 'undefined' && Sfx.vibrate) Sfx.vibrate([60, 30, 60]);
+    audio.playBomb(typeof Sfx !== 'undefined' && Sfx.panFor ? Sfx.panFor(it.x, W) : 0);
     if (fxAllowed()) { G.shake = 0.18; }
     if (fxAllowed() && typeof FX !== 'undefined') {
         const rect = canvas.getBoundingClientRect();
@@ -329,7 +330,7 @@ function hitBomb(it) {
 function onMiss(it) {
     if (State.mode !== 'classic') return;
     G.lives--;
-    audio.playMiss();
+    audio.playMiss(typeof Sfx !== 'undefined' && Sfx.panFor ? Sfx.panFor(it.x, W) : 0);
     if (fxAllowed()) G.shake = 0.14;
     G.flash = 0.6; G.flashColor = '#F59E0B';
     G.floaters.push({ x: Math.max(30, Math.min(W - 30, it.x)), y: H - 40, text: '-1 ❤️', life: 1, golden: false });

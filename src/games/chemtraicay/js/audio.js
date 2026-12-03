@@ -82,10 +82,10 @@ class AudioManager {
     }
 
     playClick() { if (this._shared('click')) return; this._tone('sine', 620, 420, 0.05, 0.14); }
-    playSlice(pitch = 0) { if (this._shared('coin', { rate: 1 + Math.min(pitch, 8) * 0.08 })) return; this._noise(0.09, 0.18); this._tone('triangle', 700 + pitch * 60, 1100 + pitch * 60, 0.08, 0.12); }
+    playSlice(pitch = 0, pan = 0) { if (this._shared('coin', { rate: 1 + Math.min(pitch, 8) * 0.08, pan })) return; this._noise(0.09, 0.18); this._tone('triangle', 700 + pitch * 60, 1100 + pitch * 60, 0.08, 0.12); }
     playSwish() { if (this._shared('whoosh')) return; this._noise(0.05, 0.05); }
-    playBomb() { if (this._shared('error')) return; this._noise(0.45, 0.5); this._tone('sawtooth', 160, 40, 0.4, 0.3); }
-    playMiss() { if (this._shared('error')) return; this._tone('square', 300, 140, 0.22, 0.13); }
+    playBomb(pan = 0) { if (this._shared('error', { pan })) return; this._noise(0.45, 0.5); this._tone('sawtooth', 160, 40, 0.4, 0.3); }
+    playMiss(pan = 0) { if (this._shared('error', { pan })) return; this._tone('square', 300, 140, 0.22, 0.13); }
     playCombo() { if (typeof Sfx !== 'undefined' && Array.isArray(Sfx.names) && Sfx.names.includes('coin') && Sfx.combo) { Sfx.combo(3); return; } [523, 659, 784].forEach((f, i) => this._tone('sine', f, f, 0.12, 0.16, i * 0.07)); }
     playGameOver() { if (this._shared('lose')) return; [440, 349, 262].forEach((f, i) => this._tone('triangle', f, f * 0.9, 0.25, 0.2, i * 0.18)); }
 }
