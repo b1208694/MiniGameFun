@@ -1,0 +1,140 @@
+/**
+ * juicy.css - lớp "sống động" đặt SAU theme-candy.css (lấy cảm hứng ảnh Boom Toc Chien):
+ *  - nút bóng: gradient sáng trên đầu + vòng sáng bên trong + cạnh dưới cứng
+ *  - khung dày hai lớp (viền mực ngoài, vòng màu trong), tiêu đề chữ viền dày
+ *  - nền trời có mây trôi rất chậm (chỉ animate transform)
+ * Xóa thẻ <link> này là về lại Candy Pop thường. Không dùng animation nặng; tắt khi data-fx-level="off".
+ */
+:root {
+    --j-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.18) 46%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.1) 100%);
+    --j-ring: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+    --j-inner-top: inset 0 3px 0 rgba(255, 255, 255, 0.6);
+    --j-inner-bot: inset 0 -5px 0 rgba(0, 0, 0, 0.14);
+    --j-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --j-sky-top: #BDEBFF;
+    --j-sky-bot: #FFF4DC;
+}
+
+/* ───── Nền: trời + mây trôi ───── */
+html, body {
+    background-image:
+        radial-gradient(circle at 12% 8%, rgba(255, 92, 157, 0.18) 0 120px, transparent 121px),
+        radial-gradient(circle at 92% 14%, rgba(255, 201, 60, 0.28) 0 120px, transparent 121px),
+        radial-gradient(rgba(42, 27, 93, 0.07) 2px, transparent 2.5px),
+        linear-gradient(180deg, var(--j-sky-top) 0%, #E4F6FF 34%, var(--j-sky-bot) 70%);
+    background-size: auto, auto, 26px 26px, auto;
+}
+body::before {
+    content: "";
+    position: fixed;
+    left: -30vw;
+    top: 0;
+    width: 160vw;
+    height: 42vh;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.9;
+    background:
+        radial-gradient(ellipse 90px 34px at 10% 30%, #fff 60%, transparent 62%),
+        radial-gradient(ellipse 60px 26px at 14% 24%, #fff 60%, transparent 62%),
+        radial-gradient(ellipse 120px 40px at 42% 58%, #fff 60%, transparent 62%),
+        radial-gradient(ellipse 80px 30px at 47% 50%, #fff 60%, transparent 62%),
+        radial-gradient(ellipse 100px 36px at 76% 24%, #fff 60%, transparent 62%),
+        radial-gradient(ellipse 70px 28px at 81% 18%, #fff 60%, transparent 62%);
+    animation: j-clouds 90s linear infinite alternate;
+    will-change: transform;
+}
+@keyframes j-clouds { from { transform: translateX(0); } to { transform: translateX(14vw); } }
+
+/* ───── Nút bóng ───── */
+.btn-3d, .btn-3d-ghost, .nav-tab-btn, .category-pill, .player-hud-pill, .dock-item.active {
+    position: relative;
+    overflow: hidden;
+    background-image: var(--j-gloss);
+    box-shadow: 0 5px 0 var(--ink), var(--j-inner-top), var(--j-inner-bot);
+    transition: transform 0.16s var(--j-pop), box-shadow 0.16s ease, background-color 0.16s ease, filter 0.16s ease;
+}
+.btn-3d {
+    letter-spacing: 0.3px;
+    text-shadow: 0 2px 0 rgba(42, 27, 93, 0.5), 0 0 1px rgba(42, 27, 93, 0.8);
+    -webkit-text-stroke: 0.6px rgba(42, 27, 93, 0.55);
+    paint-order: stroke fill;
+}
+.btn-3d:hover, .btn-3d-ghost:hover, .nav-tab-btn:hover, .category-pill:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 8px 0 var(--ink), var(--j-inner-top), var(--j-inner-bot);
+}
+.btn-3d:active, .btn-3d-ghost:active, .nav-tab-btn:active, .category-pill:active {
+    transform: translateY(4px) scale(0.98);
+    box-shadow: 0 1px 0 var(--ink), inset 0 3px 6px rgba(0, 0, 0, 0.2);
+}
+/* vệt sáng quét ngang khi rê chuột / chạm */
+.btn-3d::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    transform: translateX(0) skewX(-18deg);
+    transition: transform 0.55s ease;
+    pointer-events: none;
+}
+.btn-3d:hover::after { transform: translateX(480%) skewX(-18deg); }
+.category-pill.active, .nav-tab-btn.active { box-shadow: 0 5px 0 var(--ink), var(--j-inner-top), var(--j-inner-bot), 0 0 0 3px rgba(255, 255, 255, 0.7); }
+
+/* ───── Khung dày hai lớp ───── */
+.portal-header, .game-portal-card, .profile-card-3d, .portal-modal-card, .hero-showcase, .bottom-3d-dock {
+    box-shadow: 0 7px 0 var(--ink), inset 0 0 0 4px rgba(255, 255, 255, 0.85), inset 0 0 0 6px rgba(52, 195, 255, 0.55);
+}
+.hero-showcase { box-shadow: 0 9px 0 var(--ink), inset 0 0 0 4px rgba(255, 255, 255, 0.35), inset 0 0 0 7px rgba(255, 201, 60, 0.6); }
+.game-portal-card:hover { box-shadow: 0 13px 0 var(--ink), 0 20px 30px rgba(42, 27, 93, 0.25), inset 0 0 0 4px rgba(255, 255, 255, 0.85), inset 0 0 0 6px var(--accent, var(--sky)); }
+.leaderboard-row, .trophy-card, .stat-box-3d { box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.9); }
+
+/* ───── Tiêu đề chữ viền dày ───── */
+.hero-title {
+    -webkit-text-stroke: 3px var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 0 5px 0 var(--ink), 0 8px 14px rgba(42, 27, 93, 0.35);
+    letter-spacing: 0.5px;
+}
+.section-title {
+    color: #FFC93C;
+    -webkit-text-stroke: 2.5px var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 0 3px 0 var(--ink);
+    letter-spacing: 0.4px;
+}
+.brand-text h1 {
+    -webkit-text-stroke: 0;
+    filter: drop-shadow(0 2px 0 rgba(42, 27, 93, 0.6));
+}
+.card-title { -webkit-text-stroke: 0; }
+
+/* ───── Biểu tượng huy hiệu bóng ───── */
+.card-big-icon { filter: drop-shadow(0 6px 0 rgba(42, 27, 93, 0.35)) drop-shadow(0 0 10px rgba(255, 255, 255, 0.6)); transition: transform 0.25s var(--j-pop); }
+.game-portal-card:hover .card-big-icon { transform: scale(1.12) rotate(-4deg); }
+.trophy-icon-3d, .profile-avatar-big, .podium-avatar, .hud-pill-avatar {
+    background-image: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 55%);
+    box-shadow: 0 4px 0 var(--ink), inset 0 0 0 3px rgba(255, 255, 255, 0.7);
+}
+.hero-badge, .card-badge, .card-category-label {
+    background-image: var(--j-gloss);
+    box-shadow: 0 3px 0 var(--ink), var(--j-inner-top);
+}
+
+/* ───── Thanh tiến độ bóng ───── */
+.trophy-progress-fill { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%), linear-gradient(90deg, var(--mint), var(--sky)); }
+
+@media (prefers-reduced-motion: reduce) {
+    body::before { animation: none; }
+    .btn-3d::after { display: none; }
+    .btn-3d:hover, .btn-3d-ghost:hover, .nav-tab-btn:hover, .category-pill:hover { transform: none; }
+}
+html[data-fx-level="off"] body::before { animation: none; }
+html[data-fx-level="off"] .btn-3d::after { display: none; }
+@media (max-width: 640px) {
+    body::before { height: 30vh; }
+    .hero-title { -webkit-text-stroke-width: 2.5px; }
+}

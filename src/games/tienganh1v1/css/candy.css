@@ -683,3 +683,24 @@ html.in-portal .flashcard-section > div[style] { background: var(--cp-paper); bo
 @media (pointer: coarse), (max-width: 900px) {
     button, [role="button"], .game-card, .mode-btn, .theme-card, .diff-badge { min-width: 44px; min-height: 44px; }
 }
+
+/* juicy: tienganh1v1 menu and result UI */
+.header-action-pill, .icon-btn, .theme-card, .diff-badge, .mode-btn, .action-btn, .review-words-actions button, .split-control-btn {
+    background-image: var(--j-gloss);
+    box-shadow: 0 4px 0 var(--cp-ink), var(--j-inner-top), var(--j-inner-bot);
+    transition: transform .16s var(--j-pop), box-shadow .16s ease, background-color .16s ease;
+}
+.theme-card, .mode-btn, .diff-badge, .action-btn { background-image: var(--j-gloss); }
+.header-action-pill:hover, .icon-btn:hover, .theme-card:hover, .diff-badge:hover, .mode-btn:hover, .action-btn:hover, .review-words-actions button:hover, .split-control-btn:hover { transform: translateY(-3px) scale(1.03); }
+.header-action-pill:active, .icon-btn:active, .theme-card:active, .diff-badge:active, .mode-btn:active, .action-btn:active, .review-words-actions button:active, .split-control-btn:active { transform: translateY(4px) scale(.98); }
+.game-screen, .menu-welcome, .final-scores-card, .review-words-card { box-shadow: var(--cp-shadow), var(--j-frame); }
+.gameover-box { box-shadow: 0 9px 0 var(--cp-ink), var(--j-frame); }
+.app-title, .menu-welcome h2, .gameover-title, .section-label { -webkit-text-stroke: 2px var(--cp-ink); paint-order: stroke fill; text-shadow: 0 3px 0 var(--cp-ink); }
+
+.mode-icon, .theme-icon, .diff-badge, .review-word-chip { background-image: var(--j-gloss); box-shadow: 0 3px 0 var(--cp-ink), inset 0 0 0 2px rgba(255, 255, 255, .55); }
+@media (prefers-reduced-motion: reduce) { .header-action-pill:hover, .icon-btn:hover, .theme-card:hover, .diff-badge:hover, .mode-btn:hover, .action-btn:hover, .review-words-actions button:hover, .split-control-btn:hover { transform: none; } }
+html[data-fx-level="off"] .header-action-pill:hover, html[data-fx-level="off"] .icon-btn:hover, html[data-fx-level="off"] .theme-card:hover, html[data-fx-level="off"] .diff-badge:hover, html[data-fx-level="off"] .mode-btn:hover, html[data-fx-level="off"] .action-btn:hover, html[data-fx-level="off"] .review-words-actions button:hover, html[data-fx-level="off"] .split-control-btn:hover { transform: none; }
+/* Preserve each control's existing hard shadow offset. */
+.header-action-pill, .icon-btn { box-shadow: 0 3px 0 var(--cp-ink), var(--j-inner-top), var(--j-inner-bot); }
+.theme-card, .diff-badge { box-shadow: 0 4px 0 var(--cp-ink), var(--j-inner-top), var(--j-inner-bot); }
+.mode-btn, .action-btn, .review-words-actions button { box-shadow: var(--cp-shadow), var(--j-inner-top), var(--j-inner-bot); }

@@ -622,3 +622,20 @@ html.in-portal .ai-versus-strip { margin-left: var(--hud); }
 .mistakes-list { flex-direction: column; align-items: stretch; gap: 6px; }
 .mistake-item { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
 .mistake-explain { font-size: .8rem; font-weight: 700; color: var(--cp-text-soft, #5c4a7a); line-height: 1.3; }
+
+/* juicy: hoctoan */
+.pill-btn, .icon-btn, .secondary-btn, .op-btn, .preset-btn, .times-pill, .ai-pill, .mode-btn, .primary-cta-btn, .toggle-chip, .seo-tab {
+    background-image: var(--j-gloss);
+    box-shadow: var(--cp-shadow), var(--j-inner-top), var(--j-inner-bot);
+    transition: transform .16s var(--j-pop), box-shadow .16s ease, background-color .16s ease;
+}
+.pill-btn:hover, .icon-btn:hover, .secondary-btn:hover, .op-btn:hover, .preset-btn:hover, .times-pill:hover, .ai-pill:hover, .mode-btn:hover, .primary-cta-btn:hover, .seo-tab:hover { transform: translateY(-3px) scale(1.03); }
+.pill-btn:active, .icon-btn:active, .secondary-btn:active, .op-btn:active, .preset-btn:active, .times-pill:active, .ai-pill:active, .mode-btn:active, .primary-cta-btn:active, .seo-tab:active { transform: translateY(4px) scale(.98); }
+.icon-btn { box-shadow: 0 4px 0 var(--cp-ink), var(--j-inner-top); }
+.setup-card, .result-container, .modal-card, .mascot-bar, .question-card { box-shadow: var(--cp-shadow), var(--j-frame); }
+.menu-header h1, .section-title, .result-container h2 { -webkit-text-stroke: 2px var(--cp-ink); paint-order: stroke fill; text-shadow: 0 3px 0 var(--cp-ink); }
+.menu-header h1, .section-title, .result-container h2 { color: var(--cp-yellow); }
+@media (prefers-reduced-motion: reduce) {
+    .pill-btn:hover, .icon-btn:hover, .secondary-btn:hover, .op-btn:hover, .preset-btn:hover, .times-pill:hover, .ai-pill:hover, .mode-btn:hover, .primary-cta-btn:hover, .seo-tab:hover { transform: none; }
+}
+html[data-fx-level="off"] .pill-btn:hover, html[data-fx-level="off"] .icon-btn:hover, html[data-fx-level="off"] .secondary-btn:hover, html[data-fx-level="off"] .op-btn:hover, html[data-fx-level="off"] .preset-btn:hover, html[data-fx-level="off"] .times-pill:hover, html[data-fx-level="off"] .ai-pill:hover, html[data-fx-level="off"] .mode-btn:hover, html[data-fx-level="off"] .primary-cta-btn:hover, html[data-fx-level="off"] .seo-tab:hover { transform: none; }

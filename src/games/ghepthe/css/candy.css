@@ -583,3 +583,20 @@ html body .modal-card button,
 html body .modal-card .btn-primary,
 html body .modal-card .btn-secondary,
 html body .modal-close-btn { min-height: 44px; min-width: 44px; }
+
+/* juicy: ghepthe */
+.btn-primary, .btn-secondary, .share-social-btn, .theme-pill-btn, .modal-close-btn, .btn-icon, .powerup-btn {
+    background-image: var(--j-gloss);
+    box-shadow: var(--cp-shadow), var(--j-inner-top), var(--j-inner-bot);
+    transition: transform .16s var(--j-pop), box-shadow .16s ease, background-color .16s ease;
+}
+.btn-primary:hover, .btn-secondary:hover, .share-social-btn:hover, .theme-pill-btn:hover, .modal-close-btn:hover, .btn-icon:hover, .powerup-btn:hover { transform: translateY(-3px) scale(1.03); }
+.btn-primary:active, .btn-secondary:active, .share-social-btn:active, .theme-pill-btn:active, .modal-close-btn:active, .btn-icon:active, .powerup-btn:active { transform: translateY(4px) scale(.98); }
+.btn-icon, .modal-close-btn:not(.btn-primary):not(.btn-secondary) { box-shadow: 0 3px 0 var(--cp-ink), var(--j-inner-top); }
+.modal-card, .level-select-card { box-shadow: 0 7px 0 var(--cp-ink), var(--j-frame); }
+.modal-card h2, .modal-card h3, #game-over-title, #win-title { -webkit-text-stroke: 2px var(--cp-ink); paint-order: stroke fill; text-shadow: 0 3px 0 var(--cp-ink); }
+#game-over-title, #win-title { color: var(--cp-yellow); }
+@media (prefers-reduced-motion: reduce) {
+    .btn-primary:hover, .btn-secondary:hover, .share-social-btn:hover, .theme-pill-btn:hover, .modal-close-btn:hover, .btn-icon:hover, .powerup-btn:hover { transform: none; }
+}
+html[data-fx-level="off"] .btn-primary:hover, html[data-fx-level="off"] .btn-secondary:hover, html[data-fx-level="off"] .share-social-btn:hover, html[data-fx-level="off"] .theme-pill-btn:hover, html[data-fx-level="off"] .modal-close-btn:hover, html[data-fx-level="off"] .btn-icon:hover, html[data-fx-level="off"] .powerup-btn:hover { transform: none; }

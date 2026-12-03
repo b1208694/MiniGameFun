@@ -382,3 +382,19 @@ html.in-portal body.in-arena .arena-container {
     #screen-menu .mode-card { padding-top: 4px; padding-bottom: 4px; }
     #screen-menu .btn-start { padding-top: 10px; padding-bottom: 10px; }
 }
+
+/* juicy: ransanmoi menu and room UI */
+.btn-start, .btn-primary, .btn-copy, .btn-secondary, .btn-back-small, .btn-mini, .header-pill, .icon-btn, .diff-btn, .rule-btn, .skin-chip, .room-tab {
+    background-image: var(--j-gloss);
+    box-shadow: var(--cp-shadow), var(--j-inner-top), var(--j-inner-bot);
+    transition: transform .16s var(--j-pop), box-shadow .16s ease, background-color .16s ease;
+}
+.mode-card { background-image: var(--j-gloss); box-shadow: var(--cp-shadow), var(--j-inner-top), var(--j-inner-bot); transition: transform .16s var(--j-pop), box-shadow .16s ease, background-color .16s ease; }
+.btn-start:hover, .btn-primary:hover, .btn-copy:hover, .btn-secondary:hover, .btn-back-small:hover, .btn-mini:hover, .header-pill:hover, .icon-btn:hover, .diff-btn:hover, .rule-btn:hover, .skin-chip:hover, .room-tab:hover, .mode-card:hover { transform: translateY(-3px) scale(1.03); }
+.btn-start:active, .btn-primary:active, .btn-copy:active, .btn-secondary:active, .btn-back-small:active, .btn-mini:active, .header-pill:active, .icon-btn:active, .diff-btn:active, .rule-btn:active, .skin-chip:active, .room-tab:active, .mode-card:active { transform: translateY(4px) scale(.98); }
+.welcome-banner, .room-card, .result-card, .result-stats, .seo-content, .seo-card { box-shadow: var(--cp-shadow-lg), var(--j-frame); }
+.mode-badge, .skin-chip, .hud-ping, .round-badge { background-image: var(--j-gloss); box-shadow: 0 3px 0 var(--cp-ink), inset 0 0 0 2px rgba(255, 255, 255, .55); }
+.welcome-text h2, .result-title { -webkit-text-stroke: 2px var(--cp-ink); paint-order: stroke fill; text-shadow: 0 3px 0 var(--cp-ink); }
+
+@media (prefers-reduced-motion: reduce) { .btn-start:hover, .btn-primary:hover, .btn-copy:hover, .btn-secondary:hover, .btn-back-small:hover, .btn-mini:hover, .header-pill:hover, .icon-btn:hover, .diff-btn:hover, .rule-btn:hover, .skin-chip:hover, .room-tab:hover, .mode-card:hover { transform: none; } }
+html[data-fx-level="off"] .btn-start:hover, html[data-fx-level="off"] .btn-primary:hover, html[data-fx-level="off"] .btn-copy:hover, html[data-fx-level="off"] .btn-secondary:hover, html[data-fx-level="off"] .btn-back-small:hover, html[data-fx-level="off"] .btn-mini:hover, html[data-fx-level="off"] .header-pill:hover, html[data-fx-level="off"] .icon-btn:hover, html[data-fx-level="off"] .diff-btn:hover, html[data-fx-level="off"] .rule-btn:hover, html[data-fx-level="off"] .skin-chip:hover, html[data-fx-level="off"] .room-tab:hover, html[data-fx-level="off"] .mode-card:hover { transform: none; }

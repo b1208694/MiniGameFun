@@ -413,3 +413,25 @@ html.in-portal body:not(.in-game) .game-screen { max-width: 760px; margin-left: 
     #screen-menu .mode-card, #screen-menu .diff-btn { padding-top: 6px; padding-bottom: 6px; }
     #screen-menu .btn-start { padding-top: 10px; padding-bottom: 10px; }
 }
+
+/* juicy: noitu menu and room UI */
+.btn-primary, .btn-start, .btn-secondary, .btn-copy, .btn-back-small, .btn-submit, .btn-hint, .btn-exit, .header-pill, .icon-btn, .diff-btn, .rule-btn, .room-tab {
+    background-image: var(--j-gloss);
+    box-shadow: 0 4px 0 var(--ink), var(--j-inner-top), var(--j-inner-bot);
+    transition: transform .16s var(--j-pop), box-shadow .16s ease, background-color .16s ease;
+}
+.mode-card {
+    background-image: var(--j-gloss);
+    box-shadow: 0 4px 0 var(--ink), var(--j-inner-top), var(--j-inner-bot);
+    transition: transform .16s var(--j-pop), box-shadow .16s ease, background-color .16s ease;
+}
+.btn-primary:hover, .btn-start:hover, .btn-secondary:hover, .btn-copy:hover, .btn-back-small:hover, .btn-submit:hover, .btn-hint:hover, .btn-exit:hover, .header-pill:hover, .icon-btn:hover, .diff-btn:hover, .rule-btn:hover, .room-tab:hover, .mode-card:hover { transform: translateY(-3px) scale(1.03); }
+.btn-primary:active, .btn-start:active, .btn-secondary:active, .btn-copy:active, .btn-back-small:active, .btn-submit:active, .btn-hint:active, .btn-exit:active, .header-pill:active, .icon-btn:active, .diff-btn:active, .rule-btn:active, .room-tab:active, .mode-card:active { transform: translateY(4px) scale(.98); }
+.loading-card, .welcome-banner, .room-created-box, .seo-content, .seo-card { box-shadow: 0 6px 0 var(--ink), var(--j-frame); }
+.result-card { box-shadow: 0 8px 0 var(--ink), var(--j-frame); }
+.loading-card, .room-card { box-shadow: 0 8px 0 var(--ink), var(--j-frame); }
+.app-title, .welcome-text h2, .room-header h2, .result-title { -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 0 3px 0 var(--ink); }
+
+.mode-badge, .badge-hot, .logo-icon, .chain-count, .pc-lives { background-image: var(--j-gloss); box-shadow: 0 3px 0 var(--ink), inset 0 0 0 2px rgba(255, 255, 255, .55); }
+@media (prefers-reduced-motion: reduce) { .btn-primary:hover, .btn-start:hover, .btn-secondary:hover, .btn-copy:hover, .btn-back-small:hover, .btn-submit:hover, .btn-hint:hover, .btn-exit:hover, .header-pill:hover, .icon-btn:hover, .diff-btn:hover, .rule-btn:hover, .room-tab:hover, .mode-card:hover { transform: none; } }
+html[data-fx-level="off"] .btn-primary:hover, html[data-fx-level="off"] .btn-start:hover, html[data-fx-level="off"] .btn-secondary:hover, html[data-fx-level="off"] .btn-copy:hover, html[data-fx-level="off"] .btn-back-small:hover, html[data-fx-level="off"] .btn-submit:hover, html[data-fx-level="off"] .btn-hint:hover, html[data-fx-level="off"] .btn-exit:hover, html[data-fx-level="off"] .header-pill:hover, html[data-fx-level="off"] .icon-btn:hover, html[data-fx-level="off"] .diff-btn:hover, html[data-fx-level="off"] .rule-btn:hover, html[data-fx-level="off"] .room-tab:hover, html[data-fx-level="off"] .mode-card:hover { transform: none; }

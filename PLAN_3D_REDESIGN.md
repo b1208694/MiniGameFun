@@ -290,6 +290,7 @@ MiniGameFun/
 - [ ] **6F.4** Hiệu ứng từng game: Caro, Tiếng Anh, Toán, Nối Từ (nhóm S), rồi Ghép Thẻ, Rắn, Chém Trái Cây (nhóm M) theo bảng E3. *(S–M mỗi game)*
 - [ ] **6F.5** Portal: View Transitions (thẻ → khung chơi, tab), thẻ vào lần lượt + FLIP khi lọc, chỉ báo dock trượt, HUD co dãn, màn tải có linh vật. *(E2 · M)*
 - [ ] **6F.6** Hero/nền: nghiêng theo con trỏ/con quay (có công tắc), parallax nền nhẹ, hiệu ứng theo mùa cấu hình được. *(E5 · M)*
+- [x] **6F.7** Lớp giao diện "juicy" lấy cảm hứng ảnh Boom Tốc Chiến: nút bóng (gradient sáng + cạnh dưới cứng + vệt sáng quét khi rê), khung viền kép, tiêu đề chữ viền dày, nền trời + mây trôi chậm. *(2026-12-03: `src/css/juicy.css` (Portal), `src/games/shared/juicy.css` (cp-*, màn kết quả) nối vào cả 7 game, khối "juicy" cuối `css/candy.css` từng game (Codex viết, Claude khôi phục chữ Việt bị hỏng). Đã xem ảnh Portal desktop+mobile 390px và menu cả 7 game ở 390px: không vỡ bố cục. CHƯA: đo FPS máy yếu (mây + vệt sáng), xem màn chơi/kết quả/modal từng game, tiêu đề chữ viền ở game nền sáng bị bỏ qua, chưa thêm linh vật/ảnh nền minh họa như ảnh mẫu (thuộc 6E.5))*
 - [ ] **Tiêu chí xong 6F:** 60fps trên máy Android tầm thấp ở Chế độ Đầy đủ, mức Gọn/Tắt hoạt động đúng; không có nhấp nháy > 3 lần/giây; phản hồi đúng/sai luôn có dấu hiệu ngoài chuyển động.
 
 ### Phase 6G: Chiều Sâu Từng Game (Tùy Chọn, Sau Khi Xong 6A–6D)

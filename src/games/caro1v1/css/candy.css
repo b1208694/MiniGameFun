@@ -919,3 +919,22 @@ html:not(.in-portal) .seo-section { border: var(--cp-border); border-radius: var
     html.in-portal .app-header { justify-content: flex-end; }
     html.in-portal .app-header .header-actions { flex-wrap: nowrap; min-width: 0; }
 }
+
+/* juicy: caro1v1 */
+.mode-card, .diff-btn, .skin-chip, .btn-start, .btn-secondary, .ctrl-btn, .online-tab, .header-pill, #rematch-prompt button {
+    background-image: var(--j-gloss);
+    box-shadow: var(--cp-shadow), var(--j-inner-top), var(--j-inner-bot);
+    transition: transform .16s var(--j-pop), box-shadow .16s ease, background-color .16s ease;
+}
+.mode-card:hover, .diff-btn:hover, .skin-chip:hover, .btn-start:hover, .btn-secondary:hover, .ctrl-btn:hover, .online-tab:hover, .header-pill:hover, #rematch-prompt button:hover { transform: translateY(-3px) scale(1.03); }
+.mode-card:active, .diff-btn:active, .skin-chip:active, .btn-start:active, .btn-secondary:active, .ctrl-btn:active, .online-tab:active, .header-pill:active, #rematch-prompt button:active { transform: translateY(4px) scale(.98); }
+.icon-btn { background-image: var(--j-gloss); box-shadow: 0 3px 0 var(--cp-ink), var(--j-inner-top); transition: transform .16s var(--j-pop), box-shadow .16s ease; }
+.icon-btn:hover { transform: translateY(-3px) scale(1.03); }
+.icon-btn:active { transform: translateY(4px) scale(.98); }
+.welcome-banner, .online-panel, .gameover-box, .final-scores, #rematch-prompt { box-shadow: 0 7px 0 var(--cp-ink), var(--j-frame); }
+.app-title, #screen-menu .welcome-text h2, .gameover-title { -webkit-text-stroke: 2px var(--cp-ink); paint-order: stroke fill; text-shadow: 0 3px 0 var(--cp-ink); }
+.app-title, #screen-menu .welcome-text h2 { color: var(--cp-yellow); }
+@media (prefers-reduced-motion: reduce) {
+    .mode-card:hover, .diff-btn:hover, .skin-chip:hover, .btn-start:hover, .btn-secondary:hover, .ctrl-btn:hover, .online-tab:hover, .header-pill:hover, #rematch-prompt button:hover, .icon-btn:hover { transform: none; }
+}
+html[data-fx-level="off"] .mode-card:hover, html[data-fx-level="off"] .diff-btn:hover, html[data-fx-level="off"] .skin-chip:hover, html[data-fx-level="off"] .btn-start:hover, html[data-fx-level="off"] .btn-secondary:hover, html[data-fx-level="off"] .ctrl-btn:hover, html[data-fx-level="off"] .online-tab:hover, html[data-fx-level="off"] .header-pill:hover, html[data-fx-level="off"] #rematch-prompt button:hover, html[data-fx-level="off"] .icon-btn:hover { transform: none; }
