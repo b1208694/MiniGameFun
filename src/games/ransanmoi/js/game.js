@@ -180,6 +180,11 @@ function notifyRoundStart() {
 }
 
 function startMatch() {
+    if (State.mode === 'vs_bot') {
+        try {
+            localStorage.setItem('snake_last_match', JSON.stringify({ mode: 'vs_bot', difficulty: State.difficulty, rule: State.rule, skin: State.skin }));
+        } catch (e) {}
+    }
     stopMatch();
     resizeCanvases();
     GameLoop.matchEnded = false;
@@ -1285,6 +1290,37 @@ function initUIEvents() {
             localStorage.setItem('snake_skin', State.skin);
         });
     });
+
+    const continueButton = document.getElementById('btn-continue-saved');
+    if (continueButton) {
+        try {
+            const saved = JSON.parse(localStorage.getItem('snake_last_match'));
+            if (saved && saved.mode === 'vs_bot' && ['easy', 'medium', 'hard'].includes(saved.difficulty) && ['survival', 'timed'].includes(saved.rule) && isValidSkinKey(saved.skin)) {
+                const difficultyNames = { easy: '\u1ed0c S\u00ean', medium: 'C\u00e1o Ranh', hard: 'R\u1ed3ng L\u1eeda' };
+                continueButton.textContent = `\u25b6 Ch\u01a1i ti\u1ebfp: ${difficultyNames[saved.difficulty]} \u00b7 ${SKINS[saved.skin].name}`;
+                continueButton.hidden = false;
+                continueButton.addEventListener('click', () => {
+                    State.mode = 'vs_bot';
+                    State.difficulty = saved.difficulty;
+                    State.rule = saved.rule;
+                    State.skin = saved.skin;
+                    document.querySelectorAll('.mode-card').forEach((card) => card.classList.toggle('active', card.dataset.mode === 'vs_bot'));
+                    document.getElementById('difficulty-section')?.classList.remove('hidden');
+                    document.querySelectorAll('.diff-btn').forEach((button) => button.classList.toggle('active', button.dataset.diff === saved.difficulty));
+                    document.querySelectorAll('.rule-btn').forEach((button) => button.classList.toggle('active', button.dataset.rule === saved.rule));
+                    document.querySelectorAll('.skin-chip').forEach((chip) => chip.classList.toggle('active', chip.dataset.skin === saved.skin));
+                    audio.playClick();
+                    document.getElementById('modal-result')?.classList.add('hidden');
+                    switchScreen('screen-game');
+                    startMatch();
+                });
+            } else {
+                continueButton.hidden = true;
+            }
+        } catch (e) {
+            continueButton.hidden = true;
+        }
+    }
 
     document.getElementById('btn-start-game')?.addEventListener('click', () => {
         audio.playClick();

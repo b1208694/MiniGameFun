@@ -1173,6 +1173,31 @@ function initMenuListeners() {
         });
     });
 
+    // Nút Chơi tiếp: ván Bot gần nhất (độ khó đã lưu)
+    const continueBtn = document.getElementById('btn-continue-saved');
+    try {
+        const saved = JSON.parse(localStorage.getItem('caro_last_match'));
+        if (continueBtn && saved && saved.mode === 'vs_bot' && ['easy', 'medium', 'hard'].includes(saved.diff)) {
+            const diffName = { easy: 'Dễ', medium: 'Vừa', hard: 'Khó' }[saved.diff];
+            continueBtn.textContent = `▶ Chơi tiếp: Đấu Bot · ${diffName}`;
+            continueBtn.hidden = false;
+            continueBtn.addEventListener('click', () => {
+                State.gameMode = 'vs_bot';
+                State.difficulty = saved.diff;
+                document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('selected', c.dataset.mode === 'vs_bot'));
+                document.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diff === saved.diff));
+                if (window.caroAI) {
+                    window.caroAI.setDifficulty(saved.diff);
+                    State.p2Name = `${window.caroAI.getInfo().name}`;
+                }
+                audioMgr.resume();
+                audioMgr.playPlace();
+                applyOfflineNames();
+                startGame();
+            });
+        }
+    } catch (e) {}
+
     // 3. Nút Bắt đầu chơi Offline
     document.getElementById('btn-start-game')?.addEventListener('click', () => { applyOfflineNames(); startGame(); });
 
@@ -1414,6 +1439,7 @@ function initPortalBack() {
 ═══════════════════════════════════════════ */
 
 function startGame() {
+    if (State.gameMode === 'vs_bot') { try { localStorage.setItem('caro_last_match', JSON.stringify({ mode: 'vs_bot', diff: State.difficulty })); } catch (e) {} }
     updatePlayerNames();
     updateScoreUI();
     resetBoard();

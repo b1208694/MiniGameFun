@@ -825,3 +825,7 @@ body {
 .name-input:focus { outline: none; border-color: var(--secondary); box-shadow: 0 0 0 4px rgba(78,205,196,0.15); }
 .name-input.hidden { display: none; }
 .hidden { display: none !important; }
+
+/* Continue last match button */
+.continue-saved { display:block; width:100%; min-height:48px; margin:0 auto 12px; padding:10px 14px; border:1px solid rgba(255,255,255,.28); border-radius:14px; background:linear-gradient(135deg,#5b4de8,#8a43c6); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+.continue-saved[hidden] { display:none; }
