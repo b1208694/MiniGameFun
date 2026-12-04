@@ -397,3 +397,5 @@ MiniGameFun/
 
 
 > **2026-12-04 – Quên/đổi mật khẩu:** thêm `resetPassword`, `changePassword`, `takeRecovery`, `hasPasswordLogin` (api-client.js); link "Quên mật khẩu?" + hộp "Đổi/Đặt mật khẩu mới" (auth-ui.js); nút "Đổi mật khẩu" ở Hồ Sơ. Đã test giao diện + luồng mở link khôi phục (token giả) trên dev server. **Chưa test gửi email thật** — cần Redirect URLs có `https://minigamehub.tnhweb.workers.dev/**` và (khi nhiều người dùng) SMTP riêng.
+
+> **2026-12-04 – Trang pháp lý:** thêm `src/privacy/` (Chính sách quyền riêng tư) và `src/terms/` (Điều khoản sử dụng) + `src/css/legal.css`; footer cổng trỏ tới 2 trang thật; hộp thoại thông tin cũ (còn ghi "Phase 3") đã thay bằng bản tóm tắt + link. Dùng cho màn hình đồng ý OAuth của Google. Email liên hệ: minigamehubvn@gmail.com (đổi trong 2 file nếu cần).

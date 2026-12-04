@@ -1,0 +1,20 @@
+/* Trang pháp lý (Chính sách quyền riêng tư / Điều khoản) - chữ tối trên nền sáng, không viền/đổ bóng chữ */
+:root { --lg-ink: #2A1B5D; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font-body, "Nunito", system-ui, sans-serif); color: var(--lg-ink); background: var(--bg-space-top, #FFF4DC); line-height: 1.65; }
+.lg-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; background: #fff; border-bottom: 4px solid var(--lg-ink); }
+.lg-header strong { font-size: 1.2rem; }
+.lg-btn { font: inherit; font-weight: 800; color: var(--lg-ink); background: #FFC93C; border: 3px solid var(--lg-ink); border-radius: 999px; padding: 8px 16px; box-shadow: 0 3px 0 var(--lg-ink); text-decoration: none; display: inline-block; }
+.lg-main { max-width: 820px; margin: 0 auto; padding: 18px 14px 56px; }
+.lg-card { background: #fff; border: 3px solid var(--lg-ink); border-radius: 18px; box-shadow: 0 4px 0 var(--lg-ink); padding: 18px 22px; }
+h1 { margin: 0 0 4px; font-size: 1.7rem; -webkit-text-stroke: 0; text-shadow: none; }
+h2 { margin: 22px 0 6px; font-size: 1.15rem; -webkit-text-stroke: 0; text-shadow: none; }
+p, li { font-size: 1rem; }
+ul { padding-left: 22px; }
+.lg-meta { color: #5A4A8C; font-weight: 700; margin: 0 0 12px; }
+.lg-foot { text-align: center; color: #5A4A8C; font-weight: 700; margin-top: 18px; }
+.lg-foot a, .lg-card a { color: #4A2FC0; font-weight: 800; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: .95rem; }
+th, td { border: 2px solid var(--lg-ink); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #FFF1B8; }
+@media (max-width: 560px) { h1 { font-size: 1.4rem; } .lg-card { padding: 14px; } }

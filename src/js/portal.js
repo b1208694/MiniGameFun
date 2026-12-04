@@ -17,16 +17,14 @@ const INFO_CONTENT = {
         </ul>
     `,
     privacy: `
-        <h3>🔒 Chính Sách Bảo Mật (Privacy Policy)</h3>
-        <p>MiniGame Hub tôn trọng tuyệt đối quyền riêng tư của mọi người chơi:</p>
-        <ul>
-            <li><strong>Dữ liệu trò chơi:</strong> Hiện tại điểm số và tùy chọn cá nhân được lưu cục bộ trên trình duyệt qua <code>localStorage</code>. Khi tính năng tài khoản &amp; đua top ra mắt ở Phase 3, dữ liệu sẽ được bảo vệ theo chuẩn phân quyền RLS.</li>
-            <li><strong>Môi trường thân thiện gia đình:</strong> Không thu thập thông tin nhạy cảm, không chứa nội dung bạo lực.</li>
-        </ul>
+        <h3>🔒 Chính Sách Quyền Riêng Tư</h3>
+        <p>Chế độ Khách chỉ lưu dữ liệu trên thiết bị của bạn. Tài khoản lưu email, tên hiển thị, avatar và điểm số để làm bảng xếp hạng. Chúng tôi không bán dữ liệu và không dùng quảng cáo.</p>
+        <p><a href="privacy/">Đọc chính sách đầy đủ →</a></p>
     `,
     terms: `
-        <h3>📜 Điều Khoản Dịch Vụ (Terms of Service)</h3>
-        <p>Khi truy cập và sử dụng MiniGame Hub, bạn đồng ý sử dụng các trò chơi cho mục đích giải trí và học tập lành mạnh. Nghiêm cấm hành vi can thiệp mã nguồn, gửi điểm giả mạo hoặc phá hoại trải nghiệm người chơi khác.</p>
+        <h3>📜 Điều Khoản Sử Dụng</h3>
+        <p>Hãy chơi công bằng: không gian lận điểm, không đặt tên xúc phạm và không phá hoại trải nghiệm của người khác.</p>
+        <p><a href="terms/">Đọc điều khoản đầy đủ →</a></p>
     `,
     contact: `
         <h3>📩 Liên Hệ Hợp Tác &amp; Góp Ý</h3>
