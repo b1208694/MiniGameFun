@@ -21,6 +21,7 @@ const Dict = {
     loose: new Map(),        // tiếng đầu (bỏ dấu thanh) -> [từ]
     keyMap: new Map(),       // từ bỏ hết dấu -> [từ có dấu]
     _popular: null,
+    level: 'full',           // 'full' = toàn bộ từ điển | 'common' = chỉ từ thông dụng
 
     // ───────── Chuẩn hóa chuỗi ─────────
     norm(s) {
@@ -148,7 +149,9 @@ const Dict = {
             ? this.exact.get(syl)
             : this.loose.get(this.stripTone(syl));
         if (!list) return [];
-        return used ? list.filter((w) => !used.has(w)) : list;
+        const common = this.level === 'common';
+        if (!used && !common) return list;
+        return list.filter((w) => (!used || !used.has(w)) && (!common || this.isPopular(w)));
     },
 
     /**
@@ -179,6 +182,8 @@ const Dict = {
             if (!chain.length) return { ok: false, reason: 'nochain', word: cands[0] };
             const fresh = chain.filter((c) => !used.has(c));
             if (!fresh.length) return { ok: false, reason: 'used', word: chain[0] };
+            if (this.level === 'common' && !fresh.some((c) => this.isPopular(c))) return { ok: false, reason: 'rare', word: fresh[0] };
+            if (this.level === 'common') { fresh.splice(0, fresh.length, ...fresh.filter((c) => this.isPopular(c))); }
             // Gõ đúng dấu thì giữ nguyên; gõ không dấu → ưu tiên biến thể KHÔNG làm đối thủ bí đường
             if (fresh.includes(t)) return { ok: true, word: t };
             const safe = fresh.filter((c) => !this.isDeadEnd(c, mode, used));

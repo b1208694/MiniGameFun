@@ -11,6 +11,7 @@ const State = {
     diff: 'medium',   // easy | medium | hard (bot)
     rule: 'easy',     // easy = bỏ qua dấu thanh | hard = khớp cả dấu thanh
     name: 'Bạn',
+    vocab: (() => { try { return localStorage.getItem('noitu_vocab') === 'common' ? 'common' : 'full'; } catch (e) { return 'full'; } })(),   // vốn từ: full | common
     theme: (() => { try { const v = localStorage.getItem('noitu_theme'); return (typeof NOITU_THEMES !== 'undefined' && Object.hasOwn(NOITU_THEMES, v)) ? v : 'none'; } catch (e) { return 'none'; } })()   // chủ đề thưởng Solo
 };
 
@@ -98,6 +99,7 @@ function stopMatch() {
 
 function startMatch(opts) {
     stopMatch();
+    Dict.level = (opts.mode !== 'online' && State.vocab === 'common') ? 'common' : 'full';
     M = createMatch(opts);
     document.body.classList.toggle('solo60', M.mode === 'solo60');
     if (M.mode === 'solo60') {
@@ -295,7 +297,8 @@ function rejectInput(res) {
             (Dict.usingFallback ? ' (Đang dùng từ điển rút gọn)' : ''),
         nochain: `${w} phải bắt đầu bằng tiếng “${M.required}”.`,
         used: `${w} đã được dùng rồi!`,
-        deadend: `${w} khiến đối thủ bí đường. Chọn từ khác nhé!`
+        deadend: `${w} khiến đối thủ bí đường. Chọn từ khác nhé!`,
+        rare: `${w} là từ ít gặp. Đang chơi vốn từ Thông dụng, hãy chọn từ quen hơn nhé!`
     };
     setFeedback('❌ ' + (msgs[res.reason] || 'Từ không hợp lệ.'), 'error');
     const form = $('word-form');
@@ -617,6 +620,9 @@ function clearFeedback() { setFeedback('', ''); }
 function syncThemeSection() {
     const sec = $('theme-section');
     if (sec) sec.classList.toggle('hidden', State.mode !== 'solo60');
+    const vs = $('vocab-section');
+    if (vs) vs.classList.toggle('hidden', State.mode === 'online');
+    document.querySelectorAll('.vocab-btn').forEach((b) => b.classList.toggle('active', b.dataset.vocab === State.vocab));
     document.querySelectorAll('.theme-btn').forEach((b) => b.classList.toggle('active', b.dataset.theme === State.theme));
 }
 
@@ -778,6 +784,14 @@ function bindUI() {
             audio.playClick();
             State.theme = btn.dataset.theme;
             saveSetting('noitu_theme', State.theme);
+            syncThemeSection();
+        });
+    });
+    document.querySelectorAll('.vocab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            audio.playClick();
+            State.vocab = btn.dataset.vocab === 'common' ? 'common' : 'full';
+            saveSetting('noitu_vocab', State.vocab);
             syncThemeSection();
         });
     });

@@ -127,18 +127,18 @@ button:focus-visible, input:focus-visible { outline: 3px solid #7C5CFF; outline-
 .name-input:focus, .join-input-row input:focus, .word-input:focus {
     border-color: var(--ink); box-shadow: 0 4px 0 var(--ink), 0 0 0 4px rgba(255, 201, 60, .7);
 }
-.mode-card, .diff-btn, .rule-btn, .theme-btn, .room-tab {
+.mode-card, .diff-btn, .rule-btn, .theme-btn, .vocab-btn, .room-tab {
     border: 3px solid var(--ink); background: #fff; color: var(--ink); box-shadow: 0 4px 0 var(--ink);
     border-radius: var(--radius-md); transition: transform .12s, box-shadow .12s, background .12s;
 }
 .mode-card:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
-.mode-card:active, .diff-btn:active, .rule-btn:active, .theme-btn:active, .room-tab:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.mode-card:active, .diff-btn:active, .rule-btn:active, .theme-btn:active, .vocab-btn:active, .room-tab:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 .mode-card.active { background: #FFF1B8; border-color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
-.diff-btn.active, .rule-btn.active, .theme-btn.active, .room-tab.active { background: #FFC93C; border-color: var(--ink); color: var(--ink); }
+.diff-btn.active, .rule-btn.active, .theme-btn.active, .vocab-btn.active, .room-tab.active { background: #FFC93C; border-color: var(--ink); color: var(--ink); }
 .mode-badge { background: #7C5CFF; border: 2px solid var(--ink); font-family: 'Baloo 2', sans-serif; }
 .badge-hot { background: #FF5C9D; }
 .mode-desc, .diff-desc { color: var(--text-muted); }
-.diff-btn, .rule-btn, .theme-btn, .mode-card { min-height: 44px; }
+.diff-btn, .rule-btn, .theme-btn, .vocab-btn, .mode-card { min-height: 44px; }
 
 /* ───── Phòng online ───── */
 .room-card { background: #fff; border: 4px solid var(--ink); border-radius: 28px; box-shadow: 0 8px 0 var(--ink); }
