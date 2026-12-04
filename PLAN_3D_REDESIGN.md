@@ -182,7 +182,7 @@ MiniGameFun/
   - [x] `GameNoiTu`
   - [x] `GameChemTraiCay`
 - [x] **3.4.** Kết nối dữ liệu thật vào màn hình **Đua Top** (lọc theo game, theo tuần/mọi thời đại) và **Thông báo 3D Toast** khi phá kỷ lục hoặc mở khóa chiến tích mới. *(2026-12-01: BXH thật qua `get_leaderboard` (khách: chỉ thành tích cục bộ, bỏ người chơi giả), `toast-3d.js`)*
-- [ ] **3.5.** Thiết lập Supabase thật: tạo project, chạy `001_init.sql` rồi `002_anticheat.sql`, điền `supabase.url`/`anonKey` vào `src/js/config.js`, bật Email (và Google) ở Authentication → Providers, thêm domain vào Redirect URLs; test đăng ký/đăng nhập/ghi điểm/BXH (xem T.2). Không bao giờ dùng `service_role` ở client.
+- [x] **3.5.** *(2026-12-04: project `minigamehub` Sydney, migration 001–007 chạy OK, config.js đã điền, Email + Google chạy, deploy Cloudflare `minigamehub.tnhweb.workers.dev`, admin đã cấp quyền; Google đang ở chế độ Testing – thêm email vào Test users, công khai khi có tên miền riêng)* Thiết lập Supabase thật: tạo project, chạy `001_init.sql` rồi `002_anticheat.sql`, điền `supabase.url`/`anonKey` vào `src/js/config.js`, bật Email (và Google) ở Authentication → Providers, thêm domain vào Redirect URLs; test đăng ký/đăng nhập/ghi điểm/BXH (xem T.2). Không bao giờ dùng `service_role` ở client.
 - [ ] **Tiêu chí xong Phase 3:** Người chơi đăng nhập được, chơi xong một ván game bất kỳ sẽ tự động lưu điểm lên server, cập nhật BXH và mở khóa huy hiệu.
 
 ### Phase 4: PWA Offline & Đóng Gói Android APK (Capacitor)
@@ -322,7 +322,7 @@ MiniGameFun/
 
 ### Phase T: Kiểm Thử Thật (chưa có phần nào chạy trên thiết bị thật)
 - [ ] **T.1** Test P2P hai tab/hai máy cho **Caro, Rắn, Nối Từ**: tạo phòng, vào phòng, người thứ 3, ngắt kết nối giữa ván, đấu lại, mã phòng; ghi kết quả vào file này. *(M)*
-- [ ] **T.2** Chạy `001_init.sql` + `002_anticheat.sql` trên **Postgres/Supabase thật**, sửa lỗi cú pháp/logic nếu có; test lần lượt: đăng ký, đăng nhập Email, Google, nhập tiến độ Khách, ghi điểm, BXH tuần/mọi thời đại, mở khóa chiến tích, các trường hợp bị từ chối (`score_out_of_range`, `rate_limited`, trần XP). *(M)*
+- [ ] **T.2** *(đã xong: chạy SQL, đăng ký, Google, admin; còn: ghi điểm, BXH, chiến tích, ca bị từ chối)* Chạy `001_init.sql` + `002_anticheat.sql` trên **Postgres/Supabase thật**, sửa lỗi cú pháp/logic nếu có; test lần lượt: đăng ký, đăng nhập Email, Google, nhập tiến độ Khách, ghi điểm, BXH tuần/mọi thời đại, mở khóa chiến tích, các trường hợp bị từ chối (`score_out_of_range`, `rate_limited`, trần XP). *(M)*
 - [ ] **T.3** Viết bộ **smoke test tự động** (Node + trình duyệt headless, hoặc script dùng Browser pane) cho 7 game: tải trang không lỗi JS, bắt đầu ván với bot, kết thúc ván → `submitScore` đúng 1 lần với điểm trong trần. (Đã làm tay cho Caro, Toán, Rắn, Nối Từ ở 2026-12-01.) *(M)*
 - [ ] **T.4** Test thiết bị thật: iPhone Safari, Android Chrome tầm thấp, iPad, điện thoại ngang (viewport, bàn phím ảo Nối Từ, đa chạm Chém Trái Cây, joystick Rắn, âm thanh autoplay/mute, rung, Web Speech thiếu giọng). *(M)*
 - [ ] **T.5** Lighthouse (PWA, hiệu năng, trợ năng) cho Portal; đo FPS ở chế độ Đầy đủ/Gọn/Tắt trên Android tầm thấp. *(S–M)*
