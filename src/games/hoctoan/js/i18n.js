@@ -44,6 +44,7 @@ window.MATH_I18N = {
     qMissing: "Tìm số còn thiếu (A + ? = C)",
     qCompare: "So sánh (<, >, =)",
     qMixed: "Trộn ngẫu nhiên các dạng",
+    qWord: "Toán đố (câu chuyện ngắn)",
     inChoice: "Chọn 1 trong 4 đáp án",
     inKeypad: "Tự nhập số bằng bàn phím",
     optAutoSpeak: "Tự động đọc câu hỏi",
@@ -134,6 +135,7 @@ window.MATH_I18N = {
     qMissing: "Find Missing Number (A + ? = C)",
     qCompare: "Compare (<, >, =)",
     qMixed: "Mixed Questions",
+    qWord: "Word problems (short stories)",
     inChoice: "Multiple Choice (4 cards)",
     inKeypad: "Number Keypad Input",
     optAutoSpeak: "Auto-read questions",
@@ -188,6 +190,8 @@ window.MATH_I18N = {
 window.buildMathSpeech = function (q, lang, includeAnswer = false) {
   const t = window.MATH_I18N[lang] || window.MATH_I18N.vi;
   const opWord = t.opsSpeech[q.op] || q.op;
+
+  if (q.story && !includeAnswer) return q.story;
 
   if (q.type === "compare") {
     if (!includeAnswer) {

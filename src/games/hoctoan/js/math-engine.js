@@ -98,7 +98,9 @@ class MathEngine {
 
       const sym = this.opSymbol(base.op);
 
-      if (qType === "compare") {
+      if (qType === "word") {
+        q = this.buildWordQuestion(base, config);
+      } else if (qType === "compare") {
         const delta = this.pickRandom([-2, -1, 0, 0, 1, 2]);
         const right = Math.max(0, base.result + delta);
         const answer = base.result < right ? "<" : base.result > right ? ">" : "=";
@@ -153,6 +155,54 @@ class MathEngine {
       }
     }
     return q;
+  }
+
+  /** Toán đố song ngữ: biến phép tính thành câu chuyện ngắn (vi/en), đáp án vẫn là một số. */
+  buildWordQuestion(base, config) {
+    const en = config.lang === "en";
+    let { a, b, op, result } = base;
+    // Câu chuyện không nên có "thêm 0" hay "còn lại 0": giữ các số >= 1 và kết quả trừ >= 1
+    if (op === "+") { a = Math.max(1, a); b = Math.max(1, b); result = a + b; }
+    if (op === "-") {
+      if (a < b) { const t = a; a = b; b = t; }
+      b = Math.max(1, b);
+      if (a <= b) a = b + 1;
+      result = a - b;
+    }
+    const names = en ? ["Amy", "Tom", "Mia", "Ben", "Lily", "Sam"] : ["Lan", "Minh", "Nam", "Hoa", "Bình", "An"];
+    const objs = en
+      ? ["apples", "candies", "marbles", "flowers", "notebooks", "pens"]
+      : ["quả táo", "cái kẹo", "viên bi", "bông hoa", "quyển vở", "cây bút"];
+    const n1 = this.pickRandom(names);
+    const n2 = this.pickRandom(names.filter((x) => x !== n1));
+    const o = this.pickRandom(objs);
+    let story;
+    if (op === "+") {
+      story = en
+        ? `${n1} has ${a} ${o}. ${n2} gives ${n1} ${b} more. How many ${o} does ${n1} have now?`
+        : `${n1} có ${a} ${o}, ${n2} cho thêm ${b} ${o}. Hỏi ${n1} có tất cả bao nhiêu ${o}?`;
+    } else if (op === "-") {
+      story = en
+        ? `${n1} has ${a} ${o} and gives ${b} to ${n2}. How many ${o} does ${n1} have left?`
+        : `${n1} có ${a} ${o}, cho ${n2} ${b} ${o}. Hỏi ${n1} còn lại bao nhiêu ${o}?`;
+    } else if (op === "*") {
+      story = en
+        ? `Each box holds ${b} ${o}. How many ${o} are in ${a} boxes?`
+        : `Mỗi hộp có ${b} ${o}. Hỏi ${a} hộp như vậy có tất cả bao nhiêu ${o}?`;
+    } else {
+      story = en
+        ? `${a} ${o} are shared equally among ${b} friends. How many ${o} does each friend get?`
+        : `Có ${a} ${o} chia đều cho ${b} bạn. Hỏi mỗi bạn được bao nhiêu ${o}?`;
+    }
+    return {
+      type: "standard",
+      story,
+      a, b, op, result,
+      display: story,
+      answer: result,
+      choices: this.buildNumericChoices(result, config.noNegative),
+      canVisual: false
+    };
   }
 
   buildNumericChoices(correct, noNegative = true) {

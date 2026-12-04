@@ -518,7 +518,7 @@ class KidsMathGame {
     try {
       const saved = JSON.parse(localStorage.getItem("hoctoan_last_match"));
       const validOps = ["+", "-", "*", "/"];
-      if (!saved || !Array.isArray(saved.operations) || !saved.operations.length || saved.operations.some(op => !validOps.includes(op)) || !Number.isInteger(saved.min) || !Number.isInteger(saved.max) || saved.min < 0 || saved.max <= saved.min || !["zen", "speed", "ai", "split"].includes(saved.mode) || !["easy", "medium", "hard"].includes(saved.aiLevel) || !["standard", "missing", "compare", "mixed"].includes(saved.questionType) || !["choice", "keypad"].includes(saved.inputType) || (saved.timesTable !== "all" && !/^[2-9]$/.test(String(saved.timesTable)))) return;
+      if (!saved || !Array.isArray(saved.operations) || !saved.operations.length || saved.operations.some(op => !validOps.includes(op)) || !Number.isInteger(saved.min) || !Number.isInteger(saved.max) || saved.min < 0 || saved.max <= saved.min || !["zen", "speed", "ai", "split"].includes(saved.mode) || !["easy", "medium", "hard"].includes(saved.aiLevel) || !["standard", "missing", "compare", "word", "mixed"].includes(saved.questionType) || !["choice", "keypad"].includes(saved.inputType) || (saved.timesTable !== "all" && !/^[2-9]$/.test(String(saved.timesTable)))) return;
       const opNames = { "+": this.t("opAdd"), "-": this.t("opSub"), "*": this.t("opMul"), "/": this.t("opDiv") };
       const modeNames = { zen: "Luy\u1ec7n t\u1eadp", speed: "60 gi\u00e2y", ai: "Bot", split: "Hai ng\u01b0\u1eddi" };
       button.textContent = `\u25b6 Ch\u01a1i ti\u1ebfp: ${saved.operations.map(op => opNames[op]).join("/")} \u00b7 ${saved.min}-${saved.max} \u00b7 ${modeNames[saved.mode]}`;
@@ -652,7 +652,7 @@ class KidsMathGame {
 
     const q = this.state.replayMode
       ? this.state.replayQueue[this.state.questionIndex - 1]
-      : this.config.mode === "tables" ? this.generateTablePracticeQuestion() : window.mathEngine.generateQuestion(this.config);
+      : this.config.mode === "tables" ? this.generateTablePracticeQuestion() : window.mathEngine.generateQuestion({ ...this.config, lang: this.lang });
     this.state.currentQ = q;
 
     if (this.config.mode === "split") {
@@ -687,6 +687,7 @@ class KidsMathGame {
         : `${this.state.questionIndex} / ${this.state.totalQuestions}`;
 
     this.questionTextEl.textContent = q.display;
+    this.questionTextEl.classList.toggle("is-story", Boolean(q.story));
     this.questionTextEl.classList.remove("juice-question");
     void this.questionTextEl.offsetWidth;
     this.questionTextEl.classList.add("juice-question");

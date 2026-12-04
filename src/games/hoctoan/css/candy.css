@@ -656,3 +656,6 @@ html[data-fx-level="off"] #question-text.juice-question, html[data-fx-level="off
 .table-practice-option { min-height: 40px; min-width: 42px; padding: 6px 10px; border: 2px solid var(--cp-ink); border-radius: 10px; background: #fff; color: var(--cp-ink); font: inherit; font-weight: 800; cursor: pointer; }
 .table-practice-option.active { background: var(--cp-accent); color: var(--cp-accent-ink); box-shadow: 0 3px 0 var(--cp-ink); }
 @media (max-width: 600px) { .table-practice-option { min-height: 44px; } }
+
+/* Toán đố: câu chuyện ngắn dùng cỡ chữ nhỏ hơn biểu thức (6G.4) */
+.question-expression.is-story { font-size: clamp(1.1rem, 4.6vw, 1.7rem); line-height: 1.4; letter-spacing: 0; font-weight: 700; }
