@@ -63,7 +63,10 @@
                     banner: String(e.banner || "").slice(0, 140),
                     bgTop: color(e.bgTop, ""), bgMid: color(e.bgMid, ""), bgBot: color(e.bgBot, ""),
                     accent: color(e.accent, "#FF5C9D"),
-                    pattern: e.pattern !== false
+                    pattern: e.pattern !== false,
+                    effect: ["none", "snow", "emoji", "petals", "hearts", "confetti", "stars"].indexOf(e.effect) >= 0 ? e.effect : "none",
+                    effectLevel: Math.max(1, Math.min(3, Math.round(Number(e.effectLevel) || 2))),
+                    inGames: e.inGames !== false
                 };
             });
         }
@@ -188,7 +191,28 @@
                 document.body.insertBefore(decor, document.body.firstChild);
             }
         }
+        if (global.EventFX) global.EventFX.apply(ev);
         renderNotices(ev);
+    }
+
+    /* Trong game: chỉ phủ hiệu ứng rơi + viền màu sự kiện (không đụng nền riêng của từng game). */
+    function applyGame() {
+        if (!global.document) return;
+        var old = document.getElementById("event-tint");
+        if (old) old.remove();
+        var ev = activeEvent();
+        if (!ev || ev.inGames === false) { if (global.EventFX) global.EventFX.stop(); return; }
+        function go() {
+            if (ev.accent && document.body) {
+                var t = document.createElement("div");
+                t.id = "event-tint";
+                t.setAttribute("aria-hidden", "true");
+                t.style.cssText = "position:fixed;inset:0;z-index:25;pointer-events:none;box-shadow:inset 0 0 70px 6px " + ev.accent + "55;";
+                document.body.appendChild(t);
+            }
+            if (global.EventFX) global.EventFX.apply(ev);
+        }
+        if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
     }
 
     function renderNotices(ev) {
@@ -291,7 +315,7 @@
         DEFAULT: DEFAULT,
         isRemote: remote,
         load: load, save: save, get: function () { return clone(cfg); },
-        isGameEnabled: isGameEnabled, gameNote: gameNote, activeEvent: activeEvent,
+        isGameEnabled: isGameEnabled, gameNote: gameNote, activeEvent: activeEvent, applyGame: applyGame,
         track: track, stats: stats, checkAdmin: checkAdmin, normalize: normalize,
         onChange: function (fn) { listeners.push(fn); },
         todayStr: todayStr, escapeHtml: escapeHtml

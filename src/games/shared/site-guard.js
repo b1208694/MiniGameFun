@@ -40,10 +40,12 @@
 
     function run() {
         var chain = window.APP_CONFIG ? Promise.resolve() : loadScript(base + "config.js");
-        chain.then(function () { return window.SiteConfig ? null : loadScript(base + "site-config.js"); })
+        chain.then(function () { return window.EventFX ? null : loadScript(base + "event-fx.js"); })
+            .then(function () { return window.SiteConfig ? null : loadScript(base + "site-config.js"); })
             .then(function () {
                 if (!window.SiteConfig) return;
                 return window.SiteConfig.load({ apply: false }).then(function () {
+                    try { window.SiteConfig.applyGame(); } catch (_) {}
                     if (!window.SiteConfig.isGameEnabled(gameId)) {
                         if (document.body) block(window.SiteConfig.gameNote(gameId));
                         else document.addEventListener("DOMContentLoaded", function () { block(window.SiteConfig.gameNote(gameId)); });

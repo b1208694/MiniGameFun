@@ -7,13 +7,16 @@
     var dirty = false;
 
     var PRESETS = [
-        { label: "Tùy chọn trống", name: "Sự kiện mới", emoji: "🎉", accent: "#FF5C9D", bgTop: "#FFF4DC", bgMid: "#FFEFD0", bgBot: "#FFE7C2", banner: "" },
-        { label: "Tết Nguyên Đán", name: "Chúc Mừng Năm Mới", emoji: "🧧", accent: "#D6291F", bgTop: "#FFE9D6", bgMid: "#FFD9BD", bgBot: "#FFC9A3", banner: "Xuân sang vui chơi, nhận lộc đầu năm!" },
-        { label: "Trung Thu", name: "Đêm Hội Trăng Rằm", emoji: "🏮", accent: "#E08A00", bgTop: "#FFF1C9", bgMid: "#FFE5A3", bgBot: "#FFD87D", banner: "Rước đèn phá cỗ cùng bạn bè!" },
-        { label: "Halloween", name: "Halloween", emoji: "🎃", accent: "#7C3AED", bgTop: "#FFE2C2", bgMid: "#F7CDA0", bgBot: "#E9B37E", banner: "Đêm hóa trang vui nhộn!" },
-        { label: "Giáng Sinh", name: "Giáng Sinh Vui Vẻ", emoji: "🎄", accent: "#16A34A", bgTop: "#E4F7EA", bgMid: "#D1F0DB", bgBot: "#BDE8CB", banner: "Mùa lễ hội ấm áp, chơi game thật vui!" },
-        { label: "Mùa hè", name: "Hè Sôi Động", emoji: "🏖️", accent: "#0EA5E9", bgTop: "#E0F6FF", bgMid: "#CBEEFF", bgBot: "#B5E6FF", banner: "Hè rực rỡ, thử thách bứt phá!" }
+        { effect: "none", label: "Tùy chọn trống", name: "Sự kiện mới", emoji: "🎉", accent: "#FF5C9D", bgTop: "#FFF4DC", bgMid: "#FFEFD0", bgBot: "#FFE7C2", banner: "" },
+        { effect: "emoji", label: "Tết Nguyên Đán", name: "Chúc Mừng Năm Mới", emoji: "🧧", accent: "#D6291F", bgTop: "#FFE9D6", bgMid: "#FFD9BD", bgBot: "#FFC9A3", banner: "Xuân sang vui chơi, nhận lộc đầu năm!" },
+        { effect: "stars", label: "Trung Thu", name: "Đêm Hội Trăng Rằm", emoji: "🏮", accent: "#E08A00", bgTop: "#FFF1C9", bgMid: "#FFE5A3", bgBot: "#FFD87D", banner: "Rước đèn phá cỗ cùng bạn bè!" },
+        { effect: "emoji", label: "Halloween", name: "Halloween", emoji: "🎃", accent: "#7C3AED", bgTop: "#FFE2C2", bgMid: "#F7CDA0", bgBot: "#E9B37E", banner: "Đêm hóa trang vui nhộn!" },
+        { effect: "snow", label: "Giáng Sinh", name: "Giáng Sinh Vui Vẻ", emoji: "🎄", accent: "#16A34A", bgTop: "#E4F7EA", bgMid: "#D1F0DB", bgBot: "#BDE8CB", banner: "Mùa lễ hội ấm áp, chơi game thật vui!" },
+        { effect: "confetti", label: "Mùa hè", name: "Hè Sôi Động", emoji: "🏖️", accent: "#0EA5E9", bgTop: "#E0F6FF", bgMid: "#CBEEFF", bgBot: "#B5E6FF", banner: "Hè rực rỡ, thử thách bứt phá!" }
     ];
+
+    var EFFECTS = [["none", "Không có"], ["snow", "❄ Tuyết rơi"], ["petals", "🌸 Cánh hoa"], ["hearts", "💖 Trái tim"],
+        ["stars", "✨ Sao lấp lánh"], ["confetti", "🎊 Pháo giấy"], ["emoji", "🎯 Emoji tùy chọn (rơi emoji của sự kiện)"]];
 
     function el(tag, attrs, children) {
         var n = document.createElement(tag);
@@ -184,6 +187,15 @@
         function col(prop, fb) { var i = el("input", { type: "color" }); i.value = /^#[0-9a-fA-F]{6}$/.test(ev[prop]) ? ev[prop] : fb; ev[prop] = i.value; return bind(i, prop); }
         var enabled = el("input", { type: "checkbox" }); enabled.checked = ev.enabled !== false; bind(enabled, "enabled", true);
         var pattern = el("input", { type: "checkbox" }); pattern.checked = ev.pattern !== false; bind(pattern, "pattern", true);
+        var inGames = el("input", { type: "checkbox" }); inGames.checked = ev.inGames !== false; bind(inGames, "inGames", true);
+        function previewFx() { if (window.EventFX) window.EventFX.apply(ev); }
+        var effect = el("select", {}, EFFECTS.map(function (o) { return el("option", { value: o[0], text: o[1] }); }));
+        effect.value = ev.effect || "none";
+        effect.addEventListener("change", function () { ev.effect = effect.value; markDirty(); previewFx(); });
+        var level = el("select", {}, [["1", "Nhẹ"], ["2", "Vừa"], ["3", "Dày"]].map(function (o) { return el("option", { value: o[0], text: o[1] }); }));
+        level.value = String(ev.effectLevel || 2);
+        level.addEventListener("change", function () { ev.effectLevel = Number(level.value); markDirty(); previewFx(); });
+        var fxStop = el("button", { class: "ad-btn ad-btn--ghost", type: "button", text: "⏹ Tắt xem thử", onclick: function () { if (window.EventFX) window.EventFX.stop(); } });
 
         var del = el("button", { class: "ad-btn ad-btn--ghost", type: "button", text: "🗑 Xóa", onclick: function () {
             if (!window.confirm("Xóa sự kiện \"" + ev.name + "\"?")) return;
@@ -205,6 +217,10 @@
             el("div", { class: "colors" }, [field("Nền trên", col("bgTop", "#FFF4DC")), field("Nền giữa", col("bgMid", "#FFEFD0")),
                 field("Nền dưới", col("bgBot", "#FFE7C2")), field("Màu nhấn dải thông báo", col("accent", "#FF5C9D"))]),
             el("label", { class: "ad-check" }, [pattern, document.createTextNode(" Phủ họa tiết emoji lên nền")]),
+            el("div", { class: "grid" }, [field("Hiệu ứng rơi toàn màn hình", effect), field("Độ dày", level)]),
+            el("p", { class: "ad-sub", text: "Chọn \"Emoji tùy chọn\" để rơi đúng emoji ở ô \"Emoji họa tiết\" (ví dụ 🧧 cho Tết, 🎃 cho Halloween). Chọn hiệu ứng là xem thử ngay trên trang này." }),
+            el("label", { class: "ad-check" }, [inGames, document.createTextNode(" Áp dụng cả trong các game (hiệu ứng rơi + viền màu sự kiện)")]),
+            fxStop,
             preview
         ]);
     }
@@ -213,7 +229,7 @@
         var p = PRESETS[Number($("ev-preset").value) || 0];
         var t = SC.todayStr();
         draft.events.unshift({ id: "ev" + Date.now().toString(36), name: p.name, enabled: true, start: t, end: t, emoji: p.emoji,
-            banner: p.banner, bgTop: p.bgTop, bgMid: p.bgMid, bgBot: p.bgBot, accent: p.accent, pattern: true });
+            banner: p.banner, bgTop: p.bgTop, bgMid: p.bgMid, bgBot: p.bgBot, accent: p.accent, pattern: true, effect: p.effect || "none", effectLevel: 2, inGames: true });
         renderEvents(); markDirty();
     }
 
