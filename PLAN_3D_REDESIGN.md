@@ -380,3 +380,5 @@ MiniGameFun/
 - 2026-12-04: Quét toàn bộ 8 trang bằng script (chữ có viền/đổ bóng đen dày). Sửa Học Toán (tiêu đề + tiêu đề mục), Caro (tiêu đề), Portal (`.section-title`, `.hero-title`) → bỏ viền dày/đổ bóng đen; chữ trên nền sáng dùng màu mực. Ghép Thẻ, Chém Trái Cây, Nối Từ, Rắn, English Duel không còn lỗi theo script.
 
 - 2026-12-04: Quét lần 2 gồm cả phần tử đang ẩn (modal/màn kết quả). Sửa tiêu đề màn kết quả dùng chung `.rs-title` (vàng trên thẻ trắng + viền đen → tím/cam đậm, không viền) và modal Ghép Thẻ (`#win-title`, `#game-over-title`, `.modal-card h2/h3`). Chưa quét được các phần tử chỉ sinh khi đang chơi (popup điểm, HUD).
+
+- 2026-12-04: Bỏ ô nhập tên người chơi 1 ở mọi game (Caro, Chém Trái Cây, Nối Từ (cả ô tên phòng), Rắn, Học Toán, English Duel). Tên lấy từ `shared/player-name.js`: tài khoản Portal → hồ sơ khách dùng chung (`mg_guest_profile`) → "Khách ####"; đổi tên / đăng nhập ở tab Hồ sơ của Portal, dùng chung cho mọi game. Ô tên người chơi 2 (chơi 2 người cùng máy) vẫn giữ. `PlayerName.apply` nay luôn ghi đè ô (không còn tên cũ lưu riêng `eng_name1`/`kidsMath_name1`).

@@ -192,8 +192,7 @@ class EnglishKidsGame {
         try {
             const i1 = document.getElementById("input-name1");
             const i2 = document.getElementById("input-name2");
-            if (i1) i1.value = localStorage.getItem("eng_name1") || "";
-            if (i2) i2.value = localStorage.getItem("eng_name2") || "";
+                        if (i2) i2.value = localStorage.getItem("eng_name2") || "";
         } catch (e) {}
 
         // Nút độ khó Bot

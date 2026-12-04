@@ -74,8 +74,7 @@ class KidsMathGame {
     try {
       const i1 = document.getElementById("input-name1");
       const i2 = document.getElementById("input-name2");
-      if (i1) i1.value = this.storeGet("kidsMath_name1", "");
-      if (i2) i2.value = this.storeGet("kidsMath_name2", "");
+            if (i2) i2.value = this.storeGet("kidsMath_name2", "");
     } catch (e) {}
     this.applyLanguage();
     this.updateWalletUI();

@@ -42,7 +42,7 @@
         INPUT_IDS.forEach(function (id) {
             var el = document.getElementById(id);
             if (!el) return;
-            if (locked || !el.value) {
+            {
                 el.value = name;
                 try { el.dispatchEvent(new Event("input", { bubbles: true })); } catch (_) {}
             }
