@@ -372,3 +372,5 @@ MiniGameFun/
 6. **Chiều sâu:** 6G.* và 6E còn lại khi có tài nguyên/designer.
 
 - 2026-12-04: Ghép Thẻ — thay âm chúc mừng qua màn (trước đây ResultScreen phát ngẫu nhiên 1 trong 4 jingle `win_*` chưa nghe thử) bằng fanfare tổng hợp: arpeggio Đô trưởng + hợp âm ngân có vang nhẹ (`ghepthe/js/audio.js` `playWin`); `ResultScreen.show` thêm tuỳ chọn `customSound`. Cần nghe thử bằng tai.
+
+- 2026-12-04: Nối Từ — luật Dễ (bỏ qua dấu thanh) khiến bot nối lệch dấu (phận→phấn, thú→thủ...) trông như sai. Bot nay ưu tiên nối ĐÚNG dấu, chỉ lệch dấu khi không còn từ đúng dấu (`noitu/js/ai-bot.js`). Luật Khó không đổi.

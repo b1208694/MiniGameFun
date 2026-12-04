@@ -26,8 +26,20 @@ const BotAI = {
 
     /** Trả về từ bot chọn, hoặc null nếu không còn từ nào. */
     chooseWord(requiredSyl, mode, used, diff) {
-        const cands = Dict.continuations(requiredSyl, mode, used);
-        if (!cands.length) return null;
+        const all = Dict.continuations(requiredSyl, mode, used);
+        if (!all.length) return null;
+        // Luật Dễ vẫn cho nối lệch dấu, nhưng bot ưu tiên nối ĐÚNG dấu cho tự nhiên (chỉ lệch dấu khi hết đường)
+        if (mode !== 'hard') {
+            const exact = all.filter((w) => Dict.firstSyl(w) === requiredSyl);
+            if (exact.length) {
+                const w = this._choose(requiredSyl, mode, used, diff, exact);
+                if (w) return w;
+            }
+        }
+        return this._choose(requiredSyl, mode, used, diff, all);
+    },
+
+    _choose(requiredSyl, mode, used, diff, cands) {
 
         const degOf = (w) => {
             const next = new Set(used);
