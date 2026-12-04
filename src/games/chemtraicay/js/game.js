@@ -11,6 +11,11 @@ const CONFIG = {
     COMBO_WINDOW: 0.28,       // giây: các nhát chém cách nhau ít hơn mức này tính là 1 combo
     GOLDEN_CHANCE: 0.07,
     GOLDEN_SCORE: 5,
+    POWER_CHANCE: 0.06,       // xác suất một quả (không phải bom) là vật phẩm đặc biệt
+    POWER_COOLDOWN: 12,       // giây tối thiểu giữa hai vật phẩm đặc biệt
+    FREEZE_TIME: 4,           // giây làm chậm
+    FREEZE_SLOW: 0.4,         // hệ số tốc độ vật phẩm khi đóng băng
+    DOUBLE_TIME: 6,           // giây nhân đôi điểm
     TRAIL_LIFE: 0.16,
     MAX_PARTICLES: 250,       // trần tổng số hạt nước ép (máy yếu)
     // Hệ số điểm gửi Portal theo độ khó và TRẦN điểm gửi Portal theo chế độ (sau khi nhân hệ số)
@@ -36,6 +41,10 @@ const FRUITS = [
     { emoji: '🍐', color: '#A3E635' }
 ];
 const BOMB = { emoji: '💣', color: '#475569' };
+const POWERS = {
+    freeze: { emoji: '❄️', color: '#38BDF8', label: 'Đóng băng! Mọi thứ chậm lại' },
+    double: { emoji: '✨', color: '#C084FC', label: 'Nhân đôi điểm!' }
+};
 const EMOJI_FONT = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 
 const $ = (id) => document.getElementById(id);
@@ -100,6 +109,7 @@ function newMatch() {
         items: [], halves: [], particles: [], floaters: [],
         trail: [],            // { x, y, t, pid }
         comboCount: 0, comboLast: -10,
+        slowUntil: 0, doubleUntil: 0, lastPowerAt: -99,
         flash: 0, flashColor: '#EF4444',
         hitStop: 0, shake: 0, ring: null,
         pointers: new Map()   // pointerId -> { last: {x,y} } (đa chạm)
@@ -115,6 +125,9 @@ function fruitRadius() { return Math.max(26, Math.min(46, Math.min(W, H) * 0.085
 function makeItem(delay) {
     const d = G.d;
     const isBomb = State.mode !== 'zen' && Math.random() < d.bomb * (State.mode === 'timed' ? 0.8 : 1);
+    const power = !isBomb && G.elapsed - G.lastPowerAt >= CONFIG.POWER_COOLDOWN && Math.random() < CONFIG.POWER_CHANCE
+        ? (Math.random() < 0.5 ? 'freeze' : 'double') : null;
+    if (power) G.lastPowerAt = G.elapsed;
     const r = fruitRadius();
     const g = H * d.gravity;
     const peak = H * rand(0.55, 0.88);
@@ -127,14 +140,14 @@ function makeItem(delay) {
         const vxMin = (r - x) / T, vxMax = (W - r - x) / T;
         vx = Math.max(vxMin, Math.min(vxMax, vx));
     }
-    const type = isBomb ? BOMB : FRUITS[Math.floor(Math.random() * FRUITS.length)];
+    const type = isBomb ? BOMB : power ? POWERS[power] : FRUITS[Math.floor(Math.random() * FRUITS.length)];
     G.queue.push({
         t: delay,
         item: {
             x, y: H + r, vx, vy, g, r,
             rot: rand(0, Math.PI * 2), vr: rand(-4, 4),
-            bomb: isBomb, type,
-            golden: !isBomb && Math.random() < CONFIG.GOLDEN_CHANCE,
+            bomb: isBomb, type, power,
+            golden: !isBomb && !power && Math.random() < CONFIG.GOLDEN_CHANCE,
             sliced: false, seen: false
         }
     });
@@ -170,18 +183,19 @@ function update(dt) {
         if (G.queue[i].t <= 0) { G.items.push(G.queue[i].item); G.queue.splice(i, 1); }
     }
 
-    // Vật phẩm bay
+    // Vật phẩm bay (chậm lại khi đóng băng)
+    const idt = G.elapsed < G.slowUntil ? dt * CONFIG.FREEZE_SLOW : dt;
     for (let i = G.items.length - 1; i >= 0; i--) {
         const it = G.items[i];
-        it.vy += it.g * dt;
-        it.x += it.vx * dt;
-        it.y += it.vy * dt;
-        it.rot += it.vr * dt;
+        it.vy += it.g * idt;
+        it.x += it.vx * idt;
+        it.y += it.vy * idt;
+        it.rot += it.vr * idt;
         // Chỉ khi quả từng nằm trong vùng nhìn thấy mới tính miss
         if (!it.seen && it.x > 0 && it.x < W && it.y < H - it.r * 0.5) it.seen = true;
         if (it.y - it.r > H && it.vy > 0) {
             G.items.splice(i, 1);
-            if (State.mode !== 'zen' && !it.bomb && !it.sliced && it.seen) onMiss(it);
+            if (State.mode !== 'zen' && !it.bomb && !it.power && !it.sliced && it.seen) onMiss(it);
             if (G.over) return;
         }
     }
@@ -255,12 +269,36 @@ function handleSwipe(a, b) {
             it.sliced = true;
             any = true;
             if (it.bomb) hitBomb(it);
+            else if (it.power) slicePower(it, dx, dy);
             else sliceFruit(it, dx, dy);
             if (G.over) return;
         }
     }
     G.items = G.items.filter((it) => !it.sliced);
     if (!any && (dx * dx + dy * dy) > 900) audio.playSwish();
+}
+
+function slicePower(it, dx, dy) {
+    const def = POWERS[it.power];
+    if (it.power === 'freeze') G.slowUntil = G.elapsed + CONFIG.FREEZE_TIME;
+    else G.doubleUntil = G.elapsed + CONFIG.DOUBLE_TIME;
+    const ang = Math.atan2(dy, dx);
+    const nx = -Math.sin(ang), ny = Math.cos(ang);
+    [-1, 1].forEach((side) => {
+        G.halves.push({
+            x: it.x, y: it.y, vx: it.vx * 0.5 + nx * side * 120, vy: it.vy * 0.3 + ny * side * 120 - 40,
+            g: it.g, r: it.r, rot: it.rot, vr: it.vr + side * 3, side, clipOff: ang - it.rot, emoji: def.emoji, life: 1
+        });
+    });
+    addJuice(it.x, it.y, def.color, 20);
+    G.floaters.push({ x: it.x, y: it.y - it.r * 0.6, text: def.emoji, life: 1.1, golden: true });
+    audio.playSlice(6, typeof Sfx !== 'undefined' && Sfx.panFor ? Sfx.panFor(it.x, W) : 0);
+    if (fxAllowed() && typeof FX !== 'undefined') {
+        const rect = canvas.getBoundingClientRect();
+        FX.floatText(def.label, rect.left + rect.width / 2, rect.top + rect.height * 0.3, { color: def.color, size: 24 });
+        FX.sparkle(rect.left + (it.x / W) * rect.width, rect.top + (it.y / H) * rect.height);
+    }
+    syncHud();
 }
 
 function sliceFruit(it, dx, dy) {
@@ -275,7 +313,7 @@ function sliceFruit(it, dx, dy) {
             side, clipOff, emoji: it.type.emoji, life: 1.4
         });
     });
-    const pts = it.golden ? CONFIG.GOLDEN_SCORE : 1;
+    const pts = (it.golden ? CONFIG.GOLDEN_SCORE : 1) * (G.elapsed < G.doubleUntil ? 2 : 1);
     G.score += pts;
     G.sliced++;
     addJuice(it.x, it.y, it.golden ? '#FDE047' : it.type.color, it.golden ? 22 : 14);
@@ -489,10 +527,10 @@ function render() {
     for (const it of G.items) {
         ctx.save();
         ctx.translate(it.x, it.y);
-        if (it.golden || it.bomb) {
+        if (it.golden || it.bomb || it.power) {
             const pulse = 0.5 + 0.5 * Math.sin(G.elapsed * 8);
             const grad = ctx.createRadialGradient(0, 0, it.r * 0.3, 0, 0, it.r * 1.7);
-            const c = it.golden ? '253,224,71' : '239,68,68';
+            const c = it.power === 'freeze' ? '56,189,248' : it.power === 'double' ? '192,132,252' : it.golden ? '253,224,71' : '239,68,68';
             grad.addColorStop(0, 'rgba(' + c + ',' + (0.55 + 0.25 * pulse) + ')');
             grad.addColorStop(1, 'rgba(' + c + ',0)');
             ctx.fillStyle = grad;
@@ -501,6 +539,26 @@ function render() {
         ctx.rotate(it.rot);
         drawEmoji(it.type.emoji, it.r * 2);
         ctx.restore();
+    }
+
+    // Trạng thái vật phẩm đặc biệt đang có hiệu lực
+    {
+        const tags = [];
+        if (G.elapsed < G.slowUntil) tags.push('❄️ ' + (G.slowUntil - G.elapsed).toFixed(1) + 's');
+        if (G.elapsed < G.doubleUntil) tags.push('✨ x2 ' + (G.doubleUntil - G.elapsed).toFixed(1) + 's');
+        if (tags.length) {
+            ctx.save();
+            ctx.font = '800 16px Nunito, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const txt = tags.join('   ');
+            const w = ctx.measureText(txt).width + 24;
+            ctx.fillStyle = 'rgba(15,23,42,0.55)';
+            ctx.beginPath(); ctx.roundRect(W / 2 - w / 2, 96, w, 28, 14); ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillText(txt, W / 2, 110);
+            ctx.restore();
+        }
     }
 
     // Nửa quả đã chém
