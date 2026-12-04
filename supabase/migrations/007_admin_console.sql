@@ -12,6 +12,7 @@ create table if not exists public.app_admins (
   created_at timestamptz not null default now()
 );
 alter table public.app_admins enable row level security;
+revoke all on public.app_admins from anon, authenticated;
 -- Không có policy nào: client không đọc/ghi trực tiếp được; chỉ qua is_admin() bên dưới.
 
 create or replace function public.is_admin()
@@ -35,6 +36,11 @@ create table if not exists public.app_config (
   constraint app_config_size check (pg_column_size(value) <= 65536)
 );
 alter table public.app_config enable row level security;
+
+-- Quyền bảng tường minh (không phụ thuộc cài đặt "Grant API access to new tables automatically" của Supabase)
+revoke all on public.app_config from anon, authenticated;
+grant select on public.app_config to anon, authenticated;
+grant insert, update, delete on public.app_config to authenticated;   -- vẫn bị RLS chặn nếu không phải admin
 
 drop policy if exists app_config_read on public.app_config;
 create policy app_config_read on public.app_config for select to anon, authenticated using (true);
@@ -68,6 +74,7 @@ create index if not exists site_events_day_kind on public.site_events (day, kind
 create index if not exists site_events_day_game on public.site_events (day, game_id) where kind = 'play';
 create index if not exists site_events_visitor_day on public.site_events (visitor, day, kind);
 alter table public.site_events enable row level security;
+revoke all on public.site_events from anon, authenticated;
 -- Không có policy: không ai đọc/ghi trực tiếp; ghi qua track_event, đọc qua admin_stats.
 
 -- Ghi 1 lượt truy cập / lượt chơi (ẩn danh). Chống spam: 1 'visit'/người/ngày, tối đa 120 'play'/người/giờ.
