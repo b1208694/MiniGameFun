@@ -501,6 +501,8 @@ h1, h2, h3, .section-label, .mode-title, .diff-name, .skin-name, .player-score, 
 }
 .ctrl-btn span:last-child { display: inline !important; }
 .btn-undo { background: var(--cp-yellow); }
+.btn-hint { background: #FDE68A; }
+.btn-hint:disabled { opacity: .5; }
 .btn-new  { background: var(--cp-mint); }
 .btn-menu { background: var(--cp-paper); }
 .ctrl-btn:hover { transform: translateY(-2px); filter: none; box-shadow: 0 6px 0 var(--cp-ink); }
@@ -958,3 +960,8 @@ html[data-fx-level="off"] .cell.juice-drop::before, html[data-fx-level="off"] .c
 .rule-section { display:flex; align-items:center; gap:10px; margin:0 0 12px; padding:10px 12px; border:2px solid rgba(255,255,255,.55); border-radius:14px; background:rgba(255,255,255,.72); font-weight:800; }
 .rule-section select { flex:1; min-height:44px; padding:8px 10px; border:2px solid #d8d4cb; border-radius:10px; background:#fff; color:inherit; font:inherit; }
 @media (max-width:520px) { .rule-section { margin-bottom:8px; padding:7px 9px; } .rule-section select { min-height:44px; } }
+
+/* Gợi ý nước đi (6G.3) */
+.cell.hint-move { outline: 3px solid #f59e0b; outline-offset: -3px; z-index: 1; animation: hint-blink .7s ease-in-out infinite alternate; }
+@keyframes hint-blink { from { background-color: rgba(251, 191, 36, .15); } to { background-color: rgba(251, 191, 36, .6); } }
+@media (prefers-reduced-motion: reduce) { .cell.hint-move { animation: none; background-color: rgba(251, 191, 36, .45); } }

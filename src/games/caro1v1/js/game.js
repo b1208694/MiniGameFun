@@ -47,6 +47,12 @@ const State = {
     botTimer:      null,      // id setTimeout của Bot (để hủy khi reset/thoát ván)
     gameOverTimer: null,      // id setTimeout mở màn Game Over
     usedUndo:      false,     // Đã dùng Hoàn tác trong ván này -> không tính điểm
+    usedHint:      false,     // Đã dùng Gợi ý trong ván này -> không tính điểm
+    hintsLeft:     3,         // Số lần Gợi ý còn lại (chỉ khi đấu Bot)
+    hintTimer:     null,
+    replayTimer:   null,
+    lastWinCells:  null,
+    lastWinner:    null,
     roundSent:     false,
     previewMove:   null,
     touchConfirm:  (() => {
@@ -123,6 +129,8 @@ function buildBoardDOM() {
 function cancelPendingTimers() {
     if (State.botTimer) { clearTimeout(State.botTimer); State.botTimer = null; }
     if (State.gameOverTimer) { clearTimeout(State.gameOverTimer); State.gameOverTimer = null; }
+    if (State.replayTimer) { clearTimeout(State.replayTimer); State.replayTimer = null; }
+    clearHint();
     State.isThinking = false;
 }
 
@@ -134,8 +142,13 @@ function resetBoard() {
     State.isGameOver    = false;
     State.isThinking    = false;
     State.usedUndo      = false;
+    State.usedHint      = false;
+    State.hintsLeft     = 3;
+    State.lastWinCells  = null;
+    State.lastWinner    = null;
     State.roundSent     = false;
     cancelPendingTimers();
+    updateHintButton();
 
     // Bắt đầu ván mới: báo Portal để tính đúng thời lượng ván
     try { if (window.MiniGameBridge && MiniGameBridge.startRound) MiniGameBridge.startRound(); } catch (e) {}
@@ -376,13 +389,13 @@ function reportMatchToPortal(winner) {
         if (mode === 'vs_bot') {
             const winPts = { easy: 20, medium: 50, hard: 100 };
             score = isWin ? (winPts[diff] || 50) : (winner === 0 ? 10 : 0);
-            if (State.usedUndo) { score = 0; isWin = false; }
+            if (State.usedUndo || State.usedHint) { score = 0; isWin = false; }
         } else {
             score = isWin ? 100 : (winner === 0 ? 30 : 10);
         }
         MiniGameBridge.submitScore({
             mode, score, isWin,
-            meta: { diff: mode === 'vs_bot' ? diff : 'online', usedUndo: !!State.usedUndo, usedHint: false, byForfeit: false }
+            meta: { diff: mode === 'vs_bot' ? diff : 'online', usedUndo: !!State.usedUndo, usedHint: !!State.usedHint, byForfeit: false }
         });
         if (isWin && mode === 'vs_bot' && diff === 'hard') MiniGameBridge.unlockAchievement({ achievementKey: 'caro_hard', value: 1 });
     } catch (e) {}
@@ -390,6 +403,8 @@ function reportMatchToPortal(winner) {
 
 function endGame(winner, winningCells = null) {
     State.isGameOver = true;
+    State.lastWinner = winner;
+    State.lastWinCells = winningCells;
     reportMatchToPortal(winner);
 
     const emojiEl   = document.getElementById('gameover-emoji');
@@ -477,24 +492,27 @@ function endGame(winner, winningCells = null) {
         State.gameOverTimer = null;
         // Chỉ mở popup nếu người chơi vẫn đang ở màn bàn cờ và ván vẫn là ván vừa kết thúc
         const gs = document.getElementById('screen-game');
-        if (State.isGameOver && gs && !gs.classList.contains('hidden')) {
-            if (typeof ResultScreen !== 'undefined') {
-                const isDraw = winner === 0;
-                const isWin = isDraw ? null : (State.gameMode === 'online_p2p' ? winner === State.online.myRole : winner === 1);
-                const title = isDraw ? 'Ván cờ hòa!' : isWin ? 'Bạn đã chiến thắng!' : 'Bạn đã thua cuộc!';
-                ResultScreen.show({
-                    title, isWin, score: State.moveHistory.length, scoreLabel: 'Nước cờ',
-                    stars: isDraw ? 1 : isWin ? 3 : 0,
-                    stats: [{ label: 'S\u1ED1 n\u01B0\u1EDBc \u0111\u00E3 \u0111i', value: State.moveHistory.length }, ...(State.gameMode !== 'online_p2p' ? [{ label: 'Lu\u1EADt', value: ruleName(State.rule) }] : [])],
-                    replayLabel: State.gameMode === 'online_p2p' ? 'Xin đấu lại' : 'Chơi lại',
-                    onReplay: () => {
-                        if (State.gameMode === 'online_p2p') requestRematch();
-                        else startGame();
-                    }
-                });
-            } else showScreen('screen-gameover');
-        }
+        if (State.isGameOver && gs && !gs.classList.contains('hidden')) showEndResult(winner);
     }, 1200);
+}
+
+/** Mở màn kết quả của ván vừa xong (cũng dùng lại sau khi xem lại ván) */
+function showEndResult(winner) {
+    if (typeof ResultScreen === 'undefined') { showScreen('screen-gameover'); return; }
+    const isDraw = winner === 0;
+    const isWin = isDraw ? null : (State.gameMode === 'online_p2p' ? winner === State.online.myRole : winner === 1);
+    const title = isDraw ? 'Ván cờ hòa!' : isWin ? 'Bạn đã chiến thắng!' : 'Bạn đã thua cuộc!';
+    ResultScreen.show({
+        title, isWin, score: State.moveHistory.length, scoreLabel: 'Nước cờ',
+        stars: isDraw ? 1 : isWin ? 3 : 0,
+        stats: [{ label: 'S\u1ED1 n\u01B0\u1EDBc \u0111\u00E3 \u0111i', value: State.moveHistory.length }, ...(State.gameMode !== 'online_p2p' ? [{ label: 'Lu\u1EADt', value: ruleName(State.rule) }] : [])],
+        extraAction: State.moveHistory.length > 0 ? { label: '🎞️ Xem lại ván', onClick: () => startReplay(winner) } : undefined,
+        replayLabel: State.gameMode === 'online_p2p' ? 'Xin đấu lại' : 'Chơi lại',
+        onReplay: () => {
+            if (State.gameMode === 'online_p2p') requestRematch();
+            else startGame();
+        }
+    });
 }
 
 function triggerConfetti() {
@@ -562,6 +580,73 @@ function updatePlayerNames() {
         const el = document.getElementById(id);
         if (el) el.textContent = i % 2 === 0 ? State.p1Name : State.p2Name;
     });
+}
+
+
+/* ═══════════════════════════════════════════
+   GỢI Ý & XEM LẠI VÁN (6G.3)
+═══════════════════════════════════════════ */
+
+function clearHint() {
+    if (State.hintTimer) { clearTimeout(State.hintTimer); State.hintTimer = null; }
+    document.querySelectorAll('.cell.hint-move').forEach(c => c.classList.remove('hint-move'));
+}
+
+function updateHintButton() {
+    const btn = document.getElementById('btn-hint');
+    if (!btn) return;
+    btn.classList.toggle('hidden', State.gameMode !== 'vs_bot');
+    const span = btn.querySelector('span');
+    if (span) span.textContent = 'Gợi Ý (' + State.hintsLeft + ')';
+    btn.disabled = State.hintsLeft <= 0;
+}
+
+/** Gợi ý một nước đi tốt cho người chơi X; tối đa 3 lần/ván, dùng rồi thì ván không tính điểm Portal */
+function onHint() {
+    if (State.gameMode !== 'vs_bot' || State.isGameOver || State.isThinking || State.currentPlayer !== 1) return;
+    if (State.hintsLeft <= 0) { showToast('Hết lượt gợi ý trong ván này.'); return; }
+    if (typeof CaroAI === 'undefined') return;
+    const move = new CaroAI('hard').getMove(State.board, 1);
+    if (!move) return;
+    State.hintsLeft--;
+    State.usedHint = true;
+    clearHint();
+    const cell = document.querySelector('.cell[data-row="' + move.row + '"][data-col="' + move.col + '"]');
+    if (cell) cell.classList.add('hint-move');
+    State.hintTimer = setTimeout(clearHint, 3500);
+    updateHintButton();
+    showToast('💡 Ô nhấp nháy là gợi ý. Dùng gợi ý thì ván không tính điểm Portal.');
+}
+
+/** Phát lại ván vừa xong: xoá quân trên bàn (chỉ DOM) rồi đặt lại từng nước */
+function startReplay(winner) {
+    const moves = State.moveHistory.slice();
+    if (!moves.length) return;
+    if (State.replayTimer) { clearTimeout(State.replayTimer); State.replayTimer = null; }
+    document.querySelectorAll('.cell').forEach(c => { c.className = 'cell'; c.querySelector('.juice-dot')?.remove(); });
+    applySkinToBoard();
+    let i = 0;
+    const step = () => {
+        State.replayTimer = null;
+        const gs = document.getElementById('screen-game');
+        if (!gs || gs.classList.contains('hidden')) return;
+        if (i >= moves.length) {
+            renderBoard();
+            if (State.lastWinCells) highlightWinLine(State.lastWinCells);
+            State.replayTimer = setTimeout(() => { State.replayTimer = null; if (State.isGameOver) showEndResult(winner); }, 1200);
+            return;
+        }
+        const mv = moves[i++];
+        const cell = document.querySelector('.cell[data-row="' + mv.row + '"][data-col="' + mv.col + '"]');
+        if (cell) {
+            document.querySelectorAll('.cell.last-move').forEach(c => c.classList.remove('last-move'));
+            cell.classList.add(mv.player === 1 ? 'stone-x' : 'stone-o', 'last-move');
+        }
+        audioMgr.playPlace();
+        State.replayTimer = setTimeout(step, 420);
+    };
+    showToast('🎞️ Đang xem lại ván...');
+    step();
 }
 
 function onUndo() {
@@ -1369,6 +1454,7 @@ function handleMenuClick() {
 
 function initGameListeners() {
     document.getElementById('btn-undo')?.addEventListener('click', onUndo);
+    document.getElementById('btn-hint')?.addEventListener('click', onHint);
     const toggle = document.getElementById('btn-touch-confirm');
     if (toggle) {
         const sync = () => { toggle.setAttribute('aria-pressed', String(State.touchConfirm)); toggle.textContent = State.touchConfirm ? '\u261d\ufe0f Ch\u1ea1m 2 l\u1ea7n: B\u1eadt' : '\u261d\ufe0f Ch\u1ea1m 2 l\u1ea7n: T\u1eaft'; };
