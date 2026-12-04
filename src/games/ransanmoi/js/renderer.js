@@ -178,63 +178,98 @@ const Renderer = {
         }
 
         // Vẽ thân từ đuôi lên đầu
-        for (let i = segs.length - 1; i >= 1; i--) {
+        const skinKey = SKINS[snake.skin] ? snake.skin : 'whale';
+        const n = segs.length;
+        const radiusAt = (i) => {
+            const tailRatio = i > n - 5 ? (n - i) / 5 : 1;
+            let rr = Math.max(8, snake.radius * (0.62 + 0.38 * tailRatio));
+            // Cá voi / gấu trúc: thân thon dần về đuôi cho giống thú thật, không giống rắn
+            if (skinKey === 'whale' || skinKey === 'panda') rr = Math.max(7, rr * (1 - 0.38 * (i / n)));
+            return rr;
+        };
+        const smooth = skinKey === 'whale' || skinKey === 'panda';
+        if (smooth) {
+            // Viền trắng liền mạch phía dưới (không có vân đốt)
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            for (let i = n - 1; i >= 1; i--) {
+                ctx.beginPath();
+                ctx.arc(segs[i].x, segs[i].y, radiusAt(i) + 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        for (let i = n - 1; i >= 1; i--) {
             const seg = segs[i];
-            // Đuôi thu nhỏ nhẹ ở 4 đốt cuối
-            const tailRatio = i > segs.length - 5 ? (segs.length - i) / 5 : 1;
-            const r = Math.max(8, snake.radius * (0.62 + 0.38 * tailRatio));
+            const r = radiusAt(i);
+            const prev = segs[i - 1];
+            const dirA = Math.atan2(prev.y - seg.y, prev.x - seg.x);   // hướng về phía đầu
+
+            if (i === n - 1) this._drawTail(ctx, skinKey, skin, seg, prev, r);
+
+            // Gai lưng của Rồng (vẽ dưới thân để chỉ lộ phần nhô ra hai bên)
+            if (skinKey === 'dragon' && i % 2 === 0) {
+                ctx.save();
+                ctx.translate(seg.x, seg.y);
+                ctx.rotate(dirA);
+                ctx.fillStyle = '#FDE047';
+                ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+                ctx.lineWidth = 1.5;
+                [-1, 1].forEach((side) => {
+                    ctx.beginPath();
+                    ctx.moveTo(-r * 0.35, side * r * 0.75);
+                    ctx.lineTo(-r * 0.95, side * (r + 7));
+                    ctx.lineTo(r * 0.25, side * r * 0.8);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                });
+                ctx.restore();
+            }
 
             ctx.beginPath();
             ctx.arc(seg.x, seg.y, r, 0, Math.PI * 2);
-            ctx.fillStyle = i % 2 === 0 ? skin.color : skin.body;
+            ctx.fillStyle = skinKey === 'whale' ? skin.body : (i % 2 === 0 ? skin.color : skin.body);
             ctx.fill();
+            if (!smooth) {
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+                ctx.stroke();
+            }
 
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-            ctx.stroke();
+            // Chi tiết riêng từng skin trên thân
+            if (skinKey === 'dragon') {
+                ctx.fillStyle = 'rgba(253, 224, 71, 0.8)';
+                ctx.beginPath();
+                ctx.arc(seg.x, seg.y, r * 0.38, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (skinKey === 'candy' && i % 2 === 0) {
+                ctx.fillStyle = 'rgba(254, 240, 138, 0.9)';
+                ctx.beginPath();
+                ctx.arc(seg.x, seg.y, r * 0.3, 0, Math.PI * 2);
+                ctx.fill();
+            }
         }
 
-        // Vẽ đầu rắn
+        // Cá voi: dải bụng sáng liền mạch chạy dọc thân; Gấu trúc: dải lưng đen
+        if (skinKey === 'whale' && n > 3) {
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = 'rgba(224, 242, 254, 0.9)';
+            ctx.lineWidth = snake.radius * 0.45;
+            ctx.beginPath();
+            ctx.moveTo(segs[1].x, segs[1].y);
+            const lim = Math.max(3, Math.floor(n * 0.6));
+            for (let i = 2; i < lim; i++) ctx.lineTo(segs[i].x, segs[i].y);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Vẽ đầu
         const head = segs[0];
         ctx.save();
         ctx.translate(head.x, head.y);
         ctx.rotate(snake.angle);
-
-        // Khối đầu tròn lớn hơn thân một chút
-        const headR = snake.radius + 3;
-        ctx.beginPath();
-        ctx.arc(0, 0, headR, 0, Math.PI * 2);
-        ctx.fillStyle = skin.color;
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.stroke();
-
-        // Đôi mắt dễ thương hướng về phía trước
-        const eyeX = headR * 0.38;
-        const eyeY = headR * 0.44;
-        const eyeR = Math.max(4.5, headR * 0.28);
-
-        [-eyeY, eyeY].forEach((ey) => {
-            ctx.beginPath();
-            ctx.arc(eyeX, ey, eyeR, 0, Math.PI * 2);
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.arc(eyeX + eyeR * 0.28, ey, eyeR * 0.52, 0, Math.PI * 2);
-            ctx.fillStyle = '#0F172A';
-            ctx.fill();
-        });
-
-        // Má hồng nhẹ
-        ctx.fillStyle = 'rgba(251, 113, 133, 0.55)';
-        [-headR * 0.58, headR * 0.58].forEach((cy) => {
-            ctx.beginPath();
-            ctx.arc(0, cy, 3.6, 0, Math.PI * 2);
-            ctx.fill();
-        });
-
+        this._drawHead(ctx, skinKey, skin, (snake.radius + 3) * (smooth ? 1.3 : 1), snake.boosting, time);
         ctx.restore();
 
         // Tên người chơi phía trên đầu
@@ -267,6 +302,214 @@ const Renderer = {
             ctx.lineWidth = 2;
             ctx.stroke();
             ctx.restore();
+        }
+    },
+
+
+    /** Đuôi riêng của từng skin (seg = đốt cuối, prev = đốt liền trước) */
+    _drawTail(ctx, key, skin, seg, prev, r) {
+        const a = Math.atan2(seg.y - prev.y, seg.x - prev.x); // hướng ra phía sau
+        ctx.save();
+        ctx.translate(seg.x, seg.y);
+        ctx.rotate(a);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+        if (key === 'whale') {
+            // Vây đuôi hình chữ V
+            ctx.fillStyle = skin.body;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(r * 0.9, -r * 0.4, r * 1.9, -r * 1.5);
+            ctx.quadraticCurveTo(r * 1.2, -r * 0.2, r * 1.05, 0);
+            ctx.quadraticCurveTo(r * 1.2, r * 0.2, r * 1.9, r * 1.5);
+            ctx.quadraticCurveTo(r * 0.9, r * 0.4, 0, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        } else if (key === 'dragon') {
+            ctx.fillStyle = '#FDE047';
+            ctx.beginPath();
+            ctx.moveTo(0, -r * 0.5);
+            ctx.lineTo(r * 2.1, 0);
+            ctx.lineTo(0, r * 0.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        } else if (key === 'panda') {
+            ctx.fillStyle = skin.body;
+            ctx.beginPath();
+            ctx.arc(r * 0.7, 0, r * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+        } else {
+            ctx.fillStyle = skin.color;
+            ctx.beginPath();
+            ctx.arc(r * 0.85, 0, r * 0.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+        }
+        ctx.restore();
+    },
+
+    /** Đầu riêng của từng skin; hệ trục: +x là hướng đi, gốc tại tâm đầu */
+    _drawHead(ctx, key, skin, hr, boosting, time) {
+        const eye = (x, y, r, pupil) => {
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x + r * 0.3, y, r * pupil, 0, Math.PI * 2);
+            ctx.fillStyle = '#0F172A';
+            ctx.fill();
+        };
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#FFFFFF';
+
+        if (key === 'whale') {
+            // Vây ngực hai bên
+            ctx.fillStyle = skin.body;
+            [-1, 1].forEach((sd) => {
+                ctx.beginPath();
+                ctx.ellipse(-hr * 0.1, sd * hr * 1.05, hr * 0.6, hr * 0.28, sd * 0.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            });
+            // Thân đầu thuôn dài
+            ctx.fillStyle = skin.color;
+            ctx.beginPath();
+            ctx.ellipse(hr * 0.15, 0, hr * 1.3, hr * 1.02, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            // Vạch họng
+            ctx.strokeStyle = 'rgba(2, 132, 199, 0.35)';
+            ctx.lineWidth = 1.5;
+            for (let k = -2; k <= 2; k += 2) {
+                ctx.beginPath();
+                ctx.moveTo(-hr * 0.4, k * hr * 0.14);
+                ctx.lineTo(hr * 0.5, k * hr * 0.22);
+                ctx.stroke();
+            }
+            eye(hr * 0.5, -hr * 0.55, hr * 0.26, 0.55);
+            eye(hr * 0.5, hr * 0.55, hr * 0.26, 0.55);
+            // Lỗ thở + tia nước
+            ctx.fillStyle = 'rgba(2, 132, 199, 0.8)';
+            ctx.beginPath();
+            ctx.arc(-hr * 0.15, 0, hr * 0.1, 0, Math.PI * 2);
+            ctx.fill();
+            if (boosting || Math.floor(time * 1.6) % 3 === 0) {
+                ctx.strokeStyle = 'rgba(186, 230, 253, 0.95)';
+                ctx.lineWidth = 2.2;
+                [-0.5, 0, 0.5].forEach((ang) => {
+                    ctx.beginPath();
+                    ctx.moveTo(-hr * 0.15, 0);
+                    ctx.lineTo(-hr * 0.15 - Math.cos(ang) * hr * 0.55, Math.sin(ang) * hr * 0.55);
+                    ctx.stroke();
+                });
+            }
+        } else if (key === 'panda') {
+            ctx.fillStyle = skin.body;
+            [-1, 1].forEach((sd) => {
+                ctx.beginPath();
+                ctx.arc(-hr * 0.2, sd * hr * 0.88, hr * 0.38, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            });
+            ctx.fillStyle = skin.color;
+            ctx.beginPath();
+            ctx.arc(0, 0, hr * 1.08, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = skin.body;
+            [-1, 1].forEach((sd) => {
+                ctx.beginPath();
+                ctx.ellipse(hr * 0.4, sd * hr * 0.42, hr * 0.3, hr * 0.22, sd * 0.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            eye(hr * 0.42, -hr * 0.4, hr * 0.14, 0.6);
+            eye(hr * 0.42, hr * 0.4, hr * 0.14, 0.6);
+            ctx.fillStyle = '#0F172A';
+            ctx.beginPath();
+            ctx.ellipse(hr * 0.95, 0, hr * 0.17, hr * 0.12, 0, 0, Math.PI * 2);
+            ctx.fill();
+        } else if (key === 'dragon') {
+            // Sừng
+            ctx.fillStyle = '#FDE047';
+            [-1, 1].forEach((sd) => {
+                ctx.beginPath();
+                ctx.moveTo(-hr * 0.1, sd * hr * 0.45);
+                ctx.lineTo(-hr * 1.1, sd * hr * 1.0);
+                ctx.lineTo(hr * 0.2, sd * hr * 0.85);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            });
+            // Đầu nhọn có mõm
+            ctx.fillStyle = skin.color;
+            ctx.beginPath();
+            ctx.moveTo(hr * 1.45, 0);
+            ctx.quadraticCurveTo(hr * 1.0, -hr * 0.9, -hr * 0.3, -hr * 0.95);
+            ctx.quadraticCurveTo(-hr * 0.9, 0, -hr * 0.3, hr * 0.95);
+            ctx.quadraticCurveTo(hr * 1.0, hr * 0.9, hr * 1.45, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = skin.body;
+            [-1, 1].forEach((sd) => {
+                ctx.beginPath();
+                ctx.arc(hr * 1.05, sd * hr * 0.2, hr * 0.07, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            [-1, 1].forEach((sd) => {
+                ctx.beginPath();
+                ctx.ellipse(hr * 0.4, sd * hr * 0.5, hr * 0.22, hr * 0.17, sd * -0.3, 0, Math.PI * 2);
+                ctx.fillStyle = '#FEF08A';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(hr * 0.45, sd * hr * 0.5, hr * 0.06, hr * 0.14, 0, 0, Math.PI * 2);
+                ctx.fillStyle = '#0F172A';
+                ctx.fill();
+            });
+            if (boosting) {
+                // Phun lửa nhỏ khi tăng tốc
+                const fl = hr * (0.7 + 0.3 * Math.sin(time * 40));
+                ctx.fillStyle = 'rgba(251, 146, 60, 0.9)';
+                ctx.beginPath();
+                ctx.moveTo(hr * 1.4, -hr * 0.18);
+                ctx.lineTo(hr * 1.4 + fl, 0);
+                ctx.lineTo(hr * 1.4, hr * 0.18);
+                ctx.closePath();
+                ctx.fill();
+            }
+        } else {
+            // Sâu kẹo: đầu tròn + hai râu
+            ctx.strokeStyle = skin.body;
+            ctx.lineWidth = 2.5;
+            [-1, 1].forEach((sd) => {
+                ctx.beginPath();
+                ctx.moveTo(hr * 0.6, sd * hr * 0.4);
+                ctx.quadraticCurveTo(hr * 1.2, sd * hr * 0.7, hr * 1.55, sd * hr * 0.95);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(hr * 1.55, sd * hr * 0.95, hr * 0.17, 0, Math.PI * 2);
+                ctx.fillStyle = '#FB7185';
+                ctx.fill();
+            });
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.fillStyle = skin.color;
+            ctx.beginPath();
+            ctx.arc(0, 0, hr, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            eye(hr * 0.4, -hr * 0.42, hr * 0.28, 0.52);
+            eye(hr * 0.4, hr * 0.42, hr * 0.28, 0.52);
+            ctx.fillStyle = 'rgba(251, 113, 133, 0.6)';
+            [-hr * 0.62, hr * 0.62].forEach((cy) => {
+                ctx.beginPath();
+                ctx.arc(-hr * 0.05, cy, 3.4, 0, Math.PI * 2);
+                ctx.fill();
+            });
         }
     },
 
