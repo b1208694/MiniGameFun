@@ -27,8 +27,8 @@
             respectReducedMotion: true
         },
         supabase: {
-            url: "",
-            anonKey: ""
+            url: "https://busjrwuiytpdajjaageo.supabase.co",
+            anonKey: "sb_publishable_5hIXPDFcjyq96Nsc0f3_QQ_Q-PcsXDH"
         },
         contactEmail: "minigamehubvn@gmail.com"
     };
