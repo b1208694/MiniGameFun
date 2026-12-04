@@ -10,7 +10,8 @@ const State = {
     mode: 'vs_bot',   // vs_bot | local | online
     diff: 'medium',   // easy | medium | hard (bot)
     rule: 'easy',     // easy = bỏ qua dấu thanh | hard = khớp cả dấu thanh
-    name: 'Bạn'
+    name: 'Bạn',
+    theme: (() => { try { const v = localStorage.getItem('noitu_theme'); return (typeof NOITU_THEMES !== 'undefined' && Object.hasOwn(NOITU_THEMES, v)) ? v : 'none'; } catch (e) { return 'none'; } })()   // chủ đề thưởng Solo
 };
 
 let M = null; // ván đang chơi
@@ -52,9 +53,11 @@ function saveSetting(key, value) {
 /* =========================================================
    KHỞI TẠO VÁN
    ========================================================= */
-function createMatch({ mode, diff, rule, names, emojis, me }) {
+function createMatch({ mode, diff, rule, names, emojis, me, theme }) {
     return {
         mode, diff, rule, me,
+        theme: mode === 'solo60' && theme && theme !== 'none' ? theme : null,
+        themeHits: 0,
         players: [0, 1].map((i) => ({
             name: names[i], emoji: emojis[i],
             lives: NOITU_CONFIG.LIVES, score: 0, hints: NOITU_CONFIG.HINTS_PER_MATCH,
@@ -250,7 +253,9 @@ function submitWord(raw) {
     if (!res.ok) return rejectInput(res);
 
     if (M.mode === 'solo60') {
-        const points = res.word.split(' ').length >= 3 ? 2 : 1;
+        let points = res.word.split(' ').length >= 3 ? 2 : 1;
+        const themed = !!(M.theme && typeof NOITU_THEMES !== 'undefined' && NOITU_THEMES[M.theme] && NOITU_THEMES[M.theme].set.has(res.word));
+        if (themed) { points += 2; M.themeHits++; }
         M.players[0].score += points;
         M.players[0].words++;
         M.used.add(res.word);
@@ -264,7 +269,8 @@ function submitWord(raw) {
         addChainChip(res.word, 0);
         renderWord(res.word);
         renderPlayers();
-        clearFeedback();
+        if (themed) setFeedback('🎯 Đúng chủ đề ' + NOITU_THEMES[M.theme].name + '! +2 điểm thưởng', 'hint');
+        else clearFeedback();
         $('word-input').value = M.required + ' ';
         return;
     }
@@ -398,6 +404,7 @@ function endMatch(winner, reason, opts) {
                 stars: youWin === null ? undefined : youWin ? (newBest ? 3 : 2) : 0,
                 stats: [
                     ...(M.mode === 'solo60' ? [{ label: 'T\u1eeb \u0111\u00e3 d\u00f9ng', value: M.chain.map((item) => item.word).join(', ') }] : []),
+                    ...(M.theme ? [{ label: 'Từ đúng chủ đề', value: M.themeHits }] : []),
                     { label: 'Tổng số từ', value: M.totalWords },
                     { label: 'Từ dài nhất trong vòng', value: M.longestRound },
                     { label: 'Điểm của bạn', value: M.players[M.mode === 'online' ? M.me : 0].score },
@@ -606,6 +613,13 @@ function setFeedback(text, kind) {
 }
 function clearFeedback() { setFeedback('', ''); }
 
+/** Hiện hàng chọn chủ đề thưởng chỉ khi chọn Solo 60 giây */
+function syncThemeSection() {
+    const sec = $('theme-section');
+    if (sec) sec.classList.toggle('hidden', State.mode !== 'solo60');
+    document.querySelectorAll('.theme-btn').forEach((b) => b.classList.toggle('active', b.dataset.theme === State.theme));
+}
+
 /* =========================================================
    GỢI Ý
    ========================================================= */
@@ -644,8 +658,8 @@ function startFromMenu() {
     }
 
     if (State.mode === 'solo60') {
-        startMatch({ mode: 'solo60', diff: State.diff, rule: State.rule, names: [State.name, 'Solo'], emojis: ['\u{1F464}', '\u{23F1}'], me: 0 });
-        startRound(Dict.pickStart(State.rule, M.used), 0, 'B\u1eaft \u0111\u1ea7u 60 gi\u00e2y!');
+        startMatch({ mode: 'solo60', diff: State.diff, rule: State.rule, names: [State.name, 'Solo'], emojis: ['👤', '⏱'], me: 0, theme: State.theme });
+        startRound(Dict.pickStart(State.rule, M.used), 0, 'Bắt đầu 60 giây!' + (M.theme ? ' Chủ đề thưởng: ' + NOITU_THEMES[M.theme].name : ''));
         return;
     } else if (State.mode === 'vs_bot') {
         const prof = BotAI.profiles[State.diff];
@@ -755,8 +769,19 @@ function bindUI() {
             card.classList.add('active');
             State.mode = card.dataset.mode;
             $('difficulty-section').classList.toggle('hidden', State.mode !== 'vs_bot');
+            syncThemeSection();
         });
     });
+
+    document.querySelectorAll('.theme-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            audio.playClick();
+            State.theme = btn.dataset.theme;
+            saveSetting('noitu_theme', State.theme);
+            syncThemeSection();
+        });
+    });
+    syncThemeSection();
 
     document.querySelectorAll('.diff-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -786,6 +811,7 @@ function bindUI() {
             continueButton.hidden = false;
             continueButton.addEventListener('click', () => {
                 State.mode = saved.mode; State.diff = saved.diff; State.rule = saved.rule;
+                syncThemeSection();
                 document.querySelectorAll('.mode-card').forEach(card => card.classList.toggle('active', card.dataset.mode === saved.mode));
                 document.querySelectorAll('.difficulty-btn, .diff-btn').forEach(button => button.classList.toggle('active', button.dataset.diff === saved.diff));
                 document.querySelectorAll('.rule-btn').forEach(button => button.classList.toggle('active', button.dataset.rule === saved.rule));
