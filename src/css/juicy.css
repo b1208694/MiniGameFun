@@ -237,3 +237,8 @@ body.is-playing::before { animation-play-state: paused; }
 
 /* Chữ màu tối không được viền/đổ bóng cùng màu tối (làm chữ lem, khó đọc) */
 #btn-hero-play, .btn-3d.btn-play-game { -webkit-text-stroke: 0; text-shadow: none; }
+
+/* Tiêu đề: bỏ viền dày + đổ bóng đen (lem chữ). Tiêu đề nền sáng dùng màu mực; tiêu đề trên nền màu giữ chữ sáng + bóng mềm */
+.section-title { color: var(--ink); -webkit-text-stroke: 0; text-shadow: none; }
+.hero-title { -webkit-text-stroke: 0; text-shadow: 0 2px 6px rgba(42, 27, 93, 0.45); }
+@media (max-width: 640px) { .hero-title { -webkit-text-stroke-width: 0; } }

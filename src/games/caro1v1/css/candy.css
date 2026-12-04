@@ -965,3 +965,7 @@ html[data-fx-level="off"] .cell.juice-drop::before, html[data-fx-level="off"] .c
 .cell.hint-move { outline: 3px solid #f59e0b; outline-offset: -3px; z-index: 1; animation: hint-blink .7s ease-in-out infinite alternate; }
 @keyframes hint-blink { from { background-color: rgba(251, 191, 36, .15); } to { background-color: rgba(251, 191, 36, .6); } }
 @media (prefers-reduced-motion: reduce) { .cell.hint-move { animation: none; background-color: rgba(251, 191, 36, .45); } }
+
+/* Chữ không viền/đổ bóng đen dày (lem khó đọc) */
+.app-title, #screen-menu .welcome-text h2 { color: var(--cp-ink); -webkit-text-stroke: 0; text-shadow: none; }
+.gameover-title { -webkit-text-stroke: 0; text-shadow: 0 2px 0 rgba(42, 27, 93, .35); }
