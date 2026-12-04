@@ -1345,6 +1345,7 @@ class MiniGameEngine {
                 ],
                 replayLabel: 'Chơi lại màn',
                 onReplay: () => this.startLevel(this.currentLevel),
+                extraAction: nextCfg ? { label: `Màn ${this.currentLevel + 1} →`, onClick: () => this.startLevel(this.currentLevel + 1) } : null,
                 onShare: () => this.openShareModal(this.currentLevel >= MAX_LEVEL ? 'win_level_2' : 'win_level_1')
             });
         } else {
