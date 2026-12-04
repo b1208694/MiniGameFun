@@ -748,3 +748,6 @@ html[data-fx-level="off"] .game-card.juice-correct, html[data-fx-level="off"] .g
 
 /* Chữ màu tối không được viền/đổ bóng cùng màu tối (làm chữ lem, khó đọc) */
 .app-title, .menu-welcome h2, .gameover-title, .section-label { -webkit-text-stroke: 0; text-shadow: none; }
+
+/* Icon chủ đề là khối rộng chứa emoji: không đổ bóng đen/gloss (tạo vạch đen cắt ngang thẻ) */
+.theme-icon { background-image: none; box-shadow: none; border: 0; background-color: transparent; }

@@ -4,9 +4,9 @@
  * Bien --j-* la "cong thuc" de tung game tai su dung trong candy.css cua minh.
  */
 :root {
-    --j-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.18) 46%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.1) 100%);
+    --j-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0) 100%);
     --j-inner-top: inset 0 3px 0 rgba(255, 255, 255, 0.6);
-    --j-inner-bot: inset 0 -5px 0 rgba(0, 0, 0, 0.14);
+    --j-inner-bot: inset 0 -3px 0 rgba(0, 0, 0, 0.06);
     --j-frame: inset 0 0 0 4px rgba(255, 255, 255, 0.85), inset 0 0 0 6px rgba(52, 195, 255, 0.55);
     --j-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
 }

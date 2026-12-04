@@ -374,3 +374,5 @@ MiniGameFun/
 - 2026-12-04: Ghép Thẻ — thay âm chúc mừng qua màn (trước đây ResultScreen phát ngẫu nhiên 1 trong 4 jingle `win_*` chưa nghe thử) bằng fanfare tổng hợp: arpeggio Đô trưởng + hợp âm ngân có vang nhẹ (`ghepthe/js/audio.js` `playWin`); `ResultScreen.show` thêm tuỳ chọn `customSound`. Cần nghe thử bằng tai.
 
 - 2026-12-04: Nối Từ — luật Dễ (bỏ qua dấu thanh) khiến bot nối lệch dấu (phận→phấn, thú→thủ...) trông như sai. Bot nay ưu tiên nối ĐÚNG dấu, chỉ lệch dấu khi không còn từ đúng dấu (`noitu/js/ai-bot.js`). Luật Khó không đổi.
+
+- 2026-12-04: English Duel — thẻ chủ đề có vạch đen cắt ngang (do `.theme-icon` là khối rộng bị gắn đổ bóng đen + gloss) → bỏ bóng/gloss cho `.theme-icon`. Làm gloss dùng chung (`--j-gloss`, `--j-inner-bot` trong `css/juicy.css` và `games/shared/juicy.css`) mượt hơn, bỏ vạch cứng giữa và lớp tối đáy.
