@@ -1,0 +1,26 @@
+{
+  "appId": "asia.jienielab.minigamehub",
+  "appName": "MiniGame Hub",
+  "webDir": "dist",
+  "backgroundColor": "#0B1021",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#0B1021",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0F1631",
+      "overlaysWebView": true
+    }
+  }
+}

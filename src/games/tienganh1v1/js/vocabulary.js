@@ -1,5 +1,5 @@
 /**
- * vocabulary.js - Kho từ vựng tiếng Anh phong phú phân loại theo chủ đề cho bé & người học
+ * vocabulary.js - Kho từ vựng tiếng Anh phong phú phân loại theo chủ đề cho mọi người học
  * Đầy đủ phát âm chuẩn quốc tế (IPA), dịch nghĩa tiếng Việt và hình ảnh trực quan (SVG & Emoji)
  */
 
@@ -128,7 +128,6 @@ const VOCABULARY_THEMES = {
             { id: "sandwich", word: "Sandwich", vi: "Bánh Sandwich", phonetic: "/ˈsæn.wɪdʒ/", emoji: "🥪", color: "#FFE082" },
             { id: "juice", word: "Juice", vi: "Nước Ép Trái Cây", phonetic: "/dʒuːs/", emoji: "🧃", color: "#FFAB40" },
             { id: "hot_dog", word: "Hot Dog", vi: "Bánh Xúc Xích", phonetic: "/ˈhɒt ˌdɒɡ/", emoji: "🌭", color: "#FF8A65" },
-            { id: "sausage", word: "Sausage", vi: "Xúc Xích", phonetic: "/ˈsɒs.ɪdʒ/", emoji: "🌭", color: "#FF7043" },
             { id: "salad", word: "Salad", vi: "Món Rau Trộn", phonetic: "/ˈsæl.əd/", emoji: "🥗", color: "#81C784" },
             { id: "water", word: "Water", vi: "Nước Uống", phonetic: "/ˈwɔː.tər/", emoji: "💧", color: "#4FC3F7" },
             { id: "honey", word: "Honey", vi: "Mật Ong", phonetic: "/ˈhʌn.i/", emoji: "🍯", color: "#FFCA28" }
@@ -245,7 +244,6 @@ const VOCABULARY_THEMES = {
             { id: "cable_car", word: "Cable Car", vi: "Cáp Treo", phonetic: "/ˈkeɪ.bəl ˌkɑːr/", emoji: "🚡", color: "#E91E63" },
             { id: "hot_air_balloon", word: "Hot Air Balloon", vi: "Khinh Khí Cầu", phonetic: "/ˌhɒt ˈeə bəˌluːn/", emoji: "🎈", color: "#EC407A" },
             { id: "ufo", word: "UFO", vi: "Đĩa Bay / Tàu Vũ Trụ", phonetic: "/ˌjuː.efˈəʊ/", emoji: "🛸", color: "#7E57C2" },
-            { id: "bulldozer", word: "Bulldozer", vi: "Xe Ủi Đất", phonetic: "/ˈbʊlˌdəʊ.zər/", emoji: "🚜", color: "#FBC02D" }
         ]
     },
     colors_shapes: {
@@ -383,7 +381,7 @@ const VOCABULARY_THEMES = {
             { id: "rock", word: "Rock", vi: "Hòn Đá", phonetic: "/rɒk/", emoji: "🪨", color: "#9E9E9E" },
             { id: "island", word: "Island", vi: "Hòn Đảo", phonetic: "/ˈaɪ.lənd/", emoji: "🏝️", color: "#4DB6AC" },
             { id: "forest", word: "Forest", vi: "Khu Rừng", phonetic: "/ˈfɒr.ɪst/", emoji: "🌲", color: "#2E7D32" },
-            { id: "waterfall", word: "Waterfall", vi: "Thác Nước", phonetic: "/ˈwɔː.tə.fɔːl/", emoji: "🌊", color: "#00BCD4" },
+            { id: "waterfall", word: "Waterfall", vi: "Thác Nước", phonetic: "/ˈwɔː.tə.fɔːl/", emoji: "🏞️", color: "#00BCD4" },
             { id: "desert", word: "Desert", vi: "Sa Mạc", phonetic: "/ˈdez.ət/", emoji: "🏜️", color: "#FFB74D" },
             { id: "earth", word: "Earth", vi: "Trái Đất", phonetic: "/ɜːθ/", emoji: "🌍", color: "#1E88E5" },
             { id: "volcano", word: "Volcano", vi: "Núi Lửa", phonetic: "/vɒlˈkeɪ.nəʊ/", emoji: "🌋", color: "#D84315" }
@@ -434,7 +432,6 @@ const VOCABULARY_THEMES = {
             { id: "dress", word: "Dress", vi: "Váy Liền Thân", phonetic: "/dres/", emoji: "👗", color: "#EC407A" },
             { id: "pants", word: "Pants", vi: "Quần Dài", phonetic: "/pænts/", emoji: "👖", color: "#1E88E5" },
             { id: "shorts", word: "Shorts", vi: "Quần Ngắn / Quần Đùi", phonetic: "/ʃɔːts/", emoji: "🩳", color: "#FFA726" },
-            { id: "skirt", word: "Skirt", vi: "Chân Váy", phonetic: "/skɜːt/", emoji: "👗", color: "#AB47BC" },
             { id: "hat", word: "Hat", vi: "Mũ Vành / Nón", phonetic: "/hæt/", emoji: "👒", color: "#FFE082" },
             { id: "cap", word: "Cap", vi: "Mũ Lưỡi Trai", phonetic: "/kæp/", emoji: "🧢", color: "#1976D2" },
             { id: "shoes", word: "Shoes", vi: "Đôi Giày", phonetic: "/ʃuːz/", emoji: "👟", color: "#EF5350" },
@@ -443,7 +440,6 @@ const VOCABULARY_THEMES = {
             { id: "glasses", word: "Glasses", vi: "Kính Mắt", phonetic: "/ˈɡlɑː.sɪz/", emoji: "👓", color: "#78909C" },
             { id: "watch_cloth", word: "Watch", vi: "Đồng Hồ Đeo Tay", phonetic: "/wɒtʃ/", emoji: "⌚", color: "#546E7A" },
             { id: "jacket", word: "Jacket", vi: "Áo Khoác", phonetic: "/ˈdʒæk.ɪt/", emoji: "🧥", color: "#5C6BC0" },
-            { id: "coat", word: "Coat", vi: "Áo Choàng Ấm", phonetic: "/kəʊt/", emoji: "🧥", color: "#6D4C41" },
             { id: "scarf", word: "Scarf", vi: "Khăn Quàng Cổ", phonetic: "/skɑːf/", emoji: "🧣", color: "#E53935" },
             { id: "gloves", word: "Gloves", vi: "Găng Tay", phonetic: "/ɡlʌvz/", emoji: "🧤", color: "#26A69A" },
             { id: "ring_cloth", word: "Ring", vi: "Chiếc Nhẫn", phonetic: "/rɪŋ/", emoji: "💍", color: "#26C6DA" },
