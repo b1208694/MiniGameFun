@@ -7,6 +7,10 @@
         constructor() {
             this.mode = "login";
             this.build();
+            // Mở từ link "đặt lại mật khẩu" trong email -> hiện hộp đặt mật khẩu mới
+            setTimeout(() => {
+                try { if (global.MiniGameAPI && global.MiniGameAPI.takeRecovery()) this.openChangePassword(true); } catch (_) {}
+            }, 400);
         }
 
         build() {
@@ -33,6 +37,7 @@
                             <input id="auth-password" class="auth-input" type="password" minlength="6" placeholder="Mật khẩu (từ 6 ký tự)" autocomplete="current-password" required>
                             <div id="auth-msg" class="auth-msg" role="alert"></div>
                             <button id="auth-submit" type="submit" class="btn-3d">Đăng nhập</button>
+                            <button id="auth-forgot" type="button" class="auth-link">Quên mật khẩu?</button>
                         </form>
                         <button id="auth-google" class="btn-3d-ghost" type="button">🌐 Tiếp tục với Google</button>
                         <button id="auth-guest" class="btn-3d-ghost" type="button">🎮 Chơi thử (Khách)</button>
@@ -49,6 +54,9 @@
             wrap.querySelector("[data-auth-close]").addEventListener("click", () => this.close());
             wrap.querySelectorAll("[data-auth-tab]").forEach((b) =>
                 b.addEventListener("click", () => this.setMode(b.getAttribute("data-auth-tab"))));
+            this.pwInput = wrap.querySelector("#auth-password");
+            this.forgotBtn = wrap.querySelector("#auth-forgot");
+            this.forgotBtn.addEventListener("click", () => this.setMode(this.mode === "forgot" ? "login" : "forgot"));
             wrap.querySelector("#auth-guest").addEventListener("click", () => this.close());
             wrap.querySelector("#auth-google").addEventListener("click", () => this.run(() => global.MiniGameAPI.signInWithGoogle()));
             this.form.addEventListener("submit", (e) => { e.preventDefault(); this.submit(); });
@@ -56,11 +64,14 @@
         }
 
         setMode(mode) {
-            this.mode = mode === "register" ? "register" : "login";
+            this.mode = mode === "register" ? "register" : mode === "forgot" ? "forgot" : "login";
             this.el.querySelectorAll("[data-auth-tab]").forEach((b) =>
                 b.classList.toggle("active", b.getAttribute("data-auth-tab") === this.mode));
             this.nameInput.classList.toggle("hidden", this.mode !== "register");
-            this.submitBtn.textContent = this.mode === "register" ? "Tạo tài khoản" : "Đăng nhập";
+            this.pwInput.classList.toggle("hidden", this.mode === "forgot");
+            this.forgotBtn.classList.toggle("hidden", this.mode === "register");
+            this.forgotBtn.textContent = this.mode === "forgot" ? "← Quay lại đăng nhập" : "Quên mật khẩu?";
+            this.submitBtn.textContent = this.mode === "register" ? "Tạo tài khoản" : this.mode === "forgot" ? "Gửi email đặt lại mật khẩu" : "Đăng nhập";
             this.setMsg("");
         }
 
@@ -130,6 +141,62 @@
             setTimeout(() => { input.focus(); input.select(); }, 50);
         }
 
+        /** Hộp đổi mật khẩu. recovery=true: vừa mở link trong email -> không cần mật khẩu hiện tại. */
+        openChangePassword(recovery = false) {
+            const api = global.MiniGameAPI;
+            if (!api || !api.isSignedIn()) return;
+            const needCurrent = !recovery && api.hasPasswordLogin();
+            let box = document.getElementById("pw-modal");
+            if (box) box.remove();
+            box = document.createElement("div");
+            box.id = "pw-modal";
+            box.className = "portal-modal-backdrop";
+            box.setAttribute("role", "dialog");
+            box.setAttribute("aria-modal", "true");
+            box.setAttribute("aria-label", "Đổi mật khẩu");
+            box.innerHTML = `
+                <div class="portal-modal-card auth-card">
+                    <div class="portal-modal-header"><strong>${recovery ? "🔐 Đặt mật khẩu mới" : "🔒 Đổi mật khẩu"}</strong>
+                        <button class="portal-modal-close" data-pw-close aria-label="Đóng">✕</button></div>
+                    <div class="portal-modal-body auth-body">
+                        <form id="pw-form" class="auth-form" novalidate>
+                            ${needCurrent ? `<input id="pw-current" class="auth-input" type="password" placeholder="Mật khẩu hiện tại" autocomplete="current-password">` : ""}
+                            <input id="pw-new" class="auth-input" type="password" minlength="6" placeholder="Mật khẩu mới (từ 6 ký tự)" autocomplete="new-password">
+                            <input id="pw-new2" class="auth-input" type="password" minlength="6" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password">
+                            <div id="pw-msg" class="auth-msg" role="alert"></div>
+                            <button id="pw-submit" type="submit" class="btn-3d">Lưu mật khẩu</button>
+                        </form>
+                    </div>
+                </div>`;
+            document.body.appendChild(box);
+            const msg = box.querySelector("#pw-msg");
+            const btn = box.querySelector("#pw-submit");
+            const close = () => box.remove();
+            const setMsg = (t, ok) => { msg.textContent = t; msg.classList.toggle("ok", Boolean(ok)); };
+            box.querySelector("[data-pw-close]").addEventListener("click", close);
+            box.addEventListener("click", (e) => { if (e.target === box) close(); });
+            box.querySelector("#pw-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const cur = needCurrent ? box.querySelector("#pw-current").value : undefined;
+                const n1 = box.querySelector("#pw-new").value;
+                const n2 = box.querySelector("#pw-new2").value;
+                if (needCurrent && !cur) { setMsg("Vui lòng nhập mật khẩu hiện tại."); return; }
+                if (n1.length < 6) { setMsg("Mật khẩu mới cần ít nhất 6 ký tự."); return; }
+                if (n1 !== n2) { setMsg("Hai mật khẩu mới chưa giống nhau."); return; }
+                btn.disabled = true;
+                try {
+                    await api.changePassword(n1, cur);
+                    setMsg("Đã đổi mật khẩu thành công.", true);
+                    if (global.Toast3D) global.Toast3D.show({ icon: "✅", title: "Đã đổi mật khẩu", text: "Lần sau hãy đăng nhập bằng mật khẩu mới." });
+                    setTimeout(close, 1200);
+                } catch (err) {
+                    setMsg(this.humanize(err));
+                    btn.disabled = false;
+                }
+            });
+            setTimeout(() => { const f = box.querySelector("input"); if (f) f.focus(); }, 50);
+        }
+
         async run(fn) {
             try { this.setMsg(""); await fn(); } catch (err) { this.setMsg(this.humanize(err)); }
         }
@@ -139,6 +206,8 @@
             if (/Invalid login/i.test(m)) return "Email hoặc mật khẩu chưa đúng.";
             if (/already registered|already exists/i.test(m)) return "Email này đã được đăng ký.";
             if (/password/i.test(m) && /6/.test(m)) return "Mật khẩu cần ít nhất 6 ký tự.";
+            if (/rate limit|too many|seconds/i.test(m)) return "Bạn thử quá nhiều lần. Hãy đợi ít phút rồi thử lại.";
+            if (/same password|different from the old/i.test(m)) return "Mật khẩu mới phải khác mật khẩu cũ.";
             if (/Failed to fetch|NetworkError/i.test(m)) return "Không kết nối được máy chủ. Hãy kiểm tra mạng.";
             return m;
         }
@@ -146,6 +215,19 @@
         async submit() {
             const email = this.el.querySelector("#auth-email").value.trim();
             const password = this.el.querySelector("#auth-password").value;
+            if (this.mode === "forgot") {
+                if (!/^\S+@\S+\.\S+$/.test(email)) { this.setMsg("Vui lòng nhập email đã đăng ký."); return; }
+                this.submitBtn.disabled = true;
+                try {
+                    await global.MiniGameAPI.resetPassword(email);
+                    this.setMsg("Nếu email này đã đăng ký, bạn sẽ nhận được thư hướng dẫn đặt lại mật khẩu trong ít phút (kiểm tra cả mục Spam).", true);
+                } catch (err) {
+                    this.setMsg(this.humanize(err));
+                } finally {
+                    this.submitBtn.disabled = false;
+                }
+                return;
+            }
             if (!email || !password) { this.setMsg("Vui lòng nhập email và mật khẩu."); return; }
             this.submitBtn.disabled = true;
             try {

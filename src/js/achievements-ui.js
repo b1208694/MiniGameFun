@@ -71,6 +71,7 @@
                                 <h3 style="font-size:1.3rem;font-weight:900;">${esc(p.displayName)}</h3>
                                 <p style="font-size:0.85rem;color:var(--text-muted);">${p.isGuest ? "Chế độ Khách — điểm lưu trên thiết bị này." : "Đã đăng nhập — điểm lưu lên bảng xếp hạng."} · Cấp ${p.level || 1}</p>
                                 <button id="btn-rename" class="btn-3d-ghost" style="margin-top:8px;">✏️ Đổi tên</button>
+                                ${p.isGuest ? "" : `<button id="btn-change-pw" class="btn-3d-ghost" style="margin-top:8px;">🔒 Đổi mật khẩu</button>`}
                                 <button id="btn-auth-action" class="btn-3d-ghost" style="margin-top:8px;">${p.isGuest ? "🔑 Đăng nhập / Đăng ký" : "🚪 Đăng xuất"}</button>
                             </div>
                             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -126,6 +127,9 @@
 
                 const btnRename = document.getElementById("btn-rename");
                 if (btnRename) btnRename.addEventListener("click", () => { if (global.authUI) global.authUI.promptName(false); });
+
+                const btnPw = document.getElementById("btn-change-pw");
+                if (btnPw) btnPw.addEventListener("click", () => { if (global.authUI) global.authUI.openChangePassword(false); });
 
                 const btnAuth = document.getElementById("btn-auth-action");
                 if (btnAuth) {

@@ -413,3 +413,8 @@ html.is-hidden * { animation-play-state: paused !important; }
 .category-pill, .portal-brand { min-height: 44px; }
 #search-game-input, .search-game-input { min-height: 44px; }
 .footer-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
+
+/* Link chữ nhỏ trong hộp đăng nhập (Quên mật khẩu) - chữ tối, không viền/đổ bóng */
+.auth-link { background: none; border: 0; padding: 4px 0; font: inherit; font-weight: 800; font-size: .88rem; color: #5B3FD0; text-decoration: underline; cursor: pointer; text-align: center; text-shadow: none; -webkit-text-stroke: 0; box-shadow: none; }
+.auth-link:hover { color: #3A22A8; }
+.auth-link.hidden { display: none; }

@@ -86,6 +86,7 @@
 
     // Đăng nhập Google (OAuth implicit) trả token trên URL hash -> xử lý sớm, trước khi router của Portal chạy.
     let oauthFresh = false;
+    let recoveryFresh = false; // vừa mở từ link "đặt lại mật khẩu" trong email
     function consumeOAuthHash() {
         const h = global.location.hash || "";
         // Chẩn đoán đăng nhập Google: chỉ ghi TÊN tham số (không ghi giá trị/token) + mô tả lỗi nếu có.
@@ -103,6 +104,7 @@
         const params = new URLSearchParams(h.replace(/^#/, ""));
         const access = params.get("access_token");
         const refresh = params.get("refresh_token");
+        if (access && params.get("type") === "recovery") recoveryFresh = true;
         if (access) {
             saveSession({
                 access_token: access,
@@ -364,6 +366,40 @@
             const r = await sbFetch("/auth/v1/token?grant_type=password", { method: "POST", auth: false, body: { email, password } });
             saveSession(sessionFromTokenResponse(r));
             await API._afterSignIn();
+        },
+
+        /** Gửi email đặt lại mật khẩu. Luôn báo thành công (server không tiết lộ email có tồn tại hay không). */
+        async resetPassword(email) {
+            if (!isConfigured()) throw new Error("Chưa cấu hình Supabase.");
+            const redirect = encodeURIComponent(global.location.origin + global.location.pathname);
+            await sbFetch("/auth/v1/recover?redirect_to=" + redirect, { method: "POST", auth: false, body: { email } });
+        },
+
+        /** true (một lần) nếu trang vừa được mở từ link đặt lại mật khẩu: UI nên hiện hộp "Đặt mật khẩu mới". */
+        takeRecovery() { const r = recoveryFresh && Boolean(session); recoveryFresh = false; return r; },
+
+        /** Tài khoản có đăng nhập bằng email/mật khẩu không (Google thuần thì không có mật khẩu hiện tại). */
+        hasPasswordLogin() {
+            const u = session && session.user;
+            const ids = (u && u.identities) || [];
+            return !u || !ids.length || ids.some((i) => i.provider === "email");
+        },
+
+        /** Đặt/đổi mật khẩu. currentPassword: bắt buộc khi đổi (không cần khi vừa dùng link khôi phục). */
+        async changePassword(newPassword, currentPassword) {
+            if (!isConfigured() || !API.isSignedIn()) throw new Error("Bạn chưa đăng nhập.");
+            if (String(newPassword || "").length < 6) throw new Error("Mật khẩu cần ít nhất 6 ký tự.");
+            if (currentPassword !== undefined) {
+                const email = session.user && session.user.email;
+                if (!email) await refreshRemoteProfile();
+                const mail = session.user && session.user.email;
+                if (!mail) throw new Error("Không xác định được email tài khoản.");
+                try {
+                    await sbFetch("/auth/v1/token?grant_type=password", { method: "POST", auth: false, body: { email: mail, password: currentPassword } });
+                } catch (_) { throw new Error("Mật khẩu hiện tại chưa đúng."); }
+            }
+            if (!(await ensureFreshSession())) throw new Error("Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.");
+            await sbFetch("/auth/v1/user", { method: "PUT", body: { password: newPassword } });
         },
 
         signInWithGoogle() {
