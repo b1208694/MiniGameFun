@@ -409,3 +409,12 @@ html[data-fx-level="off"] .btn-start:hover, html[data-fx-level="off"] .btn-prima
 .skin-chip { position: relative; }
 .skin-chip.locked { opacity: .55; filter: grayscale(.7); }
 .skin-lock { display: block; font-size: .7rem; font-weight: 800; margin-top: 2px; }
+
+/* Hỗn Chiến: chọn số rắn */
+.count-btn {
+    flex: 1; min-height: 48px; padding: 6px 14px; cursor: pointer;
+    border: 3px solid var(--cp-ink); background: #fff; color: var(--cp-ink);
+    border-radius: var(--cp-radius); box-shadow: 0 4px 0 var(--cp-ink);
+    font: 900 1.3rem 'Baloo 2', 'Nunito', sans-serif;
+}
+.count-btn.active { background: #FFC93C; transform: translateY(2px); box-shadow: 0 2px 0 var(--cp-ink); }

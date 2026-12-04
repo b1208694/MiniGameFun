@@ -71,13 +71,20 @@
         <input id="input-name" class="name-input" data-name-input type="text" maxlength="14" placeholder="Nhập tên (tối đa 14 ký tự)" autocomplete="off">
 
         <!-- Chọn chế độ chơi (2 chế độ chính) -->
-        <div class="section-label">🎮 Chọn Chế Độ Chơi (1 Phòng 2 Người):</div>
+        <div class="section-label">🎮 Chọn Chế Độ Chơi:</div>
         <div class="modes-container">
             <div class="mode-card mode-bot active" data-mode="vs_bot">
                 <div class="mode-badge">Luyện Tập</div>
                 <div class="mode-emoji">🤖</div>
                 <div class="mode-title">Chơi Với Bot AI</div>
                 <div class="mode-desc">Đấu 1v1 cùng Bot thông minh 3 cấp độ</div>
+            </div>
+
+            <div class="mode-card mode-brawl" data-mode="brawl">
+                <div class="mode-badge">Mới</div>
+                <div class="mode-emoji">🐍</div>
+                <div class="mode-title">Hỗn Chiến 3–6 Rắn</div>
+                <div class="mode-desc">Sinh tồn cùng nhiều Bot, ai sống sót cuối cùng thắng</div>
             </div>
 
             <div class="mode-card mode-online" data-mode="online_p2p">
@@ -110,8 +117,19 @@
             </div>
         </div>
 
+        <!-- Số rắn Hỗn Chiến (hiện khi chọn brawl) -->
+        <div id="brawl-section" class="hidden">
+            <div class="section-label">👥 Số rắn trong đấu trường (gồm bạn):</div>
+            <div class="diff-row">
+                <button class="count-btn" type="button" data-count="3">3</button>
+                <button class="count-btn active" type="button" data-count="4">4</button>
+                <button class="count-btn" type="button" data-count="5">5</button>
+                <button class="count-btn" type="button" data-count="6">6</button>
+            </div>
+        </div>
+
         <!-- Chọn Luật Thắng -->
-        <div class="section-label">⚖️ Luật Thắng 1v1:</div>
+        <div id="rule-label" class="section-label">⚖️ Luật Thắng 1v1:</div>
         <label id="storm-option" class="storm-option"><input id="toggle-storm" type="checkbox"> B&#xE3;o thu h&#x1EB9;p</label>
 
         <div class="rule-row">

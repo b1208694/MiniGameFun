@@ -70,6 +70,7 @@ const State = {
     difficulty: 'medium',
     stormEnabled: (() => { try { const v = localStorage.getItem('snake_storm'); return v === 'true' ? true : v === 'false' ? false : false; } catch (e) { return false; } })(),
     rule: 'survival',      // 'survival' | 'timed'
+    brawlCount: (() => { try { const n = parseInt(localStorage.getItem('snake_brawl_count'), 10); return n >= 3 && n <= 6 ? n : 4; } catch (e) { return 4; } })(),   // tổng số rắn Hỗn Chiến (gồm bạn)
     skin: (() => { try { const k = localStorage.getItem('snake_skin'); return k && Object.hasOwn(SKINS, k) ? k : 'whale'; } catch (e) { return 'whale'; } })(),
     roomCode: '',
     name: '',
@@ -221,6 +222,7 @@ function startMatch() {
     });
 
     GameLoop.snakes = [player];
+    if (isBrawl()) buildBrawlSnakes(player);
 
     if (State.mode === 'vs_bot') {
         const botSkinKey = getOpponentSkin(State.skin);
@@ -265,6 +267,146 @@ function startMatch() {
 
     updateHud();
     GameLoop.rafId = requestAnimationFrame(tick);
+}
+
+/* =========================================================
+   HỖN CHIẾN 3–6 RẮN (offline: bạn + 2–5 Bot, chết là hết, ai sống sót cuối cùng thắng)
+   ========================================================= */
+function isBrawl() { return State.mode === 'brawl'; }
+
+function layoutSnake(snake, x, y, angle) {
+    snake.angle = angle;
+    snake.targetAngle = angle;
+    snake.segments = [];
+    for (let i = 0; i < CONFIG.INITIAL_LENGTH; i++) {
+        snake.segments.push({ x: x - Math.cos(angle) * i * CONFIG.SEGMENT_SPACING, y: y - Math.sin(angle) * i * CONFIG.SEGMENT_SPACING });
+    }
+}
+
+/** Xếp bạn và các Bot thành vòng tròn quanh tâm, đầu hướng vào giữa. Gọi sau khi đã có rắn người chơi. */
+function buildBrawlSnakes(player) {
+    const total = Math.max(3, Math.min(6, State.brawlCount || 4));
+    const cx = CONFIG.WORLD_SIZE / 2, cy = CONFIG.WORLD_SIZE / 2, ringR = CONFIG.WORLD_SIZE * 0.32;
+    const others = Object.keys(SKINS).filter((k) => k !== State.skin);
+    for (let i = 0; i < total; i++) {
+        const ang = -Math.PI / 2 + (i * Math.PI * 2) / total;
+        const x = cx + Math.cos(ang) * ringR;
+        const y = cy + Math.sin(ang) * ringR;
+        const heading = ang + Math.PI;
+        if (i === 0) { layoutSnake(player, x, y, heading); continue; }
+        const skinKey = others[(i - 1) % others.length];
+        const skin = SKINS[skinKey];
+        const bot = createSnake({ id: 'bot' + i, name: skin.emoji + ' Bot ' + i, skin: skinKey, x, y, angle: heading, isPlayer: false });
+        bot.isBot = true;
+        bot.respawnTimer = 0;
+        GameLoop.snakes.push(bot);
+    }
+}
+
+function nearestRival(snake) {
+    const h = snake.segments[0];
+    let best = null, bestD = Infinity;
+    for (const s of GameLoop.snakes) {
+        if (s === snake || !s.alive || !s.segments.length) continue;
+        const d = Math.hypot(s.segments[0].x - h.x, s.segments[0].y - h.y);
+        if (d < bestD) { bestD = d; best = s; }
+    }
+    return best;
+}
+
+function checkBrawlCollisions() {
+    const live = GameLoop.snakes.filter((s) => s.alive && s.invulnerable <= 0);
+    const dead = new Map();
+    for (let i = 0; i < live.length; i++) {
+        const a = live[i];
+        const ha = a.segments[0];
+        for (let j = 0; j < live.length; j++) {
+            if (i === j) continue;
+            const b = live[j];
+            if (j > i) {
+                const hb = b.segments[0];
+                if (Math.hypot(ha.x - hb.x, ha.y - hb.y) < a.radius + b.radius - 4) {
+                    if (a.score > b.score) dead.set(b, 'head_win');
+                    else if (b.score > a.score) dead.set(a, 'head_win');
+                    else { dead.set(a, 'head_draw'); dead.set(b, 'head_draw'); }
+                    continue;
+                }
+            }
+            const hit = a.radius + b.radius * 0.82;
+            for (let k = 1; k < b.segments.length; k++) {
+                const dx = ha.x - b.segments[k].x, dy = ha.y - b.segments[k].y;
+                if (dx * dx + dy * dy < hit * hit) { if (!dead.has(a)) dead.set(a, 'body'); break; }
+            }
+        }
+    }
+    dead.forEach((code, snake) => handleSnakeEliminated(snake, { code, who: whoOf(snake) }));
+}
+
+function brawlReasonText(code) {
+    if (code === 'wall') return 'đụng tường';
+    if (code === 'body') return 'đâm vào thân rắn khác';
+    if (code === 'head_win') return 'va đầu với rắn dài hơn';
+    return 'đụng đầu ngang điểm';
+}
+
+function onBrawlElimination(snake, reason) {
+    const aliveNow = GameLoop.snakes.filter((s) => s.alive);
+    snake.place = aliveNow.length + 1;
+    snake.eliminatedAt = GameLoop.time;
+    // Rắn bị loại rơi kẹo đúng bằng điểm đang có để những rắn còn lại tranh nhau
+    dropSnakeAsFood(snake, snake.score);
+    if (snake.isPlayer) {
+        endBrawl(false, snake.place, reason);
+        return;
+    }
+    showToast('🎯 ' + snake.name + ' ' + brawlReasonText(reason && reason.code) + '! Còn ' + aliveNow.length + ' rắn');
+    if (aliveNow.length === 1 && aliveNow[0].isPlayer) endBrawl(true, 1, reason);
+    else if (aliveNow.length === 0) endBrawl(false, snake.place, reason);
+}
+
+function endBrawl(won, place, reason) {
+    if (GameLoop.matchEnded) return;
+    GameLoop.matchEnded = true;
+    stopMatch();
+    document.getElementById('countdown-overlay')?.classList.add('hidden');
+    AdsManager.onGameEnd();
+    const playAgainBtn = document.getElementById('btn-play-again');
+    if (playAgainBtn) { playAgainBtn.disabled = false; playAgainBtn.style.opacity = ''; playAgainBtn.style.pointerEvents = ''; }
+    const total = GameLoop.snakes.length;
+    const me = GameLoop.snakes[0];
+    const champ = GameLoop.snakes.find((s) => s.alive) || null;
+    const title = won ? 'Sống sót cuối cùng!' : 'Hạng ' + place + '/' + total;
+    const why = won ? 'Bạn đã hạ cả đấu trường!' : 'Bạn ' + brawlReasonText(reason && reason.code) + '.';
+    const t = GameLoop.time;
+    const timeText = Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+    if (typeof ResultScreen !== 'undefined') {
+        document.getElementById('modal-result')?.classList.add('hidden');
+        ResultScreen.show({
+            title,
+            isWin: won,
+            score: me ? me.score : 0,
+            scoreLabel: 'Điểm của bạn',
+            stats: [
+                { label: 'Hạng của bạn', value: place + '/' + total },
+                { label: 'Lý do', value: why },
+                { label: 'Rắn thắng', value: champ ? champ.name : '—' },
+                { label: 'Thời gian', value: timeText }
+            ],
+            replayLabel: 'Đấu lại',
+            onReplay: () => document.getElementById('btn-play-again')?.click(),
+            onLobby: () => document.getElementById('btn-back-menu')?.click()
+        });
+    } else {
+        if (won) audio.playWin(); else audio.playLose();
+        document.getElementById('result-emoji').textContent = won ? '🏆' : '💥';
+        document.getElementById('result-title').textContent = title;
+        document.getElementById('result-subtitle').textContent = why;
+        document.getElementById('res-p1-label').textContent = me ? me.name : 'Bạn';
+        document.getElementById('res-p1-score').textContent = me ? me.score : 0;
+        document.getElementById('res-p2-label').textContent = champ ? champ.name : 'Rắn thắng';
+        document.getElementById('res-p2-score').textContent = champ ? champ.score : 0;
+        document.getElementById('modal-result')?.classList.remove('hidden');
+    }
 }
 
 function startOnlineMatchAsHost(guestSkinKey) {
@@ -662,6 +804,8 @@ function handleSnakeEliminated(snake, reason) {
         snake.segments.slice(0, 40).forEach((seg, i) => spawnBurst(seg.x, seg.y, i % 2 ? (SKINS[snake.skin] || SKINS.whale).body : (SKINS[snake.skin] || SKINS.whale).color, 1));
     }
 
+    if (isBrawl()) { onBrawlElimination(snake, reason); return; }
+
     if (State.rule === 'survival') {
         // Sinh Tồn: chết là hết ván, không còn điểm để thu → không rơi kẹo có giá trị
         endMatch(!snake.isPlayer, reason);
@@ -703,6 +847,7 @@ function respawnSnake(snake) {
 }
 
 function checkSnakeToSnakeCollisions() {
+    if (isBrawl()) { checkBrawlCollisions(); return; }
     if (GameLoop.snakes.length < 2) return;
     const s1 = GameLoop.snakes[0];
     const s2 = GameLoop.snakes[1];
@@ -760,7 +905,7 @@ let lastFoodFxAt = 0;
 
 /* Vật phẩm đặc biệt (chỉ đấu Bot; online P2P không đồng bộ vật phẩm nên tắt) */
 function updatePowerups(dt) {
-    if (State.mode !== 'vs_bot') return;
+    if (State.mode !== 'vs_bot' && !isBrawl()) return;
     const me = GameLoop.snakes[0];
     if (!me || !me.alive) return;
     const t = GameLoop.time;
@@ -911,11 +1056,16 @@ function updateHud() {
         p1ScoreEl.textContent = p1.score;
     }
     if (p2NameEl && p2ScoreEl) {
-        p2NameEl.textContent = p2 ? p2.name : (State.mode === 'vs_bot' ? '🤖 Bot AI (GĐ3)' : '👤 Bạn Bè (GĐ4)');
-        p2ScoreEl.textContent = p2 ? p2.score : '—';
+        if (isBrawl()) {
+            p2NameEl.textContent = '👥 Còn lại';
+            p2ScoreEl.textContent = GameLoop.snakes.filter((s) => s.alive).length;
+        } else {
+            p2NameEl.textContent = p2 ? p2.name : (State.mode === 'vs_bot' ? '🤖 Bot AI (GĐ3)' : '👤 Bạn Bè (GĐ4)');
+            p2ScoreEl.textContent = p2 ? p2.score : '—';
+        }
     }
     if (timerEl) {
-        timerEl.classList.toggle('hidden', State.rule !== 'timed');
+        timerEl.classList.toggle('hidden', State.rule !== 'timed' || isBrawl());
         const sec = Math.max(0, Math.ceil(GameLoop.timeLeft));
         const mm = String(Math.floor(sec / 60)).padStart(2, '0');
         const ss = String(sec % 60).padStart(2, '0');
@@ -1114,7 +1264,7 @@ function tick(now) {
             interpolateGuestSnakes(dt);
         } else {
             // Solo / Bot / Host
-            if (State.rule === 'timed') {
+            if (State.rule === 'timed' && !isBrawl()) {
                 GameLoop.timeLeft -= dt;
                 if (GameLoop.timeLeft <= 0) {
                     const p1 = GameLoop.snakes[0];
@@ -1144,7 +1294,7 @@ function tick(now) {
                     return;
                 }
                 if (snake.isBot && typeof BotAI !== 'undefined') {
-                    BotAI.update(snake, p1, GameLoop.foods, CONFIG.WORLD_SIZE, State.difficulty, dt);
+                    BotAI.update(snake, isBrawl() ? nearestRival(snake) : p1, GameLoop.foods, CONFIG.WORLD_SIZE, State.difficulty, dt);
                     if (GameLoop.stormActive && GameLoop.time >= 20) {
                         const head = snake.segments[0];
                         const edgeGap = GameLoop.stormHalfSize - Math.max(Math.abs(head.x - CONFIG.WORLD_SIZE / 2), Math.abs(head.y - CONFIG.WORLD_SIZE / 2));
@@ -1379,11 +1529,30 @@ function initUIEvents() {
             document.querySelectorAll('.mode-card').forEach((c) => c.classList.remove('active'));
             card.classList.add('active');
             State.mode = card.dataset.mode;
-            document.getElementById('difficulty-section')?.classList.toggle('hidden', State.mode !== 'vs_bot');
-            const stormOption = document.getElementById('storm-option');
-            if (stormOption) stormOption.hidden = State.mode !== 'vs_bot';
+            syncModeSections();
         });
     });
+
+    /* Hỗn Chiến dùng luật riêng nên ẩn phần luật 1v1/bão; hiện chọn số rắn */
+    function syncModeSections() {
+        const brawl = State.mode === 'brawl';
+        document.getElementById('difficulty-section')?.classList.toggle('hidden', State.mode !== 'vs_bot' && !brawl);
+        document.getElementById('brawl-section')?.classList.toggle('hidden', !brawl);
+        const stormOption = document.getElementById('storm-option');
+        if (stormOption) stormOption.hidden = State.mode !== 'vs_bot';
+        document.getElementById('rule-label')?.classList.toggle('hidden', brawl);
+        document.querySelector('.rule-row')?.classList.toggle('hidden', brawl);
+        document.querySelectorAll('.count-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.count) === State.brawlCount));
+    }
+    document.querySelectorAll('.count-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            audio.playClick();
+            State.brawlCount = Number(btn.dataset.count);
+            try { localStorage.setItem('snake_brawl_count', String(State.brawlCount)); } catch (e) {}
+            syncModeSections();
+        });
+    });
+    syncModeSections();
 
     const stormToggle = document.getElementById('toggle-storm');
     if (stormToggle) {
