@@ -262,6 +262,11 @@ class KidsMathGame {
     this.inputMin.addEventListener("change", syncRangeInputs);
     this.inputMax.addEventListener("change", syncRangeInputs);
 
+    // Lộ trình lớp 1–5: áp một bộ cấu hình có sẵn (phép tính, phạm vi, dạng bài)
+    document.querySelectorAll("#grade-path .grade-btn").forEach((btn) => {
+      btn.addEventListener("click", () => this.applyGrade(Number(btn.dataset.grade)));
+    });
+
     // Times table pills
     document.querySelectorAll("#times-pills .times-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -489,6 +494,34 @@ class KidsMathGame {
     } else {
       if (notice) notice.style.display = "none";
     }
+  }
+
+  /** Bộ cấu hình theo lớp (tham khảo chương trình phổ thông, chỉ mang tính gợi ý luyện tập) */
+  applyGrade(grade) {
+    const G = {
+      1: { ops: ["+", "-"], max: 10, qType: "standard", noNeg: true },
+      2: { ops: ["+", "-"], max: 100, qType: "standard", noNeg: true },
+      3: { ops: ["+", "-", "*", "/"], max: 100, qType: "standard", noNeg: true },
+      4: { ops: ["+", "-", "*", "/"], max: 1000, qType: "mixed", noNeg: true },
+      5: { ops: ["+", "-", "*", "/"], max: 1000, qType: "word", noNeg: true }
+    }[grade];
+    if (!G) return;
+    window.mathAudio.playPop();
+    this.config.operations = G.ops.slice();
+    document.querySelectorAll("#op-selector .op-btn").forEach((b) => b.classList.toggle("active", G.ops.includes(b.dataset.op)));
+    this.config.min = 0;
+    this.config.max = G.max;
+    document.querySelectorAll("#range-presets .preset-btn").forEach((b) => b.classList.toggle("active", !b.dataset.custom && Number(b.dataset.min) === 0 && Number(b.dataset.max) === G.max));
+    this.customRangeBox.classList.add("hidden");
+    this.config.questionType = G.qType;
+    this.selectQuestionType.value = G.qType;
+    this.config.noNegative = G.noNeg;
+    const neg = document.getElementById("chk-no-negative");
+    if (neg) neg.checked = G.noNeg;
+    this.config.timesTable = "all";
+    document.querySelectorAll("#times-pills .times-pill").forEach((b) => b.classList.toggle("active", b.dataset.table === "all"));
+    document.querySelectorAll("#grade-path .grade-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.grade) === grade));
+    this.syncSetupVisibility();
   }
 
   syncSetupVisibility() {

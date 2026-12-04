@@ -659,3 +659,9 @@ html[data-fx-level="off"] #question-text.juice-question, html[data-fx-level="off
 
 /* Toán đố: câu chuyện ngắn dùng cỡ chữ nhỏ hơn biểu thức (6G.4) */
 .question-expression.is-story { font-size: clamp(1.1rem, 4.6vw, 1.7rem); line-height: 1.4; letter-spacing: 0; font-weight: 700; }
+
+/* Lộ trình lớp 1–5 (6G.4) */
+.grade-path { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+.grade-label { font-weight: 800; margin-right: 4px; }
+.grade-btn { min-height: 44px; padding: 6px 12px; border: var(--cp-border); border-radius: 999px; background: var(--cp-paper); font: 800 .95rem var(--cp-font-display); cursor: pointer; }
+.grade-btn.active { background: #FFC93C; }
