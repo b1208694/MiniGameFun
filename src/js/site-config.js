@@ -103,22 +103,26 @@
     }
 
     /* ───────────── Tải / lưu cấu hình ───────────── */
-    function load() {
+    function load(opts) {
+        var apply = !(opts && opts.apply === false);   // game con chỉ cần đọc cấu hình, không áp theme/banner
         if (remote()) {
             return sbFetch("/rest/v1/app_config?key=eq.site&select=value", { auth: false }).then(function (rows) {
                 var raw = rows && rows[0] ? rows[0].value : null;
                 cfg = normalize(raw);
                 writeJSON(LS_CACHE_CFG, cfg);
-                applyAll(); emit();
+                if (apply) applyAll();
+                emit();
                 return cfg;
             }).catch(function () {
                 cfg = normalize(readJSON(LS_CACHE_CFG, null));
-                applyAll(); emit();
+                if (apply) applyAll();
+                emit();
                 return cfg;
             });
         }
         cfg = normalize(readJSON(LS_LOCAL_CFG, null));
-        applyAll(); emit();
+        if (apply) applyAll();
+        emit();
         return Promise.resolve(cfg);
     }
 
