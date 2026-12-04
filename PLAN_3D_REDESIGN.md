@@ -384,3 +384,5 @@ MiniGameFun/
 - 2026-12-04: Bỏ ô nhập tên người chơi 1 ở mọi game (Caro, Chém Trái Cây, Nối Từ (cả ô tên phòng), Rắn, Học Toán, English Duel). Tên lấy từ `shared/player-name.js`: tài khoản Portal → hồ sơ khách dùng chung (`mg_guest_profile`) → "Khách ####"; đổi tên / đăng nhập ở tab Hồ sơ của Portal, dùng chung cho mọi game. Ô tên người chơi 2 (chơi 2 người cùng máy) vẫn giữ. `PlayerName.apply` nay luôn ghi đè ô (không còn tên cũ lưu riêng `eng_name1`/`kidsMath_name1`).
 
 - 2026-12-04: Rắn Săn Mồi — mỗi skin vẽ thành con vật riêng (chỉ đổi hình vẽ, không đổi va chạm): Cá Voi (đầu to, vây ngực, tia nước, vây đuôi chữ V, thân thon + dải bụng), Gấu Trúc (mặt có tai, mảng mắt), Rồng Lửa (sừng, mõm, gai lưng, đuôi nhọn, phun lửa khi tăng tốc), Sâu Kẹo (hai râu). Code ở `ransanmoi/js/renderer.js` (`_drawHead`, `_drawTail`). Thân vẫn là chuỗi đốt nên chưa phải hình thú nguyên con.
+
+- 2026-12-04: Rắn Săn Mồi — chuột khó điều khiển: góc rẽ trước tính từ tâm màn hình và chỉ cập nhật khi chuột di chuyển. Nay tính từ vị trí thật của đầu rắn tới con trỏ, mỗi khung hình (vùng chết 14px); tốc độ quay chung tăng 4.8 → 6.5 rad/s (áp dụng cả bot để công bằng).

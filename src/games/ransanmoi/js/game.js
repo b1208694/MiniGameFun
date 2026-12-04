@@ -6,7 +6,7 @@ const CONFIG = {
     WORLD_SIZE: 2400,
     BASE_SPEED: 215,
     BOOST_SPEED: 380,
-    TURN_SPEED: 4.8,        // rad/s
+    TURN_SPEED: 6.5,        // rad/s
     SEGMENT_SPACING: 14,
     BASE_RADIUS: 17,
     INITIAL_LENGTH: 14,
@@ -261,6 +261,7 @@ function startMatch() {
     GameLoop.countdown = 0;
     document.getElementById('countdown-overlay')?.classList.add('hidden');
     GameLoop.input.targetAngle = 0;
+    GameLoop.input.pointer = null; GameLoop.input.usePointer = false;
     GameLoop.input.boosting = false;
     GameLoop.running = true;
     GameLoop.lastTime = performance.now();
@@ -457,6 +458,7 @@ function startOnlineMatchAsHost(guestSkinKey) {
     GameLoop.timeLeft = CONFIG.TIMED_DURATION;
     GameLoop.countdown = 2.4;
     GameLoop.input.targetAngle = 0;
+    GameLoop.input.pointer = null; GameLoop.input.usePointer = false;
     GameLoop.input.boosting = false;
     NetworkManager.guestInput = { angle: Math.PI, boosting: false };
     NetworkManager.lastInputSeq = -1;
@@ -515,6 +517,7 @@ function startOnlineMatchAsGuest(hostSkinKey, guestSkinKey) {
     GameLoop.timeLeft = CONFIG.TIMED_DURATION;
     GameLoop.countdown = 2.4;
     GameLoop.input.targetAngle = Math.PI;
+    GameLoop.input.pointer = null; GameLoop.input.usePointer = false;
     GameLoop.input.boosting = false;
     NetworkManager.inputSyncAccum = 0;
     GameLoop.running = true;
@@ -660,7 +663,7 @@ function resetInputState() {
     document.getElementById('btn-boost')?.classList.remove('active');
 }
 
-function updatePlayerInputAngle() {
+function updatePlayerInputAngle(snake) {
     const { keys, joystickActive, usePointer } = GameLoop.input;
     if (joystickActive) return;
 
@@ -676,8 +679,15 @@ function updatePlayerInputAngle() {
         return;
     }
 
-    if (usePointer) {
-        // targetAngle đã cập nhật từ mousemove
+    if (usePointer && snake && snake.segments.length && GameLoop.input.pointer) {
+        // Góc từ ĐẦU rắn (vị trí thật trên màn hình) tới con trỏ chuột, tính lại mỗi khung hình:
+        // rắn luôn quay theo chuột kể cả khi chuột đứng yên hoặc camera chưa kịp bám đầu.
+        const pt = GameLoop.input.pointer;
+        const head = snake.segments[0];
+        const hx = pt.cx + (head.x - GameLoop.camera.x);
+        const hy = pt.cy + (head.y - GameLoop.camera.y);
+        const dx = pt.x - hx, dy = pt.y - hy;
+        if (dx * dx + dy * dy > 14 * 14) GameLoop.input.targetAngle = Math.atan2(dy, dx);
     }
 }
 
@@ -689,7 +699,7 @@ function updateSnake(snake, dt) {
     }
 
     if (snake.isPlayer) {
-        updatePlayerInputAngle();
+        updatePlayerInputAngle(snake);
         snake.targetAngle = GameLoop.input.targetAngle;
         snake.boosting = GameLoop.input.boosting && snake.segments.length > CONFIG.INITIAL_LENGTH;
     }
@@ -1386,6 +1396,7 @@ function initArenaControls() {
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
         GameLoop.input.targetAngle = Math.atan2(e.clientY - cy, e.clientX - cx);
+        GameLoop.input.pointer = { x: e.clientX, y: e.clientY, cx, cy };
         GameLoop.input.usePointer = true;
     });
 
