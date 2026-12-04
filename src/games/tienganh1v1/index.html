@@ -108,6 +108,11 @@
                     <div><div class="mode-title">Nghe và gõ từ</div><div class="mode-desc">Nghe phát âm rồi gõ đúng chính tả từ tiếng Anh, 10 câu, không giới hạn thời gian</div></div>
                 </div>
 
+                <div class="mode-btn" data-mode="scramble">
+                    <div class="mode-icon">🔤</div>
+                    <div><div class="mode-title">Xếp chữ</div><div class="mode-desc">Nghe phát âm, ghép các chữ cái bị xáo thành từ tiếng Anh, 10 câu</div></div>
+                </div>
+
                 <div class="mode-btn" data-mode="flashcard">
                     <div class="mode-icon">📖</div>
                     <div>
@@ -157,6 +162,13 @@
                 <div id="listening-word" class="listening-word hidden"></div>
                 <p id="listening-note" class="listening-note hidden">Thi&#x1EBF;t b&#x1ECB; kh&#x00F4;ng c&#x00F3; gi&#x1ECD;ng &#x0111;&#x1ECD;c; b&#x1EA1;n h&#x00E3;y &#x0111;&#x1ECD;c t&#x1EEB; tr&#x00EA;n m&#x00E0;n h&#x00EC;nh.</p>
                 <div id="listening-options" class="cards-grid"></div>
+                <div id="listening-scramble" class="listening-scramble hidden">
+                    <div id="scr-hint" class="listening-type-hint"></div>
+                    <div id="scr-slots" class="scr-slots" aria-label="Các chữ đã chọn"></div>
+                    <div id="scr-tiles" class="scr-tiles" aria-label="Các chữ cái để chọn"></div>
+                    <button id="scr-undo" class="action-btn secondary" type="button">⌫ Xóa chữ cuối</button>
+                    <p id="scr-feedback" class="listening-type-feedback" aria-live="polite"></p>
+                </div>
                 <form id="listening-type" class="listening-type hidden" autocomplete="off">
                     <div id="listening-type-hint" class="listening-type-hint"></div>
                     <div id="listening-type-mask" class="listening-type-mask" aria-label="Gợi ý số chữ cái"></div>

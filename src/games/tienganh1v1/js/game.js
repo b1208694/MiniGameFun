@@ -443,6 +443,7 @@ class EnglishKidsGame {
         this.reviewWordIds = null;
         this.roundCount = 10;
         if (mode === "typing") { this.listeningVariant = "type"; mode = "listening"; }
+        else if (mode === "scramble") { this.listeningVariant = "scramble"; mode = "listening"; }
         else if (mode === "listening") this.listeningVariant = "choose";
         this.currentMode = mode;
         if (mode === "flashcard") {
@@ -889,6 +890,8 @@ class EnglishKidsGame {
         document.getElementById("listening-word").textContent = hasSpeech ? "" : entry.item.word;
         document.getElementById("listening-word").classList.toggle("hidden", hasSpeech);
         document.getElementById("listening-note").classList.toggle("hidden", hasSpeech);
+        if (this.listeningVariant === "scramble") { this.renderScrambleQuestion(entry); window.audioMgr.speakWord(entry.item.word); return; }
+        document.getElementById("listening-scramble")?.classList.add("hidden");
         if (this.listeningVariant === "type") { this.renderTypingQuestion(entry); window.audioMgr.speakWord(entry.item.word); return; }
         document.getElementById("listening-type")?.classList.add("hidden");
         this.listeningOptions.classList.remove("hidden");
@@ -971,6 +974,87 @@ class EnglishKidsGame {
         this.nextTimer = setTimeout(() => { this.nextTimer = null; this.nextListeningQuestion(); }, ok ? 900 : 1800);
     }
 
+    /** Xếp chữ: các chữ cái bị xáo, bấm lần lượt để ghép thành từ tiếng Anh */
+    renderScrambleQuestion(entry) {
+        const panel = document.getElementById("listening-scramble");
+        this.listeningOptions.classList.add("hidden");
+        document.getElementById("listening-type")?.classList.add("hidden");
+        panel.classList.remove("hidden");
+        document.getElementById("scr-hint").textContent = `${entry.item.emoji || ""} ${entry.item.vi}`;
+        const letters = entry.item.word.toLowerCase().replace(/[^a-z0-9]/g, "").split("");
+        let tiles = letters.slice();
+        for (let tries = 0; tries < 8 && tiles.length > 1; tries++) {
+            tiles.sort(() => Math.random() - 0.5);
+            if (tiles.join("") !== letters.join("")) break;
+        }
+        this.scramble = { target: letters.join(""), tiles, chosen: [], locked: false };
+        const fb = document.getElementById("scr-feedback");
+        fb.textContent = "";
+        fb.className = "listening-type-feedback";
+        this.renderScrambleState();
+        if (!panel.dataset.bound) {
+            panel.dataset.bound = "1";
+            document.getElementById("scr-undo").addEventListener("click", () => {
+                const sc = this.scramble;
+                if (!sc || sc.locked || !sc.chosen.length) return;
+                sc.chosen.pop();
+                this.renderScrambleState();
+            });
+        }
+    }
+
+    renderScrambleState() {
+        const sc = this.scramble;
+        const slots = document.getElementById("scr-slots");
+        const tilesEl = document.getElementById("scr-tiles");
+        slots.replaceChildren();
+        for (let i = 0; i < sc.target.length; i++) {
+            const slot = document.createElement("span");
+            slot.className = "scr-slot" + (sc.chosen[i] !== undefined ? " filled" : "");
+            slot.textContent = sc.chosen[i] !== undefined ? sc.tiles[sc.chosen[i]].toUpperCase() : "";
+            slots.appendChild(slot);
+        }
+        tilesEl.replaceChildren();
+        sc.tiles.forEach((ch, idx) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "scr-tile";
+            b.textContent = ch.toUpperCase();
+            b.disabled = sc.locked || sc.chosen.includes(idx);
+            b.addEventListener("click", () => this.pickScrambleTile(idx));
+            tilesEl.appendChild(b);
+        });
+        document.getElementById("scr-undo").disabled = sc.locked || !sc.chosen.length;
+    }
+
+    pickScrambleTile(idx) {
+        const sc = this.scramble;
+        if (this.currentMode !== "listening" || this.listeningVariant !== "scramble" || !sc || sc.locked || sc.chosen.includes(idx)) return;
+        sc.chosen.push(idx);
+        this.renderScrambleState();
+        if (sc.chosen.length < sc.target.length) return;
+        sc.locked = true;
+        const entry = this.listeningItems[this.listeningIndex];
+        const typed = sc.chosen.map(i => sc.tiles[i]).join("");
+        const ok = typed === sc.target;
+        const fb = document.getElementById("scr-feedback");
+        if (ok) {
+            this.listeningCorrect++;
+            fb.textContent = "✅ Chính xác! " + entry.item.word;
+            fb.className = "listening-type-feedback ok";
+            if (window.audioMgr.playCorrect) window.audioMgr.playCorrect();
+        } else {
+            this.listeningWrongIds.add(`${entry.theme}:${entry.item.id}`);
+            if (window.WordReview) window.WordReview.miss(entry.theme, entry.item.id);
+            fb.textContent = "❌ Đáp án đúng: " + entry.item.word;
+            fb.className = "listening-type-feedback bad";
+            if (window.audioMgr.playWrong) window.audioMgr.playWrong();
+        }
+        this.renderScrambleState();
+        this.listeningIndex++;
+        this.nextTimer = setTimeout(() => { this.nextTimer = null; this.nextListeningQuestion(); }, ok ? 900 : 1800);
+    }
+
     finishListening() {
         if (this.screenGame.classList.contains("hidden")) return;
         this.clearRoundTimers();
@@ -981,7 +1065,7 @@ class EnglishKidsGame {
         this.showScreen("gameover");
         this.screenGameOver.classList.add("hidden");
         ResultScreen.show({
-            title: this.listeningVariant === "type" ? "Nghe và gõ từ" : "Nghe và chọn nghĩa",
+            title: this.listeningVariant === "type" ? "Nghe và gõ từ" : this.listeningVariant === "scramble" ? "Xếp chữ" : "Nghe và chọn nghĩa",
             isWin: accuracy >= 70,
             score: this.listeningCorrect,
             scoreLabel: "đúng / " + total,
