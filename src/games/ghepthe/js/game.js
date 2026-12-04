@@ -90,6 +90,8 @@ const LEVEL_BANNER_URLS = {
     7: '../../assets/ghepthe/level7.jpg',
 };
 
+function showToastSafe(msg) { try { if (window.adManager && window.adManager.showToast) window.adManager.showToast(msg); } catch (e) {} }
+
 class MiniGameEngine {
     constructor() {
         this.currentThemeId = localStorage.getItem('sheep_theme') || 'vietnam_food';
@@ -111,6 +113,7 @@ class MiniGameEngine {
         this.reviveClaimed = false;
         this._scoreSent = false;
         this.dailyDate = null;
+        this.endless = null;
         this.dailyPowerupsUsed = 0;
         this._pendingLoss = null; // điểm thua chờ gửi (nếu còn quyền hồi sinh)
         this.usedUndo = false;
@@ -204,6 +207,10 @@ class MiniGameEngine {
 
     bindEvents() {
         document.getElementById('btn-level-select')?.addEventListener('click', () => this.openLevelSelect());
+        document.getElementById('btn-endless')?.addEventListener('click', () => {
+            document.getElementById('level-select-modal').classList.add('hidden');
+            this.startEndless();
+        });
         document.getElementById('btn-daily-challenge')?.addEventListener('click', () => {
             const date = this.getLocalDateKey();
             document.getElementById('level-select-modal').classList.add('hidden');
@@ -395,6 +402,8 @@ class MiniGameEngine {
         if (!list || !continueBtn) return;
         const unlocked = this.getUnlockedLevel();
         const saved = this.getSavedUnlockedLevel();
+        const endlessButton = document.getElementById('btn-endless');
+        if (endlessButton) endlessButton.textContent = '♾️ Vô tận' + (this.getEndlessBest() ? ' (kỷ lục ' + this.getEndlessBest() + ' vòng)' : '');
         const dailyButton = document.getElementById('btn-daily-challenge');
         if (dailyButton) {
             const result = this.readDailyResult(this.getLocalDateKey());
@@ -410,7 +419,8 @@ class MiniGameEngine {
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'level-option-btn';
-            button.textContent = `Chơi lại ${config.name}`;
+            const st = Math.max(0, Math.min(3, this.readLevelStars()[level] | 0));
+            button.textContent = `Chơi lại ${config.name}` + (st ? ' ' + '★'.repeat(st) + '☆'.repeat(3 - st) : '');
             button.addEventListener('click', () => {
                 document.getElementById('level-select-modal').classList.add('hidden');
                 this.startLevel(level);
@@ -442,6 +452,78 @@ class MiniGameEngine {
         return result;
     }
 
+    /* ---- Chấm sao theo màn (lưu tốt nhất) ---- */
+    readLevelStars() {
+        try {
+            const v = JSON.parse(localStorage.getItem('ghepthe_stars') || '{}');
+            return v && typeof v === 'object' ? v : {};
+        } catch (e) { return {}; }
+    }
+
+    saveLevelStars(level, stars) {
+        const all = this.readLevelStars();
+        if (!(all[level] >= stars)) {
+            all[level] = stars;
+            try { localStorage.setItem('ghepthe_stars', JSON.stringify(all)); } catch (e) {}
+        }
+    }
+
+    /* ---- Chế độ Vô tận: vượt vòng liên tiếp, thua là kết thúc; chỉ lưu kỷ lục trên máy, không gửi BXH ---- */
+    getEndlessBest() {
+        try { return parseInt(localStorage.getItem('ghepthe_endless_best') || '0', 10) || 0; } catch (e) { return 0; }
+    }
+
+    endlessLevelFor(cleared) {
+        return Math.min(MAX_LEVEL, 1 + Math.floor(cleared / 2));
+    }
+
+    startEndless() {
+        const run = { cleared: 0, ended: false };
+        this.startLevel(this.endlessLevelFor(0), null, run);
+        // Không gửi điểm Portal trong chế độ Vô tận
+        this._scoreSent = true;
+    }
+
+    endlessVictory() {
+        const run = this.endless;
+        run.cleared++;
+        const best = Math.max(this.getEndlessBest(), run.cleared);
+        try { localStorage.setItem('ghepthe_endless_best', String(best)); } catch (e) {}
+        window.soundManager?.playWin?.();
+        if (typeof FX !== 'undefined' && FX && FX.preset) FX.preset('win');
+        showToastSafe('♾️ Vòng ' + run.cleared + ' xong! Kỷ lục: ' + best);
+        setTimeout(() => {
+            if (this.endless !== run || run.ended) return;
+            this.startLevel(this.endlessLevelFor(run.cleared), null, run);
+            this._scoreSent = true;
+        }, 1100);
+    }
+
+    endlessEnd(reason) {
+        const run = this.endless;
+        if (!run || run.ended) return;
+        run.ended = true;
+        this.isGameOver = true;
+        this.stopTimer();
+        this._scoreSent = true;
+        this._pendingLoss = null;
+        const best = this.getEndlessBest();
+        document.getElementById('game-over-modal')?.classList.add('hidden');
+        if (typeof ResultScreen === 'undefined') { showToastSafe('Vô tận kết thúc: ' + run.cleared + ' vòng'); return; }
+        ResultScreen.show({
+            title: reason === 'timeout' ? 'Hết thời gian!' : 'Khay đã đầy!',
+            isWin: run.cleared > 0, score: run.cleared, scoreLabel: 'vòng', best,
+            stars: run.cleared >= 7 ? 3 : run.cleared >= 4 ? 2 : run.cleared >= 1 ? 1 : 0,
+            stats: [
+                { label: 'Chế độ', value: 'Vô tận' },
+                { label: 'Vòng vượt qua', value: String(run.cleared) },
+                { label: 'Kỷ lục', value: String(best) }
+            ],
+            replayLabel: 'Chơi Vô tận lại',
+            onReplay: () => this.startEndless()
+        });
+    }
+
     showDailyResult(isWin, score, stars) {
         if (!this.dailyDate || typeof ResultScreen === 'undefined') return;
         const date = this.dailyDate;
@@ -464,10 +546,11 @@ class MiniGameEngine {
         });
     }
 
-    startLevel(levelNumber, dailyDate = null) {
+    startLevel(levelNumber, dailyDate = null, endless = null) {
         // Gửi nốt điểm thua đang chờ (nếu người chơi bỏ hồi sinh và chơi lại)
         this.flushPendingLoss();
         this.dailyDate = dailyDate;
+        this.endless = endless;
         this.dailyPowerupsUsed = 0;
         this._scoreSent = false;
         this._pendingLoss = null;
@@ -477,7 +560,7 @@ class MiniGameEngine {
         if (this.scoreEl) this.scoreEl.textContent = 0;
         try { if (window.MiniGameBridge && MiniGameBridge.startRound) MiniGameBridge.startRound(); } catch (e) {}
         this.currentLevel = Math.min(Math.max(1, levelNumber), MAX_LEVEL);
-        if (!this.dailyDate) { try { localStorage.setItem('sheep_last_level', String(this.currentLevel)); } catch (e) {} }
+        if (!this.dailyDate && !this.endless) { try { localStorage.setItem('sheep_last_level', String(this.currentLevel)); } catch (e) {} }
         this.isGameOver = false;
         this.isAnimating = false;
         this.boardTiles = [];
@@ -498,6 +581,7 @@ class MiniGameEngine {
         if (this.levelBadge) {
             this.levelBadge.textContent = `${cfg.badge} ${cfg.name.replace('Màn ' + this.currentLevel + ': ', '')}`;
             this.levelBadge.className = `level-badge ${cfg.cssClass}`;
+            if (this.endless) this.levelBadge.textContent = `♾️ Vòng ${this.endless.cleared + 1} · ${cfg.badge}`;
         }
 
         this.updatePowerupButtonsUI();
@@ -1173,8 +1257,13 @@ class MiniGameEngine {
     triggerVictory() {
         this.isGameOver = true;
         this.stopTimer();
+        if (this.endless) { this.endlessVictory(); return; }
         const finalScore = this.computeFinalScore(true);
         const windowStartTime = this.timeRemaining;
+        if (!this.dailyDate) {
+            const lvlStars = windowStartTime >= this.initialTime * 0.5 ? 3 : windowStartTime >= this.initialTime * 0.25 ? 2 : 1;
+            this.saveLevelStars(this.currentLevel, lvlStars);
+        }
 
         const cfg     = LEVEL_CONFIGS[this.currentLevel - 1];
         const nextCfg = LEVEL_CONFIGS[this.currentLevel]; // undefined nếu là màn cuối
@@ -1255,6 +1344,7 @@ class MiniGameEngine {
     }
 
     triggerGameOver(reason = 'tray_full') {
+        if (this.endless) { this.endlessEnd(reason); return; }
         this.lastGameOverReason = reason;
         if (!this.isGameOver && !this._scoreSent) {
             if (this.reviveClaimed) {
