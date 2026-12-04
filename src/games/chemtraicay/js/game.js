@@ -17,6 +17,12 @@ const CONFIG = {
     FREEZE_SLOW: 0.4,         // hệ số tốc độ vật phẩm khi đóng băng
     DOUBLE_TIME: 6,           // giây nhân đôi điểm
     TRAIL_LIFE: 0.16,
+    LEVEL_EVERY: 30,          // Cổ Điển: cứ mỗi 30 giây độ khó tăng một bậc
+    LEVEL_MAX: 6,
+    BOSS_FIRST: 40,           // Cổ Điển: giây xuất hiện boss đầu tiên
+    BOSS_EVERY: 45,
+    BOSS_HP: 5,
+    BOSS_BONUS: 15,
     MAX_PARTICLES: 250,       // trần tổng số hạt nước ép (máy yếu)
     // Hệ số điểm gửi Portal theo độ khó và TRẦN điểm gửi Portal theo chế độ (sau khi nhân hệ số)
     SCORE_MULT: { easy: 1, medium: 1.5, hard: 2 },
@@ -41,6 +47,13 @@ const FRUITS = [
     { emoji: '🍐', color: '#A3E635' }
 ];
 const BOMB = { emoji: '💣', color: '#475569' };
+/* Lưỡi kiếm: mở theo cấp người chơi. c = [màu thường, màu khi combo] (rgb), rainbow đổi màu liên tục */
+const BLADES = {
+    ice:     { level: 1, c: ['224,242,254', '255,201,60'] },
+    fire:    { level: 3, c: ['255,140,60', '255,230,80'] },
+    neon:    { level: 5, c: ['94,234,212', '236,72,153'] },
+    rainbow: { level: 8, rainbow: true, c: ['255,255,255', '255,255,255'] }
+};
 const POWERS = {
     freeze: { emoji: '❄️', color: '#38BDF8', label: 'Đóng băng! Mọi thứ chậm lại' },
     double: { emoji: '✨', color: '#C084FC', label: 'Nhân đôi điểm!' }
@@ -60,9 +73,13 @@ function saveSetting(key, value) {
 const State = {
     mode: loadSetting('fruit_mode', 'classic'),   // 'classic' | 'timed' | 'zen'
     diff: loadSetting('fruit_diff', 'medium'),
+    blade: loadSetting('fruit_blade', 'ice'),
     name: ''
 };
 if (!CONFIG.DIFFS[State.diff]) State.diff = 'medium';
+if (!Object.hasOwn(BLADES, State.blade)) State.blade = 'ice';
+/** Lưỡi kiếm đang dùng (bị khóa theo cấp thì dùng Băng) */
+function activeBlade() { const b = BLADES[State.blade]; return b && Unlocks.isUnlocked(b.level) ? b : BLADES.ice; }
 if (!['classic', 'timed', 'zen'].includes(State.mode)) State.mode = 'classic';
 
 const audio = new AudioManager();
@@ -110,6 +127,7 @@ function newMatch() {
         trail: [],            // { x, y, t, pid }
         comboCount: 0, comboLast: -10,
         slowUntil: 0, doubleUntil: 0, lastPowerAt: -99,
+        level: 1, nextBossAt: CONFIG.BOSS_FIRST, bosses: 0,
         flash: 0, flashColor: '#EF4444',
         hitStop: 0, shake: 0, ring: null,
         pointers: new Map()   // pointerId -> { last: {x,y} } (đa chạm)
@@ -124,7 +142,7 @@ function fruitRadius() { return Math.max(26, Math.min(46, Math.min(W, H) * 0.085
    ========================================================= */
 function makeItem(delay) {
     const d = G.d;
-    const isBomb = State.mode !== 'zen' && Math.random() < d.bomb * (State.mode === 'timed' ? 0.8 : 1);
+    const isBomb = State.mode !== 'zen' && Math.random() < d.bomb * (State.mode === 'timed' ? 0.8 : 1) * (1 + 0.08 * (G.level - 1));
     const power = !isBomb && G.elapsed - G.lastPowerAt >= CONFIG.POWER_COOLDOWN && Math.random() < CONFIG.POWER_CHANCE
         ? (Math.random() < 0.5 ? 'freeze' : 'double') : null;
     if (power) G.lastPowerAt = G.elapsed;
@@ -156,7 +174,7 @@ function makeItem(delay) {
 function spawnWave() {
     const d = G.d;
     const ramp = Math.max(0.7, 1 - G.elapsed / 180);
-    const n = 1 + Math.floor(Math.random() * d.wave);
+    const n = 1 + Math.floor(Math.random() * (d.wave + Math.floor((G.level - 1) / 2)));
     for (let i = 0; i < n; i++) makeItem(i * rand(0.05, 0.22));
     G.spawnIn = d.interval * (State.mode === 'zen' ? 1 / 0.7 : 1) * ramp * rand(0.85, 1.2) + n * 0.12;
 }
@@ -175,6 +193,14 @@ function update(dt) {
         $('hud-time').textContent = Math.ceil(G.timeLeft);
     }
 
+    if (State.mode === 'classic') {
+        const lvl = Math.min(CONFIG.LEVEL_MAX, 1 + Math.floor(G.elapsed / CONFIG.LEVEL_EVERY));
+        if (lvl > G.level) { G.level = lvl; showCombo('\u26a1 T\u0103ng t\u1ed1c! C\u1ea5p ' + lvl); }
+        if (G.elapsed >= G.nextBossAt && !G.items.some((i) => i.boss) && !G.queue.some((q) => q.item.boss)) {
+            G.nextBossAt = G.elapsed + CONFIG.BOSS_EVERY;
+            spawnBoss();
+        }
+    }
     G.spawnIn -= dt;
     if (G.spawnIn <= 0) spawnWave();
 
@@ -195,7 +221,7 @@ function update(dt) {
         if (!it.seen && it.x > 0 && it.x < W && it.y < H - it.r * 0.5) it.seen = true;
         if (it.y - it.r > H && it.vy > 0) {
             G.items.splice(i, 1);
-            if (State.mode !== 'zen' && !it.bomb && !it.power && !it.sliced && it.seen) onMiss(it);
+            if (State.mode !== 'zen' && !it.bomb && !it.power && !it.boss && !it.sliced && it.seen) onMiss(it);
             if (G.over) return;
         }
     }
@@ -266,6 +292,7 @@ function handleSwipe(a, b) {
     for (const it of G.items) {
         if (it.sliced) continue;
         if (segHitsCircle(a.x, a.y, b.x, b.y, it.x, it.y, it.r * 0.9)) {
+            if (it.boss) { any = true; hitBoss(it, dx, dy); continue; }
             it.sliced = true;
             any = true;
             if (it.bomb) hitBomb(it);
@@ -276,6 +303,54 @@ function handleSwipe(a, b) {
     }
     G.items = G.items.filter((it) => !it.sliced);
     if (!any && (dx * dx + dy * dy) > 900) audio.playSwish();
+}
+
+/** Boss: quả khổng lồ bay chậm, cần nhiều nhát chém; rơi mất không bị trừ mạng */
+function spawnBoss() {
+    const r = Math.min(fruitRadius() * 2.1, W * 0.2);
+    const g = H * G.d.gravity * 0.5;
+    const peak = H * 0.7;
+    const vy = -Math.sqrt(2 * g * peak);
+    const x = rand(W * 0.3, W * 0.7);
+    let vx = (W / 2 - x) * 0.15;
+    const T = 2 * (-vy) / g;
+    if (T > 0) vx = Math.max((r - x) / T, Math.min((W - r - x) / T, vx));
+    G.queue.push({
+        t: 0,
+        item: {
+            x, y: H + r, vx, vy, g, r, rot: 0, vr: 0.5,
+            bomb: false, power: null, golden: false, boss: true,
+            hp: CONFIG.BOSS_HP, hpMax: CONFIG.BOSS_HP, lastHit: -9,
+            type: { emoji: '\ud83c\udf49', color: '#EF4444' },
+            sliced: false, seen: false
+        }
+    });
+    G.bosses++;
+    showCombo('\ud83d\udc51 Boss qu\u1ea3 kh\u1ed5ng l\u1ed3! Ch\u00e9m ' + CONFIG.BOSS_HP + ' nh\u00e1t');
+}
+
+function hitBoss(it, dx, dy) {
+    if (G.elapsed - it.lastHit < 0.12) return;   // một đường chém kéo dài chỉ tính một nhát
+    it.lastHit = G.elapsed;
+    it.hp--;
+    addJuice(it.x, it.y, '#FDE047', 12);
+    audio.playSlice(Math.min(8, 3 + (it.hpMax - it.hp)), typeof Sfx !== 'undefined' && Sfx.panFor ? Sfx.panFor(it.x, W) : 0);
+    if (fxAllowed()) G.shake = Math.max(G.shake, 0.1);
+    if (it.hp > 0) {
+        G.floaters.push({ x: it.x, y: it.y - it.r * 0.7, text: '\ud83d\udca5 ' + it.hp, life: 0.6, golden: false });
+        return;
+    }
+    it.sliced = true;
+    sliceFruit(it, dx, dy);
+    const bonus = CONFIG.BOSS_BONUS * (G.elapsed < G.doubleUntil ? 2 : 1);
+    G.score += bonus;
+    G.floaters.push({ x: it.x, y: it.y - it.r, text: '\ud83d\udc51 +' + bonus, life: 1.4, golden: true });
+    if (fxAllowed() && typeof FX !== 'undefined') {
+        const rect = canvas.getBoundingClientRect();
+        FX.floatText('H\u1ea1 boss! +' + bonus, rect.left + rect.width / 2, rect.top + rect.height * 0.3, { color: '#FDE047', size: 28 });
+        FX.confetti && FX.confetti({ count: 40 });
+    }
+    syncHud();
 }
 
 function slicePower(it, dx, dy) {
@@ -527,14 +602,21 @@ function render() {
     for (const it of G.items) {
         ctx.save();
         ctx.translate(it.x, it.y);
-        if (it.golden || it.bomb || it.power) {
+        if (it.golden || it.bomb || it.power || it.boss) {
             const pulse = 0.5 + 0.5 * Math.sin(G.elapsed * 8);
             const grad = ctx.createRadialGradient(0, 0, it.r * 0.3, 0, 0, it.r * 1.7);
-            const c = it.power === 'freeze' ? '56,189,248' : it.power === 'double' ? '192,132,252' : it.golden ? '253,224,71' : '239,68,68';
+            const c = it.power === 'freeze' ? '56,189,248' : it.power === 'double' ? '192,132,252' : it.golden || it.boss ? '253,224,71' : '239,68,68';
             grad.addColorStop(0, 'rgba(' + c + ',' + (0.55 + 0.25 * pulse) + ')');
             grad.addColorStop(1, 'rgba(' + c + ',0)');
             ctx.fillStyle = grad;
             ctx.beginPath(); ctx.arc(0, 0, it.r * 1.7, 0, Math.PI * 2); ctx.fill();
+        }
+        if (it.boss) {
+            const bw = it.r * 1.6, by = -it.r * 1.35;
+            ctx.fillStyle = 'rgba(15,23,42,0.7)';
+            ctx.beginPath(); ctx.roundRect(-bw / 2 - 2, by - 2, bw + 4, 12, 6); ctx.fill();
+            ctx.fillStyle = '#EF4444';
+            ctx.beginPath(); ctx.roundRect(-bw / 2, by, Math.max(0, bw * it.hp / it.hpMax), 8, 4); ctx.fill();
         }
         ctx.rotate(it.rot);
         drawEmoji(it.type.emoji, it.r * 2);
@@ -544,6 +626,7 @@ function render() {
     // Trạng thái vật phẩm đặc biệt đang có hiệu lực
     {
         const tags = [];
+        if (State.mode === 'classic' && G.level > 1) tags.push('\u26a1 C\u1ea5p ' + G.level);
         if (G.elapsed < G.slowUntil) tags.push('❄️ ' + (G.slowUntil - G.elapsed).toFixed(1) + 's');
         if (G.elapsed < G.doubleUntil) tags.push('✨ x2 ' + (G.doubleUntil - G.elapsed).toFixed(1) + 's');
         if (tags.length) {
@@ -608,7 +691,10 @@ function render() {
             const age = 1 - (G.elapsed - b.t) / CONFIG.TRAIL_LIFE;
             if (age <= 0) continue;
             const level = Math.min(1, Math.max(0, (G.comboCount - 1) / 7));
-            ctx.strokeStyle = level > 0 ? 'rgba(255,201,60,' + age.toFixed(2) + ')' : 'rgba(224,242,254,' + age.toFixed(2) + ')';
+            const blade = activeBlade();
+            ctx.strokeStyle = blade.rainbow
+                ? 'hsla(' + Math.round((G.elapsed * 360 + i * 14) % 360) + ',95%,65%,' + age.toFixed(2) + ')'
+                : 'rgba(' + (level > 0 ? blade.c[1] : blade.c[0]) + ',' + age.toFixed(2) + ')';
             ctx.lineWidth = 2 + 9 * age + level * 5;
             ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
         }
@@ -788,6 +874,38 @@ function bindUI() {
             refreshMenuBest();   // kỷ lục hiển thị theo độ khó đang chọn
         });
     });
+
+    /* Lưỡi kiếm mở theo cấp (Portal gửi cấp qua PORTAL_USER_CONTEXT) */
+    function syncBladeButtons() {
+        document.querySelectorAll('#blade-selector .blade-btn').forEach((btn) => {
+            const need = Number(btn.dataset.level) || 1;
+            const locked = !Unlocks.isUnlocked(need);
+            btn.classList.toggle('locked', locked);
+            btn.setAttribute('aria-disabled', locked ? 'true' : 'false');
+            let tag = btn.querySelector('.diff-desc');
+            if (locked && !tag) { tag = document.createElement('span'); tag.className = 'diff-desc'; btn.appendChild(tag); }
+            if (tag) { if (locked) tag.textContent = '\ud83d\udd12 C\u1ea5p ' + need; else tag.remove(); }
+            btn.classList.toggle('active', btn.dataset.blade === (BLADES[State.blade] && Unlocks.isUnlocked(BLADES[State.blade].level) ? State.blade : 'ice'));
+        });
+    }
+    document.querySelectorAll('#blade-selector .blade-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const need = Number(btn.dataset.level) || 1;
+            if (!Unlocks.isUnlocked(need)) {
+                audio.playMiss && audio.playMiss(0);
+                const hint = $('blade-hint');
+                if (hint) hint.textContent = '\ud83d\udd12 Lưỡi kiếm này mở ở cấp ' + need + ' \u2014 chơi thêm để lên cấp nhé!';
+                return;
+            }
+            audio.playClick();
+            const hint2 = $('blade-hint'); if (hint2) hint2.textContent = '';
+            State.blade = btn.dataset.blade;
+            saveSetting('fruit_blade', State.blade);
+            syncBladeButtons();
+        });
+    });
+    syncBladeButtons();
+    Unlocks.onChange(syncBladeButtons);
 
     $('btn-start').addEventListener('click', () => { audio.playClick(); startMatch(); });
     const continueButton = $('btn-continue-saved');
