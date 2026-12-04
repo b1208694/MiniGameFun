@@ -1,4 +1,5 @@
 /* Trang quản trị - dùng token của theme-candy.css; chữ tối không viền/đổ bóng (dễ đọc) */
+[hidden] { display: none !important; }
 :root { --ad-ink: #2A1B5D; }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: var(--font-body, "Nunito", system-ui, sans-serif); color: var(--ad-ink); background: var(--bg-space-top, #FFF4DC); min-height: 100vh; }

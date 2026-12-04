@@ -104,10 +104,10 @@
         var step = daily.length > 16 ? Math.ceil(daily.length / 10) : 1;
         daily.forEach(function (d, i) {
             var v = Number(d[key]) || 0;
-            var bar = el("div", { class: "ad-bar", title: d.day + ": " + v });
+            var bar = el("div", { class: "ad-bar", title: String(d.day).slice(0, 10) + ": " + v });
             bar.style.height = Math.max(v ? 4 : 0, Math.round(v / max * 100)) + "%";
             if (v) bar.appendChild(el("em", { text: String(v) }));
-            if (i % step === 0) bar.appendChild(el("small", { text: String(d.day).slice(5) }));
+            if (i % step === 0) bar.appendChild(el("small", { text: String(d.day).slice(5, 10) }));
             host.appendChild(bar);
         });
     }
