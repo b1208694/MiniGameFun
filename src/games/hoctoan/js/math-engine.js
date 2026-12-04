@@ -1,5 +1,5 @@
 /**
- * math-engine.js - Bộ sinh câu hỏi toán học thông minh cho trẻ em
+ * math-engine.js - Bộ sinh câu hỏi toán học thông minh
  */
 
 class MathEngine {
