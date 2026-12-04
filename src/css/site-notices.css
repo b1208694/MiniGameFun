@@ -1,0 +1,12 @@
+/* Dải thông báo / sự kiện do admin cấu hình (js/site-config.js) */
+#site-notices { position: relative; z-index: 5; display: grid; gap: 6px; padding: 8px 12px 0; max-width: 1200px; margin: 0 auto; }
+.site-notice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 14px; border: 3px solid var(--ink, #2A1B5D); border-radius: 16px; box-shadow: 0 3px 0 var(--ink, #2A1B5D); font-weight: 800; font-size: .92rem; color: var(--ink, #2A1B5D); background: #fff; }
+.site-notice--event { color: #fff; }
+.site-notice--event strong, .site-notice--event span { color: #fff; }
+.site-notice--info { background: #E0F4FF; }
+.site-notice--warn { background: #FFF1B8; }
+.sn-emoji { font-size: 1.2rem; }
+/* Game đang bảo trì */
+.game-portal-card.is-maintenance { filter: grayscale(.85); opacity: .85; }
+.game-portal-card.is-maintenance .btn-play-game { pointer-events: none; opacity: .7; }
+.maintenance-note { margin: 6px 0 0; font-weight: 800; font-size: .85rem; color: #B45309; }

@@ -42,6 +42,14 @@ class GamePortal {
         this.activeGame = null;
         this.hudAutoCollapseTimer = null;
 
+        if (window.SiteConfig) {
+            window.SiteConfig.onChange(() => {
+                this.renderGames();
+                // Đang chơi một game vừa bị admin tắt → đưa về sảnh
+                if (this.activeGame && !window.SiteConfig.isGameEnabled(this.activeGame.id)) this.showPlayerScreen(this.activeGame);
+            });
+            window.SiteConfig.load().then(() => window.SiteConfig.track("visit"));
+        }
         this.initDOM();
         this.initSubModules();
         this.bindEvents();
@@ -374,6 +382,20 @@ class GamePortal {
                 </div>
             `;
 
+            const sc = window.SiteConfig;
+            const maintenance = Boolean(sc && !sc.isGameEnabled(game.id));
+            if (maintenance) {
+                card.classList.add("is-maintenance");
+                const btn = card.querySelector(".btn-play-game");
+                btn.textContent = "🛠️ Đang bảo trì";
+                btn.setAttribute("aria-disabled", "true");
+                const note = sc.gameNote(game.id);
+                const p = document.createElement("p");
+                p.className = "maintenance-note";
+                p.textContent = note || "Game tạm đóng để bảo trì, bạn quay lại sau nhé!";
+                card.querySelector(".card-footer-meta").before(p);
+            }
+
             if (allowTilt) {
                 card.addEventListener("mousemove", (e) => {
                     const rect = card.getBoundingClientRect();
@@ -388,7 +410,7 @@ class GamePortal {
                 });
             }
 
-            if (!game.isComingSoon) {
+            if (!game.isComingSoon && !maintenance) {
                 card.querySelector(".btn-play-game").addEventListener("click", () => this.launchGame(game));
                 card.querySelector(".card-hero").addEventListener("click", () => this.launchGame(game));
             }
@@ -535,7 +557,15 @@ class GamePortal {
     }
 
     showPlayerScreen(game) {
+        if (window.SiteConfig && !window.SiteConfig.isGameEnabled(game.id)) {
+            // Game bị admin tắt: không mở, quay về sảnh
+            if (window.Toast3D) window.Toast3D.show({ icon: "🛠️", kind: "gold", title: "Game đang bảo trì", text: window.SiteConfig.gameNote(game.id) || game.title, duration: 4200 });
+            if (window.location.hash) { try { history.replaceState(null, "", window.location.pathname); } catch (_) {} }
+            this.showLobbyScreen();
+            return;
+        }
         this.activeGame = game;
+        if (window.SiteConfig) window.SiteConfig.track("play", game.id);
         document.body.classList.add("is-playing");
         Object.values(this.tabScreens).forEach((el) => el && el.classList.add("hidden"));
         this.playerScreen.classList.remove("hidden");

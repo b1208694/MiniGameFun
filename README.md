@@ -31,6 +31,14 @@ ghepthe · tienganh1v1 · caro1v1 · hoctoan · ransanmoi · noitu · chemtraica
 3. Bật Email (và Google nếu muốn) ở Authentication → Providers; thêm domain site vào Redirect URLs.
 Chưa cấu hình thì mọi game vẫn chạy ở chế độ Khách (LocalStorage).
 
+## Trang quản trị (`/admin/`)
+Thống kê truy cập (người truy cập/lượt chơi theo ngày, theo game), bật/tắt game (hiện "Đang bảo trì"), theme + nền theo sự kiện (có ngày bắt đầu/kết thúc), thông báo toàn cổng.
+- **Chưa có Supabase:** mở `/admin/` chạy "chế độ cục bộ" (lưu trong trình duyệt đó, có nút tạo dữ liệu mẫu) để thử giao diện.
+- **Có Supabase:** chạy thêm `supabase/migrations/007_admin_console.sql`, đăng nhập ở cổng game, rồi cấp quyền admin trong SQL Editor:
+  `insert into public.app_admins (user_id) select id from auth.users where email = 'email-admin@example.com' on conflict do nothing;`
+  Cấu hình lưu ở bảng `app_config` (ai cũng đọc được, chỉ admin ghi qua RLS); lượt truy cập ghi qua RPC `track_event`, số liệu đọc qua `admin_stats` (chỉ admin).
+- Lưu ý: tắt game chỉ chặn từ cổng; ai mở thẳng `games/<tên>/index.html` vẫn vào được.
+
 ## Thêm game mới
 1. Tạo `src/games/<tên>/` (index.html, css/, js/); nạp `../shared/` (safe-storage, game-theme, mini-game-bridge, sfx…) thay vì chép lại.
 2. Gắn `MiniGameBridge` để báo điểm/thoát về Portal; game phải chạy được ở chế độ Khách.

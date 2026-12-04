@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Quản trị - MiniGame Hub 3D</title>
+    <link rel="stylesheet" href="../assets/fonts/fonts.css">
+    <link rel="stylesheet" href="../css/theme-candy.css">
+    <link rel="stylesheet" href="../css/site-notices.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+</head>
+<body>
+    <header class="ad-header">
+        <div>
+            <h1>🛠️ Quản trị MiniGame Hub</h1>
+            <p id="ad-mode" class="ad-sub"></p>
+        </div>
+        <a class="ad-btn ad-btn--ghost" href="../index.html">⬅ Về cổng game</a>
+    </header>
+
+    <main class="ad-main">
+        <section id="ad-gate" class="ad-card" hidden></section>
+
+        <div id="ad-app" hidden>
+            <nav class="ad-tabs" role="tablist">
+                <button class="ad-tab active" data-tab="stats" role="tab">📊 Thống kê</button>
+                <button class="ad-tab" data-tab="games" role="tab">🎮 Bật/tắt game</button>
+                <button class="ad-tab" data-tab="events" role="tab">🎉 Theme sự kiện</button>
+                <button class="ad-tab" data-tab="notice" role="tab">📢 Thông báo</button>
+            </nav>
+
+            <!-- Thống kê -->
+            <section id="tab-stats" class="ad-panel">
+                <div class="ad-row">
+                    <label>Khoảng thời gian
+                        <select id="stats-days">
+                            <option value="7">7 ngày</option>
+                            <option value="14" selected>14 ngày</option>
+                            <option value="30">30 ngày</option>
+                            <option value="90">90 ngày</option>
+                        </select>
+                    </label>
+                    <button id="stats-refresh" class="ad-btn">↻ Tải lại</button>
+                    <button id="stats-seed" class="ad-btn ad-btn--ghost" hidden>Tạo dữ liệu mẫu</button>
+                    <button id="stats-clear" class="ad-btn ad-btn--ghost" hidden>Xóa dữ liệu cục bộ</button>
+                </div>
+                <div id="stats-cards" class="ad-cards"></div>
+                <div class="ad-card">
+                    <h2>Người truy cập mỗi ngày</h2>
+                    <div id="chart-visitors" class="ad-chart" role="img" aria-label="Biểu đồ người truy cập mỗi ngày"></div>
+                </div>
+                <div class="ad-card">
+                    <h2>Lượt chơi mỗi ngày</h2>
+                    <div id="chart-plays" class="ad-chart ad-chart--alt" role="img" aria-label="Biểu đồ lượt chơi mỗi ngày"></div>
+                </div>
+                <div class="ad-card">
+                    <h2>Lượt chơi theo game</h2>
+                    <div id="stats-games"></div>
+                </div>
+            </section>
+
+            <!-- Game -->
+            <section id="tab-games" class="ad-panel" hidden>
+                <div class="ad-card">
+                    <h2>Bật / tắt game</h2>
+                    <p class="ad-sub">Game bị tắt sẽ hiện "Đang bảo trì" trên cổng và không mở được.</p>
+                    <div id="games-list"></div>
+                </div>
+            </section>
+
+            <!-- Sự kiện -->
+            <section id="tab-events" class="ad-panel" hidden>
+                <div class="ad-card">
+                    <h2>Theme theo sự kiện</h2>
+                    <p class="ad-sub">Đổi màu nền, họa tiết emoji và dải thông báo trong khoảng ngày bạn chọn. Nhiều sự kiện trùng ngày thì sự kiện đứng trên cùng được dùng.</p>
+                    <div class="ad-row">
+                        <label>Mẫu có sẵn
+                            <select id="ev-preset"></select>
+                        </label>
+                        <button id="ev-add" class="ad-btn">+ Thêm sự kiện</button>
+                    </div>
+                    <div id="events-list"></div>
+                </div>
+            </section>
+
+            <!-- Thông báo -->
+            <section id="tab-notice" class="ad-panel" hidden>
+                <div class="ad-card">
+                    <h2>Thông báo toàn cổng</h2>
+                    <label class="ad-check"><input type="checkbox" id="an-enabled"> Hiển thị thông báo</label>
+                    <label>Nội dung (tối đa 200 ký tự)
+                        <input type="text" id="an-text" maxlength="200" placeholder="Ví dụ: Cuối tuần này có sự kiện đua top!">
+                    </label>
+                    <label>Kiểu
+                        <select id="an-kind"><option value="info">Thông tin</option><option value="warn">Cảnh báo</option></select>
+                    </label>
+                </div>
+            </section>
+
+            <div class="ad-savebar">
+                <span id="ad-status" role="status"></span>
+                <button id="ad-save" class="ad-btn ad-btn--primary">💾 Lưu & áp dụng</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/games-data.js"></script>
+    <script src="../js/site-config.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

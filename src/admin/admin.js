@@ -1,0 +1,267 @@
+/* admin.js - Trang quản trị: thống kê, bật/tắt game, theme sự kiện, thông báo. Dùng window.SiteConfig. */
+(function () {
+    "use strict";
+    var SC = window.SiteConfig;
+    var $ = function (id) { return document.getElementById(id); };
+    var draft = null;   // bản cấu hình đang chỉnh (chưa lưu)
+    var dirty = false;
+
+    var PRESETS = [
+        { label: "Tùy chọn trống", name: "Sự kiện mới", emoji: "🎉", accent: "#FF5C9D", bgTop: "#FFF4DC", bgMid: "#FFEFD0", bgBot: "#FFE7C2", banner: "" },
+        { label: "Tết Nguyên Đán", name: "Chúc Mừng Năm Mới", emoji: "🧧", accent: "#D6291F", bgTop: "#FFE9D6", bgMid: "#FFD9BD", bgBot: "#FFC9A3", banner: "Xuân sang vui chơi, nhận lộc đầu năm!" },
+        { label: "Trung Thu", name: "Đêm Hội Trăng Rằm", emoji: "🏮", accent: "#E08A00", bgTop: "#FFF1C9", bgMid: "#FFE5A3", bgBot: "#FFD87D", banner: "Rước đèn phá cỗ cùng bạn bè!" },
+        { label: "Halloween", name: "Halloween", emoji: "🎃", accent: "#7C3AED", bgTop: "#FFE2C2", bgMid: "#F7CDA0", bgBot: "#E9B37E", banner: "Đêm hóa trang vui nhộn!" },
+        { label: "Giáng Sinh", name: "Giáng Sinh Vui Vẻ", emoji: "🎄", accent: "#16A34A", bgTop: "#E4F7EA", bgMid: "#D1F0DB", bgBot: "#BDE8CB", banner: "Mùa lễ hội ấm áp, chơi game thật vui!" },
+        { label: "Mùa hè", name: "Hè Sôi Động", emoji: "🏖️", accent: "#0EA5E9", bgTop: "#E0F6FF", bgMid: "#CBEEFF", bgBot: "#B5E6FF", banner: "Hè rực rỡ, thử thách bứt phá!" }
+    ];
+
+    function el(tag, attrs, children) {
+        var n = document.createElement(tag);
+        Object.keys(attrs || {}).forEach(function (k) {
+            if (k === "text") n.textContent = attrs[k];
+            else if (k === "class") n.className = attrs[k];
+            else if (k.indexOf("on") === 0) n.addEventListener(k.slice(2), attrs[k]);
+            else n.setAttribute(k, attrs[k]);
+        });
+        (children || []).forEach(function (c) { if (c) n.appendChild(c); });
+        return n;
+    }
+    function setStatus(msg, kind) { var s = $("ad-status"); s.textContent = msg || ""; s.className = kind || ""; }
+    function markDirty() { dirty = true; setStatus("Có thay đổi chưa lưu", ""); }
+    function fmt(n) { return Number(n || 0).toLocaleString("vi-VN"); }
+
+    /* ───────────── Cổng đăng nhập ───────────── */
+    function showGate(html, linkText, href) {
+        var g = $("ad-gate");
+        g.hidden = false;
+        g.innerHTML = "";
+        g.appendChild(el("h2", { text: html.title }));
+        g.appendChild(el("p", { text: html.body }));
+        if (linkText) g.appendChild(el("a", { class: "ad-btn ad-btn--primary", href: href, text: linkText }));
+    }
+
+    function init() {
+        $("ad-mode").textContent = SC.isRemote()
+            ? "Kết nối Supabase — cấu hình áp dụng cho mọi người chơi."
+            : "Chế độ cục bộ (chưa cấu hình Supabase) — dữ liệu chỉ lưu trong trình duyệt này, dùng để thử.";
+        SC.checkAdmin().then(function (r) {
+            if (!r.ok) {
+                if (r.reason === "login") showGate({ title: "Cần đăng nhập", body: "Hãy đăng nhập tài khoản admin ở cổng game, sau đó mở lại trang này." }, "Mở cổng game để đăng nhập", "../index.html");
+                else if (r.reason === "forbidden") showGate({ title: "Không có quyền", body: "Tài khoản này chưa được cấp quyền quản trị (bảng app_admins)." }, "Về cổng game", "../index.html");
+                else showGate({ title: "Không kiểm tra được quyền", body: "Lỗi kết nối tới máy chủ. Thử tải lại trang." });
+                return;
+            }
+            $("ad-app").hidden = false;
+            if (r.local) { $("stats-seed").hidden = false; $("stats-clear").hidden = false; }
+            return SC.load().then(function (cfg) {
+                draft = SC.normalize(cfg);
+                renderAll();
+                loadStats();
+            });
+        });
+    }
+
+    function renderAll() { renderGames(); renderEvents(); renderNotice(); }
+
+    /* ───────────── Thống kê ───────────── */
+    function loadStats() {
+        var days = Number($("stats-days").value) || 14;
+        $("stats-cards").textContent = "Đang tải...";
+        SC.stats(days).then(function (s) {
+            var t = s.totals || {};
+            var cards = $("stats-cards");
+            cards.innerHTML = "";
+            [["Người truy cập hôm nay", t.visitors_today], ["Lượt chơi hôm nay", t.plays_today],
+             ["Tổng người truy cập", t.visitors_total], ["Tổng lượt chơi", t.plays_total]].forEach(function (c) {
+                cards.appendChild(el("div", { class: "ad-stat" }, [el("b", { text: fmt(c[1]) }), el("span", { text: c[0] })]));
+            });
+            drawChart($("chart-visitors"), s.daily || [], "visitors");
+            drawChart($("chart-plays"), s.daily || [], "plays");
+            var gl = $("stats-games");
+            gl.innerHTML = "";
+            var list = s.games || [];
+            if (!list.length) gl.appendChild(el("p", { class: "ad-sub", text: "Chưa có lượt chơi trong khoảng này." }));
+            var max = Math.max.apply(null, list.map(function (g) { return g.plays; }).concat([1]));
+            list.forEach(function (g) {
+                var info = (typeof PORTAL_GAMES !== "undefined" ? PORTAL_GAMES : []).filter(function (x) { return x.id === g.game_id; })[0];
+                var bar = el("div", { class: "ad-hbar" });
+                bar.style.width = Math.max(4, Math.round(g.plays / max * 100)) + "%";
+                gl.appendChild(el("div", { class: "ad-game-row" }, [
+                    el("div", { class: "icon", text: info ? info.icon : "🎮" }),
+                    el("div", {}, [el("strong", { text: info ? info.title : g.game_id }), bar]),
+                    el("strong", { text: fmt(g.plays) })
+                ]));
+            });
+        }).catch(function (e) {
+            $("stats-cards").textContent = "Không tải được thống kê: " + (e && e.message ? e.message : "lỗi");
+        });
+    }
+
+    function drawChart(host, daily, key) {
+        host.innerHTML = "";
+        host.classList.add("ad-chart-wrap");
+        var max = Math.max.apply(null, daily.map(function (d) { return Number(d[key]) || 0; }).concat([1]));
+        var step = daily.length > 16 ? Math.ceil(daily.length / 10) : 1;
+        daily.forEach(function (d, i) {
+            var v = Number(d[key]) || 0;
+            var bar = el("div", { class: "ad-bar", title: d.day + ": " + v });
+            bar.style.height = Math.max(v ? 4 : 0, Math.round(v / max * 100)) + "%";
+            if (v) bar.appendChild(el("em", { text: String(v) }));
+            if (i % step === 0) bar.appendChild(el("small", { text: String(d.day).slice(5) }));
+            host.appendChild(bar);
+        });
+    }
+
+    function seedLocalStats() {
+        var st = { days: {}, all: [] };
+        var games = (typeof PORTAL_GAMES !== "undefined" ? PORTAL_GAMES : []).map(function (g) { return g.id; });
+        for (var i = 0; i < 30; i++) {
+            var dt = new Date(); dt.setDate(dt.getDate() - i);
+            var visitors = Math.floor(20 + Math.random() * 120);
+            var d = { visits: visitors, visitors: [], plays: {} };
+            for (var v = 0; v < visitors; v++) { var id = "seed" + i + "x" + v; d.visitors.push(id); st.all.push(id); }
+            games.forEach(function (g) { d.plays[g] = Math.floor(Math.random() * visitors * 1.2); });
+            st.days[SC.todayStr(dt)] = d;
+        }
+        try { localStorage.setItem("mg_site_stats_local", JSON.stringify(st)); } catch (_) {}
+        loadStats();
+    }
+
+    /* ───────────── Bật/tắt game ───────────── */
+    function renderGames() {
+        var host = $("games-list");
+        host.innerHTML = "";
+        (typeof PORTAL_GAMES !== "undefined" ? PORTAL_GAMES : []).forEach(function (g) {
+            var cur = draft.games[g.id] || { enabled: true, note: "" };
+            var cb = el("input", { type: "checkbox", "aria-label": "Bật " + g.title });
+            cb.checked = cur.enabled !== false;
+            var note = el("input", { type: "text", class: "note", maxlength: "120", placeholder: "Ghi chú hiển thị khi bảo trì (tùy chọn)" });
+            note.value = cur.note || "";
+            note.hidden = cb.checked;
+            cb.addEventListener("change", function () {
+                draft.games[g.id] = { enabled: cb.checked, note: note.value };
+                note.hidden = cb.checked; markDirty();
+            });
+            note.addEventListener("input", function () {
+                draft.games[g.id] = { enabled: cb.checked, note: note.value }; markDirty();
+            });
+            host.appendChild(el("div", { class: "ad-game-row" }, [
+                el("div", { class: "icon", text: g.icon }),
+                el("div", {}, [el("strong", { text: g.title }), el("div", { class: "ad-sub", text: g.categoryName })]),
+                el("label", { class: "ad-switch" }, [cb, el("i")]),
+                note
+            ]));
+        });
+    }
+
+    /* ───────────── Sự kiện ───────────── */
+    function renderEvents() {
+        var sel = $("ev-preset");
+        if (!sel.options.length) PRESETS.forEach(function (p, i) { sel.appendChild(el("option", { value: String(i), text: p.label })); });
+        var host = $("events-list");
+        host.innerHTML = "";
+        if (!draft.events.length) host.appendChild(el("p", { class: "ad-sub", text: "Chưa có sự kiện nào." }));
+        draft.events.forEach(function (ev, idx) { host.appendChild(eventCard(ev, idx)); });
+    }
+
+    function field(labelText, input) { return el("label", {}, [document.createTextNode(labelText), input]); }
+
+    function eventCard(ev, idx) {
+        var preview = el("div", { class: "ad-preview" });
+        function paint() {
+            preview.style.background = ev.accent;
+            preview.style.color = "#fff";
+            preview.textContent = (ev.emoji ? ev.emoji + " " : "") + ev.name + (ev.banner ? " — " + ev.banner : "");
+        }
+        function bind(input, prop, isCheck) {
+            input.addEventListener(isCheck ? "change" : "input", function () {
+                ev[prop] = isCheck ? input.checked : input.value; paint(); markDirty();
+            });
+            return input;
+        }
+        function text(prop, max, ph) { var i = el("input", { type: "text", maxlength: String(max), placeholder: ph || "" }); i.value = ev[prop] || ""; return bind(i, prop); }
+        function date(prop) { var i = el("input", { type: "date" }); i.value = ev[prop] || ""; return bind(i, prop); }
+        function col(prop, fb) { var i = el("input", { type: "color" }); i.value = /^#[0-9a-fA-F]{6}$/.test(ev[prop]) ? ev[prop] : fb; ev[prop] = i.value; return bind(i, prop); }
+        var enabled = el("input", { type: "checkbox" }); enabled.checked = ev.enabled !== false; bind(enabled, "enabled", true);
+        var pattern = el("input", { type: "checkbox" }); pattern.checked = ev.pattern !== false; bind(pattern, "pattern", true);
+
+        var del = el("button", { class: "ad-btn ad-btn--ghost", type: "button", text: "🗑 Xóa", onclick: function () {
+            if (!window.confirm("Xóa sự kiện \"" + ev.name + "\"?")) return;
+            draft.events.splice(idx, 1); renderEvents(); markDirty();
+        } });
+        var up = el("button", { class: "ad-btn ad-btn--ghost", type: "button", text: "↑ Ưu tiên", onclick: function () {
+            if (idx === 0) return; var t = draft.events[idx - 1]; draft.events[idx - 1] = ev; draft.events[idx] = t; renderEvents(); markDirty();
+        } });
+
+        paint();
+        return el("div", { class: "ad-event" }, [
+            el("div", { class: "head" }, [
+                el("label", { class: "ad-check" }, [enabled, document.createTextNode(" Bật sự kiện")]),
+                el("div", {}, [up, document.createTextNode(" "), del])
+            ]),
+            el("div", { class: "grid" }, [field("Tên sự kiện", text("name", 60)), field("Emoji họa tiết", text("emoji", 8, "🎃")),
+                field("Từ ngày", date("start")), field("Đến ngày", date("end"))]),
+            field("Dòng thông báo (tùy chọn)", text("banner", 140, "Hiện trên cùng cổng game")),
+            el("div", { class: "colors" }, [field("Nền trên", col("bgTop", "#FFF4DC")), field("Nền giữa", col("bgMid", "#FFEFD0")),
+                field("Nền dưới", col("bgBot", "#FFE7C2")), field("Màu nhấn dải thông báo", col("accent", "#FF5C9D"))]),
+            el("label", { class: "ad-check" }, [pattern, document.createTextNode(" Phủ họa tiết emoji lên nền")]),
+            preview
+        ]);
+    }
+
+    function addEvent() {
+        var p = PRESETS[Number($("ev-preset").value) || 0];
+        var t = SC.todayStr();
+        draft.events.unshift({ id: "ev" + Date.now().toString(36), name: p.name, enabled: true, start: t, end: t, emoji: p.emoji,
+            banner: p.banner, bgTop: p.bgTop, bgMid: p.bgMid, bgBot: p.bgBot, accent: p.accent, pattern: true });
+        renderEvents(); markDirty();
+    }
+
+    /* ───────────── Thông báo ───────────── */
+    function renderNotice() {
+        var a = draft.announcement;
+        $("an-enabled").checked = a.enabled; $("an-text").value = a.text; $("an-kind").value = a.kind;
+    }
+    function readNotice() {
+        draft.announcement = { enabled: $("an-enabled").checked, text: $("an-text").value, kind: $("an-kind").value };
+    }
+
+    /* ───────────── Lưu ───────────── */
+    function save() {
+        readNotice();
+        for (var i = 0; i < draft.events.length; i++) {
+            var e = draft.events[i];
+            if (e.start && e.end && e.end < e.start) { setStatus("Sự kiện \"" + e.name + "\": ngày kết thúc trước ngày bắt đầu.", "err"); return; }
+        }
+        $("ad-save").disabled = true;
+        setStatus("Đang lưu...", "");
+        SC.save(draft).then(function (cfg) {
+            draft = SC.normalize(cfg); dirty = false; renderAll();
+            setStatus("Đã lưu & áp dụng lúc " + new Date().toLocaleTimeString("vi-VN"), "ok");
+        }).catch(function (e) {
+            setStatus("Lưu thất bại: " + (e && e.status === 401 ? "phiên đăng nhập hết hạn, hãy đăng nhập lại ở cổng game" : (e && e.message) || "lỗi"), "err");
+        }).then(function () { $("ad-save").disabled = false; });
+    }
+
+    /* ───────────── Sự kiện giao diện ───────────── */
+    document.querySelectorAll(".ad-tab").forEach(function (b) {
+        b.addEventListener("click", function () {
+            document.querySelectorAll(".ad-tab").forEach(function (x) { x.classList.toggle("active", x === b); });
+            ["stats", "games", "events", "notice"].forEach(function (t) { $("tab-" + t).hidden = t !== b.dataset.tab; });
+        });
+    });
+    $("stats-refresh").addEventListener("click", loadStats);
+    $("stats-days").addEventListener("change", loadStats);
+    $("stats-seed").addEventListener("click", seedLocalStats);
+    $("stats-clear").addEventListener("click", function () {
+        if (!window.confirm("Xóa toàn bộ thống kê cục bộ của trình duyệt này?")) return;
+        try { localStorage.removeItem("mg_site_stats_local"); localStorage.removeItem("mg_visit_sent"); } catch (_) {}
+        loadStats();
+    });
+    $("ev-add").addEventListener("click", addEvent);
+    ["an-enabled", "an-text", "an-kind"].forEach(function (id) { $(id).addEventListener("input", markDirty); $(id).addEventListener("change", markDirty); });
+    $("ad-save").addEventListener("click", save);
+    window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+    init();
+})();
