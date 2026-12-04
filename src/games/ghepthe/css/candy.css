@@ -658,3 +658,6 @@ html[data-fx-level="off"] .btn-primary:hover, html[data-fx-level="off"] .btn-sec
         to { transform: translate(var(--particle-x), var(--particle-y)) scale(.35); opacity: 0; }
     }
 }
+
+/* Chủ đề khóa theo cấp */
+.theme-option-card.locked { opacity: .55; filter: grayscale(.7); cursor: not-allowed; }

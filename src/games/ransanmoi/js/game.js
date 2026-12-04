@@ -1412,9 +1412,35 @@ function initUIEvents() {
         });
     });
 
+    /* Skin mở theo cấp người chơi (Portal gửi cấp qua PORTAL_USER_CONTEXT) */
+    const skinLevel = (chip) => Number(chip.dataset.level) || 1;
+    function applySkinLocks() {
+        document.querySelectorAll('.skin-chip').forEach((chip) => {
+            const need = skinLevel(chip);
+            const locked = !Unlocks.isUnlocked(need);
+            chip.classList.toggle('locked', locked);
+            chip.setAttribute('aria-disabled', locked ? 'true' : 'false');
+            let tag = chip.querySelector('.skin-lock');
+            if (locked && !tag) { tag = document.createElement('span'); tag.className = 'skin-lock'; chip.appendChild(tag); }
+            if (tag) { if (locked) tag.textContent = '\ud83d\udd12 ' + Unlocks.lockText(need); else tag.remove(); }
+        });
+        const cur = document.querySelector('.skin-chip[data-skin="' + State.skin + '"]');
+        if (cur && cur.classList.contains('locked')) {
+            State.skin = 'whale';
+            document.querySelectorAll('.skin-chip').forEach((c) => c.classList.toggle('active', c.dataset.skin === 'whale'));
+        }
+    }
+    applySkinLocks();
+    Unlocks.onChange(applySkinLocks);
+
     document.querySelectorAll('.skin-chip').forEach((chip) => {
         chip.classList.toggle('active', chip.dataset.skin === State.skin);
         chip.addEventListener('click', () => {
+            if (!Unlocks.isUnlocked(skinLevel(chip))) {
+                audio.playWrong && audio.playWrong();
+                showToast('\ud83d\udd12 Skin n\u00e0y ' + Unlocks.lockText(skinLevel(chip)).toLowerCase() + ' \u2014 ch\u01a1i th\u00eam \u0111\u1ec3 l\u00ean c\u1ea5p nh\u00e9!');
+                return;
+            }
             audio.playClick();
             document.querySelectorAll('.skin-chip').forEach((c) => c.classList.remove('active'));
             chip.classList.add('active');
@@ -1436,6 +1462,7 @@ function initUIEvents() {
                     State.difficulty = saved.difficulty;
                     State.rule = saved.rule;
                     State.skin = saved.skin;
+                    applySkinLocks();   // skin đã lưu bị khóa (cấp thấp hơn) → về mặc định
                     State.stormEnabled = saved.storm === true;
                     if (stormToggle) stormToggle.checked = State.stormEnabled;
                     document.querySelectorAll('.mode-card').forEach((card) => card.classList.toggle('active', card.dataset.mode === 'vs_bot'));

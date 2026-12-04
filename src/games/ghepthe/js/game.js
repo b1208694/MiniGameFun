@@ -133,6 +133,11 @@ class MiniGameEngine {
         this.initDOM();
         this.bindEvents();
         this.applyTheme(this.currentThemeId);
+        // Cấp từ Portal đến sau khi vào game: nếu chủ đề đang dùng bị khóa thì về chủ đề mặc định
+        Unlocks.onChange(() => {
+            const t = window.GAME_THEMES[this.currentThemeId];
+            if (t && !Unlocks.isUnlocked(t.unlockLevel || 1)) this.applyTheme('vietnam_food');
+        });
         const initialLevel = this.detectLevelFromUrl();
         this.startLevel(initialLevel);
     }
@@ -364,11 +369,13 @@ class MiniGameEngine {
 
         Object.values(window.GAME_THEMES).forEach(theme => {
             const card = document.createElement('div');
-            card.className = `theme-option-card ${theme.id === this.currentThemeId ? 'active' : ''}`;
+            const need = theme.unlockLevel || 1;
+            const locked = !Unlocks.isUnlocked(need);
+            card.className = `theme-option-card ${theme.id === this.currentThemeId ? 'active' : ''}${locked ? ' locked' : ''}`;
             card.innerHTML = `
                 <div class="theme-card-icon">${theme.badge}</div>
                 <div class="theme-card-info">
-                    <h4>${theme.name}</h4>
+                    <h4>${theme.name}${locked ? ' \ud83d\udd12 ' + Unlocks.lockText(need) : ''}</h4>
                     <p>${theme.description}</p>
                     <div class="theme-card-preview">
                         ${theme.items.slice(0, 5).map(i => `<span>${i.icon}</span>`).join(' ')}
@@ -376,6 +383,10 @@ class MiniGameEngine {
                 </div>
             `;
             card.onclick = () => {
+                if (locked) {
+                    showToastSafe('\ud83d\udd12 Ch\u1ee7 \u0111\u1ec1 n\u00e0y ' + Unlocks.lockText(need).toLowerCase() + ' \u2014 ch\u01a1i th\u00eam \u0111\u1ec3 l\u00ean c\u1ea5p nh\u00e9!');
+                    return;
+                }
                 this.applyTheme(theme.id);
                 modal.classList.add('hidden');
                 window.soundManager.playClick();

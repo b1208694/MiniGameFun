@@ -5,6 +5,7 @@
 const GAME_THEMES = {
     vietnam_food: {
         id: 'vietnam_food',
+        unlockLevel: 1,
         name: 'Ẩm thực Việt',
         badge: '🍜',
         description: 'Món ngon đường phố & đặc sản Việt Nam',
@@ -30,6 +31,7 @@ const GAME_THEMES = {
     },
     cute_pets: {
         id: 'cute_pets',
+        unlockLevel: 1,
         name: 'Thú cưng cute',
         badge: '🐶',
         description: 'Những người bạn thú cưng siêu đáng yêu & nghịch ngợm',
@@ -55,6 +57,7 @@ const GAME_THEMES = {
     },
     fresh_fruits: {
         id: 'fresh_fruits',
+        unlockLevel: 3,
         name: 'Trái cây tươi',
         badge: '🍉',
         description: 'Nông trại trái cây nhiệt đới ngọt ngào',
@@ -80,6 +83,7 @@ const GAME_THEMES = {
     },
     sweet_bakery: {
         id: 'sweet_bakery',
+        unlockLevel: 5,
         name: 'Tiệm bánh ngọt',
         badge: '🧁',
         description: 'Những món bánh kem & tráng miệng mê mẩn',

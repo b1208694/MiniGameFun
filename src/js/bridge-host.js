@@ -52,6 +52,8 @@
                     displayName: p.displayName,
                     avatarId: p.avatar,
                     isGuest: Boolean(p.isGuest),
+                    level: Math.max(1, Math.floor(Number(p.level) || 1)),
+                    xp: Math.max(0, Math.floor(Number(p.xp) || 0)),
                     soundEnabled: global.Sfx ? global.Sfx.isEnabled() : true,
                     theme: "dark",
                     fxLevel: global.Motion ? global.Motion.level() : "full",
