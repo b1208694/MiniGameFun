@@ -103,6 +103,11 @@
                     <div><div class="mode-title">Nghe v&#x00E0; ch&#x1ECD;n ngh&#x0129;a</div><div class="mode-desc">Luy&#x1EC7;n nghe t&#x1EEB; v&#x1EF1;ng, kh&#x00F4;ng gi&#x1EDB;i h&#x1EA1;n; ch&#x1ECD;n ch&#x1EE7; &#x0111;&#x1EC1; ph&#x00ED;a tr&#x00EA;n</div></div>
                 </div>
 
+                <div class="mode-btn" data-mode="typing">
+                    <div class="mode-icon">⌨️</div>
+                    <div><div class="mode-title">Nghe và gõ từ</div><div class="mode-desc">Nghe phát âm rồi gõ đúng chính tả từ tiếng Anh, 10 câu, không giới hạn thời gian</div></div>
+                </div>
+
                 <div class="mode-btn" data-mode="flashcard">
                     <div class="mode-icon">📖</div>
                     <div>
@@ -150,8 +155,15 @@
             <div id="listening-arena" class="listening-arena hidden">
                 <div class="listening-status"><span id="listening-progress">1/10</span><button id="listening-replay" class="action-btn secondary" type="button">Nghe l&#x1EA1;i</button></div>
                 <div id="listening-word" class="listening-word hidden"></div>
-                <p id="listening-note" class="listening-note hidden">Thi&#x1EBF;t b&#x1ECB; kh&#x00F4;ng c&#x00F3; gi&#x1ECD;ng &#x0111;&#x1ECD;c; b&#x00E9; h&#x00E3;y &#x0111;&#x1ECD;c t&#x1EEB; tr&#x00EA;n m&#x00E0;n h&#x00EC;nh.</p>
+                <p id="listening-note" class="listening-note hidden">Thi&#x1EBF;t b&#x1ECB; kh&#x00F4;ng c&#x00F3; gi&#x1ECD;ng &#x0111;&#x1ECD;c; b&#x1EA1;n h&#x00E3;y &#x0111;&#x1ECD;c t&#x1EEB; tr&#x00EA;n m&#x00E0;n h&#x00EC;nh.</p>
                 <div id="listening-options" class="cards-grid"></div>
+                <form id="listening-type" class="listening-type hidden" autocomplete="off">
+                    <div id="listening-type-hint" class="listening-type-hint"></div>
+                    <div id="listening-type-mask" class="listening-type-mask" aria-label="Gợi ý số chữ cái"></div>
+                    <input id="listening-input" class="listening-input" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="30" placeholder="Gõ từ bạn nghe được" aria-label="Gõ từ tiếng Anh bạn nghe được">
+                    <button id="listening-submit" class="action-btn" type="submit">Kiểm tra</button>
+                    <p id="listening-type-feedback" class="listening-type-feedback" aria-live="polite"></p>
+                </form>
             </div>
             <div id="single-arena" class="cards-grid-container">
                 <div id="cards-grid-p1" class="cards-grid">

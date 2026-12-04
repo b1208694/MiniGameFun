@@ -37,6 +37,7 @@ class EnglishKidsGame {
         this.listeningItems = [];
         this.listeningWrongIds = new Set();
         this.listeningTopicKey = "all";
+        this.listeningVariant = "choose"; // "choose" (chọn nghĩa) | "type" (nghe và gõ)
         this.initDOM();
         this.bindEvents();
         this.renderThemeSelector();
@@ -441,6 +442,8 @@ class EnglishKidsGame {
     selectMode(mode) {
         this.reviewWordIds = null;
         this.roundCount = 10;
+        if (mode === "typing") { this.listeningVariant = "type"; mode = "listening"; }
+        else if (mode === "listening") this.listeningVariant = "choose";
         this.currentMode = mode;
         if (mode === "flashcard") {
             this.showScreen("flashcard");
@@ -886,6 +889,9 @@ class EnglishKidsGame {
         document.getElementById("listening-word").textContent = hasSpeech ? "" : entry.item.word;
         document.getElementById("listening-word").classList.toggle("hidden", hasSpeech);
         document.getElementById("listening-note").classList.toggle("hidden", hasSpeech);
+        if (this.listeningVariant === "type") { this.renderTypingQuestion(entry); window.audioMgr.speakWord(entry.item.word); return; }
+        document.getElementById("listening-type")?.classList.add("hidden");
+        this.listeningOptions.classList.remove("hidden");
         const sameTopic = this.listeningTopicKey === "all"
             ? VOCABULARY_THEMES[entry.theme].items
             : VOCABULARY_THEMES[this.listeningTopicKey].items;
@@ -913,6 +919,58 @@ class EnglishKidsGame {
         window.audioMgr.speakWord(entry.item.word);
     }
 
+    /** Nghe và gõ: hiện nghĩa tiếng Việt + số chữ cái, người chơi gõ từ tiếng Anh */
+    renderTypingQuestion(entry) {
+        const form = document.getElementById("listening-type");
+        const input = document.getElementById("listening-input");
+        const feedback = document.getElementById("listening-type-feedback");
+        this.listeningOptions.classList.add("hidden");
+        form.classList.remove("hidden");
+        document.getElementById("listening-type-hint").textContent = `${entry.item.emoji || ""} ${entry.item.vi}`;
+        const word = entry.item.word;
+        document.getElementById("listening-type-mask").textContent = word.split("").map((ch, i) => ch === " " ? "  " : (i === 0 ? ch.toUpperCase() : "_")).join(" ");
+        feedback.textContent = "";
+        feedback.className = "listening-type-feedback";
+        input.value = "";
+        input.disabled = false;
+        document.getElementById("listening-submit").disabled = false;
+        this.typingLocked = false;
+        if (!form.dataset.bound) {
+            form.dataset.bound = "1";
+            form.addEventListener("submit", (e) => { e.preventDefault(); this.submitTypedWord(); });
+        }
+        setTimeout(() => { try { if (this.currentMode === "listening") input.focus({ preventScroll: true }); } catch (err) {} }, 50);
+    }
+
+    submitTypedWord() {
+        if (this.currentMode !== "listening" || this.listeningVariant !== "type" || this.typingLocked) return;
+        const entry = this.listeningItems[this.listeningIndex];
+        if (!entry) return;
+        const input = document.getElementById("listening-input");
+        const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+        const typed = norm(input.value);
+        if (!typed) return;
+        this.typingLocked = true;
+        input.disabled = true;
+        document.getElementById("listening-submit").disabled = true;
+        const feedback = document.getElementById("listening-type-feedback");
+        const ok = typed === norm(entry.item.word);
+        if (ok) {
+            this.listeningCorrect++;
+            feedback.textContent = "✅ Chính xác! " + entry.item.word;
+            feedback.className = "listening-type-feedback ok";
+            if (window.audioMgr.playCorrect) window.audioMgr.playCorrect();
+        } else {
+            this.listeningWrongIds.add(`${entry.theme}:${entry.item.id}`);
+            if (window.WordReview) window.WordReview.miss(entry.theme, entry.item.id);
+            feedback.textContent = "❌ Đáp án đúng: " + entry.item.word;
+            feedback.className = "listening-type-feedback bad";
+            if (window.audioMgr.playWrong) window.audioMgr.playWrong();
+        }
+        this.listeningIndex++;
+        this.nextTimer = setTimeout(() => { this.nextTimer = null; this.nextListeningQuestion(); }, ok ? 900 : 1800);
+    }
+
     finishListening() {
         if (this.screenGame.classList.contains("hidden")) return;
         this.clearRoundTimers();
@@ -923,7 +981,7 @@ class EnglishKidsGame {
         this.showScreen("gameover");
         this.screenGameOver.classList.add("hidden");
         ResultScreen.show({
-            title: "Nghe và chọn nghĩa",
+            title: this.listeningVariant === "type" ? "Nghe và gõ từ" : "Nghe và chọn nghĩa",
             isWin: accuracy >= 70,
             score: this.listeningCorrect,
             scoreLabel: "đúng / " + total,

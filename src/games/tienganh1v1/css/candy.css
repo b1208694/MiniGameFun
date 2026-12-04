@@ -726,3 +726,13 @@ html[data-fx-level="off"] .game-card.juice-correct, html[data-fx-level="off"] .g
 .listening-option .card-emoji { font-size: clamp(1.8rem, 5vw, 2.8rem); }
 .listening-option .card-word { font-size: clamp(1rem, 3vw, 1.4rem); }
 @media (max-width: 520px) { .listening-options { gap: 8px; } .listening-option { padding: 8px 4px; } }
+
+/* Nghe và gõ từ (6G.2) */
+.listening-type { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.listening-type-hint { padding: 14px 18px; border: var(--cp-border); border-radius: var(--cp-radius); background: var(--cp-paper); box-shadow: var(--cp-shadow); text-align: center; font: 800 clamp(1.4rem, 6vw, 2.4rem)/1.2 var(--cp-font-display); }
+.listening-type-mask { font: 800 clamp(1.2rem, 5vw, 2rem)/1.2 monospace; letter-spacing: .15em; color: var(--cp-text-soft); text-align: center; }
+.listening-input { width: min(100%, 420px); min-height: 52px; padding: 8px 14px; border: var(--cp-border); border-radius: var(--cp-radius); font: 800 1.4rem var(--cp-font-display); text-align: center; background: #fff; }
+.listening-type .action-btn { min-height: 48px; min-width: 160px; }
+.listening-type-feedback { margin: 0; min-height: 1.6em; font-weight: 800; text-align: center; }
+.listening-type-feedback.ok { color: #15803d; }
+.listening-type-feedback.bad { color: #b91c1c; }
