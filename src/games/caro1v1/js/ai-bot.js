@@ -361,7 +361,7 @@ class CaroAI {
      */
     _checkWinMove(board, row, col, player) {
         const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
-        const rule = window.caroRuleProvider ? window.caroRuleProvider() : 'free';
+        const rule = this.rule || (typeof window !== 'undefined' && window.caroRuleProvider ? window.caroRuleProvider() : 'free');
         for (const [dr, dc] of directions) {
             let count = 1;
             let r = row + dr, c = col + dc;
@@ -376,6 +376,113 @@ class CaroAI {
             return true;
         }
         return false;
+    }
+
+
+    /* ═══════════════════════════════════════════
+       4. TÌM KIẾM ALPHA-BETA (chạy trong Web Worker)
+       Lặp sâu dần 2 → maxDepth, dừng khi hết thời gian; trả về nước tốt nhất của độ sâu đã xong.
+    ═══════════════════════════════════════════ */
+    searchMove(board, aiPlayer = 2, opts = {}) {
+        const opp = aiPlayer === 1 ? 2 : 1;
+        const timeMs = opts.timeMs || 1200;
+        const maxDepth = opts.maxDepth || 6;
+        if (opts.rule) this.rule = opts.rule;
+        this._deadline = Date.now() + timeMs;
+        this._timedOut = false;
+        this._nodes = 0;
+
+        const b = board.map((row) => row.slice());
+        const cands = this._getCandidates(b);
+        if (!cands.length) return { row: 7, col: 7 };
+        for (const c of cands) if (this._checkWinMove(b, c.row, c.col, aiPlayer)) return c;
+        for (const c of cands) if (this._checkWinMove(b, c.row, c.col, opp)) return c;
+
+        let rootMoves = this._orderMoves(b, cands, aiPlayer, opp).slice(0, 14);
+        let best = rootMoves[0];
+        for (let depth = 2; depth <= maxDepth; depth++) {
+            let bestV = -Infinity;
+            let bestD = null;
+            let alpha = -Infinity;
+            for (const m of rootMoves) {
+                b[m.row][m.col] = aiPlayer;
+                const v = -this._negamax(b, depth - 1, -Infinity, -alpha, opp, aiPlayer, m);
+                b[m.row][m.col] = 0;
+                if (this._timedOut) break;
+                if (v > bestV) { bestV = v; bestD = m; }
+                if (v > alpha) alpha = v;
+            }
+            if (this._timedOut || !bestD) break;
+            best = bestD;
+            rootMoves = [bestD, ...rootMoves.filter((m) => m !== bestD)];
+            if (bestV >= this.SCORE.FIVE / 2) break; // đã thấy đường thắng
+        }
+        return { row: best.row, col: best.col };
+    }
+
+    _orderMoves(b, cands, me, opp) {
+        return cands
+            .map((p) => ({ row: p.row, col: p.col, s: this._evaluatePosition(b, p.row, p.col, me, opp, 1.2) }))
+            .sort((x, y) => y.s - x.s);
+    }
+
+    /** Giá trị theo góc nhìn của `player` (người sắp đi); `prev` đã vừa đánh nước `last`. */
+    _negamax(b, depth, alpha, beta, player, prev, last) {
+        if ((++this._nodes & 255) === 0 && Date.now() > this._deadline) this._timedOut = true;
+        if (this._timedOut) return 0;
+        const WIN = this.SCORE.FIVE;
+        if (this._checkWinMove(b, last.row, last.col, prev)) return -(WIN + depth);
+        if (depth === 0) return this._evalBoard(b, player);
+
+        const cands = this._getCandidates(b);
+        if (!cands.length) return 0;
+        let moves = this._orderMoves(b, cands, player, prev);
+        if (this._checkWinMove(b, moves[0].row, moves[0].col, player)) return WIN + depth;
+        const must = cands.find((c) => this._checkWinMove(b, c.row, c.col, prev));
+        if (must) moves = [must];
+        else moves = moves.slice(0, depth >= 3 ? 9 : 7);
+
+        let best = -Infinity;
+        for (const m of moves) {
+            b[m.row][m.col] = player;
+            const v = -this._negamax(b, depth - 1, -beta, -alpha, prev, player, m);
+            b[m.row][m.col] = 0;
+            if (this._timedOut) return 0;
+            if (v > best) best = v;
+            if (v > alpha) alpha = v;
+            if (alpha >= beta) break;
+        }
+        return best;
+    }
+
+    /** Điểm thế cờ toàn bàn: (quân của `me`) − (quân đối thủ), quét 4 hướng theo từng chuỗi liên tiếp. */
+    _evalBoard(b, me) {
+        const S = this.SCORE;
+        const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+        let total = 0;
+        for (let r = 0; r < 15; r++) {
+            for (let c = 0; c < 15; c++) {
+                const p = b[r][c];
+                if (!p) continue;
+                for (const [dr, dc] of dirs) {
+                    const pr = r - dr, pc = c - dc;
+                    if (pr >= 0 && pr < 15 && pc >= 0 && pc < 15 && b[pr][pc] === p) continue; // không phải đầu chuỗi
+                    let len = 1, nr = r + dr, nc = c + dc;
+                    while (nr >= 0 && nr < 15 && nc >= 0 && nc < 15 && b[nr][nc] === p) { len++; nr += dr; nc += dc; }
+                    let open = 0;
+                    if (nr >= 0 && nr < 15 && nc >= 0 && nc < 15 && b[nr][nc] === 0) open++;
+                    if (pr >= 0 && pr < 15 && pc >= 0 && pc < 15 && b[pr][pc] === 0) open++;
+                    let v = 0;
+                    if (len >= 5) v = S.FIVE;
+                    else if (len === 4) v = open === 2 ? S.OPEN_FOUR : open === 1 ? S.BLOCKED_FOUR : 0;
+                    else if (len === 3) v = open === 2 ? S.OPEN_THREE : open === 1 ? S.BLOCKED_THREE : 0;
+                    else if (len === 2) v = open === 2 ? S.OPEN_TWO : open === 1 ? S.BLOCKED_TWO : 0;
+                    else v = open === 2 ? S.OPEN_ONE : 0;
+                    total += p === me ? v : -v * 1.1;
+                }
+            }
+        }
+        return total;
     }
 
     /**
@@ -412,5 +519,5 @@ class CaroAI {
     }
 }
 
-// Khởi tạo đối tượng Bot AI toàn cục
-window.caroAI = new CaroAI();
+// Khởi tạo đối tượng Bot AI toàn cục (trong Web Worker không có `window`)
+if (typeof window !== 'undefined') window.caroAI = new CaroAI();

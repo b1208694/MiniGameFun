@@ -44,6 +44,7 @@ const State = {
             return (sk && Object.hasOwn(SKINS, sk)) ? sk : 'classic';
         } catch (e) { return 'classic'; }
     })(),
+    botToken:      0,         // tăng mỗi lần hủy để bỏ qua kết quả Worker cũ
     botTimer:      null,      // id setTimeout của Bot (để hủy khi reset/thoát ván)
     gameOverTimer: null,      // id setTimeout mở màn Game Over
     usedUndo:      false,     // Đã dùng Hoàn tác trong ván này -> không tính điểm
@@ -128,6 +129,8 @@ function buildBoardDOM() {
 /** Hủy timer Bot và timer mở màn Game Over (tránh Bot đánh 2 nước / popup bật sau khi đã rời ván) */
 function cancelPendingTimers() {
     if (State.botTimer) { clearTimeout(State.botTimer); State.botTimer = null; }
+    State.botToken++;
+    CaroWorker.cancel();
     if (State.gameOverTimer) { clearTimeout(State.gameOverTimer); State.gameOverTimer = null; }
     if (State.replayTimer) { clearTimeout(State.replayTimer); State.replayTimer = null; }
     clearHint();
@@ -345,6 +348,42 @@ function highlightWinLine(winningCells) {
     });
 }
 
+/** Rồng Lửa tính nước đi bằng alpha-beta trong Web Worker; lỗi/thiếu Worker → null để dùng bản nhanh. */
+const CaroWorker = {
+    w: null, id: 0, pending: null, broken: false,
+    ensure() {
+        if (this.broken) return null;
+        if (this.w) return this.w;
+        try {
+            this.w = new Worker('js/ai-worker.js');
+            this.w.onmessage = (e) => {
+                const p = this.pending;
+                if (p && e.data && e.data.id === p.id) { this.pending = null; p.resolve(e.data.move || null); }
+            };
+            this.w.onerror = () => {
+                this.broken = true;
+                const p = this.pending; this.pending = null;
+                try { this.w.terminate(); } catch (err) {}
+                this.w = null;
+                if (p) p.resolve(null);
+            };
+        } catch (err) { this.broken = true; this.w = null; }
+        return this.w;
+    },
+    search(board, rule, timeMs) {
+        const w = this.ensure();
+        if (!w) return Promise.resolve(null);
+        this.cancel();
+        const id = ++this.id;
+        return new Promise((resolve) => {
+            this.pending = { id, resolve };
+            try { w.postMessage({ id, board, aiPlayer: 2, rule, timeMs }); } catch (err) { this.pending = null; resolve(null); return; }
+            setTimeout(() => { if (this.pending && this.pending.id === id) { this.pending = null; resolve(null); } }, timeMs + 3000);
+        });
+    },
+    cancel() { if (this.pending) { this.pending.resolve(null); this.pending = null; } }
+};
+
 function scheduleBotMove() {
     State.isThinking = true;
     const cfg = window.caroAI ? window.caroAI.getInfo() : { delay: [400, 700] };
@@ -355,6 +394,17 @@ function scheduleBotMove() {
         State.botTimer = null;
         if (State.isGameOver || State.gameMode !== 'vs_bot') {
             State.isThinking = false;
+            return;
+        }
+        if (State.difficulty === 'hard' && window.caroAI) {
+            const token = State.botToken;
+            const rule = window.caroRuleProvider();
+            CaroWorker.search(State.board, rule, 1200).then((found) => {
+                if (token !== State.botToken || State.isGameOver || State.gameMode !== 'vs_bot') return;
+                const move = found || window.caroAI.getMove(State.board, 2);
+                if (move) placeStone(move.row, move.col, 2, false);
+                State.isThinking = false;
+            });
             return;
         }
         const move = window.caroAI ? window.caroAI.getMove(State.board, 2) : null;
