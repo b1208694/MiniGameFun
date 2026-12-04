@@ -388,3 +388,5 @@ MiniGameFun/
 - 2026-12-04: Rắn Săn Mồi — chuột khó điều khiển: góc rẽ trước tính từ tâm màn hình và chỉ cập nhật khi chuột di chuyển. Nay tính từ vị trí thật của đầu rắn tới con trỏ, mỗi khung hình (vùng chết 14px); tốc độ quay chung tăng 4.8 → 6.5 rad/s (áp dụng cả bot để công bằng).
 
 - 2026-12-04: Rắn Săn Mồi — nguyên nhân thật khiến chuột "không đi theo": `#joystick-zone` phủ nửa trái canvas nên mọi `pointermove`/click chuột ở nửa trái không tới canvas (và click chuột còn kích hoạt nhầm cần điều khiển ảo). Nay chuột nghe ở cấp `window`, cần điều khiển bỏ qua `pointerType==='mouse'`; click tăng tốc chỉ khi bấm lên canvas/vùng chơi. Bài học: thử bằng sự kiện giả gửi thẳng vào canvas đã bỏ sót lỗi này.
+
+- 2026-12-04: Nút ở màn kết quả (`.rs-actions .cp-btn`, vd "Đấu lại") bị lem do chữ tối dính viền/đổ bóng tối của `.cp-btn` → bỏ viền/bóng cho nút trong màn kết quả (`shared/juicy.css`) và cho `.cp-btn` ở Nối Từ.

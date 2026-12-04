@@ -137,3 +137,6 @@ html[data-fx-level="off"] .rs-main::before { animation: none; }
 /* Tiêu đề màn kết quả nằm trên thẻ trắng: chữ đậm màu tím/cam đậm, không viền/đổ bóng đen (tránh lem, vàng trên trắng khó đọc) */
 .rs-title { color: #5B3FD6; -webkit-text-stroke: 0; text-shadow: none; }
 .rs-title.is-loss { color: #D9531E; }
+
+/* Nút trong màn kết quả: chữ có thể tối (theo màu nhấn của game) nên không viền/đổ bóng (lem chữ) */
+.rs-actions .cp-btn, .rs-actions .cp-btn:not(.cp-btn--ghost):not(.cp-btn--yellow) { -webkit-text-stroke: 0; text-shadow: none; paint-order: normal; }

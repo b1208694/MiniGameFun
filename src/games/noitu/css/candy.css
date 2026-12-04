@@ -455,3 +455,6 @@ body.solo60 #modal-result .stat-vs, body.solo60 #modal-result .stat-box:nth-of-t
 
 /* Chữ màu tối không được viền/đổ bóng cùng màu tối (làm chữ lem, khó đọc) */
 .app-title, .welcome-text h2, .room-header h2, .result-title, #btn-retry-dict { -webkit-text-stroke: 0; text-shadow: none; }
+
+/* Nút chữ tối: không viền/đổ bóng tối (lem chữ) */
+.cp-btn:not(.cp-btn--ghost):not(.cp-btn--yellow) { -webkit-text-stroke: 0; text-shadow: none; }
