@@ -12,6 +12,7 @@
     var W = 0, H = 0, dpr = 1, last = 0, sprite = null, running = false;
 
     function fxLevel() {
+        if (global.EventFXForce) return "full";   // trang admin: luôn xem thử được hiệu ứng
         try {
             var v = global.localStorage.getItem("mg_fx_level");
             if (v === "full" || v === "lite" || v === "off") return v;

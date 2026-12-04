@@ -1,4 +1,5 @@
 /* admin.js - Trang quản trị: thống kê, bật/tắt game, theme sự kiện, thông báo. Dùng window.SiteConfig. */
+window.EventFXForce = true;
 (function () {
     "use strict";
     var SC = window.SiteConfig;
