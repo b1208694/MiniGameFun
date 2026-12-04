@@ -92,7 +92,7 @@
         requestAnimationFrame(() => { if (overlay) $(".rs-replay").focus(); });
         const level = global.Motion ? global.Motion.level() : "full";
         const isRecord = best != null && score > best;
-        try { if (global.Sfx) global.Sfx.play(isRecord ? "record" : opts.isWin ? "win" : "lose"); } catch (_) {}
+        try { if (opts.customSound) opts.customSound(isRecord); else if (global.Sfx) global.Sfx.play(isRecord ? "record" : opts.isWin ? "win" : "lose"); } catch (_) {}
         try { if (level !== "off" && (isRecord || opts.isWin) && global.FX && global.FX.preset) global.FX.preset(isRecord ? "record" : "win"); } catch (_) {}
 
         const applyPortalResult = (data) => {

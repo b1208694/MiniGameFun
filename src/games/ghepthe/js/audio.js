@@ -174,32 +174,39 @@ class SoundManager {
 
     // Tiếng Chiến Thắng Vang Dội
     playWin() {
-        if (this.playShared('win')) return;
+        // Fanfare tổng hợp: arpeggio Đô trưởng đi lên rồi dừng ở hợp âm sáng, có chút ngân (reverb nhẹ)
         if (!this.enabled) return;
+        if (typeof Sfx !== 'undefined' && Sfx.isEnabled && !Sfx.isEnabled()) return;
         this.init();
         if (!this.ctx) return;
+        const ctx = this.ctx;
+        const now = ctx.currentTime + 0.02;
+        const out = ctx.createGain();
+        out.gain.value = 0.9;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass'; lp.frequency.value = 3800;
+        out.connect(lp); lp.connect(ctx.destination);
+        // Vang giả lập: 2 lần lặp suy giảm
+        const echo = ctx.createDelay(); echo.delayTime.value = 0.16;
+        const fb = ctx.createGain(); fb.gain.value = 0.28;
+        echo.connect(fb); fb.connect(echo); lp.connect(echo); echo.connect(ctx.destination);
 
-        const now = this.ctx.currentTime;
-        const melody = [523.25, 659.25, 783.99, 1046.5, 880.00, 1046.5];
-        const times = [0, 0.1, 0.2, 0.32, 0.45, 0.58];
-
-        melody.forEach((freq, idx) => {
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-
-            osc.type = 'triangle';
-            const startTime = now + times[idx];
-            osc.frequency.setValueAtTime(freq, startTime);
-
-            gain.gain.setValueAtTime(0.25, startTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.28);
-
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-
-            osc.start(startTime);
-            osc.stop(startTime + 0.28);
-        });
+        const note = (freq, t, dur, vol) => {
+            [['sine', 1, vol], ['triangle', 2, vol * 0.25]].forEach(([type, mul, v]) => {
+                const o = ctx.createOscillator();
+                const g = ctx.createGain();
+                o.type = type;
+                o.frequency.setValueAtTime(freq * mul, now + t);
+                g.gain.setValueAtTime(0.0001, now + t);
+                g.gain.linearRampToValueAtTime(v, now + t + 0.015);
+                g.gain.exponentialRampToValueAtTime(0.0001, now + t + dur);
+                o.connect(g); g.connect(out);
+                o.start(now + t); o.stop(now + t + dur + 0.05);
+            });
+        };
+        // C5 E5 G5 C6 nhanh, rồi hợp âm C-E-G-C ngân
+        [[523.25, 0], [659.25, 0.11], [783.99, 0.22], [1046.5, 0.33]].forEach(([f, t]) => note(f, t, 0.3, 0.22));
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f) => note(f, 0.5, 1.1, 0.14));
     }
 
     // Tiếng tích tắc cảnh báo đếm ngược giây cuối (khẩn cấp & kịch tính)

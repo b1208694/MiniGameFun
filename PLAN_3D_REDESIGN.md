@@ -370,3 +370,5 @@ MiniGameFun/
 4. **Giữ chân người chơi:** 6D.1–6D.4.
 5. **Phát hành:** H.3, 4.2–4.3 (APK), 5.1–5.2, T.4, T.5.
 6. **Chiều sâu:** 6G.* và 6E còn lại khi có tài nguyên/designer.
+
+- 2026-12-04: Ghép Thẻ — thay âm chúc mừng qua màn (trước đây ResultScreen phát ngẫu nhiên 1 trong 4 jingle `win_*` chưa nghe thử) bằng fanfare tổng hợp: arpeggio Đô trưởng + hợp âm ngân có vang nhẹ (`ghepthe/js/audio.js` `playWin`); `ResultScreen.show` thêm tuỳ chọn `customSound`. Cần nghe thử bằng tai.

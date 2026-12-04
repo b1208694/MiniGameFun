@@ -1337,6 +1337,7 @@ class MiniGameEngine {
             ResultScreen.show({
                 title: this.currentLevel >= MAX_LEVEL ? '👑 Huyền thoại chiến thắng!' : `Vượt qua ${cfg.name}!`,
                 isWin: true, score: finalScore, scoreLabel: 'điểm', stars, best: null,
+                customSound: () => window.soundManager?.playWin?.(),
                 stats: [
                     { label: 'Màn chơi', value: `${this.currentLevel}/${MAX_LEVEL}` },
                     { label: 'Thời gian còn', value: `${windowStartTime} giây` },
