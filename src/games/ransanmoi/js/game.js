@@ -11,7 +11,18 @@ const CONFIG = {
     BASE_RADIUS: 17,
     INITIAL_LENGTH: 14,
     FOOD_COUNT: 145,
-    TIMED_DURATION: 120     // giây (chế độ Đua Điểm 2 Phút)
+    TIMED_DURATION: 120,    // giây (chế độ Đua Điểm 2 Phút)
+    POWERUP_FIRST_AT: 8,    // giây: vật phẩm đầu tiên xuất hiện (chỉ đấu Bot)
+    POWERUP_EVERY: 14,      // giây giữa hai lần sinh vật phẩm
+    POWERUP_MAX: 2,         // số vật phẩm tối đa trên bản đồ
+    MAGNET_TIME: 6,         // giây nam châm hút kẹo
+    MAGNET_RANGE: 260,      // px bán kính hút
+    SHIELD_TIME: 4          // giây khiên (va chạm rắn không tính)
+};
+
+const POWERUP_TYPES = {
+    magnet: { icon: '🧲', label: 'Nam châm: hút kẹo xung quanh!', color: '#60A5FA' },
+    shield: { icon: '🛡️', label: 'Khiên: an toàn một lúc!', color: '#FBBF24' }
 };
 
 const FOOD_TYPES = [
@@ -83,6 +94,8 @@ const GameLoop = {
     particles: [],
     floatingTexts: [],
     foodPulseUntil: 0,
+    powerups: [],
+    nextPowerupAt: CONFIG.POWERUP_FIRST_AT,
     stormActive: false,
     stormDrain: {},
     stormHalfSize: CONFIG.WORLD_SIZE / 2,
@@ -239,6 +252,8 @@ function startMatch() {
     GameLoop.camera.y = player.segments[0].y;
     GameLoop.time = 0;
     GameLoop.stormActive = State.mode === 'vs_bot' && State.stormEnabled === true;
+    GameLoop.powerups = [];
+    GameLoop.nextPowerupAt = CONFIG.POWERUP_FIRST_AT;
     GameLoop.stormDrain = {};
     GameLoop.timeLeft = CONFIG.TIMED_DURATION;
     GameLoop.countdown = 0;
@@ -743,6 +758,59 @@ function checkSnakeToSnakeCollisions() {
 
 let lastFoodFxAt = 0;
 
+/* Vật phẩm đặc biệt (chỉ đấu Bot; online P2P không đồng bộ vật phẩm nên tắt) */
+function updatePowerups(dt) {
+    if (State.mode !== 'vs_bot') return;
+    const me = GameLoop.snakes[0];
+    if (!me || !me.alive) return;
+    const t = GameLoop.time;
+
+    if (t >= GameLoop.nextPowerupAt && GameLoop.powerups.length < CONFIG.POWERUP_MAX) {
+        GameLoop.nextPowerupAt = t + CONFIG.POWERUP_EVERY;
+        const kinds = Object.keys(POWERUP_TYPES);
+        const margin = 160;
+        GameLoop.powerups.push({
+            kind: kinds[Math.floor(Math.random() * kinds.length)],
+            x: margin + Math.random() * (CONFIG.WORLD_SIZE - margin * 2),
+            y: margin + Math.random() * (CONFIG.WORLD_SIZE - margin * 2),
+            phase: Math.random() * Math.PI * 2
+        });
+    }
+
+    const head = me.segments[0];
+    for (let i = GameLoop.powerups.length - 1; i >= 0; i--) {
+        const pu = GameLoop.powerups[i];
+        const dx = head.x - pu.x;
+        const dy = head.y - pu.y;
+        const r = me.radius + 24;
+        if (dx * dx + dy * dy > r * r) continue;
+        GameLoop.powerups.splice(i, 1);
+        const def = POWERUP_TYPES[pu.kind];
+        if (pu.kind === 'magnet') me.magnetUntil = t + CONFIG.MAGNET_TIME;
+        else me.invulnerable = Math.max(me.invulnerable, CONFIG.SHIELD_TIME);
+        showToast(def.icon + ' ' + def.label);
+        audio.playEat(0);
+        spawnBurst(pu.x, pu.y, def.color, 14);
+        GameLoop.floatingTexts.push({ x: pu.x, y: pu.y - 12, text: def.icon, color: '#FFFFFF', life: 0.9, maxLife: 0.9 });
+    }
+
+    if (me.magnetUntil && t < me.magnetUntil) {
+        const range2 = CONFIG.MAGNET_RANGE * CONFIG.MAGNET_RANGE;
+        const pull = 320 * dt;
+        for (const f of GameLoop.foods) {
+            if (f.owner === me.id) continue;
+            const dx = head.x - f.x;
+            const dy = head.y - f.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 > range2 || d2 < 1) continue;
+            const d = Math.sqrt(d2);
+            const step = Math.min(pull, d);
+            f.x += (dx / d) * step;
+            f.y += (dy / d) * step;
+        }
+    }
+}
+
 function checkFoodCollisions(snake) {
     if (!snake.alive) return;
     const head = snake.segments[0];
@@ -1102,6 +1170,8 @@ function tick(now) {
                 updateSnake(snake, dt);
                 checkFoodCollisions(snake);
             });
+
+            if (GameLoop.running) updatePowerups(dt);
 
             if (GameLoop.running) {
                 checkSnakeToSnakeCollisions();

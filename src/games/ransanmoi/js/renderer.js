@@ -23,6 +23,7 @@ const Renderer = {
         this.drawWorldBorder(ctx, worldSize);
         if (gameState.stormActive && gameState.time >= 20) this.drawStormBorder(ctx, gameState);
         this.drawFoods(ctx, foods, camera, width, height, time);
+        this.drawPowerups(ctx, gameState.powerups, camera, width, height, time);
         this.drawParticles(ctx, particles);
 
         // Vẽ từng rắn còn sống
@@ -90,6 +91,29 @@ const Renderer = {
     /**
      * Vẽ các viên kẹo / thức ăn trong tầm nhìn
      */
+    drawPowerups(ctx, powerups, camera, width, height, time) {
+        if (!powerups || !powerups.length) return;
+        const halfW = width / 2 + 60;
+        const halfH = height / 2 + 60;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (const pu of powerups) {
+            if (Math.abs(pu.x - camera.x) > halfW || Math.abs(pu.y - camera.y) > halfH) continue;
+            const def = (typeof POWERUP_TYPES !== 'undefined' && POWERUP_TYPES[pu.kind]) || { icon: '⭐', color: '#FDE047' };
+            const bob = Math.sin(time * 3 + pu.phase) * 3;
+            const pulse = 1 + Math.sin(time * 5 + pu.phase) * 0.12;
+            ctx.beginPath();
+            ctx.arc(pu.x, pu.y + bob, 26 * pulse, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.35)';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = def.color;
+            ctx.stroke();
+            ctx.font = '30px sans-serif';
+            ctx.fillText(def.icon, pu.x, pu.y + bob + 1);
+        }
+    },
+
     drawFoods(ctx, foods, camera, width, height, time) {
         const halfW = width / 2 + 50;
         const halfH = height / 2 + 50;
@@ -222,6 +246,17 @@ const Renderer = {
         ctx.fillStyle = '#FFFFFF';
         ctx.fillText(snake.name, head.x, head.y - snake.radius - 14);
         ctx.restore();
+
+        if (snake.magnetUntil && time < snake.magnetUntil) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(head.x, head.y, snake.radius + 16, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(96, 165, 250, 0.85)';
+            ctx.setLineDash([6, 6]);
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.restore();
+        }
 
         // Nhấp nháy nhẹ nếu đang bất tử đầu ván
         if (snake.invulnerable > 0 && Math.floor(time * 10) % 2 === 0) {
