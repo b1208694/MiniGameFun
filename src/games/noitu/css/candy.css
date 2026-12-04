@@ -452,3 +452,6 @@ html[data-fx-level="off"] .current-word .juice-syllable, html[data-fx-level="off
 body.solo60 #pc-1, body.solo60 #pc-0 .pc-lives { display: none; }
 body.solo60 #modal-result .stat-vs, body.solo60 #modal-result .stat-box:nth-of-type(3) { display: none; }
 #btn-skip { min-width: 44px; }
+
+/* Chữ màu tối không được viền/đổ bóng cùng màu tối (làm chữ lem, khó đọc) */
+.app-title, .welcome-text h2, .room-header h2, .result-title, #btn-retry-dict { -webkit-text-stroke: 0; text-shadow: none; }

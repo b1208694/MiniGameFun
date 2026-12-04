@@ -418,3 +418,6 @@ html[data-fx-level="off"] .btn-start:hover, html[data-fx-level="off"] .btn-prima
     font: 900 1.3rem 'Baloo 2', 'Nunito', sans-serif;
 }
 .count-btn.active { background: #FFC93C; transform: translateY(2px); box-shadow: 0 2px 0 var(--cp-ink); }
+
+/* Chữ màu tối không được viền/đổ bóng cùng màu tối (làm chữ lem, khó đọc) */
+.welcome-text h2, .result-title { -webkit-text-stroke: 0; text-shadow: none; }

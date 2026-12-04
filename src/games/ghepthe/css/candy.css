@@ -661,3 +661,6 @@ html[data-fx-level="off"] .btn-primary:hover, html[data-fx-level="off"] .btn-sec
 
 /* Chủ đề khóa theo cấp */
 .theme-option-card.locked { opacity: .55; filter: grayscale(.7); cursor: not-allowed; }
+
+/* Chữ màu tối không được viền/đổ bóng cùng màu tối (làm chữ lem, khó đọc) */
+.modal-header h3, #ad-reward-title { -webkit-text-stroke: 0; text-shadow: none; }

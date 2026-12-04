@@ -234,3 +234,6 @@ body.is-playing::before { animation-play-state: paused; }
 }
 @keyframes j-hud-open { from { transform: scale(0.6); opacity: 0.4; } to { transform: none; opacity: 1; } }
 @keyframes j-hud-close { from { transform: scale(1.12); } to { transform: none; } }
+
+/* Chữ màu tối không được viền/đổ bóng cùng màu tối (làm chữ lem, khó đọc) */
+#btn-hero-play, .btn-3d.btn-play-game { -webkit-text-stroke: 0; text-shadow: none; }

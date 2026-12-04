@@ -745,3 +745,6 @@ html[data-fx-level="off"] .game-card.juice-correct, html[data-fx-level="off"] .g
 .scr-tile { width: 52px; height: 56px; border: var(--cp-border); border-radius: 14px; background: #FFC93C; box-shadow: var(--cp-shadow); font: 900 1.6rem var(--cp-font-display); cursor: pointer; }
 .scr-tile:disabled { opacity: .35; cursor: default; }
 @media (max-width: 400px) { .scr-slot { width: 34px; height: 42px; font-size: 1.2rem; } .scr-tile { width: 44px; height: 50px; } }
+
+/* Chữ màu tối không được viền/đổ bóng cùng màu tối (làm chữ lem, khó đọc) */
+.app-title, .menu-welcome h2, .gameover-title, .section-label { -webkit-text-stroke: 0; text-shadow: none; }

@@ -272,3 +272,6 @@ html[data-fx-level="off"] .header-pill:hover, html[data-fx-level="off"] .icon-bt
 /* Lưỡi kiếm khóa theo cấp */
 #blade-selector { grid-template-columns: repeat(4, 1fr); }
 #blade-selector .blade-btn.locked { opacity: .55; filter: grayscale(.7); }
+
+/* Chữ màu tối không được viền/đổ bóng cùng màu tối (làm chữ lem, khó đọc) */
+.app-title, .welcome-text h2, #pause-title, #over-title { -webkit-text-stroke: 0; text-shadow: none; }
