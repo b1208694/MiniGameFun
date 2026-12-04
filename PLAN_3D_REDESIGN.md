@@ -378,3 +378,5 @@ MiniGameFun/
 - 2026-12-04: English Duel — thẻ chủ đề có vạch đen cắt ngang (do `.theme-icon` là khối rộng bị gắn đổ bóng đen + gloss) → bỏ bóng/gloss cho `.theme-icon`. Làm gloss dùng chung (`--j-gloss`, `--j-inner-bot` trong `css/juicy.css` và `games/shared/juicy.css`) mượt hơn, bỏ vạch cứng giữa và lớp tối đáy.
 
 - 2026-12-04: Quét toàn bộ 8 trang bằng script (chữ có viền/đổ bóng đen dày). Sửa Học Toán (tiêu đề + tiêu đề mục), Caro (tiêu đề), Portal (`.section-title`, `.hero-title`) → bỏ viền dày/đổ bóng đen; chữ trên nền sáng dùng màu mực. Ghép Thẻ, Chém Trái Cây, Nối Từ, Rắn, English Duel không còn lỗi theo script.
+
+- 2026-12-04: Quét lần 2 gồm cả phần tử đang ẩn (modal/màn kết quả). Sửa tiêu đề màn kết quả dùng chung `.rs-title` (vàng trên thẻ trắng + viền đen → tím/cam đậm, không viền) và modal Ghép Thẻ (`#win-title`, `#game-over-title`, `.modal-card h2/h3`). Chưa quét được các phần tử chỉ sinh khi đang chơi (popup điểm, HUD).

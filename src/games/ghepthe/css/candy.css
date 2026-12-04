@@ -664,3 +664,8 @@ html[data-fx-level="off"] .btn-primary:hover, html[data-fx-level="off"] .btn-sec
 
 /* Chữ màu tối không được viền/đổ bóng cùng màu tối (làm chữ lem, khó đọc) */
 .modal-header h3, #ad-reward-title { -webkit-text-stroke: 0; text-shadow: none; }
+
+/* Tiêu đề modal: không viền/đổ bóng đen */
+.modal-card h2, .modal-card h3, #game-over-title, #win-title { -webkit-text-stroke: 0; text-shadow: none; }
+#game-over-title { color: #D93636 !important; }
+#win-title { color: #0E9F6E !important; }
