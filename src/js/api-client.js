@@ -88,6 +88,16 @@
     let oauthFresh = false;
     function consumeOAuthHash() {
         const h = global.location.hash || "";
+        // Chẩn đoán đăng nhập Google: chỉ ghi TÊN tham số (không ghi giá trị/token) + mô tả lỗi nếu có.
+        try {
+            const q = new URLSearchParams(global.location.search || "");
+            const hp = new URLSearchParams(h.replace(/^#/, ""));
+            if (q.toString() || hp.toString()) {
+                const err = q.get("error_description") || hp.get("error_description") || q.get("error") || hp.get("error") || "";
+                sessionStorage.setItem("mg_auth_dbg", JSON.stringify({ path: global.location.pathname, query: [...q.keys()], hash: [...hp.keys()], error: err }));
+                if (err) { global.__mgAuthError = err; console.warn("[auth] " + err); }
+            }
+        } catch (_) {}
         if (!/access_token=/.test(h)) return;
         oauthFresh = true;
         const params = new URLSearchParams(h.replace(/^#/, ""));
