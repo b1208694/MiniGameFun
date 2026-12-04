@@ -1390,8 +1390,9 @@ function initArenaControls() {
     const btnBoost = document.getElementById('btn-boost');
 
     // PC: Chuột điều hướng theo tâm màn hình / đầu rắn
-    canvas?.addEventListener('pointermove', (e) => {
-        if (!GameLoop.running || GameLoop.input.joystickActive || e.pointerType === 'touch') return;
+    // Nghe ở cấp window: vùng cần điều khiển (#joystick-zone) phủ nửa trái canvas nên canvas không nhận được chuột ở đó
+    window.addEventListener('pointermove', (e) => {
+        if (!GameLoop.running || GameLoop.input.joystickActive || e.pointerType !== 'mouse' || !canvas) return;
         const rect = canvas.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
@@ -1400,8 +1401,9 @@ function initArenaControls() {
         GameLoop.input.usePointer = true;
     });
 
-    canvas?.addEventListener('pointerdown', (e) => {
-        if (!GameLoop.running || e.pointerType === 'touch') return;
+    window.addEventListener('pointerdown', (e) => {
+        if (!GameLoop.running || e.pointerType !== 'mouse') return;
+        if (e.target !== canvas && e.target !== joystickZone) return;   // không tăng tốc khi bấm nút/HUD
         if (e.button === 0) {
             GameLoop.input.boosting = true;
             audio.playBoost();
@@ -1457,6 +1459,7 @@ function initArenaControls() {
     };
 
     joystickZone?.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse') return;   // chuột điều hướng bằng con trỏ, không dùng cần điều khiển
         if (e.pointerType === 'touch' && e.clientX > window.innerWidth / 2) return;
         e.preventDefault();
         try { joystickZone.setPointerCapture(e.pointerId); } catch (_) {}
