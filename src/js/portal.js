@@ -484,7 +484,7 @@ class GamePortal {
         } catch (e) {
             window.location.hash = `#${game.hash}`;
         }
-        this.enterMobileFullscreen();
+        // Không tự vào toàn màn hình; người chơi tự bấm nút phóng to nếu muốn
     }
 
     enterMobileFullscreen() {
@@ -577,8 +577,9 @@ class GamePortal {
         this.gameIframe.removeAttribute("srcdoc");
         this.gameIframe.src = game.url;
 
-        this.setHudCollapsed(false);
-        this.scheduleHudAutoCollapse(2800);
+        // Mặc định thu gọn nút nổi, người chơi tự bấm để mở
+        clearTimeout(this.hudAutoCollapseTimer);
+        this.setHudCollapsed(true);
 
         window.scrollTo({ top: 0, behavior: "smooth" });
     }

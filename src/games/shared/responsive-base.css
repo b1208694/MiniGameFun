@@ -3,9 +3,14 @@
  * Dùng chung cho cả 7 game con trên Phone (20:9) và Tablet (4:3)
  */
 
+html {
+    overscroll-behavior: none;
+}
+
+/* body KHÔNG đặt overscroll-behavior:none: khi html và body cùng overflow-x:hidden thì body thành vùng cuộn riêng,
+   overscroll none sẽ chặn cuộn truyền lên html -> trang không vuốt được. */
 html,
 body {
-    overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
 }
 

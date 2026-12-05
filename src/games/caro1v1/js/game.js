@@ -557,6 +557,7 @@ function showEndResult(winner) {
         stars: isDraw ? 1 : isWin ? 3 : 0,
         stats: [{ label: 'S\u1ED1 n\u01B0\u1EDBc \u0111\u00E3 \u0111i', value: State.moveHistory.length }, ...(State.gameMode !== 'online_p2p' ? [{ label: 'Lu\u1EADt', value: ruleName(State.rule) }] : [])],
         extraAction: State.moveHistory.length > 0 ? { label: '🎞️ Xem lại ván', onClick: () => startReplay(winner) } : undefined,
+        onLobby: () => document.getElementById('btn-back-menu')?.click(),
         replayLabel: State.gameMode === 'online_p2p' ? 'Xin đấu lại' : 'Chơi lại',
         onReplay: () => {
             if (State.gameMode === 'online_p2p') requestRematch();

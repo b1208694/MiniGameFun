@@ -10,3 +10,6 @@
 .game-portal-card.is-maintenance { filter: grayscale(.85); opacity: .85; }
 .game-portal-card.is-maintenance .btn-play-game { pointer-events: none; opacity: .7; }
 .maintenance-note { margin: 6px 0 0; font-weight: 800; font-size: .85rem; color: #B45309; }
+
+/* Đang chơi (edge-to-edge): ẩn thông báo để khung game đủ 100dvh, không bị cắt đáy/khóa cuộn */
+body.is-playing #site-notices { display: none !important; }

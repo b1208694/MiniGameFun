@@ -1074,6 +1074,7 @@ class EnglishKidsGame {
                 { label: "Từ cần ôn", value: this.listeningWrongIds.size }
             ],
             onReplay: () => this.startGame(),
+            onLobby: () => this.goToMenu(),
             replayLabel: "Luyện lại"
         });
     }
@@ -1184,6 +1185,7 @@ class EnglishKidsGame {
                     window.audioMgr.playClick();
                     window.adsMgr.showInterstitial(() => this.startGame());
                 },
+                onLobby: () => this.goToMenu(),
                 replayLabel: "Chơi Ván Mới"
             });
         }

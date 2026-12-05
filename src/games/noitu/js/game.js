@@ -413,6 +413,7 @@ function endMatch(winner, reason, opts) {
                     { label: 'Điểm của bạn', value: M.players[M.mode === 'online' ? M.me : 0].score },
                     ...(M.mode === 'solo60' ? [] : [{ label: 'Điểm đối thủ', value: M.players[M.mode === 'online' ? 1 - M.me : 1].score }])
                 ],
+                onLobby: backToMenu,
                 onReplay: playAgain,
                 onShare: shareResult
             });

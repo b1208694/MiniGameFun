@@ -1171,6 +1171,7 @@ class KidsMathGame {
           { label: this.lang === "vi" ? "Combo cao nhất" : "Best combo", value: this.state.bestCombo },
           { label: this.lang === "vi" ? "Sao nhận được" : "Stars earned", value: this.state.earnedStars }
         ],
+        onLobby: () => this.exitToMenu(),
         onReplay: () => window.mathAds.showInterstitial(() => this.startGame()),
         replayLabel: this.lang === "vi" ? "Chơi ván mới" : "Play again",
         extraAction: this.state.mistakes.length ? {
