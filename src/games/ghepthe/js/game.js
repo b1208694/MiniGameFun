@@ -112,6 +112,8 @@ class MiniGameEngine {
         };
         this.reviveClaimed = false;
         this._scoreSent = false;
+        this.stage = null; // { worldId, num } khi đang chơi một màn của khu (sảnh mới)
+        this.trayCap = 7;  // số ô khay (màn trùm cuối khu: 6)
         this.dailyDate = null;
         this.endless = null;
         this.dailyPowerupsUsed = 0;
@@ -135,11 +137,21 @@ class MiniGameEngine {
         this.applyTheme(this.currentThemeId);
         // Cấp từ Portal đến sau khi vào game: nếu chủ đề đang dùng bị khóa thì về chủ đề mặc định
         Unlocks.onChange(() => {
+            if (this.stage) return; // chủ đề gắn với khu đang chơi, mở bằng sao
             const t = window.GAME_THEMES[this.currentThemeId];
             if (t && !Unlocks.isUnlocked(t.unlockLevel || 1)) this.applyTheme('vietnam_food');
         });
-        const initialLevel = this.detectLevelFromUrl();
-        this.startLevel(initialLevel);
+        this.lobby = window.GTLobby && window.GTWorlds ? new GTLobby(this) : null;
+        // Vào game từ cổng: hiện sảnh trước; chỉ vào thẳng màn khi link chỉ định rõ (man-N / ?level=N)
+        if (this.hasExplicitLevelInUrl()) this.startLevel(this.detectLevelFromUrl());
+        else this.openLobby();
+    }
+
+    hasExplicitLevelInUrl() {
+        let text = '';
+        try { text += (window.location.search + ' ' + window.location.pathname).toLowerCase(); } catch (e) {}
+        try { if (window.top && window.top.location) text += ' ' + (window.top.location.search + ' ' + window.top.location.pathname).toLowerCase(); } catch (e) {}
+        return /man-\d+|level=\d+/.test(text);
     }
 
     /** Màn cao nhất đã mở khóa (= màn cao nhất đã qua + 1), lưu trong localStorage */
@@ -211,7 +223,10 @@ class MiniGameEngine {
     }
 
     bindEvents() {
-        document.getElementById('btn-level-select')?.addEventListener('click', () => this.openLevelSelect());
+        document.getElementById('btn-level-select')?.addEventListener('click', () => {
+            if (!this.lobby) { this.openLevelSelect(); return; }
+            if (this.stage) this.openMap(this.stage.worldId); else this.openLobby();
+        });
         document.getElementById('btn-endless')?.addEventListener('click', () => {
             document.getElementById('level-select-modal').classList.add('hidden');
             this.startEndless();
@@ -269,7 +284,7 @@ class MiniGameEngine {
         document.getElementById('btn-restart-game').addEventListener('click', () => {
             document.getElementById('game-over-modal').classList.add('hidden');
             window.adManager.showInterstitial(() => {
-                this.startLevel(this.currentLevel);
+                this.replayCurrent();
             });
         });
 
@@ -306,6 +321,7 @@ class MiniGameEngine {
 
         document.getElementById('btn-next-level').addEventListener('click', () => {
             document.getElementById('win-modal').classList.add('hidden');
+            if (this.stage) { this.startNextStage(); return; }
             this.startLevel(this.currentLevel + 1);
         });
 
@@ -407,7 +423,119 @@ class MiniGameEngine {
         return Math.min(last, this.getUnlockedLevel(), MAX_LEVEL);
     }
 
+    // Sảnh riêng của Ghép Thẻ: bảng chọn chế độ/màn phủ kín, không thấy bàn chơi cũ phía sau
+    openLobby() {
+        if (this.lobby) { this.lobby.showLobby(); return; }
+        this.openLevelSelect();
+        this.setLobbyMode(true);
+    }
+
+    openMap(worldId) {
+        if (this.lobby) this.lobby.showMap(worldId); else this.openLobby();
+    }
+
+    /** Đang có ván dở (bàn còn thẻ, chưa thắng/thua) */
+    isRoundActive() {
+        return !this.isGameOver && this.boardTiles.length > 0 && !!this.timerInterval;
+    }
+
+    startDaily() {
+        this.startLevel(3, this.getLocalDateKey());
+    }
+
+    /** Chơi lại đúng ván vừa rồi (màn của khu, hằng ngày, hoặc màn cũ theo cấp) */
+    replayCurrent() {
+        if (this.stage) this.startStage(this.stage.worldId, this.stage.num);
+        else if (this.dailyDate) this.startLevel(3, this.dailyDate);
+        else this.startLevel(this.currentLevel);
+    }
+
+    /** Cấu hình một màn của khu: dựa trên cấp độ khó 1..7, thêm loại thẻ theo khu, màn trùm ít thời gian hơn */
+    stageConfig(worldId, num) {
+        const world = GTWorlds.get(worldId);
+        const tier = GTWorlds.tierOf(num);
+        const base = LEVEL_CONFIGS[tier - 1];
+        const theme = window.GAME_THEMES[world.themeId];
+        const boss = GTWorlds.isBoss(num);
+        const maxTypes = theme ? theme.items.length : base.numTypes;
+        const cfg = Object.assign({}, base, {
+            numTypes: Math.min(maxTypes, base.numTypes + (world.extraTypes || 0) + (boss ? 1 : 0)),
+            timeLimit: boss ? Math.round(base.timeLimit * 0.85 / 5) * 5 : base.timeLimit,
+            name: `Màn ${num}: ${world.stages[num - 1]}`,
+            badge: boss ? '👑' : world.badge
+        });
+        const rules = GTWorlds.stageRules(worldId, num);
+        cfg.mechanics = rules.mechanics;
+        cfg.shape = rules.shape;
+        cfg.trayCap = rules.trayCap;
+        cfg.intro = rules.intro;
+        cfg.maxTiles = rules.shape ? GTBoard.classicCount(tier) : 0;
+        return { tier, cfg, timeGoal: Math.ceil(cfg.timeLimit * 0.3), seed: dailySeed('ghepthe:' + worldId + ':' + num) };
+    }
+
+    /** Bàn của một màn khu (đúng như khi vào chơi) để vẽ ảnh xem trước */
+    previewStage(worldId, num) {
+        const info = this.stageConfig(worldId, num);
+        const theme = window.GAME_THEMES[GTWorlds.get(worldId).themeId];
+        const dims = this.boardDims();
+        const tiles = GTBoard.build({
+            levelNumber: info.tier, cfg: info.cfg, items: theme.items, rng: dailyMulberry32(info.seed),
+            boardWidth: dims.w, boardHeight: dims.h, tileWidth: this.tileWidth, tileHeight: this.tileHeight,
+            maxTiles: info.cfg.maxTiles || 0
+        });
+        return { tiles, dims, info };
+    }
+
+    /** Bắt đầu màn `num` của khu `worldId` (bàn cố định theo seed: mọi người cùng một bàn) */
+    startStage(worldId, num) {
+        const world = GTWorlds.get(worldId);
+        if (!world) { this.openLobby(); return; }
+        const n = Math.min(Math.max(1, num | 0), GTWorlds.STAGES_PER_WORLD);
+        if (!GTWorlds.isWorldOpen(world) || !GTWorlds.isStageOpen(worldId, n)) { this.openMap(worldId); return; }
+        this.applyTheme(world.themeId);
+        const info = this.stageConfig(worldId, n);
+        this.startLevel(info.tier, null, null, { worldId, num: n, cfg: info.cfg, timeGoal: info.timeGoal, rng: dailyMulberry32(info.seed) });
+    }
+
+    nextStageNum() {
+        if (!this.stage || this.stage.num >= GTWorlds.STAGES_PER_WORLD) return 0;
+        return this.stage.num + 1;
+    }
+
+    startNextStage() {
+        const next = this.nextStageNum();
+        if (next) this.startStage(this.stage.worldId, next); else this.openMap(this.stage.worldId);
+    }
+
+    /** Sao của màn khu: 1 khi qua màn, +1 nếu còn >= 30% thời gian, +1 nếu không trợ giúp/hoàn tác */
+    stageStars() {
+        const timeOk = this.timeRemaining >= (this.stage.timeGoal || 0);
+        const pure = !this.usedHelp && !this.usedUndo;
+        return 1 + (timeOk ? 1 : 0) + (pure ? 1 : 0);
+    }
+
+    stageLabel() {
+        if (!this.stage) return `${this.currentLevel}/${MAX_LEVEL}`;
+        const w = GTWorlds.get(this.stage.worldId);
+        return `${w.badge} ${this.stage.num}/${GTWorlds.STAGES_PER_WORLD}`;
+    }
+
+    scoreMeta() {
+        const meta = { diff: '', usedUndo: this.usedUndo, usedHint: this.usedHelp };
+        if (this.stage) { meta.world = this.stage.worldId; meta.stage = this.stage.num; }
+        return meta;
+    }
+
+    setLobbyMode(on) {
+        const modal = document.getElementById('level-select-modal');
+        if (!modal) return;
+        modal.classList.toggle('is-lobby', on);
+        const title = document.getElementById('level-select-title');
+        if (title) title.textContent = on ? '🐑 Ghép Thẻ' : 'Chọn màn chơi';
+    }
+
     openLevelSelect() {
+        this.setLobbyMode(false);
         const list = document.getElementById('level-options-list');
         const continueBtn = document.getElementById('btn-continue-level');
         if (!list || !continueBtn) return;
@@ -531,6 +659,7 @@ class MiniGameEngine {
                 { label: 'Kỷ lục', value: String(best) }
             ],
             replayLabel: 'Chơi Vô tận lại',
+            onLobby: () => this.openLobby(),
             onReplay: () => this.startEndless()
         });
     }
@@ -552,16 +681,19 @@ class MiniGameEngine {
                 { label: 'Power-up da dung', value: String(this.dailyPowerupsUsed) }
             ],
             replayLabel: 'Choi lai thu thach',
+            onLobby: () => this.openLobby(),
             onReplay: () => this.startLevel(3, date),
             onShare: () => this.openShareModal(isWin ? 'win_level_1' : 'game_over')
         });
     }
 
-    startLevel(levelNumber, dailyDate = null, endless = null) {
+    startLevel(levelNumber, dailyDate = null, endless = null, stageOpts = null) {
         // Gửi nốt điểm thua đang chờ (nếu người chơi bỏ hồi sinh và chơi lại)
         this.flushPendingLoss();
+        if (this.lobby) this.lobby.hideAll();
         this.dailyDate = dailyDate;
         this.endless = endless;
+        this.stage = stageOpts ? { worldId: stageOpts.worldId, num: stageOpts.num, timeGoal: stageOpts.timeGoal } : null;
         this.dailyPowerupsUsed = 0;
         this._scoreSent = false;
         this._pendingLoss = null;
@@ -571,7 +703,7 @@ class MiniGameEngine {
         if (this.scoreEl) this.scoreEl.textContent = 0;
         try { if (window.MiniGameBridge && MiniGameBridge.startRound) MiniGameBridge.startRound(); } catch (e) {}
         this.currentLevel = Math.min(Math.max(1, levelNumber), MAX_LEVEL);
-        if (!this.dailyDate && !this.endless) { try { localStorage.setItem('sheep_last_level', String(this.currentLevel)); } catch (e) {} }
+        if (!this.dailyDate && !this.endless && !this.stage) { try { localStorage.setItem('sheep_last_level', String(this.currentLevel)); } catch (e) {} }
         this.isGameOver = false;
         this.isAnimating = false;
         this.boardTiles = [];
@@ -588,11 +720,15 @@ class MiniGameEngine {
         };
         this.reviveClaimed = false;
 
-        const cfg = LEVEL_CONFIGS[this.currentLevel - 1];
+        const cfg = stageOpts ? stageOpts.cfg : LEVEL_CONFIGS[this.currentLevel - 1];
+        this.trayCap = cfg.trayCap || 7;
+        this._iceHintShown = false;
         if (this.levelBadge) {
             this.levelBadge.textContent = `${cfg.badge} ${cfg.name.replace('Màn ' + this.currentLevel + ': ', '')}`;
             this.levelBadge.className = `level-badge ${cfg.cssClass}`;
+            if (this.stage) this.levelBadge.textContent = `${cfg.badge} ${cfg.name}`;
             if (this.endless) this.levelBadge.textContent = `♾️ Vòng ${this.endless.cleared + 1} · ${cfg.badge}`;
+            if (this.dailyDate) this.levelBadge.textContent = '📅 Thử thách ngày';
         }
 
         this.updatePowerupButtonsUI();
@@ -600,7 +736,8 @@ class MiniGameEngine {
         this.renderStash();
 
         const theme = window.GAME_THEMES[this.dailyDate ? 'vietnam_food' : this.currentThemeId];
-        this.generateLevel(this.currentLevel, theme, cfg, this.dailyDate ? dailyMulberry32(dailySeed(this.dailyDate)) : null);
+        const rng = this.dailyDate ? dailyMulberry32(dailySeed(this.dailyDate)) : (stageOpts ? stageOpts.rng : null);
+        this.generateLevel(this.currentLevel, theme, cfg, rng);
 
         this.renderBoard();
         this.updateOverlaps();
@@ -642,6 +779,8 @@ class MiniGameEngine {
         // Tự động tạm dừng khi đang mở popup (xem ads, xem hướng dẫn, chủ đề...)
         const activeModal = document.querySelector('.modal-backdrop:not(.hidden)');
         if (activeModal) return;
+        // Đang mở sảnh/bản đồ giữa ván thì đồng hồ dừng
+        if (document.documentElement.classList.contains('gt-in-lobby')) return;
 
         this.timeRemaining--;
 
@@ -700,245 +839,22 @@ class MiniGameEngine {
      * Sinh bàn cờ theo cấu hình màn — tăng dần từ màn 1 đến màn 7
      */
     generateLevel(levelNumber, theme, cfg, rng = null) {
-        const boardWidth  = (this.boardEl && this.boardEl.clientWidth  > 250) ? this.boardEl.clientWidth  : 360;
-        const boardHeight = (this.boardEl && this.boardEl.clientHeight > 250) ? this.boardEl.clientHeight : 380;
-        const cx = boardWidth  / 2 - this.tileWidth  / 2;
-        const cy = boardHeight / 2 - this.tileHeight / 2 - 15;
+        const dims = this.boardDims();
+        // board-gen.js: bố cục + gán loại thẻ theo một lời giải dựng sẵn => bàn luôn giải được
+        this.boardTiles = GTBoard.build({
+            levelNumber, cfg, items: theme.items, rng,
+            boardWidth: dims.w, boardHeight: dims.h,
+            tileWidth: this.tileWidth, tileHeight: this.tileHeight,
+            maxTiles: cfg.maxTiles || 0
+        });
+    }
 
-        const positions = [];
-
-        if (levelNumber === 1) {
-            // ── Màn 1: Kim tự tháp 2 tầng cực nhỏ, 9 thẻ ──────────────────
-            // Tầng 0: 6 thẻ hình vòng cung
-            const ring = [
-                { x: cx - 60, y: cy - 50 }, { x: cx + 60, y: cy - 50 },
-                { x: cx - 60, y: cy + 50 }, { x: cx + 60, y: cy + 50 },
-                { x: cx,      y: cy - 70 }, { x: cx,      y: cy + 70 }
-            ];
-            ring.forEach(p => positions.push({ ...p, layer: 0 }));
-            // Tầng 1: 2 thẻ giữa
-            positions.push({ x: cx - 28, y: cy, layer: 1 });
-            positions.push({ x: cx + 28, y: cy, layer: 1 });
-            // Tầng 2: đỉnh
-            positions.push({ x: cx, y: cy, layer: 2 });
-
-        } else if (levelNumber === 2) {
-            // ── Màn 2: Hoa sen 3 tầng, 18 thẻ (4 loại thẻ) ─────────────────
-            // Tầng 0: 10 thẻ
-            for (let r of [-1, 0, 1]) {
-                for (let c of [-1, 0, 1]) {
-                    if (r !== 0 || c !== 0) {
-                        positions.push({ x: cx + c * 48, y: cy + r * 50, layer: 0 });
-                    }
-                }
-            }
-            positions.push({ x: cx - 96, y: cy, layer: 0 });
-            positions.push({ x: cx + 96, y: cy, layer: 0 });
-            // Tầng 1: 6 thẻ đè lên
-            positions.push({ x: cx, y: cy - 36, layer: 1 });
-            positions.push({ x: cx, y: cy + 36, layer: 1 });
-            positions.push({ x: cx - 36, y: cy, layer: 1 });
-            positions.push({ x: cx + 36, y: cy, layer: 1 });
-            positions.push({ x: cx - 24, y: cy - 24, layer: 1 });
-            positions.push({ x: cx + 24, y: cy + 24, layer: 1 });
-            // Tầng 2: 2 thẻ ở đỉnh giữa
-            positions.push({ x: cx - 14, y: cy, layer: 2 });
-            positions.push({ x: cx + 14, y: cy, layer: 2 });
-
-        } else if (levelNumber === 3) {
-            // ── Màn 3: Tháp trung tâm 3 tầng + 2 cánh bên, 27 thẻ (5 loại) ──
-            // Tầng 0: Lưới 3x3 = 9 thẻ
-            for (let r = -1; r <= 1; r++) {
-                for (let c = -1; c <= 1; c++) {
-                    positions.push({ x: cx + c * 44, y: cy + r * 46, layer: 0 });
-                }
-            }
-            // Tầng 1: Lưới 2x2 = 4 thẻ
-            for (let r of [-0.5, 0.5]) {
-                for (let c of [-0.5, 0.5]) {
-                    positions.push({ x: cx + c * 44, y: cy + r * 46, layer: 1 });
-                }
-            }
-            // Tầng 2: 3 thẻ tam giác
-            positions.push({ x: cx, y: cy - 20, layer: 2 });
-            positions.push({ x: cx - 20, y: cy + 20, layer: 2 });
-            positions.push({ x: cx + 20, y: cy + 20, layer: 2 });
-            // Tầng 3: 1 thẻ đỉnh chóp
-            positions.push({ x: cx, y: cy, layer: 3 });
-            // Cánh trái: 5 thẻ xếp bậc
-            for (let i = 0; i < 5; i++) {
-                positions.push({ x: 18 + (i % 2) * 6, y: cy - 50 + i * 24, layer: i });
-            }
-            // Cánh phải: 5 thẻ xếp bậc
-            for (let i = 0; i < 5; i++) {
-                positions.push({ x: boardWidth - this.tileWidth - 18 - (i % 2) * 6, y: cy - 50 + i * 24, layer: i });
-            }
-
-        } else if (levelNumber === 4) {
-            // ── Màn 4: Tháp 4 tầng + 2 cánh, 36 thẻ (6 loại thẻ) ───────────
-            // Tầng 0: 14 thẻ
-            for (let r = -1; r <= 1; r++) {
-                for (let c = -1; c <= 1; c++) {
-                    positions.push({ x: cx + c * 42, y: cy + r * 44, layer: 0 });
-                }
-            }
-            for (let [r, c] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-1.5, -1.5]]) {
-                positions.push({ x: cx + c * 42, y: cy + r * 44, layer: 0 });
-            }
-            // Tầng 1: 9 thẻ
-            for (let [r, c] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5], [0, -1], [0, 1], [-1, 0], [1, 0], [0, 0]]) {
-                positions.push({ x: cx + c * 38, y: cy + r * 40, layer: 1 });
-            }
-            // Tầng 2: 4 thẻ
-            for (let [r, c] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) {
-                positions.push({ x: cx + c * 34, y: cy + r * 36, layer: 2 });
-            }
-            // Tầng 3: 1 thẻ
-            positions.push({ x: cx, y: cy, layer: 3 });
-            // Cánh trái: 4 thẻ
-            for (let i = 0; i < 4; i++) {
-                positions.push({ x: 16 + i * 4, y: cy - 40 + i * 26, layer: i });
-            }
-            // Cánh phải: 4 thẻ
-            for (let i = 0; i < 4; i++) {
-                positions.push({ x: boardWidth - this.tileWidth - 16 - i * 4, y: cy - 40 + i * 26, layer: i });
-            }
-
-        } else if (levelNumber === 5) {
-            // ── Màn 5: Tháp kim tự tháp dày đặc + 2 cánh đôi, 51 thẻ (7 loại) ──
-            // Tầng 0: 16 thẻ
-            for (let r = -2; r <= 2; r++) {
-                for (let c = -2; c <= 2; c++) {
-                    if (Math.abs(r) + Math.abs(c) <= 3 && !(r === 0 && c === 0)) {
-                        positions.push({ x: cx + c * 40, y: cy + r * 42, layer: 0 });
-                    }
-                }
-            }
-            // Tầng 1: 9 thẻ lệch
-            for (let r of [-1, 0, 1]) {
-                for (let c of [-1, 0, 1]) {
-                    positions.push({ x: cx + (c - 0.5) * 36, y: cy + (r - 0.5) * 38, layer: 1 });
-                }
-            }
-            // Tầng 2: 5 thẻ
-            for (let [r, c] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5], [0, 0]]) {
-                positions.push({ x: cx + c * 34, y: cy + r * 36, layer: 2 });
-            }
-            // Tầng 3: 2 thẻ đỉnh
-            positions.push({ x: cx - 16, y: cy, layer: 3 });
-            positions.push({ x: cx + 16, y: cy, layer: 3 });
-            // Cánh trái & phải 2 cột
-            for (let i = 0; i < 4; i++) {
-                positions.push({ x: 16 + i * 3, y: cy - 55 + i * 6, layer: i });
-                positions.push({ x: 16 + i * 3, y: cy + 35 - i * 6, layer: i });
-                positions.push({ x: boardWidth - this.tileWidth - 16 - i * 3, y: cy - 55 + i * 6, layer: i });
-                positions.push({ x: boardWidth - this.tileWidth - 16 - i * 3, y: cy + 35 - i * 6, layer: i });
-            }
-
-        } else if (levelNumber === 6) {
-            // ── Màn 6: Tháp 5 tầng kịch tính + 4 cột cánh bên, 66 thẻ (8 loại) ──
-            // Tầng 0: 18 thẻ
-            for (let r = -2; r <= 2; r++) {
-                for (let c = -2; c <= 2; c++) {
-                    if (Math.abs(r) + Math.abs(c) <= 3) {
-                        positions.push({ x: cx + c * 38, y: cy + r * 40, layer: 0 });
-                    }
-                }
-            }
-            positions.push({ x: cx, y: cy - 110, layer: 0 });
-            positions.push({ x: cx, y: cy + 110, layer: 0 });
-            positions.push({ x: cx - 110, y: cy, layer: 0 });
-            positions.push({ x: cx + 110, y: cy, layer: 0 });
-            // Tầng 1: 12 thẻ
-            for (let r of [-1.5, -0.5, 0.5, 1.5]) {
-                for (let c of [-1, 0, 1]) {
-                    positions.push({ x: cx + c * 38, y: cy + r * 38, layer: 1 });
-                }
-            }
-            // Tầng 2: 8 thẻ
-            for (let [r, c] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [-0.5, 0], [0.5, 0], [0, -0.5], [0, 0.5]]) {
-                positions.push({ x: cx + c * 34, y: cy + r * 34, layer: 2 });
-            }
-            // Tầng 3: 4 thẻ
-            for (let [r, c] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) {
-                positions.push({ x: cx + c * 30, y: cy + r * 30, layer: 3 });
-            }
-            // Tầng 4: 1 thẻ đỉnh cao nhất
-            positions.push({ x: cx, y: cy, layer: 4 });
-            // Cánh trái & phải 4 cột bài
-            for (let i = 0; i < 4; i++) {
-                positions.push({ x: 16 + i * 3, y: cy - 60 + i * 6, layer: i });
-                positions.push({ x: 16 + i * 3, y: cy + 40 - i * 6, layer: i });
-                positions.push({ x: boardWidth - this.tileWidth - 16 - i * 3, y: cy - 60 + i * 6, layer: i });
-                positions.push({ x: boardWidth - this.tileWidth - 16 - i * 3, y: cy + 40 - i * 6, layer: i });
-            }
-
-        } else {
-            // ── Màn 7: Huyền Thoại — tháp 5 tầng full + cánh bên lớn ───────
-            const sp = 38;
-            // Tầng 0: diamond 5×5 bầu dục lớn
-            for (let r = -2; r <= 2; r++)
-                for (let c = -2; c <= 2; c++)
-                    if (Math.abs(r) + Math.abs(c) <= 3)
-                        positions.push({ x: cx + c * sp, y: cy + r * sp, layer: 0 });
-            // Tầng 1: 4×4 lệch
-            for (let r = -1.5; r <= 1.5; r++)
-                for (let c = -1.5; c <= 1.5; c++)
-                    positions.push({ x: cx + c * sp, y: cy + r * sp, layer: 1 });
-            // Tầng 2: 3×3
-            for (let r = -1; r <= 1; r++)
-                for (let c = -1; c <= 1; c++)
-                    positions.push({ x: cx + c * sp, y: cy + r * sp, layer: 2 });
-            // Tầng 3: 2×2
-            [[-0.5,-0.5],[0.5,-0.5],[-0.5,0.5],[0.5,0.5]].forEach(([r,c]) =>
-                positions.push({ x: cx + c * sp, y: cy + r * sp, layer: 3 }));
-            // Tầng 4: đỉnh
-            positions.push({ x: cx, y: cy, layer: 4 });
-            // Cánh trái
-            for (let i = 0; i < 4; i++) {
-                positions.push({ x: 16 + i * 4, y: cy + 60 + i * 4, layer: i });
-                positions.push({ x: 16 + i * 4, y: cy - 60 - i * 4, layer: i });
-            }
-            // Cánh phải
-            for (let i = 0; i < 4; i++) {
-                positions.push({ x: boardWidth - this.tileWidth - 16 - i * 4, y: cy + 60 + i * 4, layer: i });
-                positions.push({ x: boardWidth - this.tileWidth - 16 - i * 4, y: cy - 60 - i * 4, layer: i });
-            }
-        }
-
-        // Trim/pad để tổng số thẻ là bội số của 3
-        const remainder = positions.length % 3;
-        if (remainder !== 0) positions.splice(positions.length - remainder, remainder);
-
-        const totalTiles = positions.length;
-        const totalSets  = totalTiles / 3;
-
-        // Lấy numTypes loại thẻ từ chủ đề (đủ để lấp hết)
-        const availableItems = [...theme.items];
-        this.shuffleArray(availableItems, rng);
-        const numTypes = Math.min(cfg.numTypes, availableItems.length);
-
-        const pool = [];
-        let itemIndex = 0;
-        for (let s = 0; s < totalSets; s++) {
-            const item = availableItems[itemIndex % numTypes];
-            for (let k = 0; k < 3; k++)
-                pool.push({ itemId: item.id, icon: item.icon, name: item.name });
-            itemIndex++;
-        }
-        this.shuffleArray(pool, rng);
-
-        this.boardTiles = positions.map((pos, idx) => ({
-            id: `tile_${levelNumber}_${idx}`,
-            itemId: pool[idx].itemId,
-            icon:   pool[idx].icon,
-            name:   pool[idx].name,
-            x: Math.round(pos.x),
-            y: Math.round(pos.y),
-            layer: pos.layer,
-            isBlocked: false,
-            el: null
-        }));
+    /** Kích thước khung thiết kế của bàn (bàn được phóng to bằng --board-scale) */
+    boardDims() {
+        return {
+            w: (this.boardEl && this.boardEl.clientWidth > 250) ? this.boardEl.clientWidth : 360,
+            h: (this.boardEl && this.boardEl.clientHeight > 250) ? this.boardEl.clientHeight : 380
+        };
     }
 
     /**
@@ -946,37 +862,54 @@ class MiniGameEngine {
      * Thẻ A bị chặn nếu có thẻ B ở tầng cao hơn (layer_B > layer_A) và đè lên A
      */
     updateOverlaps() {
-        for (let i = 0; i < this.boardTiles.length; i++) {
-            const tileA = this.boardTiles[i];
-            let isCovered = false;
+        const tw = this.tileWidth, th = this.tileHeight;
+        const tiles = this.boardTiles;
+        tiles.forEach(a => { a.isBlocked = tiles.some(b => b !== a && GTBoard.covers(b, a, tw, th)); });
 
-            for (let j = 0; j < this.boardTiles.length; j++) {
-                if (i === j) continue;
-                const tileB = this.boardTiles[j];
+        // Chồng thẻ: chỉ thẻ trên cùng hiện ra, kèm số thẻ còn lại trong chồng
+        const stackCount = {}, stackTop = {};
+        tiles.forEach(t => {
+            if (!t.stackId) return;
+            stackCount[t.stackId] = (stackCount[t.stackId] || 0) + 1;
+            if (!stackTop[t.stackId] || t.layer > stackTop[t.stackId].layer) stackTop[t.stackId] = t;
+        });
 
-                if (tileB.layer > tileA.layer) {
-                    const dx = Math.abs(tileB.x - tileA.x);
-                    const dy = Math.abs(tileB.y - tileA.y);
-
-                    // Khoảng cách an toàn để tính là đè lên nhau
-                    if (dx < this.tileWidth - 6 && dy < this.tileHeight - 6) {
-                        isCovered = true;
-                        break;
-                    }
-                }
+        tiles.forEach(t => {
+            // Thẻ úp lộ hình khi không còn bị đè (và giữ nguyên đã lộ)
+            let revealed = false;
+            if (t.faceDown && !t.isBlocked) { t.faceDown = false; revealed = true; }
+            const el = t.el;
+            if (!el) return;
+            el.classList.toggle('blocked', t.isBlocked);
+            el.classList.toggle('free', !t.isBlocked);
+            el.classList.toggle('face-down', !!t.faceDown);
+            el.classList.toggle('frozen', !!t.frozen);
+            const under = !!t.stackId && stackTop[t.stackId] !== t;
+            el.classList.toggle('stack-under', under);
+            if (t.stackId && !under && stackCount[t.stackId] > 1) el.dataset.stack = '\u00d7' + stackCount[t.stackId];
+            else delete el.dataset.stack;
+            if (revealed) {
+                el.classList.add('tile-reveal');
+                setTimeout(() => el.classList.remove('tile-reveal'), 420);
             }
+        });
+    }
 
-            tileA.isBlocked = isCovered;
-            if (tileA.el) {
-                if (isCovered) {
-                    tileA.el.classList.add('blocked');
-                    tileA.el.classList.remove('free');
-                } else {
-                    tileA.el.classList.remove('blocked');
-                    tileA.el.classList.add('free');
-                }
+    /** Sau mỗi lần ghép bộ 3: băng trên các thẻ đang lộ ra tan hết */
+    meltIce() {
+        let melted = 0;
+        this.boardTiles.forEach(t => {
+            if (!t.frozen || t.isBlocked) return;
+            t.frozen = false;
+            melted++;
+            if (t.el) {
+                t.el.classList.remove('frozen');
+                t.el.classList.add('tile-melt');
+                const el = t.el;
+                setTimeout(() => el.classList.remove('tile-melt'), 450);
             }
-        }
+        });
+        if (melted && typeof FX !== 'undefined' && FX && FX.floatText) FX.floatText('\ud83e\uddca Tan b\u0103ng!', null, null, { color: '#34C3FF' });
     }
 
     renderBoard() {
@@ -1018,8 +951,19 @@ class MiniGameEngine {
             }
             return;
         }
+        if (tile.frozen) {
+            if (tile.el) {
+                tile.el.classList.add('shake');
+                setTimeout(() => { if (tile.el) tile.el.classList.remove('shake'); }, 300);
+            }
+            if (!this._iceHintShown) {
+                this._iceHintShown = true;
+                showToastSafe('\ud83e\uddca Th\u1ebb \u0111\u00f3ng b\u0103ng: gh\u00e9p xong m\u1ed9t b\u1ed9 3 \u0111\u1ec3 l\u00e0m tan b\u0103ng!');
+            }
+            return;
+        }
 
-        if (this.trayTiles.length >= 7) return;
+        if (this.trayTiles.length >= this.trayCap) return;
 
         window.soundManager.playClick();
 
@@ -1094,7 +1038,8 @@ class MiniGameEngine {
         const oldPositions = new Map();
         if (this._animateTrayReflow) this.trayEl.querySelectorAll('.game-tile[data-tile-id]').forEach((el, index) => oldPositions.set(el.dataset.tileId, index));
         this.trayEl.innerHTML = '';
-        for (let i = 0; i < 7; i++) {
+        this.trayEl.classList.toggle('is-tray-6', this.trayCap === 6);
+        for (let i = 0; i < this.trayCap; i++) {
             const slot = document.createElement('div');
             slot.className = 'tray-slot';
 
@@ -1177,6 +1122,7 @@ class MiniGameEngine {
             }
             this.score += 30 * this.combo;
             if (this.scoreEl) this.scoreEl.textContent = this.score;
+            this.meltIce();
 
             // Chỉ nổ ĐÚNG 3 thẻ đầu tiên tìm thấy (tránh lỗi triệt tiêu 4-5 thẻ nếu bấm nhanh)
             const matchTileIds = new Set();
@@ -1253,14 +1199,14 @@ class MiniGameEngine {
                 itemCounts[t.itemId] = (itemCounts[t.itemId] || 0) + 1;
             });
             const canFormMatch = Object.values(itemCounts).some(cnt => cnt >= 3);
-            if (!canFormMatch && this.trayTiles.length >= 7) {
+            if (!canFormMatch && this.trayTiles.length >= this.trayCap) {
                 this.triggerGameOver('tray_full');
                 return;
             }
         }
 
-        // Điều kiện Thua: Đầy cả 7 ô trong khay
-        if (this.trayTiles.length >= 7) {
+        // Điều kiện Thua: khay đầy (7 ô, màn trùm cuối khu 6 ô)
+        if (this.trayTiles.length >= this.trayCap) {
             this.triggerGameOver('tray_full');
         }
     }
@@ -1271,6 +1217,7 @@ class MiniGameEngine {
         if (this.endless) { this.endlessVictory(); return; }
         const finalScore = this.computeFinalScore(true);
         const windowStartTime = this.timeRemaining;
+        if (this.stage) { this.stageVictory(finalScore); return; }
         if (!this.dailyDate) {
             const lvlStars = windowStartTime >= this.initialTime * 0.5 ? 3 : windowStartTime >= this.initialTime * 0.25 ? 2 : 1;
             this.saveLevelStars(this.currentLevel, lvlStars);
@@ -1292,7 +1239,7 @@ class MiniGameEngine {
                         mode: 'level' + this.currentLevel,
                         score: finalScore,
                         isWin: isWin,
-                        meta: { diff: '', usedUndo: this.usedUndo, usedHint: this.usedHelp }
+                        meta: this.scoreMeta()
                     });
                     if (isWin) {
                         MiniGameBridge.unlockAchievement({ achievementKey: 'sheep_clear', value: this.currentLevel });
@@ -1345,6 +1292,7 @@ class MiniGameEngine {
                     { label: 'Trợ giúp', value: this.usedHelp ? 'Đã dùng' : 'Chưa dùng' }
                 ],
                 replayLabel: 'Chơi lại màn',
+                onLobby: () => this.openLobby(),
                 onReplay: () => this.startLevel(this.currentLevel),
                 extraAction: nextCfg ? { label: `Màn ${this.currentLevel + 1} →`, onClick: () => this.startLevel(this.currentLevel + 1) } : null,
                 onShare: () => this.openShareModal(this.currentLevel >= MAX_LEVEL ? 'win_level_2' : 'win_level_1')
@@ -1411,13 +1359,15 @@ class MiniGameEngine {
                 title: reason === 'timeout' ? 'Hết thời gian!' : 'Khay đã đầy!',
                 isWin: false, score: finalScore, scoreLabel: 'điểm', best: null,
                 stats: [
-                    { label: 'Màn chơi', value: `${this.currentLevel}/${MAX_LEVEL}` },
+                    { label: 'Màn chơi', value: this.stageLabel() },
                     { label: 'Thời gian còn', value: `${Math.max(0, this.timeRemaining)} giây` },
                     { label: 'Hoàn tác', value: this.usedUndo ? 'Có' : 'Không' },
                     { label: 'Trợ giúp', value: this.usedHelp ? 'Đã dùng' : 'Chưa dùng' }
                 ],
                 replayLabel: 'Chơi lại màn',
-                onReplay: () => { this.flushPendingLoss(); this.startLevel(this.currentLevel); },
+                lobbyLabel: this.stage ? 'Bản đồ' : 'Về sảnh',
+                onLobby: () => { this.flushPendingLoss(); if (this.stage) this.openMap(this.stage.worldId); else this.openLobby(); },
+                onReplay: () => { this.flushPendingLoss(); this.replayCurrent(); },
                 onShare: () => this.openShareModal('game_over')
             });
         } else if (modal) {
@@ -1426,12 +1376,75 @@ class MiniGameEngine {
         }
     }
 
+    /** Thắng một màn của khu: lưu sao, gửi điểm (id `level<cấp>`), màn kết quả với nút màn kế tiếp */
+    stageVictory(finalScore) {
+        const stage = this.stage;
+        const world = GTWorlds.get(stage.worldId);
+        const stars = this.stageStars();
+        const before = GTWorlds.totalStars();
+        const newBest = GTWorlds.save(stage.worldId, stage.num, stars);
+        const after = GTWorlds.totalStars();
+        // Khu vừa được mở nhờ số sao mới
+        const opened = GTWorlds.list.filter(w => (w.needStars || 0) > before && (w.needStars || 0) <= after);
+
+        this.wins++;
+        try { localStorage.setItem('sheep_wins', this.wins); } catch (e) {}
+        if (this.winsEl) this.winsEl.textContent = this.wins;
+
+        if (!this._scoreSent) {
+            this._scoreSent = true;
+            const isWin = !this.usedUndo;
+            try {
+                if (window.MiniGameBridge) {
+                    MiniGameBridge.submitScore({ mode: 'level' + this.currentLevel, score: finalScore, isWin, meta: this.scoreMeta() });
+                    if (isWin) {
+                        MiniGameBridge.unlockAchievement({ achievementKey: 'sheep_clear', value: this.currentLevel });
+                        MiniGameBridge.unlockAchievement({ achievementKey: 'sheep_lvl7', value: this.currentLevel });
+                        if (!this.usedHelp) MiniGameBridge.unlockAchievement({ achievementKey: 'sheep_pure', value: 1 });
+                    }
+                }
+            } catch (e) {}
+        }
+
+        const next = this.nextStageNum();
+        const boss = GTWorlds.isBoss(stage.num);
+        const title = stage.num >= GTWorlds.STAGES_PER_WORLD ? `👑 Chinh phục ${world.name}!`
+            : boss ? '👑 Hạ màn trùm!' : `Qua màn ${stage.num}!`;
+        const stats = [
+            { label: 'Màn', value: `${stage.num}: ${world.stages[stage.num - 1]}` },
+            { label: 'Thời gian còn', value: `${Math.max(0, this.timeRemaining)} giây` },
+            { label: 'Trợ giúp', value: (this.usedHelp || this.usedUndo) ? 'Đã dùng' : 'Không dùng' }
+        ];
+        if (opened.length) stats.push({ label: 'Khu mới mở', value: opened.map(w => w.badge + ' ' + w.name).join(', ') });
+        else if (newBest) stats.push({ label: 'Sao', value: 'Kỷ lục mới!' });
+
+        document.getElementById('win-modal')?.classList.add('hidden');
+        document.getElementById('game-over-modal')?.classList.add('hidden');
+        if (typeof ResultScreen === 'undefined') {
+            window.soundManager?.playWin?.();
+            showToastSafe(`${title} ${'⭐'.repeat(stars)}`);
+            setTimeout(() => this.openMap(stage.worldId), 1200);
+            return;
+        }
+        ResultScreen.show({
+            title, isWin: true, score: finalScore, scoreLabel: 'điểm', stars, best: null,
+            customSound: () => window.soundManager?.playWin?.(),
+            stats,
+            replayLabel: 'Chơi lại màn',
+            lobbyLabel: 'Bản đồ',
+            onLobby: () => this.openMap(stage.worldId),
+            onReplay: () => this.startStage(stage.worldId, stage.num),
+            extraAction: next ? { label: `Màn ${next} →`, onClick: () => this.startStage(stage.worldId, next) } : null,
+            onShare: () => this.openShareModal('win_level_1')
+        });
+    }
+
     /** Tính điểm cuối ván (số nguyên, có trần). Thua: không cộng bonus. */
     computeFinalScore(isWin) {
         const lvl = this.currentLevel;
         let total = Math.min(Math.max(0, Math.floor(this.score) || 0), SCORE_COMBO_CAP_PER_LEVEL * lvl);
         if (isWin) {
-            const cfg = LEVEL_CONFIGS[lvl - 1];
+            const cfg = LEVEL_CONFIGS[lvl - 1]; // trần thời gian theo cấp (màn khu không dài hơn cấp của nó)
             const secs = Math.min(Math.max(0, Math.floor(this.timeRemaining) || 0), cfg.timeLimit);
             const unused = Object.values(this.powerups).reduce((a, p) => a + Math.max(0, Math.min(1, p.count)), 0);
             total += secs * SCORE_TIME_BONUS_PER_SEC + Math.min(3, unused) * SCORE_POWERUP_BONUS;
@@ -1447,7 +1460,7 @@ class MiniGameEngine {
             if (window.MiniGameBridge) {
                 MiniGameBridge.submitScore({
                     mode: 'level' + this.currentLevel, score: sc, isWin: false,
-                    meta: { diff: '', usedUndo: this.usedUndo, usedHint: this.usedHelp }
+                    meta: this.scoreMeta()
                 });
             }
         } catch (e) {}
@@ -1476,7 +1489,7 @@ class MiniGameEngine {
 
         // Bốc 3 thẻ từ khay chuyển lên bục chờ tạm thời để giải phóng khay
         // Chỉ giải cứu khay khi khay thực sự đầy (thua vì đầy khay); hết giờ thì chỉ cộng thời gian
-        if (this.trayTiles.length >= 7) {
+        if (this.trayTiles.length >= this.trayCap) {
             const rescued = this.trayTiles.splice(0, 3);
             this.stashTiles.push(...rescued);
         }
@@ -1583,7 +1596,7 @@ class MiniGameEngine {
             // Người chơi có thể bấm lại vào thẻ ở bục chờ để đưa vào khay
             tileEl.addEventListener('click', () => {
                 if (this.isAnimating || this.isGameOver) return;
-                if (this.trayTiles.length < 7) {
+                if (this.trayTiles.length < this.trayCap) {
                     this.isAnimating = true;
                     this.stashTiles.splice(index, 1);
                     this.renderStash();

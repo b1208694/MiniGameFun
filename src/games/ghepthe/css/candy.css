@@ -669,3 +669,52 @@ html[data-fx-level="off"] .btn-primary:hover, html[data-fx-level="off"] .btn-sec
 .modal-card h2, .modal-card h3, #game-over-title, #win-title { -webkit-text-stroke: 0; text-shadow: none; }
 #game-over-title { color: #D93636 !important; }
 #win-title { color: #0E9F6E !important; }
+
+/* Sảnh Ghép Thẻ: phủ kín màn hình, che bàn chơi cũ, không có nút đóng */
+#level-select-modal.is-lobby { background: linear-gradient(180deg, #7C5CFF 0%, #FF5C9D 100%); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#level-select-modal.is-lobby .modal-close-btn { display: none; }
+
+/* ───── Luật đặc biệt (Phase 6I.2): thẻ úp, đóng băng, chồng thẻ, khay 6 ô ───── */
+.game-tile.face-down .tile-inner {
+    background: repeating-linear-gradient(45deg, #7C5CFF 0 7px, #8F74FF 7px 14px);
+}
+.game-tile.face-down .tile-icon { visibility: hidden; }
+.game-tile.face-down .tile-inner::after {
+    content: "?";
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-family: var(--cp-font-display); font-weight: 800; font-size: 26px; color: #fff;
+    text-shadow: 0 2px 0 var(--cp-ink);
+}
+.game-tile .tile-inner { position: relative; }
+.game-tile.frozen .tile-inner {
+    background: linear-gradient(135deg, #C9EFFF 0%, #FFFFFF 60%, #DDF6FF 100%);
+}
+.game-tile.frozen .tile-inner::before {
+    content: "";
+    position: absolute; inset: 3px; border-radius: 9px; pointer-events: none;
+    border: 2.5px dashed #34C3FF;
+    background: rgba(52, 195, 255, .18);
+}
+.game-tile.frozen .tile-icon { filter: saturate(.55) brightness(1.08); }
+.game-tile.frozen::after {
+    content: "\1F9CA";
+    position: absolute; left: -6px; top: -8px; font-size: 16px; line-height: 1;
+    filter: drop-shadow(0 1px 0 var(--cp-ink));
+}
+.game-tile.stack-under { visibility: hidden; }
+.game-tile[data-stack]::before {
+    content: attr(data-stack);
+    position: absolute; right: -8px; top: -9px; z-index: 2;
+    padding: 0 6px; line-height: 1.35;
+    font-family: var(--cp-font-display); font-weight: 800; font-size: 12px;
+    background: var(--cp-yellow); color: var(--cp-ink);
+    border: 2px solid var(--cp-ink); border-radius: 999px;
+}
+.game-tile[data-stack] .tile-inner { box-shadow: 3px 3px 0 #fff, 4px 4px 0 var(--cp-ink), 6px 6px 0 #fff, 7px 7px 0 var(--cp-ink); }
+.game-tray.is-tray-6 { outline: 3px solid var(--cp-red); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+    html:not([data-fx-level="off"]) .game-tile.tile-reveal .tile-inner { animation: gt-tile-flip 400ms ease; }
+    html:not([data-fx-level="off"]) .game-tile.tile-melt .tile-inner { animation: gt-tile-melt 440ms ease; }
+}
+@keyframes gt-tile-flip { 0% { transform: rotateY(90deg); } 100% { transform: rotateY(0); } }
+@keyframes gt-tile-melt { 0% { box-shadow: 0 0 0 6px rgba(52, 195, 255, .7); } 100% { box-shadow: 0 0 0 0 rgba(52, 195, 255, 0); } }

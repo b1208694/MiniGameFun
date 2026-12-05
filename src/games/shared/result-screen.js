@@ -24,6 +24,7 @@
         $(".rs-title").classList.toggle("is-loss", opts.isWin === false);
         $(".rs-score-label").textContent = label;
         $(".rs-replay").textContent = opts.replayLabel || "Chơi lại";
+        $(".rs-lobby").textContent = opts.lobbyLabel || "Về sảnh";
         const scoreEl = $(".rs-score-value");
         const motion = global.Motion ? global.Motion.level() : "full";
         const animate = motion !== "off";
