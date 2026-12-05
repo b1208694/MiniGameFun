@@ -1,6 +1,7 @@
 /**
  * config.js - Cấu hình trung tâm cho MiniGame Hub 3D
  * Tách biệt cấu hình Web / PWA / Capacitor APK và cờ AdSense.
+ * Deploy: Cloudflare Workers (wrangler.jsonc), build tự chạy khi push lên nhánh main.
  */
 (function (global) {
     const isCapacitorNative = Boolean(
