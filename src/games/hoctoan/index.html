@@ -1,522 +1,404 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <script src="../shared/safe-storage.js"></script>
-    <script src="../shared/motion.js"></script>
-    <script src="../shared/sfx.js"></script>
-    <script src="../shared/fx.js"></script>
-    <script src="../shared/result-screen.js"></script>
+  <script src="../shared/safe-storage.js"></script>
+  <script src="../shared/motion.js"></script>
+  <script src="../shared/sfx.js"></script>
+  <script src="../shared/fx.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="description" content="Game học toán song ngữ Việt - Anh cho mọi lứa tuổi: Cộng, trừ, nhân, chia trong phạm vi tùy chỉnh với giọng đọc bản xứ, hiệu ứng sinh động trên điện thoại, máy tính bảng và laptop." />
-  <title>Học Toán Vui Nhộn - Math Arena (VI / EN)</title>
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/responsive.css" />
-      <link rel="stylesheet" href="../shared/responsive-base.css">
+  <meta name="description" content="Toán Nhanh Trí: game tính nhẩm song ngữ Việt – Anh cho mọi người. Hành trình 5 đảo từ cộng trừ tới phân số, thập phân, tính nhẩm; chạy 60 giây, đấu Bot kéo co và 2 người cùng máy." />
+  <title>Toán Nhanh Trí - Math Rush (VI / EN)</title>
+  <link rel="stylesheet" href="../shared/responsive-base.css">
   <link rel="stylesheet" href="../shared/game-theme.css">
-  <link rel="stylesheet" href="css/candy.css">
-  <link rel="stylesheet" href="../shared/result-screen.css">
   <link rel="stylesheet" href="../shared/how-to-play.css">
-    <link rel="stylesheet" href="../shared/juicy.css">
-    <script src="../shared/site-guard.js"></script>
+  <link rel="stylesheet" href="css/app.css">
+  <script src="../shared/site-guard.js"></script>
 </head>
 <body>
-  <!-- Canvas hiệu ứng pháo hoa / sao rơi (pointer-events: none để không bao giờ cản trở thao tác chạm) -->
-  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <!-- Bộ biểu tượng nét (dùng lại bằng <use>) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 8V4M9 13h.01M15 13h.01" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-duo" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M3 20c1-3 3-4 5-4M21 4c-1 3-3 4-5 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M4 12h16M4 18h7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="15" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2.5"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z"/></symbol>
+    <symbol id="i-freeze" viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M21 7L3 17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-half" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 12h8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0114-5l2 2M20 12a8 8 0 01-14 5l-2-2M20 4v5h-5M4 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+  </svg>
 
-  <div id="app-shell">
-    <!-- =========================================================
-         MÀN HÌNH 1: SẢNH CHÍNH & THIẾT LẬP PHÉP TOÁN
-         ========================================================= -->
-    <section id="screen-menu" class="screen active">
-      <div class="menu-container">
-        <!-- Header Sảnh -->
-        <header class="menu-header">
-          <div class="brand-badge">
-            <span class="brand-mascot" id="menu-mascot">🦖</span>
-            <div class="brand-text">
-              <h1 data-i18n="appTitle">Học Toán Vui Nhộn</h1>
-              <p data-i18n="appSubtitle">Học Cộng Trừ Nhân Chia Song Ngữ Việt – Anh</p>
-            </div>
-          </div>
-
-          <div class="header-controls">
-            <div class="star-wallet" title="Sao tích lũy">
-              <span class="star-icon">⭐</span>
-              <span id="wallet-stars">0</span>
-            </div>
-            <button id="btn-lang-toggle" class="pill-btn lang-btn" type="button" aria-label="Switch Language">
-              <span class="flag-icon" id="lang-flag">🇻🇳</span>
-              <span id="lang-label">Tiếng Việt</span>
-            </button>
-            <button id="btn-sound-menu" class="icon-btn" type="button" aria-label="Toggle Sound">🔊</button>
-          </div>
+  <div id="app">
+    <!-- ================= 1. SẢNH ================= -->
+    <section id="screen-home" class="screen active" aria-labelledby="home-title">
+      <div class="home">
+        <header class="home-top">
+          <h1 class="brand" id="home-title"><span data-i18n="brand1">Toán</span> <span class="brand-accent" data-i18n="brand2">Nhanh Trí</span></h1>
+          <div class="chip chip-yellow" title="Sao"><svg class="ico"><use href="#i-star"/></svg><span id="wallet-stars">0</span></div>
+          <button id="btn-lang" class="sq-btn" type="button" aria-label="Đổi ngôn ngữ / Switch language">VI</button>
+          <button id="btn-sound" class="sq-btn btn-sound" type="button" aria-label="Bật/tắt âm thanh"><svg class="ico"><use href="#i-sound"/></svg></button>
         </header>
 
-        <!-- Thẻ chọn Avatar & Thành tích nhanh -->
-        <div class="mascot-bar card-box">
-          <div class="mascot-bar-left">
-            <span class="mascot-greeting" id="mascot-greeting">Xin chào bạn! Hôm nay mình cùng chinh phục toán học nhé!</span>
-          </div>
-          <button id="btn-open-shop" class="secondary-btn small-btn" type="button">
-            🎨 <span data-i18n="btnCharacters">Đổi Nhân Vật</span>
-          </button>
-        </div>
-
-        <!-- Bảng Thiết Lập Học Toán -->
-        <div class="setup-grid">
-          <!-- Cột trái: Phép toán & Phạm vi -->
-          <div class="card-box setup-card">
-            <h2 class="section-title">🧮 <span data-i18n="setupOperations">1. Chọn Phép Toán</span></h2>
-            <div class="grade-path" id="grade-path" role="group" aria-label="Lộ trình theo lớp">
-              <span class="grade-label">🎓 Lộ trình:</span>
-              <button type="button" class="grade-btn" data-grade="1">Lớp 1</button>
-              <button type="button" class="grade-btn" data-grade="2">Lớp 2</button>
-              <button type="button" class="grade-btn" data-grade="3">Lớp 3</button>
-              <button type="button" class="grade-btn" data-grade="4">Lớp 4</button>
-              <button type="button" class="grade-btn" data-grade="5">Lớp 5</button>
+        <div class="player-card card">
+          <div class="avatar" id="home-avatar" aria-hidden="true">🦖</div>
+          <div class="player-info">
+            <div class="player-hello"><span data-i18n="hello">Chào bạn,</span> <strong id="home-name">Khách</strong></div>
+            <div class="player-level" id="home-level-row">
+              <span id="home-level">Cấp 1</span>
+              <div class="bar"><i id="home-level-bar"></i></div>
+              <span id="home-xp">0 XP</span>
             </div>
-            <div class="op-selector" id="op-selector">
-              <button type="button" class="op-btn active" data-op="+">
-                <span class="op-symbol">+</span>
-                <span class="op-name" data-i18n="opAdd">Cộng</span>
-              </button>
-              <button type="button" class="op-btn active" data-op="-">
-                <span class="op-symbol">−</span>
-                <span class="op-name" data-i18n="opSub">Trừ</span>
-              </button>
-              <button type="button" class="op-btn" data-op="*">
-                <span class="op-symbol">×</span>
-                <span class="op-name" data-i18n="opMul">Nhân</span>
-              </button>
-              <button type="button" class="op-btn" data-op="/">
-                <span class="op-symbol">÷</span>
-                <span class="op-name" data-i18n="opDiv">Chia</span>
-              </button>
-            </div>
-
-            <h2 class="section-title mt-16">📏 <span data-i18n="setupRange">2. Phạm Vi Số</span></h2>
-            <div class="range-presets" id="range-presets">
-              <button type="button" class="preset-btn active" data-min="0" data-max="10">0 – 10</button>
-              <button type="button" class="preset-btn" data-min="0" data-max="20">0 – 20</button>
-              <button type="button" class="preset-btn" data-min="0" data-max="100">0 – 100</button>
-              <button type="button" class="preset-btn" data-min="0" data-max="1000">0 – 1000</button>
-              <button type="button" class="preset-btn" data-custom="true" data-i18n="rangeCustom">Tùy chỉnh</button>
-            </div>
-
-            <div class="custom-range-inputs hidden" id="custom-range-box">
-              <label>
-                <span data-i18n="minLabel">Từ:</span>
-                <input type="number" id="input-min" value="0" min="0" max="9999" />
-              </label>
-              <label>
-                <span data-i18n="maxLabel">Đến:</span>
-                <input type="number" id="input-max" value="20" min="1" max="10000" />
-              </label>
-            </div>
-
-            <!-- Chọn bảng cửu chương (chỉ hiện khi chọn × hoặc ÷) -->
-            <div class="times-table-box hidden" id="times-table-box">
-              <div class="sub-label" data-i18n="timesTableLabel">Chọn bảng cửu chương (tùy chọn):</div>
-              <div class="times-pills" id="times-pills">
-                <button type="button" class="times-pill active" data-table="all" data-i18n="allTables">Tất cả</button>
-                <button type="button" class="times-pill" data-table="2">×2</button>
-                <button type="button" class="times-pill" data-table="3">×3</button>
-                <button type="button" class="times-pill" data-table="4">×4</button>
-                <button type="button" class="times-pill" data-table="5">×5</button>
-                <button type="button" class="times-pill" data-table="6">×6</button>
-                <button type="button" class="times-pill" data-table="7">×7</button>
-                <button type="button" class="times-pill" data-table="8">×8</button>
-                <button type="button" class="times-pill" data-table="9">×9</button>
-              </div>
-            </div>
-
-            <!-- Ràng buộc thông minh -->
-            <details class="adv-opts"><summary>⚙️ Tùy chọn thêm</summary>
-<div class="smart-toggles mt-12">
-              <label class="toggle-chip">
-                <input type="checkbox" id="chk-no-negative" checked="checked" />
-                <span data-i18n="optNoNegative">Trừ không ra số âm</span>
-              </label>
-              <label class="toggle-chip">
-                <input type="checkbox" id="chk-exact-div" checked="checked" />
-                <span data-i18n="optExactDiv">Chia hết 100%</span>
-              </label>
-              <label class="toggle-chip">
-                <input type="checkbox" id="chk-visual-count" checked="checked" />
-                <span data-i18n="optVisual">Hình minh họa đếm số (≤ 20)</span>
-              </label>
-            </div></details>
-          </div>
-
-          <!-- Cột phải: Chế độ chơi, Cách trả lời, Giọng đọc -->
-          <div class="card-box setup-card">
-            <h2 class="section-title">🎮 <span data-i18n="setupMode">3. Chế Độ Chơi</span></h2>
-            <div class="mode-selector" id="mode-selector">
-              <button type="button" class="mode-btn active" data-mode="zen">
-                <span class="mode-ico">🌱</span>
-                <div>
-                  <strong data-i18n="modeZenTitle">Luyện Tập Thư Giãn</strong>
-                  <small data-i18n="modeZenDesc">Không giới hạn thời gian, thoải mái suy nghĩ</small>
-                </div>
-              </button>
-              <button type="button" class="mode-btn" data-mode="tables">
-                <span class="mode-ico">&#x00D7;</span>
-                <div>
-                  <strong data-i18n="modeTablesTitle">B&#x1EA3;ng c&#x1EE9;u ch&#x1B0;&#x1A1;ng</strong>
-                  <small data-i18n="modeTablesDesc">Luy&#x1EC7;n 10 c&#xE2;u kh&#xF4;ng gi&#x1EDB;i h&#x1EA1;n th&#x1EDD;i gian</small>
-                </div>
-              </button>
-              <button type="button" class="mode-btn" data-mode="speed">
-                <span class="mode-ico">⚡</span>
-                <div>
-                  <strong data-i18n="modeSpeedTitle">Thử Thách 60 Giây</strong>
-                  <small data-i18n="modeSpeedDesc">Trả lời nhanh ghi chuỗi Combo siêu tốc</small>
-                </div>
-              </button>
-              <button type="button" class="mode-btn" data-mode="ai">
-                <span class="mode-ico">🤖</span>
-                <div>
-                  <strong data-i18n="modeAiTitle">Đấu Trí Với Bot AI</strong>
-                  <small data-i18n="modeAiDesc">Thi giải nhanh cùng Thỏ, Cáo hoặc Sư Tử</small>
-                </div>
-              </button>
-              <button type="button" class="mode-btn" data-mode="split">
-                <span class="mode-ico">📱</span>
-                <div>
-                  <strong data-i18n="modeSplitTitle">2 Người Cùng Máy</strong>
-                  <small data-i18n="modeSplitDesc">Chia đôi màn hình trên Tablet / Điện thoại</small>
-                </div>
-              </button>
-            </div>
-
-            <div class="table-practice-picker hidden" id="table-practice-picker">
-              <span data-i18n="tablePracticeLabel">Ch&#x1ECD;n b&#x1EA3;ng:</span>
-              <div class="table-practice-options" id="table-practice-options">
-                <button type="button" class="table-practice-option active" data-table="all" data-i18n="tablePracticeAll">T&#x1EA5;t c&#x1EA3; 2-9</button>
-                <button type="button" class="table-practice-option" data-table="2">2</button>
-                <button type="button" class="table-practice-option" data-table="3">3</button>
-                <button type="button" class="table-practice-option" data-table="4">4</button>
-                <button type="button" class="table-practice-option" data-table="5">5</button>
-                <button type="button" class="table-practice-option" data-table="6">6</button>
-                <button type="button" class="table-practice-option" data-table="7">7</button>
-                <button type="button" class="table-practice-option" data-table="8">8</button>
-                <button type="button" class="table-practice-option" data-table="9">9</button>
-              </div>
-            </div>
-
-            <!-- Tên người chơi -->
-            <div class="player-names-box mt-12">
-              <input id="input-name1" style="display:none" class="name-input" type="text" maxlength="14" placeholder="🦖 Tên người chơi 1" autocomplete="off">
-              <input id="input-name2" class="name-input" type="text" maxlength="14" placeholder="🐼 Tên người chơi 2 (nếu chơi 2 người)" autocomplete="off">
-            </div>
-
-            <!-- Cấp độ Bot (chỉ hiện khi chọn AI) -->
-            <div class="ai-level-box hidden mt-12" id="ai-level-box">
-              <div class="sub-label" data-i18n="aiLevelLabel">Chọn đối thủ Bot AI:</div>
-              <div class="ai-pills" id="ai-pills">
-                <button type="button" class="ai-pill active" data-ai="easy">🐢 <span data-i18n="aiEasy">Thỏ Con (Dễ)</span></button>
-                <button type="button" class="ai-pill" data-ai="medium">🦊 <span data-i18n="aiMedium">Cáo Lanh (Vừa)</span></button>
-                <button type="button" class="ai-pill" data-ai="hard">🦁 <span data-i18n="aiHard">Sư Tử (Khó)</span></button>
-              </div>
-            </div>
-
-            <details class="adv-opts"><summary>⚙️ Dạng bài &amp; cách trả lời</summary>
-<h2 class="section-title mt-16">🧩 <span data-i18n="setupFormat">4. Dạng Bài & Cách Trả Lời</span></h2>
-            <div class="format-row">
-              <select id="select-question-type" class="kids-select">
-                <option value="standard" data-i18n="qStandard">Tính kết quả (A + B = ?)</option>
-                <option value="missing" data-i18n="qMissing">Tìm số còn thiếu (A + ? = C)</option>
-                <option value="compare" data-i18n="qCompare">So sánh (&lt;, &gt;, =)</option>
-                <option value="word" data-i18n="qWord">Toán đố (câu chuyện ngắn)</option>
-                <option value="mixed" data-i18n="qMixed">Trộn ngẫu nhiên các dạng</option>
-              </select>
-
-              <select id="select-input-type" class="kids-select">
-                <option value="choice" data-i18n="inChoice">Chọn 1 trong 4 đáp án</option>
-                <option value="keypad" data-i18n="inKeypad">Tự nhập số bằng bàn phím</option>
-              </select>
-            </div>
-
-            <div class="speech-row mt-12">
-              <label class="toggle-chip">
-                <input type="checkbox" id="chk-auto-speak" checked="checked" />
-                <span data-i18n="optAutoSpeak">Tự động đọc câu hỏi</span>
-              </label>
-              <label class="toggle-chip">
-                <input type="checkbox" id="chk-slow-speak" />
-                <span data-i18n="optSlowSpeak">Đọc chậm hơn</span>
-              </label>
-            </div></details>
           </div>
         </div>
 
-        <!-- Nút Bắt Đầu Chơi Lớn -->
-        <div class="start-action-bar">
-          <button id="btn-start-game" class="primary-cta-btn" type="button">
-            🚀 <span data-i18n="btnStart">BẮT ĐẦU CHƠI NGAY!</span>
-          </button>
+        <div class="daily-card card">
+          <div class="daily-text">
+            <div class="kicker" data-i18n="dailyKicker">Thử thách hôm nay</div>
+            <div class="daily-title" id="daily-title">20 câu</div>
+            <div class="daily-sub" id="daily-sub"></div>
+          </div>
+          <button id="btn-daily" class="btn btn-white" type="button" data-i18n="play">Chơi</button>
         </div>
-        <button id="btn-continue-saved" class="continue-saved" type="button" hidden>&#x25B6; Ch&#x01A1;i ti&#x1EBF;p</button>
 
-        <!-- =========================================================
-             PHẦN NỘI DUNG GIÁO DỤC & SEO CHUẨN ADSENSE (NỬA DƯỚI)
-             ========================================================= -->
-        <article class="seo-learning-section card-box">
-          <div class="seo-header">
-            <h2>📚 <span data-i18n="seoTitle">Bảng Cửu Chương &amp; Mẹo Học Toán Song Ngữ Tương Tác</span></h2>
-            <p data-i18n="seoDesc">Hãy nhấn vào từng phép tính bên dưới để nghe máy đọc to bằng Tiếng Việt hoặc Tiếng Anh nhé!</p>
+        <div class="journey-card card">
+          <div class="journey-head">
+            <span class="kicker" data-i18n="journey">Hành trình</span>
+            <span class="journey-stars"><svg class="ico"><use href="#i-star"/></svg><span id="jc-stars">0/180</span></span>
           </div>
+          <div class="journey-island" id="jc-island">Đảo Cộng Trừ</div>
+          <div class="journey-sub" id="jc-sub">Màn 1/12</div>
+          <div class="seg" id="jc-seg" aria-hidden="true"></div>
+          <button id="btn-journey" class="btn btn-mint btn-lg" type="button"><svg class="ico"><use href="#i-play"/></svg><span data-i18n="continue">Tiếp tục</span></button>
+        </div>
 
-          <div class="seo-table-tabs" id="seo-table-tabs">
-            <button type="button" class="seo-tab active" data-n="2">×2</button>
-            <button type="button" class="seo-tab" data-n="3">×3</button>
-            <button type="button" class="seo-tab" data-n="4">×4</button>
-            <button type="button" class="seo-tab" data-n="5">×5</button>
-            <button type="button" class="seo-tab" data-n="6">×6</button>
-            <button type="button" class="seo-tab" data-n="7">×7</button>
-            <button type="button" class="seo-tab" data-n="8">×8</button>
-            <button type="button" class="seo-tab" data-n="9">×9</button>
-          </div>
+        <div class="mode-grid">
+          <button id="btn-blitz" class="mode-tile tile-orange" type="button"><svg class="ico-lg"><use href="#i-bolt"/></svg><strong data-i18n="blitz">Chạy 60 giây</strong><small id="blitz-best">Kỷ lục 0</small></button>
+          <button id="btn-versus" class="mode-tile tile-pink" type="button"><svg class="ico-lg"><use href="#i-bot"/></svg><strong data-i18n="versus">Đấu Bot</strong><small data-i18n="versusSub">4 mức · kéo co</small></button>
+          <button id="btn-split" class="mode-tile tile-sky" type="button"><svg class="ico-lg"><use href="#i-duo"/></svg><strong data-i18n="split">2 người 1 máy</strong><small data-i18n="splitSub">Ngồi đối diện</small></button>
+          <button id="btn-practice" class="mode-tile tile-white" type="button"><svg class="ico-lg"><use href="#i-sliders"/></svg><strong data-i18n="practice">Luyện tự do</strong><small data-i18n="practiceSub">Tự chọn phép, phạm vi</small></button>
+        </div>
 
-          <div class="seo-times-grid" id="seo-times-grid"></div>
-
-          <div class="seo-tips-grid">
-            <div class="tip-card">
-              <h3>🇻🇳 <span data-i18n="tip1Title">Mẹo học toán</span></h3>
-              <p data-i18n="tip1Desc">Bắt đầu từ phạm vi 0–10 kết hợp hình minh họa đếm số, sau đó nâng dần lên 0–20 và 0–100. Mỗi ngày chỉ cần luyện 5–10 phút để tạo hứng thú.</p>
-            </div>
-            <div class="tip-card">
-              <h3>🇬🇧 <span data-i18n="tip2Title">Học Toán bằng Tiếng Anh</span></h3>
-              <p data-i18n="tip2Desc">Chuyển sang chế độ English để làm quen tự nhiên với từ vựng: Plus (+), Minus (−), Times (×), Divided by (÷) và Equals (=) qua giọng đọc chuẩn.</p>
-            </div>
-          </div>
-        </article>
+        <footer class="home-foot" id="home-foot">
+          <button id="btn-records" class="btn btn-ghost" type="button" data-i18n="records">Kỷ lục</button>
+          <button id="btn-shop" class="btn btn-ghost" type="button" data-i18n="shop">Cửa hàng</button>
+        </footer>
       </div>
     </section>
 
-    <!-- =========================================================
-         MÀN HÌNH 2: SAFE PLAY ZONE (CHƠI ĐƠN / ĐẤU BOT AI)
-         Thiết kế 3 vùng tách biệt theo chiều dọc, ZERO OVERLAP
-         ========================================================= -->
-    <section id="screen-play" class="screen play-safe-zone" aria-live="polite">
-      <!-- VÙNG 1: TOP BAR MẢNH CỐ ĐỊNH (Không bao giờ đè lên câu hỏi) -->
-      <header class="play-topbar">
-        <div class="topbar-left">
-          <button id="btn-exit-play" class="top-ctrl-btn" type="button" aria-label="Exit">
-            ← <span class="hide-xs" data-i18n="btnBack">Thoát</span>
-          </button>
+    <!-- ================= 2. BẢN ĐỒ HÀNH TRÌNH ================= -->
+    <section id="screen-map" class="screen" aria-labelledby="map-island">
+      <header class="map-top">
+        <button id="btn-map-back" class="sq-btn" type="button" aria-label="Về sảnh"><svg class="ico"><use href="#i-back"/></svg></button>
+        <div class="map-title">
+          <div class="kicker" id="map-kicker">ĐẢO 1/5</div>
+          <h2 id="map-island">Đảo Cộng Trừ</h2>
         </div>
-
-        <div class="topbar-center">
-          <div class="stat-pill" id="pill-progress">
-            <span>📝</span>
-            <strong id="play-progress-text">1 / 10</strong>
-          </div>
-          <div class="stat-pill star-pill">
-            <span>⭐</span>
-            <strong id="play-score">0</strong>
-          </div>
-          <div class="stat-pill combo-pill hidden" id="pill-combo">
-            <span>🔥</span>
-            <strong id="play-combo">x2</strong>
-          </div>
-          <div class="stat-pill timer-pill hidden" id="pill-timer">
-            <span>⏱️</span>
-            <strong id="play-timer">60s</strong>
-          </div>
-        </div>
-
-        <div class="topbar-right">
-          <button id="btn-play-lang" class="top-ctrl-btn lang-mini" type="button" title="Đổi ngôn ngữ">
-            <span id="play-lang-flag">🇻🇳</span>
-          </button>
-          <button id="btn-play-sound" class="top-ctrl-btn" type="button" title="Âm thanh">🔊</button>
-        </div>
+        <div class="map-stars"><svg class="ico star-ink"><use href="#i-star"/></svg><span id="map-stars">0/36</span></div>
       </header>
-
-      <!-- Thanh đấu với Bot AI (nếu chọn chế độ AI, nằm riêng dưới Top Bar, không đè sân chơi) -->
-      <div class="ai-versus-strip hidden" id="ai-versus-strip">
-        <div class="versus-player">
-          <span id="vs-player-avatar">🦖</span>
-          <span data-i18n="youLabel">Bạn</span>:
-          <strong id="vs-player-score">0</strong>
-        </div>
-        <div class="versus-bar-track">
-          <div class="versus-bar-player" id="vs-bar-player" style="width: 50%"></div>
-        </div>
-        <div class="versus-bot">
-          <strong id="vs-bot-score">0</strong>
-          :<span id="vs-bot-name">Bot</span>
-          <span id="vs-bot-avatar">🐢</span>
-        </div>
+      <div class="island-tabs" id="island-tabs" role="tablist" aria-label="Các đảo"></div>
+      <div class="map-scroll" id="map-scroll">
+        <div class="map-path" id="map-path"></div>
       </div>
-
-      <!-- VÙNG 2: QUESTION STAGE (Thông thoáng 100%, nút Loa nằm cạnh phép tính) -->
-      <main class="question-stage">
-        <div class="stage-mascot-row">
-          <div class="stage-mascot" id="stage-mascot">🦖</div>
-          <div class="speech-bubble" id="stage-feedback" data-i18n="readyMsg">Sẵn sàng nào!</div>
-        </div>
-
-        <div class="question-card" id="question-card">
-          <div class="question-main-row">
-            <div class="question-expression" id="question-text">3 + 5 = ?</div>
-            <button id="btn-speak-question" class="speak-question-btn" type="button" aria-label="Nghe đọc câu hỏi">
-              🔊
-            </button>
-          </div>
-          <!-- Hình minh họa đếm số / Gợi ý trực quan khi sai -->
-          <div class="visual-hint-box hidden" id="visual-hint-box"></div>
-        </div>
-      </main>
-
-      <!-- VÙNG 3: INTERACTION ZONE (Tách biệt hoàn toàn, nút bấm to, khoảng đệm an toàn) -->
-      <footer class="interaction-zone">
-        <!-- Kiểu 1: 4 Thẻ Đáp Án -->
-        <div class="choices-grid" id="choices-grid">
-          <button type="button" class="choice-card" data-idx="0"></button>
-          <button type="button" class="choice-card" data-idx="1"></button>
-          <button type="button" class="choice-card" data-idx="2"></button>
-          <button type="button" class="choice-card" data-idx="3"></button>
-        </div>
-
-        <!-- Kiểu 2: Bàn Phím Số Tự Nhập -->
-        <div class="keypad-wrapper hidden" id="keypad-wrapper">
-          <div class="keypad-display-row">
-            <div class="keypad-display" id="keypad-display" aria-live="polite" role="status">?</div>
-            <button type="button" class="keypad-submit-btn" id="btn-keypad-submit">
-              ✓ <span data-i18n="btnCheck">Trả lời</span>
-            </button>
-          </div>
-          <div class="keypad-grid" id="keypad-grid">
-            <button type="button" class="key-btn" data-key="1">1</button>
-            <button type="button" class="key-btn" data-key="2">2</button>
-            <button type="button" class="key-btn" data-key="3">3</button>
-            <button type="button" class="key-btn" data-key="4">4</button>
-            <button type="button" class="key-btn" data-key="5">5</button>
-            <button type="button" class="key-btn" data-key="6">6</button>
-            <button type="button" class="key-btn" data-key="7">7</button>
-            <button type="button" class="key-btn" data-key="8">8</button>
-            <button type="button" class="key-btn" data-key="9">9</button>
-            <button type="button" class="key-btn key-clear" data-key="clear">⌫</button>
-            <button type="button" class="key-btn" data-key="0">0</button>
-            <button type="button" class="key-btn key-neg hidden" id="btn-key-neg" data-key="-">−</button>
-            <button type="button" class="key-btn key-ok" data-key="ok">OK</button>
+      <div class="level-sheet card" id="level-sheet">
+        <div class="level-head">
+          <div class="level-num" id="ls-num">1</div>
+          <div>
+            <div class="level-title" id="ls-title">Màn 1</div>
+            <div class="level-sub" id="ls-sub"></div>
           </div>
         </div>
-      </footer>
+        <div class="goal-row" id="ls-goals"></div>
+        <button id="btn-level-start" class="btn btn-mint btn-lg" type="button" data-i18n="start">Bắt đầu</button>
+      </div>
     </section>
 
-    <!-- =========================================================
-         MÀN HÌNH 3: SPLIT-SCREEN 2 NGƯỜI CHƠI (KHÔNG CHE KHUẤT)
-         Nút điều khiển đặt ở rìa thanh ngăn giữa, ngoài vùng thẻ đáp án
-         ========================================================= -->
-    <section id="screen-split" class="screen split-safe-zone">
-      <!-- Nửa Người Chơi 2 (Xoay 180 độ cho đối diện trên bàn) -->
-      <div class="split-half split-p2">
-        <div class="split-header">
-          <span class="split-tag p2-tag">🐼 <span id="split-name-p2" data-i18n="player2Label">Người chơi 2</span></span>
-          <strong class="split-score" id="split-score-p2">0</strong>
-        </div>
-        <div class="split-question" id="split-q-p2">4 + 2 = ?</div>
-        <div class="split-choices" id="split-choices-p2">
-          <button type="button" class="split-choice-btn" data-player="2" data-idx="0"></button>
-          <button type="button" class="split-choice-btn" data-player="2" data-idx="1"></button>
-          <button type="button" class="split-choice-btn" data-player="2" data-idx="2"></button>
-          <button type="button" class="split-choice-btn" data-player="2" data-idx="3"></button>
-        </div>
-      </div>
+    <!-- ================= 3. ĐANG CHƠI (Hành trình / 60 giây / Thử thách ngày / Luyện tập / Đấu Bot) ================= -->
+    <section id="screen-play" class="screen" aria-label="Đang chơi">
+      <div class="play">
+        <header class="play-top">
+          <div class="play-title" id="play-title"></div>
+          <div class="chip" id="chip-score"><svg class="ico star-yellow"><use href="#i-star"/></svg><span id="play-score">0</span></div>
+          <div class="chip chip-orange hidden" id="chip-combo"><svg class="ico star-yellow"><use href="#i-flame"/></svg><span id="play-combo">×2</span></div>
+          <button id="btn-pause" class="sq-btn" type="button" aria-label="Tạm dừng"><svg class="ico"><use href="#i-pause"/></svg></button>
+        </header>
 
-      <!-- Thanh ngăn cách an toàn ở giữa -->
-      <div class="split-divider">
-        <button id="btn-split-exit" class="split-ctrl-btn" type="button">← <span data-i18n="btnBack">Thoát</span></button>
-        <div class="split-round-pill" id="split-round-text">1 / 10</div>
-        <button id="btn-split-speak" class="split-ctrl-btn" type="button">🔊</button>
-      </div>
-
-      <!-- Nửa Người Chơi 1 -->
-      <div class="split-half split-p1">
-        <div class="split-header">
-          <span class="split-tag p1-tag">🦖 <span id="split-name-p1" data-i18n="player1Label">Người chơi 1</span></span>
-          <strong class="split-score" id="split-score-p1">0</strong>
+        <div class="play-meters" id="play-meters">
+          <div class="meter-row"><span id="play-progress">Câu 1/10</span><span id="play-clock">0:00</span></div>
+          <div class="time-bar"><i id="time-fill"></i></div>
+          <div class="fever-row" id="fever-row">
+            <span data-i18n="fever">CƠN SỐT</span>
+            <div class="fever-bar"><i id="fever-fill"></i></div>
+            <span id="fever-label"></span>
+          </div>
         </div>
-        <div class="split-question" id="split-q-p1">4 + 2 = ?</div>
-        <div class="split-choices" id="split-choices-p1">
-          <button type="button" class="split-choice-btn" data-player="1" data-idx="0"></button>
-          <button type="button" class="split-choice-btn" data-player="1" data-idx="1"></button>
-          <button type="button" class="split-choice-btn" data-player="1" data-idx="2"></button>
-          <button type="button" class="split-choice-btn" data-player="1" data-idx="3"></button>
+
+        <div class="boss-panel card hidden" id="boss-panel">
+          <div class="boss-row"><strong id="boss-name">Boss</strong><span class="hearts" id="boss-hearts"></span></div>
+          <div class="boss-hp"><i id="boss-hp"></i></div>
+        </div>
+
+        <div class="versus-panel card hidden" id="versus-panel">
+          <div class="vs-row">
+            <div class="vs-side"><div class="avatar avatar-sm" id="vs-avatar">🦖</div><div><div class="vs-name" data-i18n="you">Bạn</div><div class="vs-score" id="vs-me">0</div></div></div>
+            <div class="vs-side vs-right"><div><div class="vs-name" id="vs-bot-name">Bot</div><div class="vs-score" id="vs-bot">0</div></div><div class="avatar avatar-sm avatar-bot"><svg class="ico"><use href="#i-bot"/></svg></div></div>
+          </div>
+          <div class="rope" aria-hidden="true">
+            <i class="rope-line"></i><i class="rope-end rope-me"></i><i class="rope-end rope-bot"></i><i class="rope-mid"></i>
+            <i class="rope-knot" id="rope-knot"></i>
+          </div>
+          <div class="vs-hint" data-i18n="vsHint">Trả lời đúng trước = kéo dây 1 nấc. Kéo tới mốc của mình là thắng ngay.</div>
+        </div>
+
+        <main class="stage">
+          <div class="float-tag" id="float-tag" aria-hidden="true"></div>
+          <div class="q-card card" id="q-card">
+            <div class="q-text" id="q-text"></div>
+            <div class="q-sub" id="q-sub"></div>
+            <div class="visual-hint hidden" id="visual-hint" aria-hidden="true"></div>
+            <div class="key-display hidden" id="key-display" role="status" aria-live="polite"></div>
+            <button id="btn-speak" class="speak-btn" type="button" aria-label="Đọc câu hỏi"><svg class="ico"><use href="#i-sound"/></svg><span data-i18n="read">Đọc</span></button>
+            <div class="q-feedback" id="q-feedback" aria-live="polite"></div>
+          </div>
+        </main>
+
+        <div class="answers">
+          <div class="choices" id="choices"></div>
+          <div class="keypad hidden" id="keypad">
+            <button type="button" class="key" data-key="1">1</button><button type="button" class="key" data-key="2">2</button><button type="button" class="key" data-key="3">3</button>
+            <button type="button" class="key" data-key="4">4</button><button type="button" class="key" data-key="5">5</button><button type="button" class="key" data-key="6">6</button>
+            <button type="button" class="key" data-key="7">7</button><button type="button" class="key" data-key="8">8</button><button type="button" class="key" data-key="9">9</button>
+            <button type="button" class="key key-clear" data-key="clear" aria-label="Xóa một số" data-i18n="del">Xóa</button>
+            <button type="button" class="key" data-key="0">0</button>
+            <button type="button" class="key key-ok" data-key="ok" aria-label="Gửi đáp án" data-i18n="send">Gửi</button>
+          </div>
+        </div>
+
+        <div class="powerups" id="powerups">
+          <button type="button" class="pu-btn" id="pu-freeze"><svg class="ico"><use href="#i-freeze"/></svg><span data-i18n="puFreeze">Đóng băng</span><b id="pu-freeze-n">0</b></button>
+          <button type="button" class="pu-btn" id="pu-fifty"><svg class="ico"><use href="#i-half"/></svg><span data-i18n="puFifty">Bỏ 2</span><b id="pu-fifty-n">0</b></button>
+          <button type="button" class="pu-btn" id="pu-skip"><svg class="ico"><use href="#i-swap"/></svg><span data-i18n="puSkip">Đổi câu</span><b id="pu-skip-n">0</b></button>
         </div>
       </div>
     </section>
 
-    <!-- =========================================================
-         MÀN HÌNH 4: TỔNG KẾT & PHẦN THƯỞNG
-         ========================================================= -->
-    <section id="screen-result" class="screen">
-      <div class="result-container card-box cp-modal-card">
-        <div class="result-trophy" id="result-trophy">🏆</div>
-        <h2 id="result-title" data-i18n="resWinTitle">Tuyệt Vời Ông Mặt Trời!</h2>
-        <p id="result-subtitle" data-i18n="resWinDesc">Bạn đã hoàn thành xuất sắc thử thách hôm nay!</p>
-
-        <div class="result-stats-grid">
-          <div class="res-stat">
-            <span class="res-stat-label" data-i18n="statCorrect">Trả lời đúng</span>
-            <strong id="res-correct">10 / 10</strong>
-          </div>
-          <div class="res-stat">
-            <span class="res-stat-label" data-i18n="statStars">Sao nhận được</span>
-            <strong id="res-stars">+15 ⭐</strong>
-          </div>
-          <div class="res-stat">
-            <span class="res-stat-label" data-i18n="statCombo">Combo cao nhất</span>
-            <strong id="res-combo">🔥 5</strong>
-          </div>
+    <!-- ================= 4. GOM SỐ ================= -->
+    <section id="screen-gomso" class="screen" aria-label="Gom số">
+      <div class="gomso">
+        <header class="play-top">
+          <div class="play-title" id="gs-title">Gom số</div>
+          <div class="chip"><svg class="ico"><use href="#i-clock"/></svg><span id="gs-clock">0:00</span></div>
+          <button id="btn-gs-pause" class="sq-btn" type="button" aria-label="Tạm dừng"><svg class="ico"><use href="#i-pause"/></svg></button>
+        </header>
+        <div class="gs-cards">
+          <div class="gs-target card"><div class="kicker" data-i18n="gsNeed">CẦN ĐẠT</div><div class="gs-big" id="gs-target">24</div><div class="gs-left" id="gs-left">1/8</div></div>
+          <div class="gs-now card"><div class="kicker" data-i18n="gsNow">ĐANG GOM</div><div class="gs-expr" id="gs-expr">–</div><div class="gs-eq" id="gs-eq"></div></div>
         </div>
+        <p class="gs-help" data-i18n="gsHelp">Chạm hai ô liền nhau (ngang, dọc), chọn phép tính để ra đúng số. Ô đã dùng sẽ rơi xuống, ô mới lấp vào.</p>
+        <div class="gs-grid card" id="gs-grid" role="grid" aria-label="Bảng số"></div>
+        <div class="gs-ops" id="gs-ops"></div>
+      </div>
+    </section>
 
-        <!-- Ôn lại các câu làm sai (nếu có) -->
-        <div class="review-mistakes hidden" id="review-mistakes">
-          <h3>📝 <span data-i18n="reviewTitle">Cùng ôn lại câu chưa đúng nhé:</span></h3>
-          <div class="mistakes-list" id="mistakes-list"></div>
+    <!-- ================= 5. 2 NGƯỜI 1 MÁY ================= -->
+    <section id="screen-split" class="screen" aria-label="Hai người chơi">
+      <div class="split-half split-p2" id="split-p2">
+        <div class="split-info"><span class="split-name" id="split-name-p2">Người chơi 2</span><span class="chip" id="split-score-p2">0</span></div>
+        <div class="split-q card" id="split-q-p2"></div>
+        <div class="split-choices" id="split-choices-p2"></div>
+      </div>
+      <div class="split-mid">
+        <button id="btn-split-exit" class="sq-btn" type="button" aria-label="Thoát"><svg class="ico"><use href="#i-back"/></svg></button>
+        <div class="split-bar"><i id="split-fill"></i></div>
+        <span class="split-round" id="split-round">1/15</span>
+      </div>
+      <div class="split-half split-p1" id="split-p1">
+        <div class="split-info"><span class="split-name" id="split-name-p1">Người chơi 1</span><span class="chip" id="split-score-p1">0</span></div>
+        <div class="split-q card" id="split-q-p1"></div>
+        <div class="split-choices" id="split-choices-p1"></div>
+      </div>
+    </section>
+
+    <!-- ================= 6. KẾT QUẢ ================= -->
+    <section id="screen-result" class="screen" aria-labelledby="res-title">
+      <div class="result">
+        <div class="res-head">
+          <div class="kicker" id="res-kicker"></div>
+          <h2 id="res-title">Xuất sắc!</h2>
         </div>
-
-        <div class="result-actions">
-          <button id="btn-review-wrong-again" class="secondary-btn hidden" type="button">🔁 Làm lại các câu sai</button>
-          <button id="btn-play-again" class="primary-cta-btn" type="button">
-            🔄 <span data-i18n="btnPlayAgain">Chơi Lại Ngay</span>
-          </button>
-          <button id="btn-back-menu" class="secondary-btn" type="button">
-            ⚙️ <span data-i18n="btnChangeSettings">Đổi Phép Tính</span>
-          </button>
+        <div class="res-stars" id="res-stars" aria-label="Số sao"></div>
+        <div class="res-hint" id="res-hint"></div>
+        <div class="res-card card">
+          <div class="res-score" id="res-score">0</div>
+          <div class="res-record hidden" id="res-record"></div>
+          <div class="res-stats" id="res-stats"></div>
+          <div class="res-xp" id="res-xp"></div>
+        </div>
+        <div class="res-mistakes card hidden" id="res-mistakes">
+          <div class="kicker" data-i18n="wrongList">CÂU SAI</div>
+          <div class="mistake-list" id="mistake-list"></div>
+        </div>
+        <div class="res-actions">
+          <button id="res-primary" class="btn btn-mint btn-lg" type="button">Màn tiếp theo</button>
+          <div class="res-row">
+            <button id="res-replay" class="btn btn-white" type="button" data-i18n="replay">Chơi lại</button>
+            <button id="res-retry" class="btn btn-yellow" type="button" data-i18n="retryWrong">Làm lại câu sai</button>
+            <button id="res-home" class="btn btn-white" type="button" data-i18n="home">Về sảnh</button>
+          </div>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- MODAL CỬA HÀNG NHÂN VẬT (Đổi bằng sao tích lũy) -->
-  <div id="modal-shop" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title">
-    <div class="modal-card card-box">
-      <div class="modal-header">
-          <h2 id="shop-title" class="sr-only">Cửa hàng</h2>
-        <h3>🎨 <span data-i18n="shopTitle">Chọn Bạn Đồng Hành</span></h3>
-        <button id="btn-close-shop" class="icon-btn" type="button">✕</button>
-      </div>
-      <p class="shop-balance"><span data-i18n="yourStars">Số sao của bạn:</span> <strong id="shop-stars">0</strong> ⭐</p>
-      <div class="avatar-grid" id="avatar-grid"></div>
+  <!-- ================= HỘP THOẠI ================= -->
+  <div class="sheet hidden" id="sheet-pause" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="sheet-card card">
+      <h3 id="pause-title" data-i18n="paused">Tạm dừng</h3>
+      <button id="btn-resume" class="btn btn-mint btn-lg" type="button" data-i18n="resume">Tiếp tục</button>
+      <button id="btn-restart" class="btn btn-white" type="button" data-i18n="replay">Chơi lại</button>
+      <button id="btn-quit" class="btn btn-white" type="button" data-i18n="quit">Thoát</button>
     </div>
   </div>
 
-  <!-- Scripts (theo thứ tự phụ thuộc) -->
+  <div class="sheet hidden" id="sheet-versus" role="dialog" aria-modal="true" aria-labelledby="versus-title">
+    <div class="sheet-card card">
+      <div class="sheet-head"><h3 id="versus-title" data-i18n="versus">Đấu Bot</h3><button class="sq-btn sheet-close" type="button" aria-label="Đóng">×</button></div>
+      <div class="field-label" data-i18n="pickBot">Chọn đối thủ</div>
+      <div class="pill-group" id="bot-levels"></div>
+      <div class="field-label" data-i18n="answerBy">Cách trả lời</div>
+      <div class="pill-group" id="versus-input">
+        <button type="button" class="pill" data-input="keypad" data-i18n="byKeypad">Bàn phím số</button>
+        <button type="button" class="pill" data-input="choice" data-i18n="byChoice">Chọn đáp án</button>
+      </div>
+      <button id="btn-versus-go" class="btn btn-mint btn-lg" type="button" data-i18n="start">Bắt đầu</button>
+    </div>
+  </div>
+
+  <div class="sheet hidden" id="sheet-split" role="dialog" aria-modal="true" aria-labelledby="split-title">
+    <div class="sheet-card card">
+      <div class="sheet-head"><h3 id="split-title" data-i18n="split">2 người 1 máy</h3><button class="sq-btn sheet-close" type="button" aria-label="Đóng">×</button></div>
+      <div class="field-label" data-i18n="topic">Chủ đề</div>
+      <div class="pill-group" id="split-topics"></div>
+      <div class="field-label" data-i18n="names">Tên hai người chơi</div>
+      <div class="name-row">
+        <input id="input-name1" class="text-input" type="text" maxlength="14" autocomplete="off" aria-label="Tên người chơi 1">
+        <input id="input-name2" class="text-input" type="text" maxlength="14" autocomplete="off" aria-label="Tên người chơi 2" placeholder="Người chơi 2">
+      </div>
+      <button id="btn-split-go" class="btn btn-mint btn-lg" type="button" data-i18n="start">Bắt đầu</button>
+    </div>
+  </div>
+
+  <div class="sheet hidden" id="sheet-practice" role="dialog" aria-modal="true" aria-labelledby="practice-title">
+    <div class="sheet-card card sheet-tall">
+      <div class="sheet-head"><h3 id="practice-title" data-i18n="practice">Luyện tự do</h3><button class="sq-btn sheet-close" type="button" aria-label="Đóng">×</button></div>
+      <div class="sheet-scroll">
+        <div class="field-label" data-i18n="ops">Phép tính</div>
+        <div class="pill-group" id="pr-ops">
+          <button type="button" class="pill pill-op" data-op="+">+</button>
+          <button type="button" class="pill pill-op" data-op="-">−</button>
+          <button type="button" class="pill pill-op" data-op="*">×</button>
+          <button type="button" class="pill pill-op" data-op="/">÷</button>
+        </div>
+        <div class="field-label" data-i18n="range">Phạm vi số (cộng, trừ)</div>
+        <div class="pill-group" id="pr-range">
+          <button type="button" class="pill" data-max="10">0–10</button>
+          <button type="button" class="pill" data-max="20">0–20</button>
+          <button type="button" class="pill" data-max="100">0–100</button>
+          <button type="button" class="pill" data-max="1000">0–1000</button>
+        </div>
+        <div class="field-label" data-i18n="tables">Bảng cửu chương (nhân, chia)</div>
+        <div class="pill-group" id="pr-tables">
+          <button type="button" class="pill" data-t="all" data-i18n="allTables">Tất cả</button>
+          <button type="button" class="pill" data-t="2">2</button><button type="button" class="pill" data-t="3">3</button><button type="button" class="pill" data-t="4">4</button>
+          <button type="button" class="pill" data-t="5">5</button><button type="button" class="pill" data-t="6">6</button><button type="button" class="pill" data-t="7">7</button>
+          <button type="button" class="pill" data-t="8">8</button><button type="button" class="pill" data-t="9">9</button>
+        </div>
+        <div class="field-label" data-i18n="qtype">Dạng câu</div>
+        <div class="pill-group" id="pr-kind">
+          <button type="button" class="pill" data-kind="arith" data-i18n="kArith">Tính kết quả</button>
+          <button type="button" class="pill" data-kind="missing" data-i18n="kMissing">Số còn thiếu</button>
+          <button type="button" class="pill" data-kind="compare" data-i18n="kCompare">So sánh</button>
+          <button type="button" class="pill" data-kind="sign" data-i18n="kSign">Điền dấu</button>
+          <button type="button" class="pill" data-kind="truefalse" data-i18n="kTF">Đúng/Sai</button>
+          <button type="button" class="pill" data-kind="word" data-i18n="kWord">Toán đố</button>
+          <button type="button" class="pill" data-kind="mixed" data-i18n="kMixed">Trộn</button>
+        </div>
+        <div class="field-label" data-i18n="answerBy">Cách trả lời</div>
+        <div class="pill-group" id="pr-input">
+          <button type="button" class="pill" data-input="choice" data-i18n="byChoice">Chọn đáp án</button>
+          <button type="button" class="pill" data-input="keypad" data-i18n="byKeypad">Bàn phím số</button>
+        </div>
+        <div class="field-label" data-i18n="count">Số câu</div>
+        <div class="pill-group" id="pr-count">
+          <button type="button" class="pill" data-n="10">10</button>
+          <button type="button" class="pill" data-n="20">20</button>
+        </div>
+        <div class="field-label" data-i18n="voice">Giọng đọc</div>
+        <label class="check"><input type="checkbox" id="opt-autospeak"> <span data-i18n="autoSpeak">Tự đọc câu hỏi</span></label>
+        <label class="check"><input type="checkbox" id="opt-slowspeak"> <span data-i18n="slowSpeak">Đọc chậm hơn</span></label>
+        <label class="check"><input type="checkbox" id="opt-visual"> <span data-i18n="visual">Hình minh họa đếm (≤ 10)</span></label>
+      </div>
+      <button id="btn-practice-go" class="btn btn-mint btn-lg" type="button" data-i18n="start">Bắt đầu</button>
+    </div>
+  </div>
+
+  <div class="sheet hidden" id="sheet-shop" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+    <div class="sheet-card card sheet-tall">
+      <div class="sheet-head"><h3 id="shop-title" data-i18n="shop">Cửa hàng</h3><button class="sq-btn sheet-close" type="button" aria-label="Đóng">×</button></div>
+      <p class="shop-balance"><span data-i18n="yourStars">Sao của bạn:</span> <strong id="shop-stars">0</strong></p>
+      <div class="sheet-scroll">
+        <div class="field-label" data-i18n="items">Vật phẩm hỗ trợ (dùng trong Hành trình và Luyện tự do)</div>
+        <div class="shop-items" id="shop-items"></div>
+        <div class="field-label" data-i18n="buddies">Bạn đồng hành</div>
+        <div class="avatar-grid" id="avatar-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet hidden" id="sheet-records" role="dialog" aria-modal="true" aria-labelledby="records-title">
+    <div class="sheet-card card">
+      <div class="sheet-head"><h3 id="records-title" data-i18n="records">Kỷ lục</h3><button class="sq-btn sheet-close" type="button" aria-label="Đóng">×</button></div>
+      <div class="records" id="records-list"></div>
+    </div>
+  </div>
+
+  <!-- Nội dung "Cách chơi" (HowToPlay đưa vào hộp thoại) -->
+  <article class="howto-content" id="howto-content">
+    <h3>Toán Nhanh Trí là gì?</h3>
+    <p>Game tính nhẩm cho mọi người. Mỗi câu trả lời đúng ngay lần đầu được 10 điểm, cộng thêm điểm trả lời nhanh và điểm chuỗi đúng liên tiếp (combo). Thanh <b>Cơn sốt</b> đầy thì mọi điểm nhân đôi trong 8 giây.</p>
+    <h3>Các chế độ</h3>
+    <ul>
+      <li><b>Hành trình:</b> 5 đảo (Cộng Trừ, Nhân Chia, Phân số, Thập phân, Tính nhẩm), mỗi đảo 12 màn. Qua màn khi đúng từ 60% số câu. 1 sao: qua màn, 2 sao: đúng từ 90%, 3 sao: đúng từ 90% và xong trước thời gian mục tiêu. Màn 12 là Boss: sai 3 lần là thua.</li>
+      <li><b>Gom số:</b> chạm hai ô liền nhau rồi chọn phép tính để ra đúng số cần đạt.</li>
+      <li><b>Chạy 60 giây:</b> trả lời càng nhiều càng tốt, câu khó dần.</li>
+      <li><b>Thử thách hôm nay:</b> 20 câu, cùng một đề cho mọi người trong ngày. Chơi mỗi ngày để giữ chuỗi.</li>
+      <li><b>Đấu Bot:</b> kéo co với Bot. Ai trả lời đúng trước kéo dây về phía mình một nấc; kéo đủ 5 nấc là thắng ngay, hết 60 giây thì ai gần mốc hơn thắng.</li>
+      <li><b>2 người 1 máy:</b> đặt máy giữa hai người ngồi đối diện, ai chạm đúng trước được điểm.</li>
+      <li><b>Luyện tự do:</b> tự chọn phép tính, phạm vi số, dạng câu.</li>
+    </ul>
+    <h3>Vật phẩm</h3>
+    <p><b>Đóng băng</b> dừng đồng hồ 5 giây, <b>Bỏ 2</b> loại hai đáp án sai, <b>Đổi câu</b> đổi sang câu khác. Mua bằng sao trong Cửa hàng.</p>
+    <h3>Bàn phím máy tính</h3>
+    <p>Phím 1–4 chọn đáp án, gõ số rồi Enter khi dùng bàn phím số, Space để nghe đọc lại câu hỏi, Esc để tạm dừng.</p>
+  </article>
+
   <script src="js/i18n.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/math-engine.js"></script>
+  <script src="js/question-bank.js"></script>
+  <script src="js/journey-data.js"></script>
   <script src="js/ai-bot.js"></script>
-  <script src="js/ads.js"></script>
-  <script src="js/game.js"></script>
-    <script src="../shared/mini-game-bridge.js"></script>
-    <script src="../shared/player-name.js"></script>
+  <script src="../shared/mini-game-bridge.js"></script>
+  <script src="../shared/player-name.js"></script>
   <script src="../shared/how-to-play.js"></script>
-  <script>document.addEventListener('DOMContentLoaded',function(){if(window.matchMedia&&window.matchMedia('(min-width:601px)').matches)document.querySelectorAll('.adv-opts').forEach(function(d){d.open=true;});HowToPlay.attach({sources:['.seo-learning-section'],headerTarget:'.menu-header'});});</script>
+  <script src="js/game.js"></script>
 </body>
 </html>

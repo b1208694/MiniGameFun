@@ -7,7 +7,7 @@
 (function (global) {
     "use strict";
     const KEY = "mg_daily";
-    const NAMES = { ghepthe: "Ghép Thẻ", tienganh1v1: "Tiếng Anh", caro1v1: "Caro", hoctoan: "Học Toán", ransanmoi: "Rắn Săn Mồi", noitu: "Nối Từ", chemtraicay: "Chém Trái Cây" };
+    const NAMES = { ghepthe: "Ghép Thẻ", tienganh1v1: "Tiếng Anh", caro1v1: "Caro", hoctoan: "Toán Nhanh Trí", ransanmoi: "Rắn Săn Mồi", noitu: "Nối Từ", chemtraicay: "Chém Trái Cây" };
     const IDS = Object.keys(NAMES);
     // Ngưỡng điểm "vừa sức" cho nhiệm vụ đạt điểm (khoảng 30% điểm tối đa, Caro tính số nước)
     const SCORE_GOAL = { ghepthe: 800, tienganh1v1: 400, caro1v1: 20, hoctoan: 300, ransanmoi: 300, noitu: 30, chemtraicay: 400 };

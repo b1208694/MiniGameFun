@@ -59,8 +59,8 @@ const PORTAL_GAMES = [
     },
     {
         id: "hoctoan",
-        title: "Học Toán Vui Nhộn (Việt – Anh)",
-        titleEn: "Math Arena (VI / EN)",
+        title: "Toán Nhanh Trí (Việt – Anh)",
+        titleEn: "Math Rush (VI / EN)",
         category: "kids",
         categoryName: "Học Tập & Giáo Dục",
         icon: "🧮",
@@ -69,11 +69,11 @@ const PORTAL_GAMES = [
         badge: "✨ MỚI RA MẮT",
         badgeColor: "#8B5CF6",
         gradient: "linear-gradient(135deg, #3B82F6, #10B981)",
-        desc: "Học cộng trừ nhân chia theo phạm vi tùy chỉnh với giọng đọc Tiếng Việt & Tiếng Anh, hiệu ứng pháo hoa sinh động, đấu Bot AI và chế độ 2 người cùng máy!",
-        features: ["Song Ngữ Việt - Anh", "Giọng Đọc Web Speech", "Tùy Chỉnh Phép Tính & Phạm Vi", "Đấu Bot AI & 2 Người"],
+        desc: "Phiêu lưu 5 hòn đảo số với 60 màn và 5 Boss: cộng trừ, nhân chia, phân số, thập phân, tính nhẩm. Chạy 60 giây, thử thách mỗi ngày, đấu Bot kéo co và 2 người 1 máy, có giọng đọc Việt – Anh!",
+        features: ["Hành Trình 5 Đảo · 60 Màn", "Gom Số & Đánh Boss", "Chạy 60 Giây & Thử Thách Ngày", "Đấu Bot Kéo Co & 2 Người"],
         url: "./games/hoctoan/index.html",
         hash: "hoctoan",
-        tags: ["Học Toán", "Song Ngữ", "Mọi Lứa Tuổi", "Cộng Trừ Nhân Chia"]
+        tags: ["Toán", "Song Ngữ", "Mọi Lứa Tuổi", "Tính Nhẩm"]
     },
     {
         id: "ransanmoi",

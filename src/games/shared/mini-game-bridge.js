@@ -83,7 +83,7 @@
     function syncFrameVisibility() {
         try {
             const frame = global.frameElement;
-            const visible = !document.hidden && frame && frame.getClientRects().length > 0 && getComputedStyle(frame).display !== "none" && frame.getBoundingClientRect().width > 0 && frame.getBoundingClientRect().height > 0;
+            const visible = !document.hidden && (!frame || (frame.getClientRects().length > 0 && getComputedStyle(frame).display !== "none" && frame.getBoundingClientRect().width > 0 && frame.getBoundingClientRect().height > 0));
             document.documentElement.classList.toggle("is-hidden", !visible);
         } catch (_) {}
     }

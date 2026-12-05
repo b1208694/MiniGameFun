@@ -22,7 +22,9 @@
         { id: "snake_hard", icon: "🐍", title: "Thuần Phục Rồng Lửa", desc: "Thắng Bot Rắn ở độ khó Rồng Lửa.", target: 1, kind: "metric", gameId: "ransanmoi" },
         { id: "fruit_score", icon: "🍓", title: "Cơn Lốc Trái Cây", desc: "Đạt 300 điểm trong một ván Chém Trái Cây.", target: 300, kind: "metric", gameId: "chemtraicay" },
         { id: "math_perfect", icon: "💯", title: "Ván Toán Hoàn Hảo", desc: "Làm đúng hết một ván Toán từ 10 câu trở lên, không sai câu nào.", target: 1, kind: "metric", gameId: "hoctoan" },
-        { id: "math_bot_hard", icon: "🦁", title: "Hạ Sư Tử Toán Học", desc: "Thắng Bot Toán ở mức Khó.", target: 1, kind: "metric", gameId: "hoctoan" },
+        { id: "math_bot_hard", icon: "🦉", title: "Hạ Cú Mèo Toán Học", desc: "Thắng Đấu Bot Toán ở mức Khó (Cú Mèo) hoặc Siêu khó (Rồng Lửa).", target: 1, kind: "metric", gameId: "hoctoan" },
+        { id: "math_boss", icon: "🐉", title: "Hạ Boss Toán", desc: "Vượt qua một màn Boss trong Hành trình Toán Nhanh Trí.", target: 1, kind: "metric", gameId: "hoctoan" },
+        { id: "math_stars_60", icon: "🏝️", title: "Nhà Thám Hiểm Đảo Số", desc: "Gom đủ 60 sao Hành trình trong Toán Nhanh Trí.", target: 60, kind: "metric", gameId: "hoctoan" },
         { id: "eng_bot_hard", icon: "🐰", title: "Hạ Thỏ Nhanh", desc: "Thắng Bot Tiếng Anh ở mức Khó.", target: 1, kind: "metric", gameId: "tienganh1v1" },
         { id: "eng_perfect", icon: "🌟", title: "Tai Thính Mắt Tinh", desc: "Trả lời đúng cả 10 vòng trong một ván Tiếng Anh.", target: 1, kind: "metric", gameId: "tienganh1v1" },
         { id: "noitu_hard_win", icon: "🎯", title: "Chuẩn Từng Dấu", desc: "Thắng một ván Nối Từ luật Khó (khớp cả dấu thanh).", target: 1, kind: "metric", gameId: "noitu" },
@@ -49,7 +51,7 @@
     }));
 
     // Giới hạn điểm hợp lệ mỗi game (phải khớp bảng game_limits ở server)
-    const MAX_SCORE = { ghepthe: 4830, tienganh1v1: 1600, caro1v1: 100, hoctoan: 1200, ransanmoi: 1200, noitu: 120, chemtraicay: 1500 };
+    const MAX_SCORE = { ghepthe: 4830, tienganh1v1: 1600, caro1v1: 100, hoctoan: 5000, ransanmoi: 1200, noitu: 120, chemtraicay: 1500 };
 
     const listeners = new Set();
     function emit(evt, data) { listeners.forEach((fn) => { try { fn(evt, data); } catch (_) {} }); }
