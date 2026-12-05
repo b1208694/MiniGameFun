@@ -7,259 +7,396 @@
     <script src="../shared/fx.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Cờ Caro Vui – Chơi Cùng Bạn Bè | Gomoku Online Miễn Phí</title>
-    <meta name="description" content="Trò chơi Cờ Caro (Gomoku) vui nhộn dành cho mọi lứa tuổi. Chơi với Bot AI thông minh 3 cấp độ hoặc đấu 1v1 với bạn bè. Miễn phí 100%!">
-    <meta property="og:title" content="Cờ Caro Vui – Trò Chơi Cho Mọi Lứa Tuổi">
-    <meta property="og:description" content="Game Cờ Caro (Gomoku) nhẹ siêu tốc, chơi ngay trên điện thoại, không cần cài đặt!">
+    <title>Cờ Caro Arena 3D – Chơi Cùng Bạn Bè | Gomoku Online Miễn Phí</title>
+    <meta name="description" content="Trò chơi Cờ Caro (Gomoku) 3D hiện đại dành cho mọi lứa tuổi. Đấu với Bot AI 3 cấp độ, 2 người cùng máy hoặc đấu Online 1v1 miễn phí!">
+    <meta property="og:title" content="Cờ Caro Arena 3D – Đấu Trí Gomoku">
+    <meta property="og:description" content="Game Cờ Caro (Gomoku) 3D mượt mà, hỗ trợ nhiều bộ bàn cờ, đồng hồ lượt và xem lại ván đấu!">
 
-    <!-- Google Fonts -->
-
-    <!-- Stylesheets -->
+    <!-- Stylesheets dùng chung của hệ thống -->
     <link rel="stylesheet" href="../shared/result-screen.css">
     <link rel="stylesheet" href="../shared/how-to-play.css">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/responsive.css">
-
     <link rel="stylesheet" href="../shared/responsive-base.css">
     <link rel="stylesheet" href="../shared/game-theme.css">
     <link rel="stylesheet" href="css/candy.css">
     <link rel="stylesheet" href="../shared/juicy.css">
     <script src="../shared/site-guard.js"></script>
 </head>
-<body>
+<body class="cp-bg">
 
 <!-- ═══════════════════════════════════════════
-     HEADER
+     HEADER (Chỉ hiện ở Sảnh Lobby; ẩn khi đang chơi)
 ═══════════════════════════════════════════ -->
 <header class="app-header">
     <div class="logo-area">
-        <div class="logo-icon">⬜❌</div>
+        <div class="logo-icon" aria-hidden="true">
+            <span class="logo-stone logo-stone-x"></span>
+            <span class="logo-stone logo-stone-o"></span>
+        </div>
         <div>
-            <h1 class="app-title">Cờ Caro Vui</h1>
-            <div class="app-subtitle">Nối 5 Thắng Ngay! 🏆</div>
+            <h1 class="app-title">Cờ Caro Arena</h1>
+            <div class="app-subtitle">Nối 5 Thắng Ngay!</div>
         </div>
     </div>
     <div class="header-actions">
         <button id="btn-portal-back" class="header-pill btn-portal" title="Về Sảnh Game">
             ⬅️ <span class="pill-text">Sảnh Game</span>
         </button>
-        <button id="btn-sound" class="icon-btn" title="Bật/Tắt âm thanh">🔊</button>
+        <button id="btn-sound" class="icon-btn" title="Bật/Tắt âm thanh" aria-label="Bật hoặc tắt âm thanh">🔊</button>
     </div>
 </header>
 
 <div class="main-wrapper">
 
     <!-- ═══════════════════════════════════════════
-         MÀN HÌNH 1: MENU CHÍNH
+         MÀN HÌNH 1: SẢNH CARO (LOBBY)
     ═══════════════════════════════════════════ -->
     <section id="screen-menu" class="game-screen">
+        <div class="lobby-grid">
 
-        <!-- Nhân vật chào đón -->
-        <div class="welcome-banner">
-            <div class="mascot-row">
-                <span class="mascot mascot-x">❌</span>
-                <div class="welcome-text">
-                    <h2>Chào Mừng Bạn! 👋</h2>
-                    <p>Nối 5 quân liên tiếp là chiến thắng nhé!</p>
+            <!-- Cột Trái: Chế độ chơi + Chủ đề bàn cờ -->
+            <div class="lobby-col lobby-col-left">
+                <!-- Nút quay lại ván Online đang chơi dở -->
+                <button id="btn-resume-game" class="btn-start btn-resume hidden" type="button">
+                    🎮 Tiếp Tục Ván Online Đang Chơi
+                </button>
+                <button id="btn-continue-saved" class="continue-saved" type="button" hidden></button>
+
+                <div class="lobby-card">
+                    <div class="section-label">🎮 Chọn Chế Độ Chơi</div>
+                    <div class="modes-container">
+                        <button type="button" class="mode-card mode-bot selected" data-mode="vs_bot">
+                            <div class="mode-emoji">🤖</div>
+                            <div class="mode-info">
+                                <div class="mode-title">Đấu Bot AI</div>
+                                <div class="mode-desc">3 cấp độ thông minh</div>
+                            </div>
+                        </button>
+
+                        <button type="button" class="mode-card mode-local" data-mode="local_1v1">
+                            <div class="mode-emoji">👫</div>
+                            <div class="mode-info">
+                                <div class="mode-title">2 Bạn Cùng Máy</div>
+                                <div class="mode-desc">Chuyền tay đối kháng</div>
+                            </div>
+                        </button>
+
+                        <button type="button" class="mode-card mode-online" data-mode="online_p2p">
+                            <div class="mode-emoji">🌐</div>
+                            <div class="mode-info">
+                                <div class="mode-title">Đấu Online P2P</div>
+                                <div class="mode-desc">Tạo phòng mời bạn bè</div>
+                            </div>
+                        </button>
+                    </div>
                 </div>
-                <span class="mascot mascot-o">⭕</span>
-            </div>
-        </div>
 
-        <!-- Nút quay lại ván cờ đang chơi dở (Online) -->
-        <button id="btn-resume-game" class="btn-start hidden" style="background: linear-gradient(135deg, #10B981, #059669); margin-bottom: 14px;">
-            🎮 Tiếp Tục Ván Đấu Đang Chơi
-        </button>
-
-        <button id="btn-continue-saved" class="continue-saved" type="button" hidden></button>
-
-        <!-- Nhập tên người chơi -->
-        <input id="input-name" style="display:none" class="name-input" type="text" maxlength="14" placeholder="Nhập tên (tối đa 14 ký tự)" autocomplete="off">
-        <input id="input-name2" class="name-input hidden" type="text" maxlength="14" placeholder="Tên Bạn 2 (cùng máy)" autocomplete="off">
-
-        <!-- Chọn chế độ chơi -->
-        <div class="section-label">🎮 Chọn Cách Chơi:</div>
-        <div class="modes-container">
-
-            <div class="mode-card mode-bot" data-mode="vs_bot">
-                <div class="mode-emoji">🤖</div>
-                <div class="mode-title">Chơi Với Bạn Robot</div>
-                <div class="mode-desc">Thách đấu trí tuệ máy tính!</div>
-            </div>
-
-            <div class="mode-card mode-local" data-mode="local_1v1">
-                <div class="mode-emoji">👫</div>
-                <div class="mode-title">2 Bạn Cùng Máy</div>
-                <div class="mode-desc">Chuyền tay nhau, ai tài hơn?</div>
-            </div>
-
-            <div class="mode-card mode-online" data-mode="online_p2p">
-                <div class="mode-emoji">🌐</div>
-                <div class="mode-title">Đấu Online</div>
-                <div class="mode-desc">Mời bạn qua Zalo/Facebook!</div>
-            </div>
-
-        </div>
-
-        <div id="rule-section" class="rule-section hidden">
-            <label for="rule-select">&#x2696;&#xFE0F; Lu&#x1EAD;t th&#x1EAF;ng:</label>
-            <select id="rule-select">
-                <option value="free">T&#x1EF1; do</option>
-                <option value="exact">&#x110;&#xFA;ng 5</option>
-                <option value="blocked">Ch&#x1EB7;n 2 &#x111;&#x1EA7;u</option>
-            </select>
-        </div>
-
-        <!-- Chọn cấp độ Bot (chỉ hiện khi chọn vs_bot) -->
-        <div id="difficulty-section" class="difficulty-section hidden">
-            <div class="section-label">🧠 Chọn Độ Khó Robot:</div>
-            <div class="diff-row">
-                <button class="diff-btn diff-easy" data-diff="easy">
-                    <span class="diff-emoji">🐌</span>
-                    <span class="diff-name">Ốc Sên</span>
-                    <span class="diff-desc">Siêu dễ</span>
-                </button>
-                <button class="diff-btn diff-medium active" data-diff="medium">
-                    <span class="diff-emoji">🦊</span>
-                    <span class="diff-name">Cáo Ranh</span>
-                    <span class="diff-desc">Vừa phải</span>
-                </button>
-                <button class="diff-btn diff-hard" data-diff="hard">
-                    <span class="diff-emoji">🐉</span>
-                    <span class="diff-name">Rồng Lửa</span>
-                    <span class="diff-desc">Siêu khó!</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Chọn Skin quân cờ yêu thích -->
-        <div class="section-label">🎨 Chọn Quân Cờ Yêu Thích:</div>
-        <div id="skin-selector" class="skin-selector-row">
-            <div class="skin-chip active" data-skin="classic">
-                <span class="skin-preview">❌ ⭕</span>
-                <span class="skin-name">Cổ Điển</span>
-            </div>
-            <div class="skin-chip" data-skin="candy">
-                <span class="skin-preview">❤️ ⭐</span>
-                <span class="skin-name">Kẹo Ngọt</span>
-            </div>
-            <div class="skin-chip" data-skin="pets">
-                <span class="skin-preview">🐱 🐶</span>
-                <span class="skin-name">Thú Cưng</span>
-                <span class="skin-lock-badge hidden">🔒</span>
-            </div>
-            <div class="skin-chip" data-skin="gems">
-                <span class="skin-preview">🔴 🔵</span>
-                <span class="skin-name">Ngọc Bi</span>
-                <span class="skin-lock-badge hidden">🔒</span>
-            </div>
-        </div>
-
-        <!-- Nút bắt đầu -->
-        <button id="btn-start-game" class="btn-start hidden">
-            🚀 Bắt Đầu Chơi Ngay!
-        </button>
-
-        <!-- Panel Online P2P (chỉ hiện khi chọn online) -->
-        <div id="online-panel" class="online-panel hidden">
-            <div class="online-tabs">
-                <button class="online-tab active" data-tab="create">➕ Tạo Phòng</button>
-                <button class="online-tab" data-tab="join">🔑 Vào Phòng</button>
-            </div>
-            <div id="tab-create" class="online-tab-content active">
-                <button id="btn-create-room" class="btn-start">🎲 Tạo Phòng Mới</button>
-                <div id="room-display" class="room-display hidden">
-                    <p>Mã phòng của bạn (Bấm để copy mã):</p>
-                    <div id="room-code" class="room-code" title="Bấm để sao chép mã">------</div>
-                    <button id="btn-copy-link" class="btn-secondary">📋 Sao Chép Link Mời</button>
-                    <p class="room-hint">Chờ bạn vào phòng... 🕐</p>
+                <!-- Chọn Chủ Đề Bàn Cờ & Quân Cờ -->
+                <div class="lobby-card">
+                    <div class="section-label">🎨 Chủ Đề Bàn &amp; Quân Cờ</div>
+                    <div id="skin-selector" class="skin-selector-row">
+                        <button type="button" class="skin-chip active" data-skin="classic">
+                            <span class="skin-swatch swatch-classic">
+                                <i class="sw-stone sw-x"></i><i class="sw-stone sw-o"></i>
+                            </span>
+                            <span class="skin-name">Gỗ Cổ Điển</span>
+                        </button>
+                        <button type="button" class="skin-chip" data-skin="notebook">
+                            <span class="skin-swatch swatch-notebook">
+                                <i class="sw-stone sw-x"></i><i class="sw-stone sw-o"></i>
+                            </span>
+                            <span class="skin-name">Giấy Ô Ly</span>
+                        </button>
+                        <button type="button" class="skin-chip" data-skin="candy">
+                            <span class="skin-swatch swatch-candy">
+                                <i class="sw-stone sw-x"></i><i class="sw-stone sw-o"></i>
+                            </span>
+                            <span class="skin-name">Kẹo Ngọt</span>
+                        </button>
+                        <button type="button" class="skin-chip" data-skin="gems">
+                            <span class="skin-swatch swatch-gems">
+                                <i class="sw-stone sw-x"></i><i class="sw-stone sw-o"></i>
+                            </span>
+                            <span class="skin-name">Ngọc Pha Lê</span>
+                        </button>
+                    </div>
                 </div>
             </div>
-            <div id="tab-join" class="online-tab-content">
-                <input id="room-input" class="room-input" type="text" maxlength="8" inputmode="numeric"
-                       placeholder="Nhập mã phòng (6–8 chữ số)..." autocomplete="off">
-                <button id="btn-join-room" class="btn-start">🚀 Vào Phòng!</button>
-            </div>
-        </div>
 
+            <!-- Cột Phải: Bảng cấu hình động + Nút Bắt đầu -->
+            <div class="lobby-col lobby-col-right">
+                <div class="lobby-card config-card">
+                    <div class="section-label">⚙️ Thiết Lập Trận Đấu</div>
+
+                    <!-- Tên người chơi (P1 lấy từ shared/player-name.js; P2 chỉ hiện khi local_1v1) -->
+                    <input id="input-name" style="display:none" class="name-input" type="text" maxlength="14" placeholder="Nhập tên (tối đa 14 ký tự)" autocomplete="off">
+                    <div id="name2-wrap" class="config-block hidden">
+                        <label class="config-sub-label" for="input-name2">Tên người chơi 2 (quân O):</label>
+                        <input id="input-name2" class="name-input" type="text" maxlength="14" placeholder="Nhập tên Bạn 2..." autocomplete="off">
+                    </div>
+
+                    <!-- Độ khó Bot (vs_bot) -->
+                    <div id="difficulty-section" class="config-block">
+                        <div class="config-sub-label">🧠 Độ khó Robot:</div>
+                        <div class="diff-row">
+                            <button type="button" class="diff-btn diff-easy" data-diff="easy">
+                                <span class="diff-emoji">🐌</span>
+                                <span class="diff-name">Ốc Sên</span>
+                                <span class="diff-desc">Dễ</span>
+                            </button>
+                            <button type="button" class="diff-btn diff-medium active" data-diff="medium">
+                                <span class="diff-emoji">🦊</span>
+                                <span class="diff-name">Cáo Ranh</span>
+                                <span class="diff-desc">Vừa</span>
+                            </button>
+                            <button type="button" class="diff-btn diff-hard" data-diff="hard">
+                                <span class="diff-emoji">🐉</span>
+                                <span class="diff-name">Rồng Lửa</span>
+                                <span class="diff-desc">Khó</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Chọn phe đi trước (vs_bot) -->
+                    <div id="side-section" class="config-block">
+                        <div class="config-sub-label">♟️ Chọn quân của bạn:</div>
+                        <div class="segmented-row" id="side-selector">
+                            <button type="button" class="seg-btn active" data-side="1">
+                                <span class="seg-dot seg-x">X</span> Đi trước
+                            </button>
+                            <button type="button" class="seg-btn" data-side="2">
+                                <span class="seg-dot seg-o">O</span> Đi sau
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Luật thắng & Đồng hồ lượt -->
+                    <div id="rule-section" class="config-block config-row-2">
+                        <div class="config-field">
+                            <label class="config-sub-label" for="rule-select">⚖️ Luật thắng:</label>
+                            <select id="rule-select" class="config-select">
+                                <option value="free">Tự do (5+ quân)</option>
+                                <option value="exact">Đúng 5 quân</option>
+                                <option value="blocked">Chặn 2 đầu</option>
+                            </select>
+                        </div>
+                        <div class="config-field">
+                            <label class="config-sub-label" for="timer-select">⏱️ Thời gian/lượt:</label>
+                            <select id="timer-select" class="config-select">
+                                <option value="0">Không giới hạn</option>
+                                <option value="30">30 giây</option>
+                                <option value="15">15 giây</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Panel Online P2P (chỉ hiện khi chọn online_p2p) -->
+                    <div id="online-panel" class="online-panel hidden">
+                        <div class="online-tabs">
+                            <button type="button" class="online-tab active" data-tab="create">➕ Tạo Phòng</button>
+                            <button type="button" class="online-tab" data-tab="join">🔑 Vào Phòng</button>
+                        </div>
+                        <div id="tab-create" class="online-tab-content active">
+                            <button type="button" id="btn-create-room" class="btn-start">🎲 Tạo Phòng Mới</button>
+                            <div id="room-display" class="room-display hidden">
+                                <p class="room-label">Mã phòng (chạm để sao chép):</p>
+                                <div id="room-code" class="room-code" title="Bấm để sao chép mã">------</div>
+                                <button type="button" id="btn-copy-link" class="btn-secondary">📋 Sao Chép Link Mời</button>
+                                <p class="room-hint">Đang chờ bạn vào phòng... 🕐</p>
+                            </div>
+                        </div>
+                        <div id="tab-join" class="online-tab-content hidden">
+                            <input id="room-input" class="room-input" type="text" maxlength="9" inputmode="numeric"
+                                   placeholder="Nhập mã phòng (6–9 chữ số)..." autocomplete="off">
+                            <button type="button" id="btn-join-room" class="btn-start">🚀 Vào Phòng!</button>
+                        </div>
+                    </div>
+
+                    <!-- Nút bắt đầu chính -->
+                    <button type="button" id="btn-start-game" class="btn-start btn-cta-main">
+                        🚀 Bắt Đầu Ván Đấu
+                    </button>
+                </div>
+            </div>
+
+        </div>
     </section>
 
     <!-- ═══════════════════════════════════════════
-         MÀN HÌNH 2: BÀN CỜ
+         MÀN HÌNH 2: SÀN ĐẤU EDGE-TO-EDGE (100dvh)
     ═══════════════════════════════════════════ -->
     <section id="screen-game" class="game-screen hidden">
+        <div class="arena-layout">
 
-        <!-- Thanh thông tin trận đấu -->
-        <div class="game-topbar">
-            <!-- Người chơi X -->
-            <div class="player-info player-x" id="p1-panel">
-                <div class="player-stone stone-x">❌</div>
-                <div class="player-details">
-                    <div class="player-name" id="p1-name">Bạn</div>
-                    <div class="player-score" id="score-x">0</div>
+            <!-- Khu vực Bàn Cờ (Tối đa diện tích) -->
+            <div class="arena-board-zone">
+                <div class="board-stage" id="board-stage" data-skin="classic">
+                    <div class="board-viewport" id="board-viewport">
+                        <div class="board-coord-frame" id="board-coord-frame">
+                            <div class="coord-top" aria-hidden="true"></div>
+                            <div class="coord-left" aria-hidden="true"></div>
+                            <div class="board-inner">
+                                <div id="game-board" class="game-board" data-skin="classic" role="grid" aria-label="Bàn cờ Caro 15 hàng, 15 cột. Chạm một ô trống để đặt quân." tabindex="0">
+                                    <!-- 225 ô .cell được sinh bởi JS -->
+                                </div>
+                                <svg id="win-line-svg" class="win-line-svg" viewBox="0 0 1500 1500" preserveAspectRatio="none" aria-hidden="true">
+                                    <line id="win-line-stroke" x1="0" y1="0" x2="0" y2="0"></line>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nút Zoom nổi gọn góc dưới phải bàn cờ -->
+                    <div class="board-zoom-pill" aria-label="Phóng to hoặc thu nhỏ bàn cờ">
+                        <button type="button" id="btn-zoom-out" class="zoom-btn" title="Thu nhỏ" aria-label="Thu nhỏ bàn cờ">－</button>
+                        <button type="button" id="btn-zoom-reset" class="zoom-val" title="Đặt lại 1x">1x</button>
+                        <button type="button" id="btn-zoom-in" class="zoom-btn" title="Phóng to" aria-label="Phóng to bàn cờ">＋</button>
+                    </div>
+
+                    <!-- Bong bóng Reaction bay lên khi đấu Online -->
+                    <div id="reaction-float" class="reaction-float" aria-hidden="true"></div>
                 </div>
             </div>
 
-            <!-- Lượt chơi / Đồng hồ -->
-            <div id="touch-hint" class="sr-only" aria-live="polite" role="status"></div>
-            <div class="turn-indicator" id="turn-indicator" aria-live="polite" role="status">
-                <div class="turn-stone" id="turn-stone">❌</div>
-                <div class="turn-label">Lượt của</div>
-                <div class="turn-name" id="turn-name">Bạn</div>
-            </div>
+            <!-- Khu vực HUD (Trên/Dưới ở Mobile dọc; Side Rail phải ở Ngang/Tablet/Desktop) -->
+            <div class="arena-hud-zone">
 
-            <!-- Người chơi O -->
-            <div class="player-info player-o" id="p2-panel">
-                <div class="player-details" style="text-align:right">
-                    <div class="player-name" id="p2-name">Robot</div>
-                    <div class="player-score" id="score-o">0</div>
+                <!-- Header mini chỉ hiện ở Side Rail (Desktop/Landscape) -->
+                <div class="rail-header">
+                    <button type="button" id="btn-rail-portal" class="rail-pill" title="Về Sảnh Game">⬅️ Sảnh</button>
+                    <div class="rail-title">Caro Arena</div>
+                    <div class="rail-actions">
+                        <button type="button" id="btn-rail-help" class="rail-icon-btn" title="Luật chơi" aria-label="Xem luật chơi">?</button>
+                        <button type="button" id="btn-rail-sound" class="rail-icon-btn" title="Âm thanh" aria-label="Bật tắt âm thanh">🔊</button>
+                    </div>
                 </div>
-                <div class="player-stone stone-o">⭕</div>
+
+                <!-- Thanh đối đầu + Đồng hồ lượt -->
+                <div class="game-topbar">
+                    <div class="player-info player-x" id="p1-panel">
+                        <div class="player-stone stone-x" aria-hidden="true">❌</div>
+                        <div class="player-details">
+                            <div class="player-name" id="p1-name">Bạn</div>
+                            <div class="player-score-row">
+                                <span class="score-label">Thắng:</span>
+                                <span class="player-score" id="score-x">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="touch-hint" class="sr-only" aria-live="polite" role="status"></div>
+                    <div class="turn-indicator" id="turn-indicator" aria-live="polite" role="status">
+                        <div class="turn-row">
+                            <span class="turn-stone" id="turn-stone">❌</span>
+                            <span class="turn-name" id="turn-name">Bạn</span>
+                        </div>
+                        <div class="turn-timer-wrap" id="turn-timer-wrap">
+                            <span class="turn-timer-text" id="turn-timer-text">∞</span>
+                            <div class="turn-timer-track">
+                                <div class="turn-timer-bar" id="turn-timer-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="player-info player-o" id="p2-panel">
+                        <div class="player-details" style="text-align:right">
+                            <div class="player-name" id="p2-name">Robot</div>
+                            <div class="player-score-row" style="justify-content:flex-end">
+                                <span class="score-label">Thắng:</span>
+                                <span class="player-score" id="score-o">0</span>
+                            </div>
+                        </div>
+                        <div class="player-stone stone-o" aria-hidden="true">⭕</div>
+                    </div>
+                </div>
+
+                <!-- Lịch sử nước đi mini (chỉ hiện trên Side Rail) -->
+                <div class="move-feed-card" id="move-feed-card">
+                    <div class="move-feed-head">
+                        <span>📜 Nước đi gần nhất</span>
+                        <span id="move-count-badge" class="move-count-badge">0 nước</span>
+                    </div>
+                    <div id="move-feed-list" class="move-feed-list">Chưa có nước đi nào</div>
+                </div>
+
+                <!-- Thanh Reaction nhanh (chỉ hiện khi đấu Online P2P) -->
+                <div id="reaction-bar" class="reaction-bar hidden" aria-label="Gửi biểu cảm nhanh">
+                    <button type="button" class="react-btn" data-emoji="👍" title="Hay quá!">👍</button>
+                    <button type="button" class="react-btn" data-emoji="👏" title="Tuyệt vời!">👏</button>
+                    <button type="button" class="react-btn" data-emoji="😄" title="Vui quá!">😄</button>
+                    <button type="button" class="react-btn" data-emoji="😮" title="Bất ngờ!">😮</button>
+                    <button type="button" class="react-btn" data-emoji="🔥" title="Căng thẳng!">🔥</button>
+                </div>
+
+                <!-- Thanh điều khiển chính -->
+                <div class="game-controls">
+                    <button id="btn-undo" class="ctrl-btn btn-undo" type="button" title="Hoàn tác nước vừa đánh">
+                        <span class="ctrl-ico">↩️</span>
+                        <span class="ctrl-lbl">Hoàn tác</span>
+                    </button>
+                    <button id="btn-hint" class="ctrl-btn btn-hint hidden" type="button" title="Gợi ý một nước đi (tối đa 3 lần, dùng thì ván không tính điểm Portal)">
+                        <span class="ctrl-ico">💡</span>
+                        <span class="ctrl-lbl">Gợi ý (3)</span>
+                    </button>
+                    <button id="btn-touch-confirm" class="ctrl-btn btn-touch-confirm" type="button" aria-pressed="false" title="Bật/tắt chạm 2 lần để ngắm trước khi đặt quân">
+                        <span class="ctrl-ico">☝️</span>
+                        <span class="ctrl-lbl">2-Chạm</span>
+                    </button>
+                    <button id="btn-new-game" class="ctrl-btn btn-new rail-only-btn" type="button" title="Ván mới">
+                        <span class="ctrl-ico">🔄</span>
+                        <span class="ctrl-lbl">Ván mới</span>
+                    </button>
+                    <button id="btn-menu" class="ctrl-btn btn-menu rail-only-btn" type="button" title="Về sảnh Caro">
+                        <span class="ctrl-ico">🏠</span>
+                        <span class="ctrl-lbl">Menu</span>
+                    </button>
+                    <button id="btn-more-menu" class="ctrl-btn btn-more mobile-only-btn" type="button" aria-expanded="false" aria-haspopup="true" title="Tùy chọn trận đấu">
+                        <span class="ctrl-ico">☰</span>
+                        <span class="ctrl-lbl">Thêm</span>
+                    </button>
+                </div>
+
+                <!-- Popover Menu trên Mobile -->
+                <div id="mobile-popover" class="mobile-popover hidden" role="menu">
+                    <button type="button" class="pop-item" id="pop-new-game" role="menuitem">🔄 Ván mới</button>
+                    <button type="button" class="pop-item" id="pop-sound" role="menuitem">🔊 Âm thanh: Bật</button>
+                    <button type="button" class="pop-item" id="pop-help" role="menuitem">❓ Luật chơi</button>
+                    <button type="button" class="pop-item" id="pop-menu" role="menuitem">🏠 Về sảnh Caro</button>
+                    <button type="button" class="pop-item pop-danger" id="pop-portal" role="menuitem">⬅️ Về Sảnh Game</button>
+                </div>
+
             </div>
         </div>
 
-        <!-- Bàn cờ 15×15 -->
-        <div class="board-wrapper">
-            <div id="game-board" class="game-board" role="grid" aria-label="Bàn cờ Caro 15 hàng, 15 cột. Chạm một ô trống để đặt quân." tabindex="0">
-                <!-- 225 ô .cell được sinh bởi JS -->
+        <!-- Thanh tua lại ván đấu (Replay Bar) -->
+        <div id="replay-bar" class="replay-bar hidden" role="region" aria-label="Điều khiển xem lại ván đấu">
+            <div class="replay-top">
+                <span class="replay-title">🎞️ Xem lại ván đấu</span>
+                <span id="replay-step-label" class="replay-step-label">0 / 0</span>
+                <button type="button" id="btn-replay-close" class="replay-close-btn">Kết quả ✕</button>
+            </div>
+            <input type="range" id="replay-range" class="replay-range" min="0" max="0" value="0" aria-label="Thanh tua nước đi">
+            <div class="replay-btns">
+                <button type="button" id="btn-replay-start" class="rp-btn" title="Về đầu">⏮</button>
+                <button type="button" id="btn-replay-prev" class="rp-btn" title="Lùi 1 nước">◀</button>
+                <button type="button" id="btn-replay-play" class="rp-btn rp-play" title="Phát / Tạm dừng">⏸</button>
+                <button type="button" id="btn-replay-next" class="rp-btn" title="Tiến 1 nước">▶</button>
+                <button type="button" id="btn-replay-end" class="rp-btn" title="Tới cuối">⏭</button>
             </div>
         </div>
-
-        <!-- Thanh điều khiển -->
-        <div class="game-controls">
-            <button id="btn-touch-confirm" class="ctrl-btn btn-touch-confirm" type="button" aria-pressed="false">&#x261D;&#xFE0F; Ch&#x1EA1;m 2 l&#x1EA7;n: B&#x1EAD;t</button>
-            <button id="btn-undo" class="ctrl-btn btn-undo" title="Hoàn tác nước vừa đánh">
-                ↩️ <span>Hoàn Tác</span>
-            </button>
-            <button id="btn-hint" class="ctrl-btn btn-hint hidden" type="button" title="Gợi ý một nước đi (tối đa 3 lần, dùng thì ván không tính điểm Portal)">
-                💡 <span>Gợi Ý (3)</span>
-            </button>
-            <button id="btn-new-game" class="ctrl-btn btn-new" title="Ván mới">
-                🔄 <span>Ván Mới</span>
-            </button>
-            <button id="btn-menu" class="ctrl-btn btn-menu" title="Về menu">
-                🏠 <span>Menu</span>
-            </button>
-        </div>
-
     </section>
 
     <!-- ═══════════════════════════════════════════
-         MÀN HÌNH 3: KẾT THÚC VÁN (OVERLAY)
+         MÀN HÌNH 3: KẾT THÚC VÁN (FALLBACK OVERLAY)
     ═══════════════════════════════════════════ -->
     <section id="screen-gameover" class="game-screen hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
-        <!-- Pháo hoa confetti -->
         <div id="confetti-container" class="confetti-container"></div>
 
         <div class="gameover-box">
             <div class="gameover-emoji" id="gameover-emoji">🏆</div>
             <h2 id="gameover-title" class="gameover-title">BẠN THẮNG RỒI!</h2>
             <div id="gameover-subtitle" class="gameover-subtitle">Bạn đánh cờ thật siêu phàm! ⭐</div>
-
-            <!-- Sao thưởng -->
             <div id="gameover-stars" class="gameover-stars">⭐⭐⭐</div>
 
-            <!-- Bảng điểm -->
             <div class="final-scores">
                 <div class="final-score-item">
                     <div class="final-stone">❌</div>
@@ -274,77 +411,38 @@
                 </div>
             </div>
 
-            <!-- Hành động -->
             <div class="gameover-actions">
-                <button id="btn-play-again" class="btn-start">
-                    🔄 Chơi Lại Ngay!
-                </button>
-                <button id="btn-back-menu" class="btn-secondary">
-                    🏠 Về Menu
-                </button>
-            </div>
-
-            <!-- Rewarded Ad placeholder -->
-            <div class="rewarded-offer">
-                <button id="btn-rewarded-ad" class="btn-rewarded hidden">
-                    🎬 Xem video → Mở khóa skin ❤️🩵
-                </button>
+                <button id="btn-play-again" class="btn-start" type="button">🔄 Chơi Lại Ngay!</button>
+                <button id="btn-back-menu" class="btn-secondary" type="button">🏠 Về Menu</button>
             </div>
         </div>
     </section>
 
     <!-- ═══════════════════════════════════════════
-         SECTION SEO: LUẬT CHƠI & MẸO (ADSENSE)
+         SECTION SEO & NGUỒN LUẬT CHƠI (HowToPlay)
     ═══════════════════════════════════════════ -->
     <section id="section-seo" class="seo-section">
-            <!--
-            -->
-        </div>
-
         <div class="seo-content">
-            <h2>📋 Luật Chơi Cờ Caro (Gomoku) Cho Người Mới</h2>
+            <h2>📋 Luật Chơi Cờ Caro (Gomoku)</h2>
             <p>
-                Cờ Caro (hay còn gọi là Gomoku, Five in a Row) là một trò chơi chiến thuật cực kỳ đơn giản nhưng lại vô cùng hấp dẫn, phù hợp cho mọi lứa tuổi từ 5 tuổi đến người lớn. Trò chơi được chơi trên bàn cờ 15×15 ô vuông, với hai người chơi lần lượt đặt quân cờ của mình vào các ô trống.
+                Cờ Caro (Gomoku) là trò chơi chiến thuật đối kháng trên bàn cờ 15×15 ô vuông. Hai người chơi lần lượt đặt quân X (đi trước) và quân O (đi sau) vào các ô trống.
             </p>
-            <h3>Cách Chơi Cơ Bản:</h3>
+            <h3>3 Biến Thể Luật Thắng:</h3>
             <ul>
-                <li><strong>Người chơi 1</strong> dùng quân ❌ (màu đen), <strong>Người chơi 2</strong> dùng quân ⭕ (màu trắng).</li>
-                <li>Hai người <strong>lần lượt đặt quân</strong> vào bất kỳ ô trống nào trên bàn 15×15.</li>
-                <li>Người nào tạo được <strong>5 quân cờ liên tiếp</strong> theo hàng ngang, hàng dọc, hoặc đường chéo trước sẽ <strong>THẮNG</strong>!</li>
-                <li>Nếu bàn cờ đầy mà không ai thắng, kết quả là <strong>Hòa</strong>.</li>
+                <li><strong>Tự do (Mặc định):</strong> Nối được từ <strong>5 quân liên tiếp trở lên</strong> theo hàng ngang, dọc hoặc chéo là thắng.</li>
+                <li><strong>Đúng 5 quân:</strong> Phải nối <strong>chính xác 5 quân</strong> liên tiếp (6 quân trở lên không tính thắng).</li>
+                <li><strong>Chặn 2 đầu:</strong> Chuỗi 5 quân bị đối thủ chặn cả hai đầu sẽ không thắng (trừ trường hợp tạo thành chuỗi 6+ không bị chặn).</li>
             </ul>
-            <h3>Lưu Ý Quan Trọng:</h3>
-            <ul>
-                <li>Nối được <strong>5 quân trở lên</strong> liên tiếp (6, 7 quân... cũng vẫn tính là thắng) – luật tự do.</li>
-                <li>Không được đánh quân lên ô đã có quân cờ.</li>
-                <li>Mỗi lượt chỉ được đặt <strong>đúng 1 quân</strong>.</li>
-            </ul>
-
-            <h2>🧠 Mẹo Chiến Thuật Cờ Caro Cho Người Mới</h2>
-            <p>
-                Cờ Caro không chỉ là trò chơi may rủi — đây là trò chơi trí tuệ đòi hỏi tư duy chiến lược. Dưới đây là những mẹo cơ bản giúp bạn nhanh chóng trở thành cao thủ:
-            </p>
-            <h3>5 Thế Cờ Kinh Điển:</h3>
+            <h3>Mẹo Đấu Trí Nhanh:</h3>
             <ol>
-                <li><strong>Nối 3 Hở Hai Đầu:</strong> Luôn ưu tiên tạo chuỗi 3 quân với cả hai đầu còn trống. Đối thủ sẽ rất khó chặn!</li>
-                <li><strong>Nối 4 Liên Tiếp:</strong> Khi có 4 quân thẳng hàng, lượt sau chỉ cần điền 1 ô là thắng. Đối thủ BUỘC phải chặn.</li>
-                <li><strong>Đánh Trung Tâm:</strong> Những nước đánh ở gần trung tâm bàn cờ cho nhiều hướng mở rộng hơn các góc.</li>
-                <li><strong>Tấn Công Đôi:</strong> Tạo đồng thời 2 mối đe dọa (nối 4) ở 2 hướng khác nhau → Đối thủ chỉ chặn được 1!</li>
-                <li><strong>Phòng Thủ Chủ Động:</strong> Đừng chỉ lo tấn công — hãy quan sát và chặn ngay khi đối thủ có 3 quân liên tiếp.</li>
+                <li><strong>Ưu tiên trung tâm:</strong> Mở đầu gần giữa bàn cờ để có nhiều hướng phát triển nhất.</li>
+                <li><strong>Tạo nước đôi (Nước 3-3 hoặc 4-3):</strong> Tạo đồng thời 2 mối đe dọa cùng lúc để đối thủ không thể đỡ hết.</li>
+                <li><strong>Chạm 2 lần trên điện thoại:</strong> Bật chế độ 2-Chạm để xem trước vị trí đặt quân, tránh chạm nhầm.</li>
             </ol>
-
-            <h2>🌍 Lịch Sử Trò Chơi Gomoku (Cờ Caro)</h2>
-            <p>
-                Gomoku (五目並べ) có nguồn gốc từ Nhật Bản, xuất phát từ trò chơi cờ Vây (Go). Tên "Gomoku" trong tiếng Nhật có nghĩa là "năm điểm". Trò chơi đã có lịch sử hơn 4.000 năm tại châu Á.
-            </p>
-            <p>
-                Tại Việt Nam, Cờ Caro (đọc từ chữ "carreau" trong tiếng Pháp – nghĩa là ô vuông) là một trong những trò chơi dân gian phổ biến nhất trong trường học. Thế hệ 8X, 9X Việt Nam ai cũng từng ngồi vẽ ô và chơi Cờ Caro trên giấy kẻ ô ly trong giờ ra chơi!
-            </p>
         </div>
-            <!--
-            -->
     </section>
 
+</div>
 
 <!-- Toast thông báo nhanh -->
 <div id="toast" class="toast hidden" aria-live="polite" role="status"></div>
@@ -356,9 +454,9 @@
 <script src="js/ads.js"></script>
 <script src="../shared/result-screen.js"></script>
 <script src="js/game.js"></script>
-    <script src="../shared/mini-game-bridge.js"></script>
-    <script src="../shared/player-name.js"></script>
-    <script src="../shared/how-to-play.js"></script>
-    <script>document.addEventListener('DOMContentLoaded',function(){HowToPlay.attach({sources:['.seo-content'],headerTarget:'.app-header'});});</script>
+<script src="../shared/mini-game-bridge.js"></script>
+<script src="../shared/player-name.js"></script>
+<script src="../shared/how-to-play.js"></script>
+<script>document.addEventListener('DOMContentLoaded',function(){HowToPlay.attach({sources:['.seo-content'],headerTarget:'.app-header'});});</script>
 </body>
 </html>
