@@ -487,3 +487,18 @@ function getCardVisualHtml(item) {
     }
     return item.emoji || "❓";
 }
+
+/**
+ * Xác định cấp độ từ vựng (1: Cơ bản, 2: Trung bình, 3: Nâng cao)
+ * giúp phân tầng độ khó Dễ / Vừa / Khó hợp lý hơn.
+ */
+function getWordLevel(item) {
+    if (item && item.level) return item.level;
+    const clean = String((item && item.word) || "").replace(/[^a-zA-Z0-9]/g, "");
+    if (item && item.numberVal !== undefined) {
+        return item.numberVal <= 20 ? 1 : item.numberVal <= 100 ? 2 : 3;
+    }
+    if (clean.length <= 5) return 1;
+    if (clean.length <= 8) return 2;
+    return 3;
+}

@@ -12,6 +12,7 @@ Ngày lấy: 2026-12-01. Các file được tải về, kiểm tra định dạn
 | `assets/sfx/` | 23 hiệu ứng giao diện (MP3 mono 32kHz 48kbps) | [Calinou/kenney-interface-sounds](https://github.com/Calinou/kenney-interface-sounds) - bản đóng gói lại từ "Interface Sounds" của Kenney | CC0 1.0 (Kenney, www.kenney.nl) |
 | `assets/jingles/` | 9 đoạn nhạc ngắn (MP3 mono 32kHz 56kbps) chọn từ 85 jingle | [OpenGameArt: 85 Short music jingles](https://opengameart.org/content/85-short-music-jingles) (Kenney Vleugels) | CC0 1.0 |
 | `assets/ghepthe/` | 7 ảnh banner màn chơi Ghép Thẻ (level1–7.jpg) | Ảnh của chính chủ dự án, chép từ blogger.googleusercontent.com (trước đây tải trực tiếp từ Blogger) | Tài sản của dự án |
+| `games/tienganh1v1/assets/voice/` | 55 file phát âm từ vựng tiếng Anh cơ bản (MP3 mono 22kHz 32kbps, tổng ~163KB) | Sinh cục bộ từ Windows Speech Synthesis (`Microsoft Zira Desktop`, en-US) và nén bằng FFmpeg | Thuộc dự án (giọng hệ thống cục bộ, không tải từ bên thứ ba) |
 
 ## Ghi chú chỉnh sửa
 - Emoji: giảm kích thước còn tối đa 128px, chuyển PNG sang WebP. Bản gốc 256px.
