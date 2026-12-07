@@ -2,7 +2,7 @@
 // Chạy: npm run test:e2e   (build rồi test)  ·  npx playwright test --ui  (xem trực quan)
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4175;
+const PORT = Number(process.env.E2E_PORT || 4175); // mỗi worktree/agent dùng cổng riêng
 
 export default defineConfig({
   testDir: 'tests/e2e',
