@@ -410,6 +410,11 @@ class GamePortal {
             }
 
             if (!game.isComingSoon && !maintenance) {
+                // Tải trước trang game khi người chơi sắp bấm (rê chuột / chạm / focus) để mở nhanh hơn
+                const warm = () => this.prefetchGame(game);
+                card.addEventListener("pointerenter", warm, { once: true });
+                card.addEventListener("touchstart", warm, { once: true, passive: true });
+                card.addEventListener("focusin", warm, { once: true });
                 card.querySelector(".btn-play-game").addEventListener("click", () => this.launchGame(game));
                 card.querySelector(".card-hero").addEventListener("click", () => this.launchGame(game));
             }
@@ -450,6 +455,18 @@ class GamePortal {
     fxAllowed() {
         return !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
             document.documentElement.getAttribute("data-fx-level") !== "off";
+    }
+
+    prefetchGame(game) {
+        this.prefetched = this.prefetched || new Set();
+        if (this.prefetched.has(game.id)) return;
+        const conn = navigator.connection;
+        if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ""))) return;
+        this.prefetched.add(game.id);
+        const link = document.createElement("link");
+        link.rel = "prefetch";
+        link.href = game.url;
+        document.head.appendChild(link);
     }
 
     withTransition(fn) {
