@@ -17,6 +17,7 @@ Nền tảng Web Game 3D độc lập (Cloudflare Pages + Supabase), hỗ trợ 
 ```
 npm run dev      # http://127.0.0.1:4173
 npm run check    # node --check mọi file JS
+npm run lint     # ESLint (lỗi thật = exit 1, cảnh báo cho phép)
 npm run build    # check rồi xuất ra dist/
 npm run test:smoke  # sau build: kiểm liên kết tĩnh trong dist/
 npm run test:e2e    # build rồi chạy E2E Playwright (Portal + 7 game, 4 khung hình) bằng Chrome cài sẵn
