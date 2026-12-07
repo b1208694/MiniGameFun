@@ -6,7 +6,7 @@ import globals from 'globals';
 export default [
   {
     ignores: [
-      'dist/**', 'node_modules/**', 'android/**', 'legacy/**', 'design/**', 'playwright-report/**', 'test-results/**',
+      'dist/**', 'node_modules/**', '.claude/**', 'android/**', 'legacy/**', 'design/**', 'playwright-report/**', 'test-results/**',
       'public/vendor/**', '**/*.min.js',
       // File dữ liệu lớn
       'src/games/noitu/js/dict-fallback.js',

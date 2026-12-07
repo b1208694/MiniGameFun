@@ -54,3 +54,13 @@ input[type="color"] { width: 54px; height: 38px; padding: 2px; border: 3px solid
 .ad-badge { display: inline-block; padding: 2px 10px; border: 2px solid var(--ad-ink); border-radius: 999px; font-size: .78rem; font-weight: 800; background: #FFF1B8; }
 .ad-badge--ok { background: #BFF5DE; }
 @media (max-width: 560px) { .ad-header h1 { font-size: 1.1rem; } .ad-game-row { grid-template-columns: 28px 1fr auto; } }
+
+/* Bảng Lỗi & tốc độ */
+.ad-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.ad-table th, .ad-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e7e1f5; vertical-align: top; }
+.ad-table th { font-weight: 800; }
+.ad-table .ad-msg { max-width: 420px; word-break: break-word; font-family: ui-monospace, Consolas, monospace; font-size: .82rem; }
+.ad-good { color: #145A2A; font-weight: 800; }
+.ad-mid { color: #8A5A00; font-weight: 800; }
+.ad-bad { color: #A1122E; font-weight: 800; }
+#tab-health > .ad-card { overflow-x: auto; }

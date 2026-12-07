@@ -260,14 +260,64 @@ window.EventFXForce = true;
         }).then(function () { $("ad-save").disabled = false; });
     }
 
+    /* ───────────── Lỗi & tốc độ ───────────── */
+    var healthLoaded = false;
+    function loadHealth() {
+        healthLoaded = true;
+        var vHost = $("health-vitals"), eHost = $("health-errors");
+        vHost.textContent = "Đang tải…"; eHost.textContent = "";
+        SC.telemetry(Number($("health-days").value)).then(function (t) {
+            vHost.textContent = ""; eHost.textContent = "";
+            if (!t) { vHost.textContent = "Chưa kết nối Supabase: số liệu chỉ có trên bản đã deploy."; return; }
+            var rate = function (v, good, poor) { return v == null ? "" : v <= good ? "ad-good" : v <= poor ? "ad-mid" : "ad-bad"; };
+            var vit = t.vitals || [];
+            if (!vit.length) vHost.textContent = "Chưa có số liệu.";
+            else {
+                var table = el("table", { class: "ad-table" });
+                table.appendChild(el("tr", {}, ["Thiết bị", "Lượt xem", "LCP", "INP", "CLS", "FCP", "TTFB"].map(function (h) { return el("th", { text: h }); })));
+                vit.forEach(function (r) {
+                    var ms = function (v) { return v == null ? "—" : fmt(Math.round(v)) + "ms"; };
+                    table.appendChild(el("tr", {}, [
+                        el("td", { text: r.device }), el("td", { text: fmt(r.views) }),
+                        el("td", { text: ms(r.lcp_p75), class: rate(r.lcp_p75, 2500, 4000) }),
+                        el("td", { text: ms(r.inp_p75), class: rate(r.inp_p75, 200, 500) }),
+                        el("td", { text: r.cls_p75 == null ? "—" : Number(r.cls_p75).toFixed(3), class: rate(r.cls_p75, 0.1, 0.25) }),
+                        el("td", { text: ms(r.fcp_p75), class: rate(r.fcp_p75, 1800, 3000) }),
+                        el("td", { text: ms(r.ttfb_p75), class: rate(r.ttfb_p75, 800, 1800) })
+                    ]));
+                });
+                vHost.appendChild(table);
+            }
+            var errs = t.errors || [];
+            if (!errs.length) { eHost.textContent = "Không có lỗi nào được ghi nhận 🎉"; return; }
+            var et = el("table", { class: "ad-table" });
+            et.appendChild(el("tr", {}, ["Lần", "Người", "Trang", "Lỗi", "Vị trí", "Thiết bị", "Gần nhất"].map(function (h) { return el("th", { text: h }); })));
+            errs.forEach(function (r) {
+                et.appendChild(el("tr", {}, [
+                    el("td", { text: fmt(r.hits) }), el("td", { text: fmt(r.people) }), el("td", { text: r.page }),
+                    el("td", { text: r.message, class: "ad-msg" }),
+                    el("td", { text: (r.source || "") + (r.line ? ":" + r.line : "") }),
+                    el("td", { text: r.device }),
+                    el("td", { text: r.last_seen ? new Date(r.last_seen).toLocaleString("vi-VN") : "" })
+                ]));
+            });
+            eHost.appendChild(et);
+        }).catch(function (e) {
+            vHost.textContent = "Không tải được: " + ((e && e.message) || "lỗi") + " (đã chạy migration 009 chưa?)";
+        });
+    }
+
     /* ───────────── Sự kiện giao diện ───────────── */
     document.querySelectorAll(".ad-tab").forEach(function (b) {
         b.addEventListener("click", function () {
             document.querySelectorAll(".ad-tab").forEach(function (x) { x.classList.toggle("active", x === b); });
-            ["stats", "games", "events", "notice"].forEach(function (t) { $("tab-" + t).hidden = t !== b.dataset.tab; });
+            ["stats", "games", "events", "notice", "health"].forEach(function (t) { $("tab-" + t).hidden = t !== b.dataset.tab; });
+            if (b.dataset.tab === "health" && !healthLoaded) loadHealth();
         });
     });
     $("stats-refresh").addEventListener("click", loadStats);
+    $("health-refresh").addEventListener("click", loadHealth);
+    $("health-days").addEventListener("change", loadHealth);
     $("stats-days").addEventListener("change", loadStats);
     $("stats-seed").addEventListener("click", seedLocalStats);
     $("stats-clear").addEventListener("click", function () {

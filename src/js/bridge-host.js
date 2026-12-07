@@ -1,11 +1,11 @@
 /**
  * bridge-host.js - Phía Portal của MiniGameBridge
- *  Game -> Portal: GAME_READY, GAME_SCORE, GAME_ACHIEVEMENT (PORTAL_BACK vẫn do portal.js xử lý)
+ *  Game -> Portal: GAME_READY, GAME_SCORE, GAME_ACHIEVEMENT, GAME_ERROR (PORTAL_BACK vẫn do portal.js xử lý)
  *  Portal -> Game: PORTAL_USER_CONTEXT
  * Chỉ nhận tin từ đúng iframe đang chạy, cùng origin, và gameId phải khớp game đang mở.
  */
 (function (global) {
-    const ALLOWED = new Set(["GAME_READY", "GAME_SCORE", "GAME_ACHIEVEMENT"]);
+    const ALLOWED = new Set(["GAME_READY", "GAME_SCORE", "GAME_ACHIEVEMENT", "GAME_ERROR"]);
 
     class BridgeHost {
         constructor(getIframe, getActiveGame) {
@@ -85,6 +85,12 @@
             if (data.type === "GAME_READY") {
                 this.sendContext();
                 global.setTimeout(() => this.sendContext(), 600); // đo lại khi HUD đã ổn định
+                return;
+            }
+            if (data.type === "GAME_ERROR") {
+                if (global.Telemetry) {
+                    global.Telemetry.reportError({ page: "games/" + game.id, message: payload.message, source: payload.source, line: payload.line });
+                }
                 return;
             }
             if (!api) return;

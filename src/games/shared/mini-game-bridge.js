@@ -1,6 +1,6 @@
 /**
  * mini-game-bridge.js - Cầu nối chuẩn hóa Game Con <-> Portal qua postMessage.
- * Game -> Portal: GAME_READY, GAME_SCORE, GAME_ACHIEVEMENT, PORTAL_BACK (tương thích ngược)
+ * Game -> Portal: GAME_READY, GAME_SCORE, GAME_ACHIEVEMENT, GAME_ERROR (lỗi JS, U.7.1), PORTAL_BACK (tương thích ngược)
  * Portal -> Game: PORTAL_USER_CONTEXT  (đọc qua MiniGameBridge.userContext / sự kiện "portal-user-context")
  * Chạy độc lập (không trong iframe) thì mọi lệnh gửi là no-op, game vẫn chơi bình thường (Guest).
  */
@@ -90,6 +90,24 @@
     global.addEventListener("resize", syncFrameVisibility);
     document.addEventListener("visibilitychange", syncFrameVisibility);
     try { if (global.parent !== global && global.parent.document) new MutationObserver(syncFrameVisibility).observe(global.parent.document.documentElement, { attributes: true, childList: true, subtree: true }); } catch (_) {}
+
+    // Lỗi JS trong game → Portal ghi ẩn danh (js/telemetry.js). Tối đa 10 lỗi khác nhau mỗi lần mở game.
+    const errSeen = new Set();
+    function forwardError(message, source, line) {
+        const msg = String(message || "").slice(0, 300);
+        const key = msg + "|" + source + "|" + line;
+        if (!msg || errSeen.size >= 10 || errSeen.has(key)) return;
+        errSeen.add(key);
+        postToPortal("GAME_ERROR", { gameId: GAME_ID, message: msg, source: String(source || "").slice(0, 300), line: Number(line) || 0 });
+    }
+    global.addEventListener("error", (e) => {
+        if (e instanceof ErrorEvent) forwardError(e.message || (e.error && e.error.message), e.filename, e.lineno);
+    });
+    global.addEventListener("unhandledrejection", (e) => {
+        const r = e.reason;
+        const msg = r && r.message ? r.message : String(r);
+        if (!/Failed to fetch|NetworkError|Load failed/i.test(msg)) forwardError("Promise: " + msg, "", 0);
+    });
 
     global.MiniGameBridge = Bridge;
 

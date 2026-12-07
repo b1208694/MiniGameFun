@@ -29,6 +29,7 @@
                 <button class="ad-tab" data-tab="games" role="tab">🎮 Bật/tắt game</button>
                 <button class="ad-tab" data-tab="events" role="tab">🎉 Theme sự kiện</button>
                 <button class="ad-tab" data-tab="notice" role="tab">📢 Thông báo</button>
+                <button class="ad-tab" data-tab="health" role="tab">🩺 Lỗi &amp; tốc độ</button>
             </nav>
 
             <!-- Thống kê -->
@@ -58,6 +59,29 @@
                 <div class="ad-card">
                     <h2>Lượt chơi theo game</h2>
                     <div id="stats-games"></div>
+                </div>
+            </section>
+
+            <!-- Lỗi JS & Web Vitals (U.7.1, U.7.2) -->
+            <section id="tab-health" class="ad-panel" hidden>
+                <div class="ad-row">
+                    <label>Khoảng thời gian
+                        <select id="health-days">
+                            <option value="1">Hôm nay</option>
+                            <option value="7" selected>7 ngày</option>
+                            <option value="30">30 ngày</option>
+                        </select>
+                    </label>
+                    <button id="health-refresh" class="ad-btn">↻ Tải lại</button>
+                </div>
+                <div class="ad-card">
+                    <h2>Tốc độ thực tế (p75)</h2>
+                    <p class="ad-sub">Mục tiêu: LCP ≤ 2.500ms, INP ≤ 200ms, CLS ≤ 0,1. Số liệu từ máy người chơi, chỉ khi họ không bật Do Not Track.</p>
+                    <div id="health-vitals"></div>
+                </div>
+                <div class="ad-card">
+                    <h2>Lỗi JS gặp nhiều nhất</h2>
+                    <div id="health-errors"></div>
                 </div>
             </section>
 

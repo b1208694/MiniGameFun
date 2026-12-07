@@ -277,6 +277,12 @@
     }
 
     /* ───────────── Thống kê cho admin ───────────── */
+    /** Lỗi JS + Web Vitals (supabase/migrations/009_client_telemetry.sql). Không có Supabase → null. */
+    function telemetry(days) {
+        days = Math.max(1, Math.min(Number(days) || 7, 90));
+        if (!remote()) return Promise.resolve(null);
+        return sbFetch("/rest/v1/rpc/admin_telemetry", { method: "POST", body: { p_days: days } });
+    }
     function stats(days) {
         days = Math.max(1, Math.min(Number(days) || 14, 120));
         if (remote()) return sbFetch("/rest/v1/rpc/admin_stats", { method: "POST", body: { p_days: days } });
@@ -316,7 +322,7 @@
         isRemote: remote,
         load: load, save: save, get: function () { return clone(cfg); },
         isGameEnabled: isGameEnabled, gameNote: gameNote, activeEvent: activeEvent, applyGame: applyGame,
-        track: track, stats: stats, checkAdmin: checkAdmin, normalize: normalize,
+        track: track, stats: stats, telemetry: telemetry, checkAdmin: checkAdmin, normalize: normalize,
         onChange: function (fn) { listeners.push(fn); },
         todayStr: todayStr, escapeHtml: escapeHtml
     };
