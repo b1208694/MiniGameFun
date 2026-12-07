@@ -49,3 +49,7 @@ SOFTWARE
 1. Chỉ lấy nguồn có giấy phép ghi rõ (CC0, MIT, OFL, CC-BY...). CC-BY cần ghi công trong ứng dụng; CC-BY-SA, CC-NC và "free for personal use" **không dùng**.
 2. Kiểm tra trang giấy phép của TỪNG file (nhiều trang như OpenGameArt có giấy phép khác nhau theo file).
 3. Cập nhật bảng trên trước khi commit.
+
+## Ghi chú tối ưu ảnh (U.2.2)
+- Ảnh tự tạo, không thêm nguồn ngoài. Đã nén lại bằng `sharp`: JPEG mozjpeg quality 80 (`public/assets/ghepthe/*.jpg`), PNG lượng tử hoá bảng màu 256 (`public/assets/icons/*.png`), giữ nguyên kích thước và tên file.
+- Muốn nén lại ảnh gốc mới: dùng cùng thông số trên (không nén chồng nhiều lần vì sẽ giảm chất lượng).
