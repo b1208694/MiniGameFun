@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { optimize } from './optimize.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -35,6 +36,9 @@ fs.mkdirSync(DIST_DIR, { recursive: true });
 
 copyRecursive(PUBLIC_DIR, DIST_DIR);
 copyRecursive(SRC_DIR, DIST_DIR);
+
+// Gộp CSS theo trang, nén JS/CSS, gắn ?v=hash (bỏ qua với --no-optimize để gỡ lỗi)
+if (!process.argv.includes('--no-optimize')) await optimize(DIST_DIR);
 
 // ── Service Worker: sinh danh sách precache + phiên bản theo nội dung ──
 const files = listFiles(DIST_DIR)

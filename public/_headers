@@ -24,3 +24,7 @@
 # Thư viện bên thứ ba có số phiên bản trong tên file: cache dài hạn
 /vendor/*
   Cache-Control: public, max-age=2592000, immutable
+
+# CSS đã gộp, tên file có hash nội dung (scripts/optimize.mjs): cache vĩnh viễn
+/bundles/*
+  Cache-Control: public, max-age=31536000, immutable
