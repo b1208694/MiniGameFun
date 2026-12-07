@@ -5,7 +5,9 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   X-Frame-Options: SAMEORIGIN
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://blogger.googleusercontent.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://0.peerjs.com wss://0.peerjs.com; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://blogger.googleusercontent.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://0.peerjs.com wss://0.peerjs.com; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
 
 # Không cache để cập nhật bản mới ngay (service worker + vỏ trang + manifest)
 /sw.js
@@ -28,3 +30,6 @@
 # CSS đã gộp, tên file có hash nội dung (scripts/optimize.mjs): cache vĩnh viễn
 /bundles/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Ghi chú U.3.1: Trusted Types CHƯA bật (require-trusted-types-for 'script'). Chặn bởi ~100 chỗ gán innerHTML/insertAdjacentHTML trong src/**/*.js
+# (đếm bằng: grep -rn innerHTML src | wc -l). Cần bọc qua policy (hoặc chuyển sang DOM API) trước khi bật.
