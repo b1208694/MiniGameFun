@@ -450,7 +450,7 @@ Thiết kế đã duyệt: artifact "Toán Nhanh Trí — thiết kế lại" (7
 - [ ] **U.1.1** Build bằng Vite multi-page (minify, hash tên file, module), giữ JS thuần và URL `games/<id>/`. *(L)*
 - [ ] **U.1.2** `@ts-check` + JSDoc cho `src/js/` và `games/shared/`, kiểu cho thông điệp Bridge. *(M)*
 - [ ] **U.1.3** ESLint + Prettier + lint-staged. *(S)*
-- [ ] **U.1.4** E2E Playwright 7 game (gộp T.3) + visual regression sảnh/màn kết quả. *(L)*
+- [ ] **U.1.4** E2E Playwright 7 game (gộp T.3) + visual regression sảnh/màn kết quả. *(L)* *(2026-12-07 (một phần): `playwright.config.mjs` + `tests/e2e/` dùng Chrome cài sẵn (`channel: chrome`), chạy trên `dist/`, chặn mọi request ra ngoài 127.0.0.1, 4 khung hình 390×844 / 800×360 / 1024×768 cảm ứng / 1366×800. Ca test: sảnh đủ 7 thẻ + danh mục + thử thách ngày, không cuộn ngang, lọc danh mục, 4 tab; mỗi game mở từ Portal phải gửi `GAME_READY` đúng `gameId`, khung game ≥ 96% màn hình khi `is-playing`, không lỗi JS (cả trong iframe), mở thẳng URL không cuộn ngang → **72/72 qua (27s)**. Đã thử cố ý ném lỗi trong iframe Caro: test bắt được. CÒN: chơi hết ván với bot → `GAME_SCORE` đúng 1 lần (T.3), visual regression.)*
 - [ ] **U.1.5** CI GitHub Actions + bản xem thử Cloudflare mỗi nhánh. *(M)*
 - [ ] **U.1.6** Ngân sách dung lượng (size-limit / Lighthouse budget) chặn merge. *(S)*
 

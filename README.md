@@ -19,6 +19,8 @@ npm run dev      # http://127.0.0.1:4173
 npm run check    # node --check mọi file JS
 npm run build    # check rồi xuất ra dist/
 npm run test:smoke  # sau build: kiểm liên kết tĩnh trong dist/
+npm run test:e2e    # build rồi chạy E2E Playwright (Portal + 7 game, 4 khung hình) bằng Chrome cài sẵn
+npm run test:e2e:ui # mở giao diện Playwright để xem từng bước
 npm run preview  # chạy thử dist/
 ```
 
@@ -43,4 +45,4 @@ Thống kê truy cập (người truy cập/lượt chơi theo ngày, theo game)
 1. Tạo `src/games/<tên>/` (index.html, css/, js/); nạp `../shared/` (safe-storage, game-theme, mini-game-bridge, sfx…) thay vì chép lại.
 2. Gắn `MiniGameBridge` để báo điểm/thoát về Portal; game phải chạy được ở chế độ Khách.
 3. Đăng ký game trong `src/js/games-data.js` (thẻ, danh mục) và kiểm `api-client.js`, `leaderboard-ui.js` (luật điểm/BXH theo game); thêm vào `scripts/smoke.mjs` (mảng GAMES).
-4. Chạy `npm run build` rồi `npm run test:smoke`, thử ở 390×844, 800×360, 768×1024, 1024×768.
+4. Thêm id game vào `GAMES` trong `tests/e2e/helpers.mjs`. Chạy `npm run build`, `npm run test:smoke` rồi `npm run test:e2e`, thử ở 390×844, 800×360, 768×1024, 1024×768.

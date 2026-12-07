@@ -8,3 +8,5 @@ Thumbs.db
 .claude/settings.local.json
 android/build
 supabase/.temp
+test-results/
+playwright-report/
