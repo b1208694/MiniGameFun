@@ -31,7 +31,7 @@
         const f = fileOf(emoji);
         if (!f) return esc(emoji);
         const alt = esc(emoji);
-        return '<img class="emoji3d' + (cls ? " " + esc(cls) : "") + '" src="' + BASE + f + '.webp" alt="' + alt + '" draggable="false" decoding="async" onerror="this.replaceWith(document.createTextNode(this.alt))">';
+        return '<img class="emoji3d' + (cls ? " " + esc(cls) : "") + '" src="' + BASE + f + '.webp" alt="' + alt + '" draggable="false" decoding="async">';
     }
 
     function element(emoji, cls) {
@@ -53,6 +53,12 @@
             el.innerHTML = render(el.getAttribute("data-e3d"));
         });
     }
+
+    // Ảnh lỗi tải -> quay về emoji gốc. Sự kiện error không nổi bọt nên bắt ở pha capture (không cần onerror inline, hợp CSP).
+    document.addEventListener("error", (ev) => {
+        const t = ev.target;
+        if (t && t.tagName === "IMG" && t.classList.contains("emoji3d")) t.replaceWith(document.createTextNode(t.alt));
+    }, true);
 
     global.Emoji3D = { render, element, upgradeAll, has: (e) => !!fileOf(e) };
 })(window);

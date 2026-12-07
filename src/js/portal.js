@@ -183,6 +183,10 @@ class GamePortal {
             });
         }
 
+        document.querySelectorAll("[data-return-lobby]").forEach((el) => {
+            el.addEventListener("click", (ev) => { ev.preventDefault(); this.returnToLobby(); });
+        });
+
         if (this.btnBackLobby) {
             this.btnBackLobby.addEventListener("click", () => this.returnToLobby());
         }

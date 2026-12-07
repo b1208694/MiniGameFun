@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const USE_DIST = process.argv.includes('--dist');
-const PORT = Number(process.env.PORT || 4173);
+const PORT = Number(process.env.PORT || process.env.E2E_PORT || 4173);
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -45,6 +45,22 @@ function resolveFile(urlPath) {
   return null;
 }
 
+// Với --dist: gửi đúng header CSP lấy từ dist/_headers (khối `/*`) để E2E chạy dưới chính sách thật.
+function loadCsp() {
+  if (!USE_DIST) return null;
+  try {
+    const lines = fs.readFileSync(path.join(ROOT, 'dist', '_headers'), 'utf8').split(String.fromCharCode(10));
+    const start = lines.findIndex((l) => l.trim() === '/*');
+    if (start < 0) return null;
+    for (let i = start + 1; i < lines.length && lines[i].trim() !== ''; i++) {
+      const m = lines[i].trim().match(/^Content-Security-Policy:\s*(.+)$/i);
+      if (m) return m[1];
+    }
+  } catch (_) {}
+  return null;
+}
+const CSP = loadCsp();
+
 const server = http.createServer((req, res) => {
   const filePath = resolveFile(req.url || '/');
   if (!filePath) {
@@ -55,14 +71,13 @@ const server = http.createServer((req, res) => {
 
   const ext = path.extname(filePath).toLowerCase();
   const mime = MIME_TYPES[ext] || 'application/octet-stream';
-  res.writeHead(200, {
-    'Content-Type': mime,
-    'Cache-Control': 'no-cache'
-  });
+  const headers = { 'Content-Type': mime, 'Cache-Control': 'no-cache' };
+  if (CSP) headers['Content-Security-Policy'] = CSP;
+  res.writeHead(200, headers);
   fs.createReadStream(filePath).pipe(res);
 });
 
 server.listen(PORT, '127.0.0.1', () => {
   const mode = USE_DIST ? 'dist' : 'src + public';
-  console.log(`[MiniGame Hub] Dev server (${mode}) running at http://127.0.0.1:${PORT}/`);
+  console.log(`[MiniGame Hub] Dev server (${mode}${CSP ? ', CSP' : ''}) running at http://127.0.0.1:${PORT}/`);
 });
