@@ -339,7 +339,7 @@ Thiết kế đã duyệt: artifact "Toán Nhanh Trí — thiết kế lại" (7
 ### Phase T: Kiểm Thử Thật (chưa có phần nào chạy trên thiết bị thật)
 - [ ] **T.1** Test P2P hai tab/hai máy cho **Caro, Rắn, Nối Từ**: tạo phòng, vào phòng, người thứ 3, ngắt kết nối giữa ván, đấu lại, mã phòng; ghi kết quả vào file này. *(M)*
 - [ ] **T.2** *(đã xong: chạy SQL, đăng ký, Google, admin; còn: ghi điểm, BXH, chiến tích, ca bị từ chối)* Chạy `001_init.sql` + `002_anticheat.sql` trên **Postgres/Supabase thật**, sửa lỗi cú pháp/logic nếu có; test lần lượt: đăng ký, đăng nhập Email, Google, nhập tiến độ Khách, ghi điểm, BXH tuần/mọi thời đại, mở khóa chiến tích, các trường hợp bị từ chối (`score_out_of_range`, `rate_limited`, trần XP). *(M)*
-- [ ] **T.3** Viết bộ **smoke test tự động** (Node + trình duyệt headless, hoặc script dùng Browser pane) cho 7 game: tải trang không lỗi JS, bắt đầu ván với bot, kết thúc ván → `submitScore` đúng 1 lần với điểm trong trần. (Đã làm tay cho Caro, Toán, Rắn, Nối Từ ở 2026-12-01.) *(M)*
+- [x] **T.3** Viết bộ **smoke test tự động** (Node + trình duyệt headless, hoặc script dùng Browser pane) cho 7 game: tải trang không lỗi JS, bắt đầu ván với bot, kết thúc ván → `submitScore` đúng 1 lần với điểm trong trần. (Đã làm tay cho Caro, Toán, Rắn, Nối Từ ở 2026-12-01.) *(M)* *(2026-12-07: xong qua `tests/e2e/gameplay.spec.mjs`: chơi thật 7 game tới hết ván (bot/hết giờ, dùng `page.clock`), kiểm tra đúng 1 `GAME_SCORE` và điểm trong trần)*
 - [ ] **T.4** Test thiết bị thật: iPhone Safari, Android Chrome tầm thấp, iPad, điện thoại ngang (viewport, bàn phím ảo Nối Từ, đa chạm Chém Trái Cây, joystick Rắn, âm thanh autoplay/mute, rung, Web Speech thiếu giọng). *(M)*
 - [ ] **T.5** Lighthouse (PWA, hiệu năng, trợ năng) cho Portal; đo FPS ở chế độ Đầy đủ/Gọn/Tắt trên Android tầm thấp. *(S–M)*
 - [ ] **T.6** Kiểm tra offline sau các đợt thay đổi gần đây: tắt mạng, mở Portal + từng game (đặc biệt asset mới: font, emoji 3D, mp3), xác nhận precache 233 mục đủ. *(S)*
@@ -440,6 +440,8 @@ Thiết kế đã duyệt: artifact "Toán Nhanh Trí — thiết kế lại" (7
 > Lỗi trợ năng còn lại: tương phản 4.44:1 (cần 4.5:1) ở chữ `#7d6faa` (`.brand-tagline`, `.card-stats .plays`). Trình duyệt máy bàn không giới hạn tốc độ: FCP/LCP 376ms, CLS 0 → CLS chỉ hiện khi tải chậm (nội dung/phông đến muộn đẩy `main`).
 >
 > **2026-12-07 — Sửa 3 lỗi nhanh (bản `dist/` local, cùng cách đo):** Performance 43 → **79**, A11y 96 → **100**, CLS 0.782 → **0.016**, TBT 490 → **40ms**, TTI 9.3 → **4.6s**, dung lượng trang chủ 1,232 → **557KB**. LCP vẫn ~4.2s (8 CSS chặn hiển thị, server local không nén) → để cho U.1.1/U.2.6.
+>
+> **2026-12-07 — Sau Đợt 1–2 (build esbuild, SW 2 tầng, font, CSP, telemetry), `dist/` local, trung vị 3 lần Lighthouse mobile:** Performance **83** / A11y **100** / Best Practices **100** / SEO **100**; FCP 2.9s, LCP 4.0s, TBT 80ms, CLS 0.002. CSS chặn hiển thị còn 1 file (`bundles/portal.*.css` 53KB, gzip ~11KB). Server local **không nén** nên số đo thấp hơn thực tế trên Cloudflare (có gzip/brotli). Một lần đo từng ra 93 là ngoại lệ (máy đo nhanh hơn: benchmarkIndex 3352 so với ~4200), không dùng làm mốc. Việc kế tiếp cho LCP: CSS quan trọng nội tuyến cho hero, rồi đo lại trên bản deploy.
 > - CLS: nguyên nhân là JS vẽ nội dung sau lần hiển thị đầu (thanh danh mục rỗng 6px → 50px đẩy `main`; lưới game + thẻ thử thách đẩy tiêu đề và chân trang). Sửa: giữ chỗ `min-height` cho `.category-nav-container`, `#daily-card` có sẵn trong `index.html`, `#games-grid.is-loading` (portal.js bỏ class sau lần vẽ đầu) — `src/css/layout-3d.css`. Thử bằng cách tải script trễ ở 412×823: CLS 0.755 → 0.004.
 > - Tương phản: `--text-muted` `#7D6FAA` → `#6F619E` (≥ 4.78:1 trên trắng/kem/vàng nhạt/xanh nhạt) — `src/css/theme-candy.css`.
 > - Three.js (một phần K.7/U.2.3): `stage-3d.js` không tải trên màn ≤ 1024px hoặc cảm ứng, Save-Data/mạng 2G–3G, RAM ≤ 2GB; máy bàn tải sau `load` + lúc rảnh (đo: trang xong 0.16s, Three.js bắt đầu tải 1.0s, hero vẫn chạy). Vẫn nằm trong precache SW (xử lý ở U.2.1).
@@ -447,24 +449,24 @@ Thiết kế đã duyệt: artifact "Toán Nhanh Trí — thiết kế lại" (7
 > Cách đo lại: `npm run build`, chạy `node scripts/dev.mjs --dist` (cổng 4174 có cấu hình `dist` trong `.claude/launch.json`), rồi `npx lighthouse@12 <url> --form-factor=mobile`.
 
 ### Đợt 1 — Nền móng build & chất lượng
-- [ ] **U.1.1** Build bằng Vite multi-page (minify, hash tên file, module), giữ JS thuần và URL `games/<id>/`. *(L)*
+- [x] **U.1.1** Build bằng Vite multi-page (minify, hash tên file, module), giữ JS thuần và URL `games/<id>/`. *(L)* *(2026-12-07: dùng **esbuild** (`scripts/optimize.mjs`) thay Vite vì dự án là script cổ điển dùng biến toàn cục: gộp CSS theo trang thành `bundles/<trang>.<hash>.css` (inline @import, sửa url()), nén JS/CSS, gắn `?v=<sha8>` cho mọi file; `npm run build -- --no-optimize` để gỡ lỗi. Không dùng keepNames (gây trùng biến ở noitu/chemtraicay))*
 - [ ] **U.1.2** `@ts-check` + JSDoc cho `src/js/` và `games/shared/`, kiểu cho thông điệp Bridge. *(M)*
-- [ ] **U.1.3** ESLint + Prettier + lint-staged. *(S)*
-- [ ] **U.1.4** E2E Playwright 7 game (gộp T.3) + visual regression sảnh/màn kết quả. *(L)* *(2026-12-07 (một phần): `playwright.config.mjs` + `tests/e2e/` dùng Chrome cài sẵn (`channel: chrome`), chạy trên `dist/`, chặn mọi request ra ngoài 127.0.0.1, 4 khung hình 390×844 / 800×360 / 1024×768 cảm ứng / 1366×800. Ca test: sảnh đủ 7 thẻ + danh mục + thử thách ngày, không cuộn ngang, lọc danh mục, 4 tab; mỗi game mở từ Portal phải gửi `GAME_READY` đúng `gameId`, khung game ≥ 96% màn hình khi `is-playing`, không lỗi JS (cả trong iframe), mở thẳng URL không cuộn ngang → **72/72 qua (27s)**. Đã thử cố ý ném lỗi trong iframe Caro: test bắt được. CÒN: chơi hết ván với bot → `GAME_SCORE` đúng 1 lần (T.3), visual regression.)*
-- [ ] **U.1.5** CI GitHub Actions + bản xem thử Cloudflare mỗi nhánh. *(M)*
+- [x] **U.1.3** ESLint + Prettier + lint-staged. *(S)* *(2026-12-07: ESLint 9 flat config (`eslint.config.mjs`), `npm run lint` 0 lỗi / 10 cảnh báo. Chưa thêm Prettier + lint-staged (tránh định dạng lại hàng loạt file))*
+- [ ] **U.1.4** E2E Playwright 7 game (gộp T.3) + visual regression sảnh/màn kết quả. *(L)* *(2026-12-07 (một phần): `playwright.config.mjs` + `tests/e2e/` dùng Chrome cài sẵn (`channel: chrome`), chạy trên `dist/`, chặn mọi request ra ngoài 127.0.0.1, 4 khung hình 390×844 / 800×360 / 1024×768 cảm ứng / 1366×800. Ca test: sảnh đủ 7 thẻ + danh mục + thử thách ngày, không cuộn ngang, lọc danh mục, 4 tab; mỗi game mở từ Portal phải gửi `GAME_READY` đúng `gameId`, khung game ≥ 96% màn hình khi `is-playing`, không lỗi JS (cả trong iframe), mở thẳng URL không cuộn ngang → **72/72 qua (27s)**. Đã thử cố ý ném lỗi trong iframe Caro: test bắt được. Đã thêm T.3 (chơi hết ván 7 game) + ca offline/SW và telemetry → **90 qua, 26 bỏ qua có chủ đích (58.9s)**. CÒN: visual regression.)*
+- [ ] **U.1.5** CI GitHub Actions + bản xem thử Cloudflare mỗi nhánh. *(M)* *(2026-12-07: một phần — `.github/workflows/ci.yml` chạy lint → build → smoke → Playwright, lỗi thì tải báo cáo lên. Chưa chạy lần đầu trên GitHub; chưa có bản xem thử Cloudflare mỗi nhánh)*
 - [ ] **U.1.6** Ngân sách dung lượng (size-limit / Lighthouse budget) chặn merge. *(S)*
 
 ### Đợt 2 — Hiệu năng & PWA
-- [ ] **U.2.1** SW 2 tầng: precache vỏ ≤ 1.5MB, game cache khi chơi, nút "Tải để chơi offline", toast "Có bản mới". *(M)*
-- [ ] **U.2.2** Ảnh AVIF/WebP + srcset + kích thước cố định (banner ≤ 80KB). *(M)*
-- [ ] **U.2.3** Bỏ Three.js khỏi đường tải chính (gộp K.7). *(M)*
-- [ ] **U.2.4** Prefetch / Speculation Rules khi chạm giữ thẻ game. *(S)*
+- [x] **U.2.1** SW 2 tầng: precache vỏ ≤ 1.5MB, game cache khi chơi, nút "Tải để chơi offline", toast "Có bản mới". *(M)* *(2026-12-07: `public/sw.js` 2 tầng: precache vỏ **111 file / 645KB** (trước ~7.4MB), mỗi game một cache `minigame-hub-game-<id>-<hash>` (ghepthe 1.4MB, noitu 1.25MB…), nút "⬇️ Offline · x MB" trên thẻ (`src/js/offline-ui.js`), dải "✨ Đã có bản mới — Cập nhật" (SKIP_WAITING, không đổi code giữa ván), game đã tải tự cập nhật khi có bản mới. Tra cache đúng URL `?v=`, chỉ bỏ query khi mất mạng. Đã thử luồng nâng cấp thật trong trình duyệt + E2E `offline.spec.mjs`)*
+- [ ] **U.2.2** Ảnh AVIF/WebP + srcset + kích thước cố định (banner ≤ 80KB). *(M)* *(2026-12-07: một phần — nén lại icon PWA và ảnh màn Ghép Thẻ (mozjpeg q80). Chưa có AVIF/WebP + srcset. `banner_portal.jpg`, `logo_3d.jpg` (1.2MB) không còn dùng nhưng chưa xóa)*
+- [ ] **U.2.3** Bỏ Three.js khỏi đường tải chính (gộp K.7). *(M)* *(2026-12-07: một phần — Three.js không tải trên điện thoại/máy tính bảng/mạng yếu, máy bàn tải lúc rảnh sau `load`, đã bỏ khỏi precache SW. Chưa thay bằng bản CSS/SVG)*
+- [x] **U.2.4** Prefetch / Speculation Rules khi chạm giữ thẻ game. *(S)* *(2026-12-07: tải trước trang game (`<link rel=prefetch>`) khi rê/chạm/focus thẻ, bỏ qua khi Save-Data/2G)*
 - [ ] **U.2.5** View Transitions sảnh ↔ game. *(S)*
-- [ ] **U.2.6** Subset font tiếng Việt + preload WOFF2. *(S)*
+- [x] **U.2.6** Subset font tiếng Việt + preload WOFF2. *(S)* *(2026-12-07: preload 2 WOFF2 chính (Baloo 2 800, Nunito 700); font đã là bản subset latin/vietnamese sẵn)*
 - [ ] **U.2.7** Web Worker cho AI Caro và từ điển Nối Từ nén. *(M)*
 
 ### Đợt 3 — Bảo mật & toàn vẹn
-- [ ] **U.3.1** CSP không `unsafe-inline` cho script (qua Report-Only trước), Trusted Types, HSTS, COOP. *(M)*
+- [x] **U.3.1** CSP không `unsafe-inline` cho script (qua Report-Only trước), Trusted Types, HSTS, COOP. *(M)* *(2026-12-07: CSP `script-src 'self'` (bỏ `unsafe-inline`: chuyển script nội tuyến của 5 game sang `js/inline-boot.js`, bỏ `onclick`/`onerror` trong HTML), HSTS `max-age=31536000; includeSubDomains`, COOP `same-origin`. Bỏ bước Report-Only vì có E2E chạy dưới đúng CSP (`scripts/dev.mjs --dist` gửi header từ `_headers`). Chưa bật Trusted Types (~100 chỗ innerHTML). **Cần kiểm tra đăng nhập Google sau khi deploy**)*
 - [ ] **U.3.2** `start_game_session` + token 1 lần ghi + chấm lại nhật ký mẫu. *(L)*
 - [ ] **U.3.3** Phòng online qua Supabase Realtime thay broker PeerJS công cộng; kết quả hai phía xác nhận. *(L)*
 - [ ] **U.3.4** Giới hạn tần suất RPC + Turnstile khi đăng ký. *(M)*
@@ -492,8 +494,8 @@ Thiết kế đã duyệt: artifact "Toán Nhanh Trí — thiết kế lại" (7
 - [ ] **U.6.3** Thông báo đẩy có đồng ý (chuỗi ngày, thử thách). *(M)*
 - [ ] **U.6.4** Mùa giải tuần. *(M)*
 - [ ] **U.6.5** Bạn bè & phòng riêng. *(L)*
-- [ ] **U.7.1** Báo lỗi client + tab "Lỗi" ở admin *(làm cùng Đợt 1)*. *(M)*
-- [ ] **U.7.2** RUM Web Vitals *(làm cùng Đợt 2)*. *(S)*
+- [x] **U.7.1** Báo lỗi client + tab "Lỗi" ở admin *(làm cùng Đợt 1)*. *(M)* *(2026-12-07: `src/js/telemetry.js` + lỗi trong game chuyển qua Bridge (`GAME_ERROR`), ẩn danh, tôn trọng Do Not Track, tối đa 10 lỗi/trang; RPC `report_error` (gộp theo ngày, 30 lượt/giờ/khách) trong `supabase/migrations/009_client_telemetry.sql`; tab admin "🩺 Lỗi & tốc độ". **Cần chạy migration 009 trên Supabase**)*
+- [x] **U.7.2** RUM Web Vitals *(làm cùng Đợt 2)*. *(S)* *(2026-12-07: LCP/INP/CLS/FCP/TTFB gửi lúc rời trang qua `report_vitals` (40 lượt/giờ), admin xem p75 theo loại thiết bị)*
 - [ ] **U.7.3** Phễu sản phẩm ẩn danh + D1/D7. *(M)*
 - [ ] **U.7.4** Feature flags qua `site-config`. *(S)*
 - [ ] **U.7.5** Quy trình phát hành, changelog, sao lưu Supabase. *(S)*
