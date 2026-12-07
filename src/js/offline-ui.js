@@ -47,14 +47,14 @@
         btn.classList.toggle("is-busy", pct !== undefined);
         if (pct !== undefined) {
             btn.textContent = "⏳ " + pct + "%";
-            btn.setAttribute("aria-label", "Đang tải game để chơi offline, " + pct + "%");
+            btn.setAttribute("aria-label", pct + "% — đang tải game để chơi offline");
         } else if (info.cached) {
             btn.textContent = "✅ Offline";
-            btn.setAttribute("aria-label", "Đã tải, chơi được khi mất mạng. Bấm để xóa bản offline");
+            btn.setAttribute("aria-label", "Offline — đã tải, chơi được khi mất mạng. Bấm để xóa bản offline");
             btn.title = "Đã có trên máy (" + fmt(info.bytes) + ") — bấm để xóa";
         } else {
             btn.textContent = "⬇️ Offline · " + fmt(info.bytes);
-            btn.setAttribute("aria-label", "Tải game về máy để chơi khi mất mạng (" + fmt(info.bytes) + ")");
+            btn.setAttribute("aria-label", "Offline · " + fmt(info.bytes) + " — tải game về máy để chơi khi mất mạng");
             btn.title = "Tải về để chơi offline";
         }
     }
