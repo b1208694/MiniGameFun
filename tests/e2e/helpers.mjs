@@ -10,7 +10,8 @@ const IGNORED = [/Failed to load resource/i, /net::ERR_/i, /ERR_FAILED/i];
  * Chặn mọi request ra ngoài 127.0.0.1 để test ổn định, không phụ thuộc mạng / Supabase thật.
  */
 export const test = base.extend({
-  errors: async ({ page, context }, use) => {
+  // auto: luôn chạy (chặn mạng ngoài, hồ sơ khách, ghi Bridge) kể cả khi test không khai báo `errors`
+  errors: [async ({ page, context }, use) => {
     const errors = [];
     await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort());
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
@@ -33,7 +34,7 @@ export const test = base.extend({
       } catch (_) {}
     });
     await use(errors);
-  },
+  }, { auto: true }],
 });
 
 export { expect };

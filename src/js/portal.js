@@ -414,6 +414,7 @@ class GamePortal {
                 card.querySelector(".card-hero").addEventListener("click", () => this.launchGame(game));
             }
 
+            if (window.OfflineUI) window.OfflineUI.decorate(card, game.id);
             this.gamesGrid.appendChild(card);
         });
 
@@ -714,9 +715,7 @@ function initPWAInstall() {
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     const btnInstall = document.getElementById("btn-install-pwa");
 
-    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
+    // Đăng ký Service Worker: js/offline-ui.js (kèm nút "Tải offline" và dải "Có bản mới")
 
     if (isStandalone || !btnInstall) return;
 

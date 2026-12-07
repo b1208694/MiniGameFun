@@ -710,3 +710,49 @@ body.is-playing .desktop-nav-tabs {
 .category-nav-container { min-height: 50px; }
 .daily-card:empty { min-height: 168px; }
 .games-grid.is-loading { min-height: 100vh; }
+
+/* Nút "Tải offline" trên thẻ game (js/offline-ui.js) */
+.btn-offline {
+    margin-top: 6px;
+    min-height: 44px;
+    padding: 4px 12px;
+    border: 2px solid var(--ink, #2A1B5D);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink, #2A1B5D);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+    align-self: flex-start;
+}
+.btn-offline:hover { background: #FFF1B8; }
+.btn-offline:focus-visible { outline: 3px solid var(--accent, #FF5FA2); outline-offset: 2px; }
+.btn-offline.is-cached { background: #DDF7E3; border-color: #1F7A3A; color: #145A2A; }
+.btn-offline.is-busy { cursor: progress; background: #E0F4FF; }
+
+/* Dải "Có bản mới" (js/offline-ui.js) */
+.sw-update-bar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+    max-width: min(440px, calc(100% - 24px));
+    padding: 8px 8px 8px 16px;
+    border: 3px solid var(--ink, #2A1B5D);
+    border-radius: 18px;
+    background: #fff;
+    color: var(--ink, #2A1B5D);
+    font-weight: 800;
+    box-shadow: 0 4px 0 var(--ink, #2A1B5D);
+}
+.sw-update-bar > span { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
+.sw-update-bar .btn-3d { flex: 0 0 auto; min-height: 44px; padding: 0 16px; white-space: nowrap; }
+.sw-update-later { min-width: 44px; min-height: 44px; border: 0; background: transparent; font-size: 1.1rem; cursor: pointer; color: inherit; }
+body.is-playing .sw-update-bar { display: none; }

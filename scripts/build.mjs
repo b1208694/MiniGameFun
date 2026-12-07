@@ -40,28 +40,86 @@ copyRecursive(SRC_DIR, DIST_DIR);
 // Gộp CSS theo trang, nén JS/CSS, gắn ?v=hash (bỏ qua với --no-optimize để gỡ lỗi)
 if (!process.argv.includes('--no-optimize')) await optimize(DIST_DIR);
 
-// ── Service Worker: sinh danh sách precache + phiên bản theo nội dung ──
-const files = listFiles(DIST_DIR)
-  .filter((f) => f !== 'sw.js' && !f.endsWith('.map'))
-  .sort();
+// ── Service Worker 2 tầng (U.2.1): CORE tải lúc cài, mỗi game một bộ file tải khi cần ──
+const all = listFiles(DIST_DIR).filter((f) => f !== 'sw.js' && !f.endsWith('.map')).sort();
+const exists = (f) => fs.existsSync(path.join(DIST_DIR, f)) && fs.statSync(path.join(DIST_DIR, f)).isFile();
+const isLocalRef = (u) => u && !/^(?:[a-z]+:|\/\/|#)/i.test(u);
 
-const hash = crypto.createHash('sha1');
-for (const f of files) {
-  hash.update(f);
-  hash.update(fs.readFileSync(path.join(DIST_DIR, f)));
+/** Các file cục bộ mà một HTML/CSS trỏ tới (đệ quy qua CSS: @import, url()). */
+function refsOf(rel, seen = new Set()) {
+  if (seen.has(rel) || !exists(rel)) return seen;
+  seen.add(rel);
+  if (!/\.(html|css)$/.test(rel)) return seen;
+  const text = fs.readFileSync(path.join(DIST_DIR, rel), 'utf8');
+  const dir = path.posix.dirname(rel);
+  const re = rel.endsWith('.html')
+    ? /\b(?:src|href)=["']([^"']+)["']/g
+    : /(?:url\(\s*['"]?([^'")]+)['"]?\s*\)|@import\s*['"]([^'"]+)['"])/g;
+  for (const m of text.matchAll(re)) {
+    const u = (m[1] || m[2] || '').split(/[?#]/)[0].trim();
+    if (!isLocalRef(u)) continue;
+    const target = u.startsWith('/') ? u.slice(1) : path.posix.normalize(path.posix.join(dir, u));
+    refsOf(target, seen);
+  }
+  return seen;
 }
-const version = hash.digest('hex').slice(0, 10);
+const under = (prefix) => all.filter((f) => f.startsWith(prefix));
 
-const precache = ['./', ...files.map((f) => './' + f)];
+// Vỏ Portal: những gì index.html dùng + biểu tượng/emoji/linh vật + manifest. Không gồm Three.js (chỉ máy bàn, tải lúc rảnh).
+const core = new Set([
+  ...refsOf('index.html'),
+  ...refsOf('privacy/index.html'), ...refsOf('terms/index.html'),
+  'manifest.webmanifest',
+  // Biểu tượng PWA trong manifest do trình duyệt tự tải khi cài, không cần precache
+  'assets/icons/apple-touch-180.png', ...under('assets/emoji3d/'), ...under('assets/mascot/'), ...under('assets/gameicons/'),
+].filter((f) => exists(f) && !f.startsWith('vendor/three')));
+
+const GAME_IDS = fs.readdirSync(path.join(DIST_DIR, 'games'), { withFileTypes: true })
+  .filter((e) => e.isDirectory() && e.name !== 'shared' && exists(`games/${e.name}/index.html`)).map((e) => e.name);
+// Tài nguyên dùng chung của các game (âm thanh, shared/ có thể nạp động)
+const sharedGame = [...under('games/shared/'), ...under('assets/sfx/'), ...under('assets/jingles/')];
+const fileHash = (list) => {
+  const h = crypto.createHash('sha1');
+  for (const f of list) { h.update(f); h.update(fs.readFileSync(path.join(DIST_DIR, f))); }
+  return h.digest('hex').slice(0, 10);
+};
+const sizeOf = (list) => list.reduce((n, f) => n + fs.statSync(path.join(DIST_DIR, f)).size, 0);
+
+const games = {};
+for (const id of GAME_IDS) {
+  const list = [...new Set([
+    ...refsOf(`games/${id}/index.html`), ...under(`games/${id}/`), ...under(`assets/${id}/`), ...sharedGame,
+  ])].filter((f) => exists(f) && !core.has(f)).sort();
+  games[id] = { hash: fileHash(list), bytes: sizeOf(list), files: list };
+}
+
+const coreList = [...core].sort();
+
+// URL đúng như HTML gọi (có ?v=hash từ optimize.mjs) để SW tra cache khớp chính xác
+const versioned = new Map();
+for (const h of all.filter((f) => f.endsWith('.html'))) {
+  const dir = path.posix.dirname(h);
+  for (const m of fs.readFileSync(path.join(DIST_DIR, h), 'utf8').matchAll(/\b(?:src|href)=["']([^"'?#]+)\?v=([0-9a-f]+)["']/g)) {
+    versioned.set(path.posix.normalize(path.posix.join(dir, m[1])), m[2]);
+  }
+}
+const urlOf = (f) => './' + f + (versioned.has(f) ? '?v=' + versioned.get(f) : '');
+// Phiên bản theo nội dung mọi file + mã nguồn sw.js (đổi logic SW cũng ra cache mới)
+const version = crypto.createHash('sha1').update(fileHash(all)).update(fs.readFileSync(path.join(PUBLIC_DIR, 'sw.js'))).digest('hex').slice(0, 10);
+const precache = ['./', ...coreList.map(urlOf)];
+for (const id of GAME_IDS) games[id].files = games[id].files.map(urlOf);
 
 const swPath = path.join(DIST_DIR, 'sw.js');
 let sw = fs.readFileSync(swPath, 'utf8');
 const before = sw;
 sw = sw.replace('const VERSION = "dev";', `const VERSION = "${version}";`);
 sw = sw.replace('[] /*PRECACHE_LIST*/', JSON.stringify(precache));
-if (sw === before || !sw.includes(version) || sw.includes('/*PRECACHE_LIST*/')) {
-  throw new Error('Không chèn được VERSION/PRECACHE vào sw.js');
+sw = sw.replace('{} /*GAME_LISTS*/', JSON.stringify(games));
+if (sw === before || !sw.includes(version) || sw.includes('/*PRECACHE_LIST*/') || sw.includes('/*GAME_LISTS*/')) {
+  throw new Error('Không chèn được VERSION/PRECACHE/GAME_LISTS vào sw.js');
 }
 fs.writeFileSync(swPath, sw);
 
-console.log(`[MiniGame Hub] Built clean web bundle into dist/ (SW v${version}, precache ${precache.length} mục)`);
+const kb = (n) => (n / 1024).toFixed(0) + 'KB';
+console.log(`[MiniGame Hub] Built dist/ (SW v${version}): vỏ ${precache.length} file ${kb(sizeOf(coreList))}; ` +
+  GAME_IDS.map((id) => `${id} ${kb(games[id].bytes)}`).join(', '));
