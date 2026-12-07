@@ -13,12 +13,25 @@
         }
         const cores = navigator.hardwareConcurrency || 4;
         if (cores <= 2) return false;
+        // Điện thoại/máy tính bảng: hero dùng bản CSS 3D, không tải Three.js (~136KB nén) để tiết kiệm dữ liệu, pin và CPU.
+        if (global.matchMedia && global.matchMedia("(max-width: 1024px), (pointer: coarse)").matches) return false;
+        const conn = navigator.connection;
+        if (conn && (conn.saveData || /(^|-)2g$|3g/.test(conn.effectiveType || ""))) return false;
+        if (navigator.deviceMemory && navigator.deviceMemory <= 2) return false;
         try {
             const c = document.createElement("canvas");
             return Boolean(c.getContext("webgl2") || c.getContext("webgl"));
         } catch (e) {
             return false;
         }
+    }
+
+    function whenIdleAfterLoad() {
+        return new Promise((resolve) => {
+            const idle = () => (global.requestIdleCallback ? global.requestIdleCallback(() => resolve(), { timeout: 3000 }) : setTimeout(resolve, 1500));
+            if (document.readyState === "complete") idle();
+            else global.addEventListener("load", idle, { once: true });
+        });
     }
 
     class HeroStage3D {
@@ -36,6 +49,9 @@
                 return;
             }
 
+            // Không tranh băng thông/CPU với lần hiển thị đầu: chỉ tải Three.js sau sự kiện load và khi trình duyệt rảnh.
+            await whenIdleAfterLoad();
+            if (!this.canvas || localStorage.getItem(STORAGE_KEY) === "off") return;
             try {
                 const THREE = await import("../vendor/three-0.170.0.module.min.js");
                 this.setupScene(THREE);

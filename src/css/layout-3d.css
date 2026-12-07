@@ -704,3 +704,9 @@ body.is-playing .desktop-nav-tabs {
     border-radius: 0;
     border: none;
 }
+
+/* Giữ chỗ trước khi JS vẽ nội dung để không xô lệch bố cục (CLS) khi tải chậm:
+   hàng nút danh mục (nút cao 44px + 6px đệm), thẻ thử thách hằng ngày, lưới game. */
+.category-nav-container { min-height: 50px; }
+.daily-card:empty { min-height: 168px; }
+.games-grid.is-loading { min-height: 100vh; }

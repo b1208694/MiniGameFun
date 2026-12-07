@@ -29,7 +29,7 @@
 
     --text-primary: var(--ink);
     --text-secondary: #5A4A8C;
-    --text-muted: #7D6FAA;
+    --text-muted: #6F619E; /* ≥ 4.5:1 trên nền trắng, kem, vàng nhạt, xanh nhạt (WCAG AA) */
     --border-glass: rgba(42, 27, 93, 0.2);
     --border-highlight: var(--ink);
 

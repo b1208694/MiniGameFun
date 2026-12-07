@@ -417,3 +417,83 @@ Thiết kế đã duyệt: artifact "Toán Nhanh Trí — thiết kế lại" (7
 > **2026-12-04 – Trang pháp lý:** thêm `src/privacy/` (Chính sách quyền riêng tư) và `src/terms/` (Điều khoản sử dụng) + `src/css/legal.css`; footer cổng trỏ tới 2 trang thật; hộp thoại thông tin cũ (còn ghi "Phase 3") đã thay bằng bản tóm tắt + link. Dùng cho màn hình đồng ý OAuth của Google. Email liên hệ: minigamehubvn@gmail.com (đổi trong 2 file nếu cần).
 
 > **2026-12-04 – Hiệu ứng sự kiện:** thêm `src/js/event-fx.js` (canvas rơi: tuyết, cánh hoa, tim, sao, pháo giấy, emoji tùy chọn; pointer-events:none; tôn trọng `mg_fx_level` và prefers-reduced-motion; tự dừng khi tab ẩn). Sự kiện có thêm `effect`, `effectLevel` (1–3), `inGames`; admin có ô chọn + xem thử ngay. Trong game chỉ phủ hiệu ứng + viền màu sự kiện (`SiteConfig.applyGame()` gọi từ `site-guard.js`), không đổi nền riêng của từng game. Đã test cổng + game Caro trên dev server bằng cấu hình giả; chưa test với dữ liệu thật trong Supabase và trên thiết bị thật.
+
+---
+
+## 10. Nâng Cấp Hiện Đại (kế hoạch 2026-12-07)
+
+> Chi tiết lý do, mục tiêu đo được và rủi ro: [KE_HOACH_NANG_CAP_WEB.md](./KE_HOACH_NANG_CAP_WEB.md). Làm theo **thứ tự đợt** ở Mục 4 của tài liệu đó; Đợt 0 là các việc đang dở (T.1, T.2, 5.1b, 4.2–4.3).
+> **Mốc đo trước nâng cấp — 2026-12-07** (Lighthouse 12, mobile giả lập 4G chậm + CPU ×4; build SW `vbd5468c385`):
+>
+> | Chỉ số | Bản thật `minigamehub.tnhweb.workers.dev` | Bản `dist/` local (không nén) | Mục tiêu |
+> |---|---|---|---|
+> | Performance / A11y / Best Practices / SEO | **35** / 96 / 100 / 100 | 43 / 96 / 100 / 100 | ≥ 90 / ≥ 95 / 100 / 100 |
+> | FCP · LCP | 4.0s · **5.1s** (phần tử LCP: `h2.hero-title`) | 3.4s · 4.1s | LCP ≤ 2.0s |
+> | TBT · Time to Interactive | 440ms · 9.7s | 490ms · 9.3s | TBT ≤ 200ms |
+> | CLS | **0.763** (0.757 do `main.portal-main` bị đẩy) | 0.782 | ≤ 0.05 |
+> | Dung lượng tải trang chủ | 573KB (Three.js 175KB nén, thừa 99KB) | 1,232KB | ≤ 1.2MB tổng, JS ≤ 90KB nén |
+> | Số request trang chủ | 74 (19 script, 12 CSS chặn hiển thị, 12 font, 25 ảnh emoji 3D) | — | — |
+> | TTFB tài liệu gốc | 700ms–1.0s | — | ≤ 400ms |
+> | Precache SW lúc cài | 335 file, ~7.4MB gốc / ~4.9MB nếu nén brotli; bộ nhớ trình duyệt sau cài **9.2MB** | — | ≤ 1.5MB |
+> | JS + CSS trang chủ (brotli) | 204KB, trong đó Three.js 136KB; phần còn lại 68KB | — | — |
+>
+> Lỗi trợ năng còn lại: tương phản 4.44:1 (cần 4.5:1) ở chữ `#7d6faa` (`.brand-tagline`, `.card-stats .plays`). Trình duyệt máy bàn không giới hạn tốc độ: FCP/LCP 376ms, CLS 0 → CLS chỉ hiện khi tải chậm (nội dung/phông đến muộn đẩy `main`).
+>
+> **2026-12-07 — Sửa 3 lỗi nhanh (bản `dist/` local, cùng cách đo):** Performance 43 → **79**, A11y 96 → **100**, CLS 0.782 → **0.016**, TBT 490 → **40ms**, TTI 9.3 → **4.6s**, dung lượng trang chủ 1,232 → **557KB**. LCP vẫn ~4.2s (8 CSS chặn hiển thị, server local không nén) → để cho U.1.1/U.2.6.
+> - CLS: nguyên nhân là JS vẽ nội dung sau lần hiển thị đầu (thanh danh mục rỗng 6px → 50px đẩy `main`; lưới game + thẻ thử thách đẩy tiêu đề và chân trang). Sửa: giữ chỗ `min-height` cho `.category-nav-container`, `#daily-card` có sẵn trong `index.html`, `#games-grid.is-loading` (portal.js bỏ class sau lần vẽ đầu) — `src/css/layout-3d.css`. Thử bằng cách tải script trễ ở 412×823: CLS 0.755 → 0.004.
+> - Tương phản: `--text-muted` `#7D6FAA` → `#6F619E` (≥ 4.78:1 trên trắng/kem/vàng nhạt/xanh nhạt) — `src/css/theme-candy.css`.
+> - Three.js (một phần K.7/U.2.3): `stage-3d.js` không tải trên màn ≤ 1024px hoặc cảm ứng, Save-Data/mạng 2G–3G, RAM ≤ 2GB; máy bàn tải sau `load` + lúc rảnh (đo: trang xong 0.16s, Three.js bắt đầu tải 1.0s, hero vẫn chạy). Vẫn nằm trong precache SW (xử lý ở U.2.1).
+>
+> Cách đo lại: `npm run build`, chạy `node scripts/dev.mjs --dist` (cổng 4174 có cấu hình `dist` trong `.claude/launch.json`), rồi `npx lighthouse@12 <url> --form-factor=mobile`.
+
+### Đợt 1 — Nền móng build & chất lượng
+- [ ] **U.1.1** Build bằng Vite multi-page (minify, hash tên file, module), giữ JS thuần và URL `games/<id>/`. *(L)*
+- [ ] **U.1.2** `@ts-check` + JSDoc cho `src/js/` và `games/shared/`, kiểu cho thông điệp Bridge. *(M)*
+- [ ] **U.1.3** ESLint + Prettier + lint-staged. *(S)*
+- [ ] **U.1.4** E2E Playwright 7 game (gộp T.3) + visual regression sảnh/màn kết quả. *(L)*
+- [ ] **U.1.5** CI GitHub Actions + bản xem thử Cloudflare mỗi nhánh. *(M)*
+- [ ] **U.1.6** Ngân sách dung lượng (size-limit / Lighthouse budget) chặn merge. *(S)*
+
+### Đợt 2 — Hiệu năng & PWA
+- [ ] **U.2.1** SW 2 tầng: precache vỏ ≤ 1.5MB, game cache khi chơi, nút "Tải để chơi offline", toast "Có bản mới". *(M)*
+- [ ] **U.2.2** Ảnh AVIF/WebP + srcset + kích thước cố định (banner ≤ 80KB). *(M)*
+- [ ] **U.2.3** Bỏ Three.js khỏi đường tải chính (gộp K.7). *(M)*
+- [ ] **U.2.4** Prefetch / Speculation Rules khi chạm giữ thẻ game. *(S)*
+- [ ] **U.2.5** View Transitions sảnh ↔ game. *(S)*
+- [ ] **U.2.6** Subset font tiếng Việt + preload WOFF2. *(S)*
+- [ ] **U.2.7** Web Worker cho AI Caro và từ điển Nối Từ nén. *(M)*
+
+### Đợt 3 — Bảo mật & toàn vẹn
+- [ ] **U.3.1** CSP không `unsafe-inline` cho script (qua Report-Only trước), Trusted Types, HSTS, COOP. *(M)*
+- [ ] **U.3.2** `start_game_session` + token 1 lần ghi + chấm lại nhật ký mẫu. *(L)*
+- [ ] **U.3.3** Phòng online qua Supabase Realtime thay broker PeerJS công cộng; kết quả hai phía xác nhận. *(L)*
+- [ ] **U.3.4** Giới hạn tần suất RPC + Turnstile khi đăng ký. *(M)*
+- [ ] **U.3.5** Quét phụ thuộc + test RLS tự động. *(M)*
+
+### Đợt 4 — Trải nghiệm
+- [ ] **U.4.1** Một nguồn design token chung Portal + game (`@layer`, container queries). *(M)*
+- [ ] **U.4.2** Chế độ tối & tương phản cao. *(M)*
+- [ ] **U.4.3** WCAG 2.2 AA + axe-core trong E2E. *(M)*
+- [ ] **U.4.4** Onboarding 30 giây + hướng dẫn chơi tương tác. *(M)*
+- [ ] **U.4.5** Haptics & âm thanh có ngữ cảnh. *(S)*
+- [ ] **U.4.6** Giao diện Việt/Anh. *(M)*
+
+### Đợt 5 — Thông minh
+- [ ] **U.5.1** Độ khó thích ứng theo điểm kỹ năng. *(M)*
+- [ ] **U.5.2** Gợi ý game/nhiệm vụ cá nhân hóa chạy trên máy. *(M)*
+- [ ] **U.5.3** Lặp lại ngắt quãng cho Tiếng Anh & Toán, màn "Ôn câu sai". *(M)*
+- [ ] **U.5.4** Pipeline nội dung AI ngoại tuyến có người duyệt. *(M)*
+- [ ] **U.5.5** *(Tùy chọn)* Trợ lý gợi ý qua Edge Function có hạn mức. *(L)*
+- [ ] **U.5.6** Phát hiện điểm bất thường → hàng chờ duyệt ở admin. *(M)*
+
+### Đợt 6 — Tăng trưởng & vận hành
+- [ ] **U.6.1** Trang đích tĩnh từng game + JSON-LD + sitemap, URL thật thay `#hash`. *(M)*
+- [ ] **U.6.2** Ảnh chia sẻ kết quả + link thách đấu có seed. *(M)*
+- [ ] **U.6.3** Thông báo đẩy có đồng ý (chuỗi ngày, thử thách). *(M)*
+- [ ] **U.6.4** Mùa giải tuần. *(M)*
+- [ ] **U.6.5** Bạn bè & phòng riêng. *(L)*
+- [ ] **U.7.1** Báo lỗi client + tab "Lỗi" ở admin *(làm cùng Đợt 1)*. *(M)*
+- [ ] **U.7.2** RUM Web Vitals *(làm cùng Đợt 2)*. *(S)*
+- [ ] **U.7.3** Phễu sản phẩm ẩn danh + D1/D7. *(M)*
+- [ ] **U.7.4** Feature flags qua `site-config`. *(S)*
+- [ ] **U.7.5** Quy trình phát hành, changelog, sao lưu Supabase. *(S)*

@@ -324,6 +324,7 @@ class GamePortal {
             if (r.width > 0) oldRects.set(el.dataset.gameId, r);
         });
         this.gamesGrid.innerHTML = "";
+        this.gamesGrid.classList.remove("is-loading");
 
         const filtered = PORTAL_GAMES.filter((g) => {
             const matchCategory = this.currentCategory === "all" || g.category === this.currentCategory;
