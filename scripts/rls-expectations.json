@@ -1,17 +1,111 @@
 {
   "_ghi_chu": "Quyền MONG MUỐN của anon/authenticated trên bảng public (U.3.5). Bảng KHÔNG có trong danh sách = anon và authenticated không có quyền gì (mẫu 'revoke all ...' của dự án). Thêm bảng mới cần client đọc/ghi trực tiếp thì khai báo ở đây. Giá trị: select, insert, update, delete.",
   "tables": {
-    "achievements": { "anon": ["select"], "authenticated": ["select"] },
-    "game_limits": { "anon": ["select"], "authenticated": ["select"] },
-    "game_mode_limits": { "anon": ["select"], "authenticated": ["select"] },
-    "app_config": { "anon": ["select"], "authenticated": ["select", "insert", "update", "delete"] },
-    "profiles": { "anon": [], "authenticated": ["select", "update"] },
-    "game_scores": { "anon": [], "authenticated": ["select"] },
-    "user_game_stats": { "anon": [], "authenticated": ["select"] },
-    "user_achievements": { "anon": [], "authenticated": ["select"] }
+    "achievements": {
+      "anon": [
+        "select"
+      ],
+      "authenticated": [
+        "select"
+      ]
+    },
+    "game_limits": {
+      "anon": [
+        "select"
+      ],
+      "authenticated": [
+        "select"
+      ]
+    },
+    "game_mode_limits": {
+      "anon": [
+        "select"
+      ],
+      "authenticated": [
+        "select"
+      ]
+    },
+    "app_config": {
+      "anon": [
+        "select"
+      ],
+      "authenticated": [
+        "select",
+        "insert",
+        "update",
+        "delete"
+      ]
+    },
+    "profiles": {
+      "anon": [],
+      "authenticated": [
+        "select",
+        "update"
+      ]
+    },
+    "game_scores": {
+      "anon": [],
+      "authenticated": [
+        "select"
+      ]
+    },
+    "user_game_stats": {
+      "anon": [],
+      "authenticated": [
+        "select"
+      ]
+    },
+    "user_achievements": {
+      "anon": [],
+      "authenticated": [
+        "select"
+      ]
+    },
+    "friend_codes": {
+      "anon": [],
+      "authenticated": [
+        "select"
+      ]
+    },
+    "friendships": {
+      "anon": [],
+      "authenticated": [
+        "select"
+      ]
+    },
+    "online_match_reports": {
+      "anon": [],
+      "authenticated": [
+        "select"
+      ]
+    },
+    "online_matches": {
+      "anon": [],
+      "authenticated": [
+        "select"
+      ]
+    },
+    "push_subscriptions": {
+      "anon": [],
+      "authenticated": [
+        "select",
+        "delete"
+      ]
+    }
   },
   "_hamNoiBo": "Hàm security definer chỉ gọi nội bộ: anon/authenticated KHÔNG được EXECUTE.",
-  "internalFunctions": ["_set_progress", "telemetry_take"],
+  "internalFunctions": [
+    "_set_progress",
+    "telemetry_take"
+  ],
   "_hamAnon": "Hàm RPC cho phép anon gọi (còn lại anon không được EXECUTE hàm security definer).",
-  "anonCallableFunctions": ["get_leaderboard", "get_leaderboard_by_difficulty", "is_admin", "track_event", "report_error", "report_vitals"]
+  "anonCallableFunctions": [
+    "get_leaderboard",
+    "get_leaderboard_by_difficulty",
+    "is_admin",
+    "track_event",
+    "report_error",
+    "report_vitals",
+    "track_funnel"
+  ]
 }
