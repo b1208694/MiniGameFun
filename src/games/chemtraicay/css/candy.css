@@ -221,7 +221,8 @@ html.in-portal .hud { padding-left: calc(var(--g-safe-left) + var(--portal-hud-o
     .section-label { margin: 4px 0 3px; font-size: .9rem; }
     .section-label:has(+ .name-input) { display: none; }
     .name-input { min-height: 44px; padding: 6px 16px; }
-    html.in-portal .name-input { width: calc(100% - var(--portal-hud-offset)); margin-left: var(--portal-hud-offset); }
+    /* Ngang thấp: HUD nổi của Portal đè lên thẻ chế độ đầu tiên → chừa lề trái cho cả menu (thay cho chỉ lề ô tên) (6C.10) */
+    html.in-portal body:not(.in-game) .main-wrapper { padding-left: calc(var(--portal-hud-offset) + 8px); }
     .mode-card { padding: 8px 8px 6px; }
     .mode-badge { top: -9px; font-size: .62rem; padding: 0 8px; }
     .welcome-banner { display: none; }

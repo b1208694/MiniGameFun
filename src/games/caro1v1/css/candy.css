@@ -152,7 +152,7 @@ html.in-portal .logo-icon {
     gap: 5px;
     transition: transform var(--cp-t-fast) var(--cp-ease-pop), box-shadow var(--cp-t-fast);
 }
-.icon-btn { width: 38px; padding: 0; font-size: 1.05rem; }
+.icon-btn { width: 44px; padding: 0; font-size: 1.05rem; }
 
 @media (max-width: 520px) {
     .app-subtitle { display: none; }
@@ -1079,7 +1079,7 @@ html.in-portal .arena-layout {
 }
 
 .zoom-btn, .zoom-val {
-    min-width: 30px;
+    min-width: 44px;
     height: 28px;
     padding: 0 6px;
     font-size: 0.76rem;
@@ -1234,7 +1234,7 @@ html.in-portal .arena-layout {
     }
 
     .rail-pill, .rail-icon-btn {
-        min-height: 36px;
+        min-height: 44px;
         padding: 4px 10px;
         background: var(--bgl-fff9ec);
         border: 2px solid var(--cp-edge);
@@ -1242,7 +1242,7 @@ html.in-portal .arena-layout {
         font-weight: 800;
         font-size: 0.8rem;
     }
-    .rail-icon-btn { width: 36px; padding: 0; }
+    .rail-icon-btn { width: 44px; padding: 0; }
     .rail-title { font-weight: 800; font-size: 0.95rem; }
     .rail-actions { display: flex; gap: 6px; }
 
@@ -1440,9 +1440,10 @@ html.in-portal .arena-layout {
     z-index: 60;
     background: rgba(42, 27, 93, 0.55);
     display: flex;
-    align-items: center;
+    align-items: safe center;
     justify-content: center;
     padding: 16px;
+    overflow-y: auto; /* màn thấp (800×360): hộp kết quả cao hơn màn hình thì cuộn, không cắt mất nút "Về Menu" (6C.10) */
 }
 
 .gameover-box {

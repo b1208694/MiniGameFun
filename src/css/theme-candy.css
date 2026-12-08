@@ -343,6 +343,10 @@ select.btn-3d-ghost { padding-right: 10px; }
         padding: 4px;
     }
     .player-floating-hud.is-collapsed .hud-pill-toggle { flex: 0 0 auto; }
+    /* layout-3d.css nằm trong @layer components nên thua mọi luật không-layer: phải ẩn lại ngăn nút/tên game ở đây,
+       nếu không HUD "thu gọn" vẫn bung đủ 4 nút và che tiêu đề/nút của game (lỗi 6C.10) */
+    .player-floating-hud.is-collapsed .hud-actions-drawer,
+    .player-floating-hud.is-collapsed .hud-game-title { display: none; }
 }
 .leaderboard-filters select {
     min-height: 44px;

@@ -53,6 +53,15 @@ h1, h2, h3, h4 { font-family: var(--cp-font-display); margin: 0; }
 body.in-match .app-header {
     display: none !important;
 }
+/* Trong Portal: HUD nổi thu gọn nằm đè lên logo/tên game ở góc trái header → chừa lề trái bằng bề rộng HUD (6C.10) */
+@media (max-width: 1100px) {
+    html.in-portal .app-header { padding-left: max(12px, calc(var(--portal-hud-offset, 0px) - 8px)); }
+}
+/* Điện thoại hẹp: rút "Cách chơi" thành nút tròn 44px để tên game không bị cắt còn "En..." (6C.10) */
+@media (max-width: 440px) {
+    .app-header .howto-btn { font-size: 0 !important; width: 44px; padding: 0 !important; }
+    .app-header .howto-btn::before { content: "❓"; font-size: 1.05rem; line-height: 1; }
+}
 
 .logo-area {
     display: flex;
@@ -85,7 +94,7 @@ body.in-match .app-header {
     box-shadow: 0 3px 0 var(--cp-edge), var(--j-inner-top), var(--j-inner-bot);
     background-image: var(--j-gloss);
     cursor: pointer;
-    min-height: 38px;
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -94,14 +103,14 @@ body.in-match .app-header {
     transition: transform .15s var(--j-pop), box-shadow .15s ease;
 }
 .header-action-pill.btn-portal { background-color: var(--cp-accent); }
-.icon-btn { width: 38px; padding: 0; font-size: 1.05rem; }
+.icon-btn { width: 44px; padding: 0; font-size: 1.05rem; }
 .header-action-pill:active, .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--cp-edge); }
-.howto-btn { min-height: 38px !important; padding: 4px 10px !important; font-size: 0.82rem !important; }
+.howto-btn { min-height: 44px !important; padding: 4px 10px !important; font-size: 0.82rem !important; }
 
 @media (max-width: 560px) {
     .app-subtitle, .logo-icon { display: none; }
     .header-action-pill .action-text { display: none; }
-    .header-action-pill { width: 38px; padding: 0; }
+    .header-action-pill { width: 44px; padding: 0; }
     .howto-btn { font-size: 0.76rem !important; padding: 4px 8px !important; }
 }
 
@@ -405,8 +414,10 @@ body.in-match .main-wrapper {
     justify-content: space-between;
     gap: 6px;
 }
+/* Trong Portal: nút ⏸ nằm dưới HUD nổi (nút thu gọn ở góc trên-trái) → đẩy cả hàng ra khỏi HUD (6C.10) */
+html.in-portal .arena-header { padding-left: max(0px, calc(var(--portal-hud-offset, 0px) - 12px)); }
 .arena-pause-btn {
-    width: 38px; height: 38px; flex: none;
+    width: 44px; height: 44px; flex: none;
     border: 2.5px solid var(--cp-edge); border-radius: 12px;
     background: var(--bgl-ffffff); box-shadow: 0 3px 0 var(--cp-edge);
     font-size: 1rem; cursor: pointer; display: grid; place-items: center;
