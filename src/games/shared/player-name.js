@@ -49,7 +49,7 @@
             }
             if (locked) {
                 el.readOnly = true;
-                el.title = "T\u00ean l\u1ea5y t\u1eeb t\u00e0i kho\u1ea3n \u2014 \u0111\u1ed5i \u1edf tab H\u1ed3 s\u01a1 tr\u00ean Portal";
+                el.title = global.MiniI18n.t("player.locked");
                 el.classList.add("is-account-name");
             }
         });
@@ -58,4 +58,5 @@
     global.PlayerName = { get: get, apply: apply };
     global.addEventListener("load", function () { setTimeout(apply, 0); });
     global.addEventListener("portal-user-context", apply);
+    global.addEventListener("mg-lang-change", apply);
 })(window);

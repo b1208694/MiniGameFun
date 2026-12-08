@@ -9,6 +9,7 @@
     "use strict";
     var LS_SESSION = "mg_sb_session";
 
+    function tr(key, vars) { return global.MiniI18n.t(key, vars); }
     function cfg() { return global.APP_CONFIG || {}; }
     function key() { return String(cfg().vapidPublicKey || "").trim(); }
     function supported() {
@@ -108,11 +109,11 @@
         var wrap = document.createElement("div");
         wrap.className = "push-setting";
         var title = document.createElement("strong");
-        title.textContent = "🔔 Nhắc nhở hằng ngày";
+        title.textContent = tr("push.title");
         var note = document.createElement("p");
         note.className = "push-note";
         note.style.cssText = "margin:4px 0 8px;font-size:.85rem;color:var(--text-muted);";
-        note.textContent = "Mặc định tắt. Khi bật, chúng tôi chỉ nhắc khi chuỗi ngày của bạn sắp đứt hoặc có thử thách ngày mới, tối đa 1 thông báo mỗi ngày. Tắt bất cứ lúc nào.";
+        note.textContent = tr("push.note");
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn-3d-ghost";
@@ -125,18 +126,18 @@
         container.appendChild(wrap);
 
         function paint(on) {
-            btn.textContent = on ? "🔔 Nhắc nhở: Bật (bấm để tắt)" : "🔕 Nhắc nhở: Tắt (bấm để bật)";
+            btn.textContent = on ? tr("push.on") : tr("push.off");
             btn.setAttribute("aria-pressed", String(on));
             btn.dataset.on = on ? "1" : "0";
         }
         if (!loggedIn()) {
             btn.disabled = true;
             paint(false);
-            msg.textContent = "Đăng nhập để bật nhắc nhở.";
+            msg.textContent = tr("push.needLogin");
             return;
         }
         paint(false);
-        if (global.Notification.permission === "denied") msg.textContent = "Thông báo đang bị chặn trong cài đặt trình duyệt.";
+        if (global.Notification.permission === "denied") msg.textContent = tr("push.blocked");
         currentSub().then(function (sub) { paint(Boolean(sub) && global.Notification.permission === "granted"); }).catch(function () {});
 
         btn.addEventListener("click", function () {
@@ -145,11 +146,11 @@
             msg.textContent = "";
             (turningOn ? enable() : disable()).then(function () {
                 paint(turningOn);
-                msg.textContent = turningOn ? "Đã bật nhắc nhở." : "Đã tắt nhắc nhở.";
+                msg.textContent = turningOn ? tr("push.enabled") : tr("push.disabled");
             }).catch(function (err) {
                 paint(!turningOn);
-                msg.textContent = err && err.message === "denied" ? "Bạn chưa cho phép thông báo trên trình duyệt." :
-                    err && err.message === "login" ? "Đăng nhập để bật nhắc nhở." : "Chưa bật được, vui lòng thử lại sau.";
+                msg.textContent = err && err.message === "denied" ? tr("push.denied") :
+                    err && err.message === "login" ? tr("push.needLogin") : tr("push.fail");
             }).then(function () { btn.disabled = false; });
         });
     }

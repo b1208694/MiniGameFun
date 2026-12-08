@@ -9,11 +9,13 @@
     "use strict";
     var KEY = "mg_onboarded";
 
+    function tr(key, vars) { return global.MiniI18n.t(key, vars); }
+    function gtitle(g) { return typeof global.portalGameText === "function" ? global.portalGameText(g).title : g.title; }
     function touchDevice() { return Boolean(global.matchMedia && global.matchMedia("(pointer: coarse)").matches); }
     function pick() {
         return touchDevice()
-            ? { main: "chemtraicay", alt: "ransanmoi", why: "Chạm và vuốt là chơi được ngay, một ván chỉ khoảng 1 phút." }
-            : { main: "noitu", alt: "", why: "Chỉ cần bàn phím: gõ từ nối tiếp, ván nhanh gọn." };
+            ? { main: "chemtraicay", alt: "ransanmoi", why: tr("welcome.whyTouch") }
+            : { main: "noitu", alt: "", why: tr("welcome.whyKey") };
     }
     function game(id) { return (typeof PORTAL_GAMES !== "undefined" ? PORTAL_GAMES : []).filter(function (g) { return g.id === id; })[0]; }
     function seen() { try { return Boolean(global.localStorage.getItem(KEY)); } catch (_) { return true; } }
@@ -30,9 +32,9 @@
         root.id = "welcome-modal"; root.className = "portal-modal-backdrop welcome-backdrop";
         root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true"); root.setAttribute("aria-labelledby", "welcome-title");
         var card = document.createElement("div"); card.className = "portal-modal-card welcome-card";
-        var h = document.createElement("h2"); h.id = "welcome-title"; h.textContent = "Chào mừng bạn đến MiniGame Hub!";
+        var h = document.createElement("h2"); h.id = "welcome-title"; h.textContent = tr("welcome.title");
         var sub = document.createElement("p"); sub.className = "welcome-sub";
-        sub.textContent = "Chưa biết chơi gì? Thử ngay " + g.title + ". " + p.why;
+        sub.textContent = tr("welcome.sub", { game: gtitle(g) }) + " " + p.why;
         var icon = document.createElement("div"); icon.className = "welcome-icon"; icon.setAttribute("aria-hidden", "true"); icon.textContent = g.icon;
         var actions = document.createElement("div"); actions.className = "welcome-actions";
 
@@ -43,10 +45,10 @@
             if (target && global.portalApp) global.portalApp.launchGame(target);
         }
         function btn(label, cls, fn) { var b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = label; b.addEventListener("click", fn); actions.appendChild(b); return b; }
-        var first = btn("▶ Chơi ngay", "btn-3d welcome-play", function () { close(p.main); });
+        var first = btn(tr("welcome.play"), "btn-3d welcome-play", function () { close(p.main); });
         var alt = p.alt && game(p.alt);
-        if (alt) btn("Thử " + alt.icon + " Rắn Săn Mồi", "btn-3d-ghost welcome-alt", function () { close(p.alt); });
-        btn("Để sau", "btn-3d-ghost welcome-skip", function () { close(); });
+        if (alt) btn(tr("welcome.alt", { icon: alt.icon }), "btn-3d-ghost welcome-alt", function () { close(p.alt); });
+        btn(tr("welcome.skip"), "btn-3d-ghost welcome-skip", function () { close(); });
 
         card.append(icon, h, sub, actions);
         root.appendChild(card);

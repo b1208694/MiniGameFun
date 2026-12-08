@@ -186,15 +186,15 @@
             const T = global.Toast3D;
             if (!T) return;
             if (r.newBest && r.bestScore > 0) {
-                T.show({ icon: "🏆", kind: "gold", title: "Kỷ lục mới!", text: `${game.title}: ${r.bestScore} điểm` });
+                T.show({ icon: "🏆", kind: "gold", title: global.MiniI18n.t("toast.newRecord"), text: `${typeof global.portalGameText === "function" ? global.portalGameText(game).title : game.title}: ${global.MiniI18n.t("card.points", { n: r.bestScore })}` });
                 if (global.Sfx) { global.Sfx.play("record"); global.Sfx.vibrate([40, 30, 40]); }
                 if (global.FX) global.FX.preset("record", global.innerWidth - 60, 70);
             } else if (r.xpGained > 0) {
-                T.show({ icon: "⭐", title: `+${r.xpGained} XP`, text: game.title, duration: 2400 });
+                T.show({ icon: "⭐", title: `+${r.xpGained} XP`, text: typeof global.portalGameText === "function" ? global.portalGameText(game).title : game.title, duration: 2400 });
                 if (global.Sfx) global.Sfx.play("coin");
             }
             if (r.error && !/rate_limited/.test(r.error)) {
-                T.show({ icon: "⚠️", kind: "warn", title: "Chưa lưu được điểm lên máy chủ", text: "Điểm vẫn được giữ trên thiết bị này." });
+                T.show({ icon: "⚠️", kind: "warn", title: global.MiniI18n.t("toast.saveFail"), text: global.MiniI18n.t("toast.saveFailText") });
             }
         }
     }

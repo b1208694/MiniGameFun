@@ -19,6 +19,7 @@
         });
     }
 
+    function i18n(key) { return window.MiniI18n ? window.MiniI18n.t(key) : key; }
     function block(note) {
         if (document.getElementById("site-guard")) return;
         try { document.querySelectorAll("audio,video").forEach(function (a) { /** @type {HTMLMediaElement} */ (a).pause(); }); } catch (_) {}
@@ -30,9 +31,9 @@
         var box = document.createElement("div");
         box.style.cssText = "max-width:420px;background:#fff;border:4px solid #2A1B5D;border-radius:24px;box-shadow:0 8px 0 #2A1B5D;padding:28px 22px;";
         var ico = document.createElement("div"); ico.style.fontSize = "3rem"; ico.textContent = "🛠️";
-        var h = document.createElement("h2"); h.style.margin = "8px 0"; h.textContent = "Game đang bảo trì";
-        var p = document.createElement("p"); p.style.cssText = "margin:0 0 16px;font-weight:700;"; p.textContent = note || "Game tạm đóng, bạn quay lại sau nhé!";
-        var a = document.createElement("a"); a.href = home; a.textContent = "Về cổng game";
+        var h = document.createElement("h2"); h.style.margin = "8px 0"; h.textContent = i18n("guard.title");
+        var p = document.createElement("p"); p.style.cssText = "margin:0 0 16px;font-weight:700;"; p.textContent = note || i18n("guard.text");
+        var a = document.createElement("a"); a.href = home; a.textContent = i18n("guard.home");
         a.style.cssText = "display:inline-block;padding:10px 20px;background:#FFC93C;color:#2A1B5D;font-weight:800;border:3px solid #2A1B5D;border-radius:999px;box-shadow:0 3px 0 #2A1B5D;text-decoration:none;";
         box.appendChild(ico); box.appendChild(h); box.appendChild(p); box.appendChild(a);
         d.appendChild(box);

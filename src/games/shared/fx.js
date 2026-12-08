@@ -170,7 +170,7 @@
         const p = origin(x, y);
         switch (name) {
             case "win": confetti({ x: p.x, y: p.y, count: 90 }); stars(p.x, p.y); break;
-            case "record": confetti({ x: p.x, y: p.y, count: 110, power: 1.15 }); stars(p.x, p.y); floatText("KỶ LỤC!", p.x, p.y - 30, { size: 34 }); break;
+            case "record": confetti({ x: p.x, y: p.y, count: 110, power: 1.15 }); stars(p.x, p.y); floatText(global.MiniI18n ? global.MiniI18n.t("fx.record") : "KỶ LỤC!", p.x, p.y - 30, { size: 34 }); break;
             case "unlock": stars(p.x, p.y); sparkle(p.x, p.y); break;
             case "coin": burst(p.x, p.y, { count: 10, colors: ["#FFC93C", "#FFE27A"], gravity: 700, power: 0.8 }); break;
             case "hit": burst(p.x, p.y, { count: 14, power: 1.0 }); break;

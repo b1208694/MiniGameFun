@@ -4,6 +4,20 @@
 (function (global) {
     const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const catalog = () => (global.MiniGameAPI ? global.MiniGameAPI.ACHIEVEMENTS : []);
+    const tr = (key, vars) => global.MiniI18n.t(key, vars);
+
+    /** Tên/mô tả chiến tích theo ngôn ngữ (danh mục gốc ở api-client.js là tiếng Việt). field: "title" | "desc". */
+    function achievementLabel(ach, field) {
+        const direct = global.MiniI18n.tOr("ach." + ach.id + "." + field, null);
+        if (direct != null) return direct;
+        const m = /^win_([a-z0-9]+)_(\d+)$/.exec(String(ach.id));
+        if (m) {
+            const game = tr("ach.winGame." + m[1]);
+            return field === "title" ? tr("ach.win.title", { game, tier: tr("ach.tier." + m[2]) }) : tr("ach.win.desc", { n: m[2], game });
+        }
+        return ach[field];
+    }
+    global.achievementLabel = achievementLabel;
 
     const AVATARS = ["🧑‍🚀", "🦊", "🐉", "🐱", "🐻", "🐰", "🤖", "🦁"];
 
@@ -18,6 +32,9 @@
             this.renderAll();
             global.MiniGameAPI.onChange((evt) => { if (evt === "profile" || evt === "auth") this.renderAll(); });
         }
+
+        /** Đổi ngôn ngữ: vẽ lại tủ chiến tích + hồ sơ. */
+        relocalize() { this.renderAll(); }
 
         getProfile() {
             const p = global.MiniGameAPI.getProfile();
@@ -43,10 +60,10 @@
                         <div class="trophy-card ${unlocked ? "" : "locked"}">
                             <div style="display:flex;align-items:center;justify-content:space-between;">
                                 <div class="trophy-icon-3d">${Emoji3D.render(ach.icon)}</div>
-                                <span class="game-tag">${unlocked ? "✅ Đã mở" : `${cur}/${ach.target}`}</span>
+                                <span class="game-tag">${unlocked ? tr("ach.unlocked") : `${cur}/${ach.target}`}</span>
                             </div>
-                            <h3 style="font-size:1.02rem;font-weight:900;">${esc(ach.title)}</h3>
-                            <p style="font-size:0.84rem;color:var(--text-secondary);">${esc(ach.desc)}</p>
+                            <h3 style="font-size:1.02rem;font-weight:900;">${esc(achievementLabel(ach, "title"))}</h3>
+                            <p style="font-size:0.84rem;color:var(--text-secondary);">${esc(achievementLabel(ach, "desc"))}</p>
                             <div class="trophy-progress-bar">
                                 <div class="trophy-progress-fill" style="width:${pct}%"></div>
                             </div>
@@ -64,6 +81,7 @@
                 const hapticOn = global.Sfx && global.Sfx.isHapticsEnabled ? global.Sfx.isHapticsEnabled() : true;
                 const themePref = global.MGTheme ? global.MGTheme.get() : "auto";
                 const fontScale = global.MGTheme ? global.MGTheme.getFontScale() : 100;
+                const langNow = global.MiniI18n.lang();
                 const volPct = global.Sfx && global.Sfx.getVolume ? Math.round(global.Sfx.getVolume() * 100) : 80;
                 this.profileBox.innerHTML = `
                     <div class="profile-card-3d">
@@ -71,44 +89,48 @@
                             <div class="profile-avatar-big">${Emoji3D.render(p.avatar)}</div>
                             <div style="flex:1;min-width:180px;">
                                 <h3 style="font-size:1.3rem;font-weight:900;">${esc(p.displayName)}</h3>
-                                <p style="font-size:0.85rem;color:var(--text-muted);">${p.isGuest ? "Chế độ Khách — điểm lưu trên thiết bị này." : "Đã đăng nhập — điểm lưu lên bảng xếp hạng."} · Cấp ${p.level || 1}</p>
-                                <button id="btn-rename" class="btn-3d-ghost" style="margin-top:8px;">✏️ Đổi tên</button>
-                                ${p.isGuest ? "" : `<button id="btn-change-pw" class="btn-3d-ghost" style="margin-top:8px;">🔒 Đổi mật khẩu</button>`}
-                                <button id="btn-auth-action" class="btn-3d-ghost" style="margin-top:8px;">${p.isGuest ? "🔑 Đăng nhập / Đăng ký" : "🚪 Đăng xuất"}</button>
+                                <p style="font-size:0.85rem;color:var(--text-muted);">${p.isGuest ? tr("profile.guestNote") : tr("profile.signedNote")} · ${tr("profile.level", { n: p.level || 1 })}</p>
+                                <button id="btn-rename" class="btn-3d-ghost" style="margin-top:8px;">${tr("profile.rename")}</button>
+                                ${p.isGuest ? "" : `<button id="btn-change-pw" class="btn-3d-ghost" style="margin-top:8px;">${tr("profile.changePw")}</button>`}
+                                <button id="btn-auth-action" class="btn-3d-ghost" style="margin-top:8px;">${p.isGuest ? tr("profile.login") : tr("profile.logout")}</button>
                                 <div id="push-settings" style="margin-top:12px;"></div>
                             </div>
                             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                                <button id="btn-toggle-sfx" class="btn-3d-ghost">${sfxOn ? "🔊 Âm thanh: Bật" : "🔇 Âm thanh: Tắt"}</button>
+                                <button id="btn-toggle-sfx" class="btn-3d-ghost">${sfxOn ? tr("profile.sfx.on") : tr("profile.sfx.off")}</button>
                                 <button id="btn-toggle-3d-fx" class="btn-3d-ghost">
-                                    ${fxEnabled ? "✨ 3D WebGL: Bật" : "⚡ 3D WebGL: Tắt"}
+                                    ${fxEnabled ? tr("profile.fx.on") : tr("profile.fx.off")}
                                 </button>
                             </div>
                             <div class="motion-setting audio-setting">
-                                <strong>Âm thanh:</strong>
-                                <button type="button" id="btn-toggle-music" class="btn-3d-ghost" aria-pressed="${musicOn}">${musicOn ? "🎵 Nhạc: Bật" : "🎵 Nhạc: Tắt"}</button>
-                                <button type="button" id="btn-toggle-voice" class="btn-3d-ghost" aria-pressed="${voiceOn}">${voiceOn ? "🗣️ Giọng đọc: Bật" : "🗣️ Giọng đọc: Tắt"}</button>
-                                <button type="button" id="btn-toggle-haptic" class="btn-3d-ghost" aria-pressed="${hapticOn}">${hapticOn ? "📳 Rung: Bật" : "📳 Rung: Tắt"}</button>
-                                <label class="audio-vol">🔉 Âm lượng <input type="range" id="rng-volume" min="0" max="100" step="5" value="${volPct}" aria-label="Âm lượng"></label>
+                                <strong>${tr("profile.audio")}</strong>
+                                <button type="button" id="btn-toggle-music" class="btn-3d-ghost" aria-pressed="${musicOn}">${musicOn ? tr("profile.music.on") : tr("profile.music.off")}</button>
+                                <button type="button" id="btn-toggle-voice" class="btn-3d-ghost" aria-pressed="${voiceOn}">${voiceOn ? tr("profile.voice.on") : tr("profile.voice.off")}</button>
+                                <button type="button" id="btn-toggle-haptic" class="btn-3d-ghost" aria-pressed="${hapticOn}">${hapticOn ? tr("profile.haptic.on") : tr("profile.haptic.off")}</button>
+                                <label class="audio-vol">🔉 ${tr("profile.volume")} <input type="range" id="rng-volume" min="0" max="100" step="5" value="${volPct}" aria-label="${tr("profile.volume")}"></label>
                             </div>
                             <div class="motion-setting">
-                                <strong>Hiệu ứng:</strong>
-                                ${[["full", "Đầy đủ"], ["lite", "Gọn"], ["off", "Tắt"]].map(([level, label]) => `<button type="button" class="btn-3d-ghost motion-level-btn ${motionLevel === level ? "active" : ""}" data-motion-level="${level}" aria-pressed="${motionLevel === level}">${label}</button>`).join("")}
+                                <strong>${tr("profile.motion")}</strong>
+                                ${[["full", tr("profile.motion.full")], ["lite", tr("profile.motion.lite")], ["off", tr("profile.motion.off")]].map(([level, label]) => `<button type="button" class="btn-3d-ghost motion-level-btn ${motionLevel === level ? "active" : ""}" data-motion-level="${level}" aria-pressed="${motionLevel === level}">${label}</button>`).join("")}
                             </div>
-                            <div class="motion-setting" role="group" aria-label="Giao diện">
-                                <strong>Giao diện:</strong>
-                                ${[["auto", "Tự động"], ["light", "Sáng"], ["dark", "Tối"]].map(([mode, label]) => `<button type="button" class="btn-3d-ghost motion-level-btn ${themePref === mode ? "active" : ""}" data-theme-pref="${mode}" aria-pressed="${themePref === mode}">${label}</button>`).join("")}
+                            <div class="motion-setting" role="group" aria-label="${tr("theme.label")}">
+                                <strong>${tr("profile.theme")}</strong>
+                                ${[["auto", tr("theme.auto")], ["light", tr("theme.light")], ["dark", tr("theme.dark")]].map(([mode, label]) => `<button type="button" class="btn-3d-ghost motion-level-btn ${themePref === mode ? "active" : ""}" data-theme-pref="${mode}" aria-pressed="${themePref === mode}">${label}</button>`).join("")}
                             </div>
-                            <div class="motion-setting" role="group" aria-label="Cỡ chữ">
-                                <strong>Cỡ chữ:</strong>
+                            <div class="motion-setting" role="group" aria-label="${tr("profile.fontSize.aria")}">
+                                <strong>${tr("profile.fontSize")}</strong>
                                 ${[[100, "100%"], [115, "115%"], [130, "130%"]].map(([size, label]) => `<button type="button" class="btn-3d-ghost motion-level-btn ${fontScale === size ? "active" : ""}" data-font-scale-set="${size}" aria-pressed="${fontScale === size}">${label}</button>`).join("")}
+                            </div>
+                            <div class="motion-setting" role="group" aria-label="${tr("lang.label")}">
+                                <strong>${tr("profile.lang")}</strong>
+                                ${[["vi", "Tiếng Việt"], ["en", "English"]].map(([code, label]) => `<button type="button" class="btn-3d-ghost motion-level-btn ${langNow === code ? "active" : ""}" data-lang-set="${code}" lang="${code}" aria-pressed="${langNow === code}">${label}</button>`).join("")}
                             </div>
                         </div>
 
                         <div>
-                            <div style="font-weight:800;margin-bottom:8px;font-size:0.88rem;">Chọn Avatar 3D:</div>
+                            <div style="font-weight:800;margin-bottom:8px;font-size:0.88rem;">${tr("profile.avatar")}</div>
                             <div class="avatar-picker">
                                 ${AVATARS.map((av) => `
-                                    <button class="avatar-choice ${av === p.avatar ? "active" : ""}" data-pick-avatar="${av}" aria-label="Chọn avatar ${esc(av)}" aria-pressed="${av === p.avatar}">${Emoji3D.render(av)}</button>
+                                    <button class="avatar-choice ${av === p.avatar ? "active" : ""}" data-pick-avatar="${av}" aria-label="${tr("profile.avatar.pick", { av: esc(av) })}" aria-pressed="${av === p.avatar}">${Emoji3D.render(av)}</button>
                                 `).join("")}
                             </div>
                         </div>
@@ -116,15 +138,15 @@
                         <div class="profile-stats-row">
                             <div class="stat-box-3d">
                                 <div class="stat-box-val">${p.xp}</div>
-                                <div class="stat-box-lbl">Tổng XP</div>
+                                <div class="stat-box-lbl">${tr("profile.stat.xp")}</div>
                             </div>
                             <div class="stat-box-3d">
                                 <div class="stat-box-val">${p.wins}</div>
-                                <div class="stat-box-lbl">Trận Thắng</div>
+                                <div class="stat-box-lbl">${tr("profile.stat.wins")}</div>
                             </div>
                             <div class="stat-box-3d">
                                 <div class="stat-box-val">${p.plays}</div>
-                                <div class="stat-box-lbl">Lượt Chơi</div>
+                                <div class="stat-box-lbl">${tr("profile.stat.plays")}</div>
                             </div>
                         </div>
                     </div>
@@ -202,6 +224,10 @@
                 this.profileBox.querySelectorAll("[data-font-scale-set]").forEach((btn) => btn.addEventListener("click", () => {
                     if (global.MGTheme) global.MGTheme.setFontScale(Number(btn.getAttribute("data-font-scale-set")));
                     refocus(`[data-font-scale-set="${btn.getAttribute("data-font-scale-set")}"]`);
+                }));
+                this.profileBox.querySelectorAll("[data-lang-set]").forEach((btn) => btn.addEventListener("click", () => {
+                    global.MiniI18n.setLang(btn.getAttribute("data-lang-set"));
+                    refocus(`[data-lang-set="${btn.getAttribute("data-lang-set")}"]`);
                 }));
                 this.profileBox.querySelectorAll("[data-motion-level]").forEach((btn) => btn.addEventListener("click", () => {
                     if (global.Motion) global.Motion.set(btn.getAttribute("data-motion-level"));

@@ -366,6 +366,7 @@ html[data-fx-level="off"] *, html[data-fx-level="off"] *::before, html[data-fx-l
 html.is-hidden * { animation-play-state: paused !important; }
 .motion-setting { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 #theme-select { min-height: 44px; max-width: 136px; }
+#lang-select { min-height: 44px; min-width: 0; width: 52px; padding-inline: 0; text-align: center; text-align-last: center; appearance: none; -webkit-appearance: none; background-image: none; cursor: pointer; }   /* U.4.6: gọn để header điện thoại không xuống dòng */
 .motion-level-btn { min-height: 44px; min-width: 72px; }
 .motion-level-btn.active { outline: 3px solid var(--pink, #ff5c9d); }
 .audio-vol { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: .88rem; }

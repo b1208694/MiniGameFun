@@ -59,10 +59,10 @@
         /** Chữ cho màn kết quả: "Vượt 120 điểm của An" / kết quả so với mốc. */
         verdict: function (score) {
             if (!hasTarget) return "";
-            var who = by || "bạn bè";
-            if (score > target) return "Bạn đã vượt " + target.toLocaleString() + " điểm của " + who + "!";
-            if (score === target) return "Hòa với " + who + " (" + target.toLocaleString() + " điểm)";
-            return "Còn " + (target - score).toLocaleString() + " điểm để vượt " + who;
+            var who = by || global.MiniI18n.t("challenge.friend");
+            if (score > target) return global.MiniI18n.t("challenge.beat", { n: target.toLocaleString(), who: who });
+            if (score === target) return global.MiniI18n.t("challenge.tie", { n: target.toLocaleString(), who: who });
+            return global.MiniI18n.t("challenge.left", { n: (target - score).toLocaleString(), who: who });
         },
         /** Đường dẫn Portal mở đúng ván: /?seed=..&challenge=..&by=..#gameId */
         link: function (siteUrl, gameId, seed, score, name) {
@@ -77,7 +77,7 @@
             var el = global.document.createElement("div");
             el.id = "challenge-banner";
             el.setAttribute("role", "status");
-            el.textContent = "Thử thách: vượt " + target.toLocaleString() + " điểm của " + (by || "bạn bè");
+            el.textContent = global.MiniI18n.t("challenge.banner", { n: target.toLocaleString(), who: by || global.MiniI18n.t("challenge.friend") });
             el.style.cssText = "position:fixed;z-index:2147481000;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:92vw;padding:6px 16px;border:3px solid #2A1B5D;border-radius:999px;background:#FFC93C;color:#2A1B5D;font:800 14px/1.3 system-ui,sans-serif;box-shadow:0 3px 0 #2A1B5D;pointer-events:none;text-align:center";
             global.document.body.appendChild(el);
             global.setTimeout(function () { el.remove(); }, 6000);
