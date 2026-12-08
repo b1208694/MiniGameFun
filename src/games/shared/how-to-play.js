@@ -30,8 +30,28 @@
     document.body.appendChild(overlay);
     overlay.querySelector('h2').textContent = options.title || 'Cách chơi';
     var body = overlay.querySelector('.howto-body'), dialog = overlay.querySelector('.howto-dialog');
+    // Hướng dẫn từng bước (chung cho mọi game): mỗi <li> trong nội dung là một bước; bước hiện tại được tô sáng, các bước khác mờ đi.
+    var nav = document.createElement('div'); nav.className = 'howto-nav'; nav.hidden = true;
+    nav.innerHTML = '<button type="button" class="howto-prev">‹ Trước</button><span class="howto-count" aria-live="polite"></span><button type="button" class="howto-next">Tiếp ›</button><button type="button" class="howto-all">Xem tất cả</button>';
+    dialog.appendChild(nav);
+    var steps = [], cur = 0, stepMode = false;
+    function paintStep() {
+      steps.forEach(function (li, i) { li.classList.toggle('howto-step-current', stepMode && i === cur); li.classList.toggle('howto-step-dim', stepMode && i !== cur); });
+      body.classList.toggle('howto-stepping', stepMode);
+      nav.querySelector('.howto-count').textContent = stepMode ? (cur + 1) + ' / ' + steps.length : '';
+      /** @type {HTMLButtonElement} */ (nav.querySelector('.howto-prev')).disabled = !stepMode || cur === 0;
+      /** @type {HTMLButtonElement} */ (nav.querySelector('.howto-next')).disabled = !stepMode || cur === steps.length - 1;
+      nav.querySelector('.howto-all').textContent = stepMode ? 'Xem tất cả' : 'Từng bước';
+      if (stepMode && steps[cur]) steps[cur].scrollIntoView({ block: 'center', behavior: 'auto' });
+    }
+    function go(d) { cur = Math.max(0, Math.min(steps.length - 1, cur + d)); paintStep(); }
+    nav.querySelector('.howto-prev').addEventListener('click', function () { go(-1); });
+    nav.querySelector('.howto-next').addEventListener('click', function () { go(1); });
+    nav.querySelector('.howto-all').addEventListener('click', function () { stepMode = !stepMode; paintStep(); });
     function open() {
       sources.forEach(function (el) { el.classList.add('howto-moved'); body.appendChild(el); });
+      steps = Array.from(body.querySelectorAll('li'));
+      cur = 0; stepMode = steps.length >= 3 && steps.length <= 16; nav.hidden = steps.length < 3; paintStep();
       overlay.hidden = false; document.body.classList.add('howto-open'); /** @type {HTMLElement} */ (dialog).focus();
     }
     function close() {
@@ -41,12 +61,19 @@
         var marker = markers.get(el);
         if (marker && marker.parentNode) marker.parentNode.insertBefore(el, marker.nextSibling);
       });
+      steps.forEach(function (li) { li.classList.remove('howto-step-current', 'howto-step-dim'); });
+      body.classList.remove('howto-stepping'); stepMode = false; steps = [];
       overlay.hidden = true; document.body.classList.remove('howto-open'); button.focus();
     }
     button.addEventListener('click', open);
     overlay.querySelector('.howto-close').addEventListener('click', close);
     overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !overlay.hidden) close(); });
+    document.addEventListener('keydown', function (e) {
+      if (overlay.hidden) return;
+      if (e.key === 'Escape') close();
+      else if (stepMode && e.key === 'ArrowRight') { go(1); e.preventDefault(); }
+      else if (stepMode && e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }
+    });
   }
   window.HowToPlay = { attach: attach };
 })();

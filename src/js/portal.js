@@ -47,6 +47,7 @@ class GamePortal {
                 if (this.activeGame && !window.SiteConfig.isGameEnabled(this.activeGame.id)) this.showPlayerScreen(this.activeGame);
             });
             window.SiteConfig.load().then(() => window.SiteConfig.track("visit"));
+            if (window.Funnel) window.Funnel.lobbyOpen();
         }
         this.initDOM();
         this.initSubModules();
@@ -601,6 +602,7 @@ class GamePortal {
         }
         this.activeGame = game;
         if (window.SiteConfig) window.SiteConfig.track("play", game.id);
+        if (window.Funnel) window.Funnel.gameOpen(game.id);   // phễu ẩn danh (U.7.3)
         document.body.classList.add("is-playing");
         Object.values(this.tabScreens).forEach((el) => el && el.classList.add("hidden"));
         this.playerScreen.classList.remove("hidden");

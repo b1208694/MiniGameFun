@@ -21,6 +21,10 @@ export type GameToPortalMessage =
   | { type: 'GAME_SCORE'; payload: GameScorePayload }
   | { type: 'GAME_ACHIEVEMENT'; payload: GameAchievementPayload }
   | { type: 'GAME_ERROR'; payload: GameErrorPayload }
+  /** Bắt đầu một ván (phễu U.7.3). */
+  | { type: 'GAME_START'; payload: { gameId: string } }
+  /** Kết quả trận online để hai phía cùng xác nhận (U.3.3). */
+  | { type: 'GAME_ONLINE_RESULT'; payload: { gameId: string; matchId: string; role: 'host' | 'guest'; summary: string; hash: string } }
   /** Tương thích ngược: game cũ gửi PORTAL_BACK để quay về sảnh. */
   | { type: 'PORTAL_BACK'; payload: Record<string, never> };
 
@@ -50,5 +54,6 @@ export interface MiniGameBridgeApi {
   notifyReady(gameId?: string, version?: string): void;
   submitScore(data: { gameId?: string; score?: number; isWin?: boolean; mode?: string; durationSec?: number; meta?: Record<string, unknown> }): void;
   unlockAchievement(data: { gameId?: string; achievementKey: string; value?: number }): void;
+  reportOnlineResult(data: { gameId?: string; matchId: string; role: 'host' | 'guest'; summary: string; hash: string }): void;
   backToPortal(): void;
 }

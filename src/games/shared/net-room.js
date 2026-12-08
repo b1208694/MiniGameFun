@@ -72,7 +72,7 @@
     }
 
     function makeError(type, message) {
-        const e = new Error(message || type);
+        const e = /** @type {Error & { type?: string }} */ (new Error(message || type));
         e.type = type;
         return e;
     }
@@ -386,7 +386,7 @@
 
         waitPresence(ch) {
             if (ch.gotState) return Promise.resolve();
-            return new Promise((resolve) => {
+            return new Promise(/** @param {(v?: unknown) => void} resolve */ (resolve) => {
                 const t = setTimeout(resolve, 1500);
                 ch.on('presence', () => { clearTimeout(t); resolve(); });
             });
@@ -551,7 +551,7 @@
             if (!matchId) return null;
             const summary = JSON.stringify({ g: game, m: matchId, w: r.winner });
             const hash = await sha256Hex(summary);
-            const report = { gameId: game, matchId, role: r.isHost ? 'host' : 'guest', summary, hash };
+            const report = { gameId: game, matchId, role: /** @type {'host' | 'guest'} */ (r.isHost ? 'host' : 'guest'), summary, hash };
             if (global.MiniGameBridge && global.MiniGameBridge.reportOnlineResult) global.MiniGameBridge.reportOnlineResult(report);
             return report;
         } catch (_) { return null; }

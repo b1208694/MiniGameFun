@@ -16,7 +16,7 @@
     var LS_VISITOR = "mg_visitor_id";
     var LS_SESSION = "mg_sb_session";
 
-    var DEFAULT = { v: 1, games: {}, events: [], announcement: { enabled: false, text: "", kind: "info" } };
+    var DEFAULT = { v: 1, games: {}, events: [], announcement: { enabled: false, text: "", kind: "info" }, flags: {} };
     var cfg = clone(DEFAULT);
     var listeners = [];
 
@@ -71,6 +71,15 @@
                 };
             });
         }
+        // Feature flags (U.7.4): { tên: { on, pct } } — tên a-z0-9_, pct 0..100
+        if (raw.flags && typeof raw.flags === "object") {
+            Object.keys(raw.flags).slice(0, 50).forEach(function (name) {
+                if (!/^[a-z][a-z0-9_]{0,39}$/.test(name)) return;
+                var f = raw.flags[name] || {};
+                var pct = Number(f.pct);
+                out.flags[name] = { on: f.on === true, pct: isFinite(pct) ? Math.max(0, Math.min(100, Math.round(pct))) : 100 };
+            });
+        }
         var a = raw.announcement || {};
         out.announcement = {
             enabled: a.enabled === true,
@@ -80,7 +89,8 @@
         return out;
     }
 
-    function emit() { listeners.forEach(function (fn) { try { fn(cfg); } catch (_) {} }); }
+    function syncFlags() { if (global.MiniFlags) { try { global.MiniFlags.save(cfg.flags || {}); } catch (_) {} } }
+    function emit() { syncFlags(); listeners.forEach(function (fn) { try { fn(cfg); } catch (_) {} }); }
 
     /* ───────────── Supabase (fetch thuần) ───────────── */
     function sbFetch(path, opts) {
@@ -284,6 +294,12 @@
         if (!remote()) return Promise.resolve(null);
         return sbFetch("/rest/v1/rpc/admin_telemetry", { method: "POST", body: { p_days: days } });
     }
+    /** Phễu sản phẩm + retention (migration 013). Không có Supabase → null. */
+    function funnel(days) {
+        days = Math.max(1, Math.min(Number(days) || 14, 90));
+        if (!remote()) return Promise.resolve(null);
+        return sbFetch("/rest/v1/rpc/admin_funnel", { method: "POST", body: { p_days: days } });
+    }
     function stats(days) {
         days = Math.max(1, Math.min(Number(days) || 14, 120));
         if (remote()) return sbFetch("/rest/v1/rpc/admin_stats", { method: "POST", body: { p_days: days } });
@@ -323,7 +339,7 @@
         isRemote: remote,
         load: load, save: save, get: function () { return clone(cfg); },
         isGameEnabled: isGameEnabled, gameNote: gameNote, activeEvent: activeEvent, applyGame: applyGame,
-        track: track, stats: stats, telemetry: telemetry, checkAdmin: checkAdmin, normalize: normalize,
+        track: track, stats: stats, telemetry: telemetry, funnel: funnel, checkAdmin: checkAdmin, normalize: normalize,
         onChange: function (fn) { listeners.push(fn); },
         todayStr: todayStr, escapeHtml: escapeHtml
     };
