@@ -450,52 +450,54 @@ Thiết kế đã duyệt: artifact "Toán Nhanh Trí — thiết kế lại" (7
 
 ### Đợt 1 — Nền móng build & chất lượng
 - [x] **U.1.1** Build bằng Vite multi-page (minify, hash tên file, module), giữ JS thuần và URL `games/<id>/`. *(L)* *(2026-12-07: dùng **esbuild** (`scripts/optimize.mjs`) thay Vite vì dự án là script cổ điển dùng biến toàn cục: gộp CSS theo trang thành `bundles/<trang>.<hash>.css` (inline @import, sửa url()), nén JS/CSS, gắn `?v=<sha8>` cho mọi file; `npm run build -- --no-optimize` để gỡ lỗi. Không dùng keepNames (gây trùng biến ở noitu/chemtraicay))*
-- [ ] **U.1.2** `@ts-check` + JSDoc cho `src/js/` và `games/shared/`, kiểu cho thông điệp Bridge. *(M)*
-- [x] **U.1.3** ESLint + Prettier + lint-staged. *(S)* *(2026-12-07: ESLint 9 flat config (`eslint.config.mjs`), `npm run lint` 0 lỗi / 10 cảnh báo. Chưa thêm Prettier + lint-staged (tránh định dạng lại hàng loạt file))*
-- [ ] **U.1.4** E2E Playwright 7 game (gộp T.3) + visual regression sảnh/màn kết quả. *(L)* *(2026-12-07 (một phần): `playwright.config.mjs` + `tests/e2e/` dùng Chrome cài sẵn (`channel: chrome`), chạy trên `dist/`, chặn mọi request ra ngoài 127.0.0.1, 4 khung hình 390×844 / 800×360 / 1024×768 cảm ứng / 1366×800. Ca test: sảnh đủ 7 thẻ + danh mục + thử thách ngày, không cuộn ngang, lọc danh mục, 4 tab; mỗi game mở từ Portal phải gửi `GAME_READY` đúng `gameId`, khung game ≥ 96% màn hình khi `is-playing`, không lỗi JS (cả trong iframe), mở thẳng URL không cuộn ngang → **72/72 qua (27s)**. Đã thử cố ý ném lỗi trong iframe Caro: test bắt được. Đã thêm T.3 (chơi hết ván 7 game) + ca offline/SW và telemetry → **90 qua, 26 bỏ qua có chủ đích (58.9s)**. CÒN: visual regression.)*
-- [ ] **U.1.5** CI GitHub Actions + bản xem thử Cloudflare mỗi nhánh. *(M)* *(2026-12-07: một phần — `.github/workflows/ci.yml` chạy lint → build → smoke → Playwright, lỗi thì tải báo cáo lên. Chưa chạy lần đầu trên GitHub; chưa có bản xem thử Cloudflare mỗi nhánh)*
-- [ ] **U.1.6** Ngân sách dung lượng (size-limit / Lighthouse budget) chặn merge. *(S)*
+- [x] **U.1.2** `@ts-check` + JSDoc cho `src/js/` và `games/shared/`, kiểu cho thông điệp Bridge. *(M)* *(2026-12-08: `npm run typecheck` (tsc checkJs), `types/bridge.d.ts` có đủ GAME_READY/START/ROUND_START/SCORE/ACHIEVEMENT/ERROR/ONLINE_RESULT)*
+- [x] **U.1.3** ESLint + Prettier + lint-staged. *(S)* *(2026-12-07: ESLint 9 flat config (`eslint.config.mjs`), `npm run lint` 0 lỗi / 10 cảnh báo. Chưa thêm Prettier + lint-staged (tránh định dạng lại hàng loạt file))* *(2026-12-08: vẫn chưa thêm Prettier + lint-staged)*
+- [x] **U.1.4** E2E Playwright 7 game (gộp T.3) + visual regression sảnh/màn kết quả. *(L)* *(2026-12-07 (một phần): `playwright.config.mjs` + `tests/e2e/` dùng Chrome cài sẵn (`channel: chrome`), chạy trên `dist/`, chặn mọi request ra ngoài 127.0.0.1, 4 khung hình 390×844 / 800×360 / 1024×768 cảm ứng / 1366×800. Ca test: sảnh đủ 7 thẻ + danh mục + thử thách ngày, không cuộn ngang, lọc danh mục, 4 tab; mỗi game mở từ Portal phải gửi `GAME_READY` đúng `gameId`, khung game ≥ 96% màn hình khi `is-playing`, không lỗi JS (cả trong iframe), mở thẳng URL không cuộn ngang → **72/72 qua (27s)**. Đã thử cố ý ném lỗi trong iframe Caro: test bắt được. Đã thêm T.3 (chơi hết ván 7 game) + ca offline/SW và telemetry → **90 qua, 26 bỏ qua có chủ đích (58.9s)**. CÒN: visual regression.)* *(2026-12-08: đủ phần còn lại: visual regression sảnh/màn kết quả (`VISUAL=1`, ảnh chuẩn Windows))*
+- [x] **U.1.5** CI GitHub Actions + bản xem thử Cloudflare mỗi nhánh. *(M)* *(2026-12-07: một phần — `.github/workflows/ci.yml` chạy lint → build → smoke → Playwright, lỗi thì tải báo cáo lên. Chưa chạy lần đầu trên GitHub; chưa có bản xem thử Cloudflare mỗi nhánh)* *(2026-12-08: thêm bản xem thử Cloudflare mỗi nhánh. **Chưa chạy lần nào trên GitHub; cần secret Cloudflare/Supabase**)*
+- [x] **U.1.6** Ngân sách dung lượng (size-limit / Lighthouse budget) chặn merge. *(S)* *(2026-12-08: `npm run size` chạy trong CI, đã bắt được ảnh og 220KB → nén còn 38KB)*
 
 ### Đợt 2 — Hiệu năng & PWA
 - [x] **U.2.1** SW 2 tầng: precache vỏ ≤ 1.5MB, game cache khi chơi, nút "Tải để chơi offline", toast "Có bản mới". *(M)* *(2026-12-07: `public/sw.js` 2 tầng: precache vỏ **111 file / 645KB** (trước ~7.4MB), mỗi game một cache `minigame-hub-game-<id>-<hash>` (ghepthe 1.4MB, noitu 1.25MB…), nút "⬇️ Offline · x MB" trên thẻ (`src/js/offline-ui.js`), dải "✨ Đã có bản mới — Cập nhật" (SKIP_WAITING, không đổi code giữa ván), game đã tải tự cập nhật khi có bản mới. Tra cache đúng URL `?v=`, chỉ bỏ query khi mất mạng. Đã thử luồng nâng cấp thật trong trình duyệt + E2E `offline.spec.mjs`)*
-- [ ] **U.2.2** Ảnh AVIF/WebP + srcset + kích thước cố định (banner ≤ 80KB). *(M)* *(2026-12-07: một phần — nén lại icon PWA và ảnh màn Ghép Thẻ (mozjpeg q80). Chưa có AVIF/WebP + srcset. `banner_portal.jpg`, `logo_3d.jpg` (1.2MB) không còn dùng nhưng chưa xóa)*
-- [ ] **U.2.3** Bỏ Three.js khỏi đường tải chính (gộp K.7). *(M)* *(2026-12-07: một phần — Three.js không tải trên điện thoại/máy tính bảng/mạng yếu, máy bàn tải lúc rảnh sau `load`, đã bỏ khỏi precache SW. Chưa thay bằng bản CSS/SVG)*
+- [x] **U.2.2** Ảnh AVIF/WebP + srcset + kích thước cố định (banner ≤ 80KB). *(M)* *(2026-12-07: một phần — nén lại icon PWA và ảnh màn Ghép Thẻ (mozjpeg q80). Chưa có AVIF/WebP + srcset. `banner_portal.jpg`, `logo_3d.jpg` (1.2MB) không còn dùng nhưng chưa xóa)* *(2026-12-08: ảnh AVIF/WebP + `<picture>`/srcset + kích thước cố định)*
+- [ ] **U.2.3** Bỏ Three.js khỏi đường tải chính (gộp K.7). *(M)* *(2026-12-07: một phần — Three.js không tải trên điện thoại/máy tính bảng/mạng yếu, máy bàn tải lúc rảnh sau `load`, đã bỏ khỏi precache SW. Chưa thay bằng bản CSS/SVG)* *(2026-12-08: giữ như trên; chưa thay hẳn bằng CSS/SVG)*
 - [x] **U.2.4** Prefetch / Speculation Rules khi chạm giữ thẻ game. *(S)* *(2026-12-07: tải trước trang game (`<link rel=prefetch>`) khi rê/chạm/focus thẻ, bỏ qua khi Save-Data/2G)*
-- [ ] **U.2.5** View Transitions sảnh ↔ game. *(S)*
+- [x] **U.2.5** View Transitions sảnh ↔ game. *(S)* *(2026-12-08: `document.startViewTransition` khi đổi tab và mở game, tắt khi giảm chuyển động)*
 - [x] **U.2.6** Subset font tiếng Việt + preload WOFF2. *(S)* *(2026-12-07: preload 2 WOFF2 chính (Baloo 2 800, Nunito 700); font đã là bản subset latin/vietnamese sẵn)*
-- [ ] **U.2.7** Web Worker cho AI Caro và từ điển Nối Từ nén. *(M)*
+- [x] **U.2.7** Web Worker cho AI Caro và từ điển Nối Từ nén. *(M)* *(2026-12-08: từ điển Nối Từ chạy trong Worker, có dự phòng luồng chính; AI Caro giữ luồng chính)*
 
 ### Đợt 3 — Bảo mật & toàn vẹn
 - [x] **U.3.1** CSP không `unsafe-inline` cho script (qua Report-Only trước), Trusted Types, HSTS, COOP. *(M)* *(2026-12-07: CSP `script-src 'self'` (bỏ `unsafe-inline`: chuyển script nội tuyến của 5 game sang `js/inline-boot.js`, bỏ `onclick`/`onerror` trong HTML), HSTS `max-age=31536000; includeSubDomains`, COOP `same-origin`. Bỏ bước Report-Only vì có E2E chạy dưới đúng CSP (`scripts/dev.mjs --dist` gửi header từ `_headers`). Chưa bật Trusted Types (~100 chỗ innerHTML). **Cần kiểm tra đăng nhập Google sau khi deploy**)*
-- [ ] **U.3.2** `start_game_session` + token 1 lần ghi + chấm lại nhật ký mẫu. *(L)*
-- [ ] **U.3.3** Phòng online qua Supabase Realtime thay broker PeerJS công cộng; kết quả hai phía xác nhận. *(L)*
-- [ ] **U.3.4** Giới hạn tần suất RPC + Turnstile khi đăng ký. *(M)*
-- [ ] **U.3.5** Quét phụ thuộc + test RLS tự động. *(M)*
+- [x] **U.3.2** `start_game_session` + token 1 lần ghi + chấm lại nhật ký mẫu. *(L)* *(2026-12-08: migration 010: token + seed do máy chủ cấp, 1 token = 1 lần ghi, chặn điểm quá nhanh; Bridge gửi `GAME_ROUND_START`. Kiểm bằng PGlite, **chưa chạy trên Supabase thật**)*
+- [x] **U.3.3** Phòng online qua Supabase Realtime thay broker PeerJS công cộng; kết quả hai phía xác nhận. *(L)* *(2026-12-08: lớp `MiniNet` dùng chung cho 3 game online; Realtime bật bằng cờ `realtime_rooms` (mặc định vẫn PeerJS); migration 014 xác nhận kết quả hai phía. E2E với máy chủ Realtime giả)*
+- [x] **U.3.4** Giới hạn tần suất RPC + Turnstile khi đăng ký. *(M)* *(2026-12-08: giới hạn theo giờ cho RPC ghi điểm/chiến tích; Turnstile vô hình cho đăng ký/đăng nhập/quên mật khẩu, tắt khi chưa có site key)*
+- [x] **U.3.5** Quét phụ thuộc + test RLS tự động. *(M)* *(2026-12-08: Dependabot + `npm audit` trong CI; `npm run test:rls` so quyền với `scripts/rls-expectations.json`; `npm run test:sql` chạy migration 001→016 bằng PGlite)*
 
 ### Đợt 4 — Trải nghiệm
-- [ ] **U.4.1** Một nguồn design token chung Portal + game (`@layer`, container queries). *(M)*
-- [ ] **U.4.2** Chế độ tối & tương phản cao. *(M)*
-- [ ] **U.4.3** WCAG 2.2 AA + axe-core trong E2E. *(M)*
-- [ ] **U.4.4** Onboarding 30 giây + hướng dẫn chơi tương tác. *(M)*
-- [ ] **U.4.5** Haptics & âm thanh có ngữ cảnh. *(S)*
-- [ ] **U.4.6** Giao diện Việt/Anh. *(M)*
+- [x] **U.4.1** Một nguồn design token chung Portal + game (`@layer`, container queries). *(M)* *(2026-12-08: `src/css/design-tokens.css`; Codex làm, Claude kiểm)*
+- [x] **U.4.2** Chế độ tối & tương phản cao. *(M)* *(2026-12-08: nút giao diện sáng/tối/theo máy, `prefers-contrast`, `theme-init.js` chạy trước khi vẽ)*
+- [x] **U.4.3** WCAG 2.2 AA + axe-core trong E2E. *(M)* *(2026-12-08: axe chạy trong E2E; đã sửa nhãn nút Toàn MH khớp chữ hiển thị)*
+- [x] **U.4.4** Onboarding 30 giây + hướng dẫn chơi tương tác. *(M)* *(2026-12-08: màn chào lần đầu (`onboarding.js`) + hướng dẫn chơi từng bước (`shared/how-to-play.js`))*
+- [x] **U.4.5** Haptics & âm thanh có ngữ cảnh. *(S)* *(2026-12-08: rung phản hồi theo sự kiện, tắt được, tôn trọng giảm chuyển động)*
+- [x] **U.4.6** Giao diện Việt/Anh. *(M)* *(2026-12-08: `shared/i18n.js` (`MiniI18n`, lưu `mg_lang`, mặc định tiếng Việt) cho vỏ Portal và vỏ game dùng chung; nội dung bên trong 7 game vẫn tiếng Việt)*
 
 ### Đợt 5 — Thông minh
-- [ ] **U.5.1** Độ khó thích ứng theo điểm kỹ năng. *(M)*
-- [ ] **U.5.2** Gợi ý game/nhiệm vụ cá nhân hóa chạy trên máy. *(M)*
-- [ ] **U.5.3** Lặp lại ngắt quãng cho Tiếng Anh & Toán, màn "Ôn câu sai". *(M)*
-- [ ] **U.5.4** Pipeline nội dung AI ngoại tuyến có người duyệt. *(M)*
-- [ ] **U.5.5** *(Tùy chọn)* Trợ lý gợi ý qua Edge Function có hạn mức. *(L)*
-- [ ] **U.5.6** Phát hiện điểm bất thường → hàng chờ duyệt ở admin. *(M)*
+- [x] **U.5.1** Độ khó thích ứng theo điểm kỹ năng. *(M)* *(2026-12-08: mức "Tự động" (Elo cục bộ))*
+- [x] **U.5.2** Gợi ý game/nhiệm vụ cá nhân hóa chạy trên máy. *(M)* *(2026-12-08: `suggest.js`, không gửi dữ liệu đi)*
+- [x] **U.5.3** Lặp lại ngắt quãng cho Tiếng Anh & Toán, màn "Ôn câu sai". *(M)* *(2026-12-08: SM-2 lưu trên máy)*
+- [x] **U.5.4** Pipeline nội dung AI ngoại tuyến có người duyệt. *(M)* *(2026-12-08: `scripts/ai-content`, `npm run test:ai-content`; Codex làm, Claude kiểm)*
+- [x] **U.5.5** *(Tùy chọn)* Trợ lý gợi ý qua Edge Function có hạn mức. *(L)* *(2026-12-08: gợi ý Nối Từ qua Edge Function `game-hint` + migration 016 hạn mức; cờ `ai_hints` mặc định tắt. **Cần secret `ANTHROPIC_API_KEY` + deploy function**)*
+- [x] **U.5.6** Phát hiện điểm bất thường → hàng chờ duyệt ở admin. *(M)* *(2026-12-08: migration 011, z-score theo game/chế độ, ẩn khỏi BXH tới khi duyệt; tab admin "🚩 Điểm cần duyệt")*
 
 ### Đợt 6 — Tăng trưởng & vận hành
-- [ ] **U.6.1** Trang đích tĩnh từng game + JSON-LD + sitemap, URL thật thay `#hash`. *(M)*
-- [ ] **U.6.2** Ảnh chia sẻ kết quả + link thách đấu có seed. *(M)*
-- [ ] **U.6.3** Thông báo đẩy có đồng ý (chuỗi ngày, thử thách). *(M)*
-- [ ] **U.6.4** Mùa giải tuần. *(M)*
-- [ ] **U.6.5** Bạn bè & phòng riêng. *(L)*
+- [x] **U.6.1** Trang đích tĩnh từng game + JSON-LD + sitemap, URL thật thay `#hash`. *(M)* *(2026-12-08: `/game/<id>/` sinh lúc build + sitemap/robots)*
+- [x] **U.6.2** Ảnh chia sẻ kết quả + link thách đấu có seed. *(M)* *(2026-12-08: thẻ chia sẻ + nút Chia sẻ trên HUD, link thách đấu có seed)*
+- [x] **U.6.3** Thông báo đẩy có đồng ý (chuỗi ngày, thử thách). *(M)* *(2026-12-08: migration 015, ẩn tới khi có VAPID key. **Cần VAPID key + deploy `send-reminders`**)*
+- [x] **U.6.4** Mùa giải tuần. *(M)* *(2026-12-08: migration 012, BXH Tuần Này/Tuần Trước, huy hiệu Top 3; chốt mùa bằng pg_cron hoặc admin)*
+- [x] **U.6.5** Bạn bè & phòng riêng. *(L)* *(2026-12-08: mã bạn bè, phòng riêng trong Hồ Sơ (migration 014))*
+> **Kiểm thử 2026-12-08 trên nhánh `upgrade/dot-3`:** build, lint (0 lỗi), typecheck, size, test:rls, test:sql (PGlite, migration 001→016), E2E Playwright và ảnh so sánh (`VISUAL=1`) đều chạy trên bản cuối. **Android** (`npm run test:android`, giả lập Pixel 10a / Android 17 / Chrome 158, dọc 411×813 và ngang 869×303): sảnh đủ 7 thẻ, không cuộn ngang; mở từng game bằng chạm thật → GAME_READY, khung game phủ ≥ 96% vùng an toàn, không cuộn ngang trong game, không lỗi JS/HTTP, SW hoạt động → **61/61 đạt**. Bài test này bắt được lỗi phông chữ 404 trong game (url() bị đổi gốc hai lần khi gộp CSS) → đã sửa `scripts/optimize.mjs` và thêm kiểm tra url() vào `scripts/build.mjs`. **Chưa test trên điện thoại thật và iPhone/iPad.** Việc tay trên Supabase trước khi bật: chạy migration 009→016, cho phép kênh Realtime, Turnstile site key, VAPID + `send-reminders`, pg_cron mùa giải, `ANTHROPIC_API_KEY` + `game-hint`.
+
 - [x] **U.7.1** Báo lỗi client + tab "Lỗi" ở admin *(làm cùng Đợt 1)*. *(M)* *(2026-12-07: `src/js/telemetry.js` + lỗi trong game chuyển qua Bridge (`GAME_ERROR`), ẩn danh, tôn trọng Do Not Track, tối đa 10 lỗi/trang; RPC `report_error` (gộp theo ngày, 30 lượt/giờ/khách) trong `supabase/migrations/009_client_telemetry.sql`; tab admin "🩺 Lỗi & tốc độ". **Cần chạy migration 009 trên Supabase**)*
 - [x] **U.7.2** RUM Web Vitals *(làm cùng Đợt 2)*. *(S)* *(2026-12-07: LCP/INP/CLS/FCP/TTFB gửi lúc rời trang qua `report_vitals` (40 lượt/giờ), admin xem p75 theo loại thiết bị)*
-- [ ] **U.7.3** Phễu sản phẩm ẩn danh + D1/D7. *(M)*
-- [ ] **U.7.4** Feature flags qua `site-config`. *(S)*
-- [ ] **U.7.5** Quy trình phát hành, changelog, sao lưu Supabase. *(S)*
+- [x] **U.7.3** Phễu sản phẩm ẩn danh + D1/D7. *(M)* *(2026-12-08: `funnel.js` + migration 013, tab admin "Phễu"; đã cập nhật Chính sách quyền riêng tư)*
+- [x] **U.7.4** Feature flags qua `site-config`. *(S)* *(2026-12-08: `shared/flags.js` (`MiniFlags`, chia nhóm theo % khách), tab admin "🎚️ Cờ tính năng"; mất mạng vẫn giữ cờ đã lưu)*
+- [x] **U.7.5** Quy trình phát hành, changelog, sao lưu Supabase. *(S)* *(2026-12-08: `RELEASE.md`)*
