@@ -17,6 +17,7 @@ const PORTAL_GAMES = [
         gradient: "linear-gradient(135deg, #FF6B6B, #FFA07A)",
         desc: "Trò chơi ghép thẻ 3 tầng gây nghiện đỉnh cao! Chọn 3 thẻ đồng loại để dọn sạch khay 7 ô thần thánh. Vượt qua Màn 2 để chứng minh trí tuệ siêu phàm!",
         features: ["7 Màn Thử Thách", "4 Bộ Chủ Đề Ẩm Thực & Thú Cưng", "3 Quyền Trợ Giúp", "Âm Thanh Web Audio"],
+        howTo: ["Chạm vào thẻ không bị che để đưa xuống khay 7 ô.","Gom đủ 3 thẻ giống nhau trong khay để chúng biến mất.","Khay đầy 7 ô mà chưa ghép được là thua; dọn sạch bàn là thắng.","Dùng quyền trợ giúp (hoàn tác, xáo trộn, lấy thẻ ra) khi bí."],
         url: "./games/ghepthe/index.html",
         hash: "ghepthe",
         tags: ["Giải Đố", "Xếp Tầng", "Gây Nghiện"]
@@ -35,6 +36,7 @@ const PORTAL_GAMES = [
         gradient: "linear-gradient(135deg, #4FACFE, #00F2FE)",
         desc: "Vừa chơi vừa học từ vựng tiếng Anh với phát âm giọng đọc bản xứ chuẩn xác và hình ảnh minh họa sinh động. Hỗ trợ đấu 2 người trên cùng màn hình ngang!",
         features: ["Giọng Đọc Web Speech", "Đấu Với Bạn Gấu AI", "Đấu 2 Người Màn Hình Ngang", "11 Chủ Đề & 310+ Từ Vựng"],
+        howTo: ["Chọn chủ đề từ vựng và đối thủ (Gấu AI hoặc bạn cùng màn hình).","Nghe phát âm, nhìn hình rồi chọn đáp án đúng nhanh nhất.","Trả lời đúng để ghi điểm, đúng liên tiếp để có thêm thưởng.","Hết lượt, bên nhiều điểm hơn thắng."],
         url: "./games/tienganh1v1/index.html",
         hash: "tienganh1v1",
         tags: ["Học Tiếng Anh", "Đối Kháng 1v1", "Mọi Lứa Tuổi", "Số Đếm & Quốc Kỳ"]
@@ -53,6 +55,7 @@ const PORTAL_GAMES = [
         gradient: "linear-gradient(135deg, #FF6B6B, #FFD93D)",
         desc: "Nối 5 quân liên tiếp chiến thắng ngay! Đấu với Bot AI 3 cấp độ (Ốc Sên, Cáo Ranh, Rồng Lửa) hoặc tạo phòng thách đấu bạn bè qua mạng P2P miễn phí.",
         features: ["Bàn Cờ 15x15", "Bot AI Kiện Tướng", "Đấu Online P2P", "Skin Quân Cờ Đa Dạng"],
+        howTo: ["Chọn đấu với Bot (3 cấp độ) hoặc tạo phòng mời bạn qua đường liên kết.","Hai bên lần lượt đặt quân X và O lên bàn 15x15.","Ai nối được 5 quân liên tiếp theo hàng, cột hoặc đường chéo thì thắng.","Chặn đầu đối thủ khi họ có 4 quân thẳng hàng."],
         url: "./games/caro1v1/index.html",
         hash: "caro1v1",
         tags: ["Cờ Caro", "Gomoku", "Gia Đình", "1v1 Online"]
@@ -71,6 +74,7 @@ const PORTAL_GAMES = [
         gradient: "linear-gradient(135deg, #3B82F6, #10B981)",
         desc: "Phiêu lưu 5 hòn đảo số với 60 màn và 5 Boss: cộng trừ, nhân chia, phân số, thập phân, tính nhẩm. Chạy 60 giây, thử thách mỗi ngày, đấu Bot kéo co và 2 người 1 máy, có giọng đọc Việt – Anh!",
         features: ["Hành Trình 5 Đảo · 60 Màn", "Gom Số & Đánh Boss", "Chạy 60 Giây & Thử Thách Ngày", "Đấu Bot Kéo Co & 2 Người"],
+        howTo: ["Chọn chế độ: Hành trình 5 đảo, Chạy 60 giây, Thử thách ngày, Đấu Bot hoặc 2 người 1 máy.","Giải phép tính hiện trên màn hình bằng cách chọn hoặc gõ đáp án.","Trả lời đúng và nhanh để tăng combo và điểm.","Đổi ngôn ngữ Việt – Anh bất cứ lúc nào, có giọng đọc."],
         url: "./games/hoctoan/index.html",
         hash: "hoctoan",
         tags: ["Toán", "Song Ngữ", "Mọi Lứa Tuổi", "Tính Nhẩm"]
@@ -89,6 +93,7 @@ const PORTAL_GAMES = [
         gradient: "linear-gradient(135deg, #22C55E, #84CC16)",
         desc: "Đấu trường Rắn Săn Mồi 2 người siêu vui nhộn! Tạo phòng mời bạn bè qua link hoặc thách đấu Bot AI 3 cấp độ, ăn kẹo ngọt và cắt đầu đối thủ!",
         features: ["1 Phòng 2 Người", "Tạo Room Mời Bạn P2P", "Bot AI 3 Cấp Độ", "Joystick & Chuột 360°"],
+        howTo: ["Tạo phòng và gửi liên kết cho bạn, hoặc đấu với Bot ở 3 cấp độ.","Điều khiển rắn bằng joystick hoặc chuột để ăn kẹo và dài ra.","Dùng thân rắn mình chặn đầu đối thủ để loại họ khỏi sân.","Rắn còn sống cuối cùng hoặc dài nhất khi hết giờ thắng."],
         url: "./games/ransanmoi/index.html",
         hash: "ransanmoi",
         tags: ["Rắn Săn Mồi", "1v1 Online", "Đối Kháng", "Giải Trí"]
@@ -107,6 +112,7 @@ const PORTAL_GAMES = [
         gradient: "linear-gradient(135deg, #7C3AED, #F59E0B)",
         desc: "Nối tiếng cuối thành tiếng đầu: học sinh → sinh nhật → nhật ký... Giữ 3 mạng, hết giờ là mất mạng! Đấu Bot AI 3 cấp độ, 2 người cùng máy hoặc thách đấu bạn bè online.",
         features: ["Từ Điển 56.000+ Từ", "Gõ Không Dấu Vẫn Nhận", "Bot AI Biết Khóa Từ", "Đấu Online P2P"],
+        howTo: ["Chọn đấu Bot, 2 người cùng máy hoặc thách đấu bạn bè online.","Nối tiếng cuối của từ trước thành tiếng đầu của từ mới, ví dụ học sinh rồi sinh nhật.","Gõ có dấu hay không dấu đều được nhận, từ phải có trong từ điển.","Mỗi người có 3 mạng, hết giờ hoặc nối sai là mất mạng."],
         url: "./games/noitu/index.html",
         hash: "noitu",
         tags: ["Nối Từ", "Tiếng Việt", "1v1 Online", "Trí Tuệ"]
@@ -125,6 +131,7 @@ const PORTAL_GAMES = [
         gradient: "linear-gradient(135deg, #16A34A, #F97316)",
         desc: "Vuốt ngón tay để chém dưa hấu, cam, dâu... Né bom 💣, ăn combo liên hoàn! Chơi chế độ 3 mạng hoặc đua điểm 60 giây, 3 mức độ khó.",
         features: ["Vuốt Chém Mượt Mà", "Combo Liên Hoàn", "2 Chế Độ Chơi", "Lưu Kỷ Lục"],
+        howTo: ["Chọn chế độ 3 mạng hoặc đua điểm 60 giây, cùng mức độ khó.","Vuốt ngón tay (hoặc kéo chuột) qua trái cây để chém.","Chém liên tiếp nhiều quả để có combo, né bom kẻo mất mạng.","Chia sẻ điểm để thách bạn bè chơi đúng ván của bạn."],
         url: "./games/chemtraicay/index.html",
         hash: "chemtraicay",
         tags: ["Chém Trái Cây", "Hành Động", "Giải Trí", "Vuốt Chạm"]

@@ -73,6 +73,7 @@
                                 <button id="btn-rename" class="btn-3d-ghost" style="margin-top:8px;">✏️ Đổi tên</button>
                                 ${p.isGuest ? "" : `<button id="btn-change-pw" class="btn-3d-ghost" style="margin-top:8px;">🔒 Đổi mật khẩu</button>`}
                                 <button id="btn-auth-action" class="btn-3d-ghost" style="margin-top:8px;">${p.isGuest ? "🔑 Đăng nhập / Đăng ký" : "🚪 Đăng xuất"}</button>
+                                <div id="push-settings" style="margin-top:12px;"></div>
                             </div>
                             <div style="display:flex;gap:8px;flex-wrap:wrap;">
                                 <button id="btn-toggle-sfx" class="btn-3d-ghost">${sfxOn ? "🔊 Âm thanh: Bật" : "🔇 Âm thanh: Tắt"}</button>
@@ -130,6 +131,8 @@
 
                 const btnPw = document.getElementById("btn-change-pw");
                 if (btnPw) btnPw.addEventListener("click", () => { if (global.authUI) global.authUI.openChangePassword(false); });
+
+                if (global.PushUI) global.PushUI.mount(document.getElementById("push-settings"));
 
                 const btnAuth = document.getElementById("btn-auth-action");
                 if (btnAuth) {

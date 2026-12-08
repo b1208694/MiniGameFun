@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { optimize } from './optimize.mjs';
+import { generateSeo } from './seo.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -36,6 +37,9 @@ fs.mkdirSync(DIST_DIR, { recursive: true });
 
 copyRecursive(PUBLIC_DIR, DIST_DIR);
 copyRecursive(SRC_DIR, DIST_DIR);
+
+// Trang giới thiệu từng game + sitemap.xml + robots.txt (U.6.1), trước bước tối ưu để được gộp CSS và gắn ?v=
+const seo = generateSeo(ROOT, DIST_DIR);
 
 // Gộp CSS theo trang, nén JS/CSS, gắn ?v=hash (bỏ qua với --no-optimize để gỡ lỗi)
 if (!process.argv.includes('--no-optimize')) await optimize(DIST_DIR);
@@ -120,6 +124,7 @@ if (sw === before || !sw.includes(version) || sw.includes('/*PRECACHE_LIST*/') |
 }
 fs.writeFileSync(swPath, sw);
 
+console.log(`[seo] ${seo.urls.length} URL trong sitemap (${seo.site})`);
 const kb = (n) => (n / 1024).toFixed(0) + 'KB';
 console.log(`[MiniGame Hub] Built dist/ (SW v${version}): vỏ ${precache.length} file ${kb(sizeOf(coreList))}; ` +
   GAME_IDS.map((id) => `${id} ${kb(games[id].bytes)}`).join(', '));

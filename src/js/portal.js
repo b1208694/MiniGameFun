@@ -211,7 +211,7 @@ class GamePortal {
             this.btnReload.addEventListener("click", () => {
                 if (this.gameIframe && this.activeGame) {
                     this.frameLoader.classList.remove("hidden");
-                    this.gameIframe.src = this.activeGame.url;
+                    this.gameIframe.src = this.gameFrameUrl(this.activeGame);
                 }
             });
         }
@@ -498,6 +498,20 @@ class GamePortal {
         dock.classList.add("has-pill");
     }
 
+    /** Địa chỉ iframe của game; chuyển ?seed=&challenge=&by= của link thách đấu (U.6.2) vào game. */
+    gameFrameUrl(game) {
+        try {
+            const q = new URLSearchParams(window.location.search), out = new URLSearchParams();
+            if (/^[0-9A-Za-z_-]{1,20}$/.test(q.get("seed") || "")) {
+                out.set("seed", q.get("seed"));
+                if (/^\d{1,9}$/.test(q.get("challenge") || "")) out.set("challenge", q.get("challenge"));
+                if (q.get("by")) out.set("by", q.get("by").slice(0, 14));
+            }
+            const s = out.toString();
+            return s ? `${game.url}?${s}` : game.url;
+        } catch (_) { return game.url; }
+    }
+
     launchGame(game) {
         this.activeGame = game;
         if (window.Sfx) window.Sfx.play("whoosh");
@@ -598,7 +612,7 @@ class GamePortal {
 
         this.frameLoader.classList.remove("hidden");
         this.gameIframe.removeAttribute("srcdoc");
-        this.gameIframe.src = game.url;
+        this.gameIframe.src = this.gameFrameUrl(game);
 
         // Mặc định thu gọn nút nổi, người chơi tự bấm để mở
         clearTimeout(this.hudAutoCollapseTimer);

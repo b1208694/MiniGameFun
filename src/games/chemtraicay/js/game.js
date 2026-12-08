@@ -62,6 +62,8 @@ const EMOJI_FONT = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans
 
 const $ = (id) => document.getElementById(id);
 const rand = (a, b) => a + Math.random() * (b - a);
+// Bộ sinh theo hạt giống của ván hiện tại (thách đấu cùng ván, U.6.2): dùng cho thứ tự/vị trí/loại vật phẩm
+const srand = (a, b) => a + G.rng() * (b - a);
 
 function loadSetting(key, fallback) {
     try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
@@ -114,8 +116,11 @@ function migrateBest() {
 
 function newMatch() {
     const d = CONFIG.DIFFS[State.diff];
+    const round = typeof Challenge !== 'undefined' ? Challenge.round() : { seed: null, rng: () => Math.random };
     G = {
         d,
+        seed: round.seed,
+        rng: round.rng('spawn'),
         score: 0, sliced: 0, maxCombo: 0,
         lives: CONFIG.LIVES,
         timeLeft: State.mode === 'zen' ? CONFIG.ZEN_SECONDS : CONFIG.TIMED_SECONDS,
@@ -132,6 +137,7 @@ function newMatch() {
         hitStop: 0, shake: 0, ring: null,
         pointers: new Map()   // pointerId -> { last: {x,y} } (đa chạm)
     };
+    if (typeof Challenge !== 'undefined') Challenge.showBanner();
     syncHud();
 }
 
@@ -142,30 +148,30 @@ function fruitRadius() { return Math.max(26, Math.min(46, Math.min(W, H) * 0.085
    ========================================================= */
 function makeItem(delay) {
     const d = G.d;
-    const isBomb = State.mode !== 'zen' && Math.random() < d.bomb * (State.mode === 'timed' ? 0.8 : 1) * (1 + 0.08 * (G.level - 1));
-    const power = !isBomb && G.elapsed - G.lastPowerAt >= CONFIG.POWER_COOLDOWN && Math.random() < CONFIG.POWER_CHANCE
-        ? (Math.random() < 0.5 ? 'freeze' : 'double') : null;
+    const isBomb = State.mode !== 'zen' && G.rng() < d.bomb * (State.mode === 'timed' ? 0.8 : 1) * (1 + 0.08 * (G.level - 1));
+    const power = !isBomb && G.elapsed - G.lastPowerAt >= CONFIG.POWER_COOLDOWN && G.rng() < CONFIG.POWER_CHANCE
+        ? (G.rng() < 0.5 ? 'freeze' : 'double') : null;
     if (power) G.lastPowerAt = G.elapsed;
     const r = fruitRadius();
     const g = H * d.gravity;
-    const peak = H * rand(0.55, 0.88);
+    const peak = H * srand(0.55, 0.88);
     const vy = -Math.sqrt(2 * g * peak);
-    const x = rand(W * 0.12, W * 0.88);
-    let vx = (W / 2 - x) * rand(0.05, 0.55) + rand(-W * 0.06, W * 0.06);
+    const x = srand(W * 0.12, W * 0.88);
+    let vx = (W / 2 - x) * srand(0.05, 0.55) + srand(-W * 0.06, W * 0.06);
     // Kẹp vx để điểm rơi (sau thời gian bay T) vẫn nằm trong màn hình → không mất mạng oan
     const T = 2 * (-vy) / g;
     if (T > 0) {
         const vxMin = (r - x) / T, vxMax = (W - r - x) / T;
         vx = Math.max(vxMin, Math.min(vxMax, vx));
     }
-    const type = isBomb ? BOMB : power ? POWERS[power] : FRUITS[Math.floor(Math.random() * FRUITS.length)];
+    const type = isBomb ? BOMB : power ? POWERS[power] : FRUITS[Math.floor(G.rng() * FRUITS.length)];
     G.queue.push({
         t: delay,
         item: {
             x, y: H + r, vx, vy, g, r,
-            rot: rand(0, Math.PI * 2), vr: rand(-4, 4),
+            rot: srand(0, Math.PI * 2), vr: srand(-4, 4),
             bomb: isBomb, type, power,
-            golden: !isBomb && !power && Math.random() < CONFIG.GOLDEN_CHANCE,
+            golden: !isBomb && !power && G.rng() < CONFIG.GOLDEN_CHANCE,
             sliced: false, seen: false
         }
     });
@@ -174,9 +180,9 @@ function makeItem(delay) {
 function spawnWave() {
     const d = G.d;
     const ramp = Math.max(0.7, 1 - G.elapsed / 180);
-    const n = 1 + Math.floor(Math.random() * (d.wave + Math.floor((G.level - 1) / 2)));
-    for (let i = 0; i < n; i++) makeItem(i * rand(0.05, 0.22));
-    G.spawnIn = d.interval * (State.mode === 'zen' ? 1 / 0.7 : 1) * ramp * rand(0.85, 1.2) + n * 0.12;
+    const n = 1 + Math.floor(G.rng() * (d.wave + Math.floor((G.level - 1) / 2)));
+    for (let i = 0; i < n; i++) makeItem(i * srand(0.05, 0.22));
+    G.spawnIn = d.interval * (State.mode === 'zen' ? 1 / 0.7 : 1) * ramp * srand(0.85, 1.2) + n * 0.12;
 }
 
 /* =========================================================
@@ -311,7 +317,7 @@ function spawnBoss() {
     const g = H * G.d.gravity * 0.5;
     const peak = H * 0.7;
     const vy = -Math.sqrt(2 * g * peak);
-    const x = rand(W * 0.3, W * 0.7);
+    const x = srand(W * 0.3, W * 0.7);
     let vx = (W / 2 - x) * 0.15;
     const T = 2 * (-vy) / g;
     if (T > 0) vx = Math.max((r - x) / T, Math.min((W - r - x) / T, vx));
@@ -534,6 +540,7 @@ function endMatch() {
                 isWin: false,
                 score: Math.max(0, Math.min(CONFIG.SCORE_CAP[State.mode === 'zen' ? 'timed' : State.mode], Math.floor(G.score * (CONFIG.SCORE_MULT[State.diff] || 1)))),
                 scoreLabel: '\u0110i\u1ec3m',
+                gameId: 'chemtraicay', seed: G.seed,
                 best: Math.max(0, Math.min(CONFIG.SCORE_CAP[State.mode === 'zen' ? 'timed' : State.mode], Math.floor(best * (CONFIG.SCORE_MULT[State.diff] || 1)))),
                 stats: [
                     { label: '\u0110\u00e3 ch\u00e9m', value: G.sliced },

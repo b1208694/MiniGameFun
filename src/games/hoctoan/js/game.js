@@ -151,6 +151,14 @@
 
       $("res-primary").addEventListener("click", () => this.resultAction("primary"));
       $("res-replay").addEventListener("click", () => this.resultAction("replay"));
+      $("res-share").addEventListener("click", async (e) => {
+        const o = this.resultOpts, btn = e.currentTarget, old = btn.textContent;
+        if (!o || o.seed == null || !window.ShareCard) return;
+        btn.disabled = true;
+        const r = await ShareCard.share(ShareCard.info({ gameId: "hoctoan", seed: o.seed, scoreLabel: this.tr("điểm", "points") }, o.rawScore));
+        btn.disabled = false;
+        if (r === "saved") { btn.textContent = this.tr("Đã lưu ảnh", "Image saved"); setTimeout(() => { btn.textContent = old; }, 2600); }
+      });
       $("res-retry").addEventListener("click", () => this.resultAction("retry"));
       $("res-home").addEventListener("click", () => this.resultAction("home"));
 
@@ -411,7 +419,9 @@
 
     startBlitz() {
       this.click();
-      this.g = this.baseSession({ mode: "blitz", total: Infinity, countdown: BLITZ_MS, tier: 0, diff: "medium", title: this.tr("Chạy 60 giây", "60s Rush"), kicker: this.tr("CHẠY 60 GIÂY", "60-SECOND RUSH") });
+      const round = typeof Challenge !== "undefined" ? Challenge.round() : { seed: null };
+      if (typeof Challenge !== "undefined") Challenge.showBanner();
+      this.g = this.baseSession({ mode: "blitz", seed: round.seed, total: Infinity, countdown: BLITZ_MS, tier: 0, diff: "medium", title: this.tr("Chạy 60 giây", "60s Rush"), kicker: this.tr("CHẠY 60 GIÂY", "60-SECOND RUSH") });
       this.enterPlay();
     }
 
@@ -573,7 +583,7 @@
       g.keypadVal = "";
       let q;
       if (g.queue) q = g.queue[g.idx - 1];
-      else if (g.mode === "blitz") { g.tier = Math.min(3, Math.floor(g.correct / 6)); q = QB.fromList(J.POOLS.blitz[g.tier], this.lang, g.lastDisplay); }
+      else if (g.mode === "blitz") { g.tier = Math.min(3, Math.floor(g.correct / 6)); const pool = J.POOLS.blitz[g.tier]; q = g.seed != null ? QB.withSeed(g.seed * 977 + g.idx, () => QB.fromList(pool, this.lang, g.lastDisplay)) : QB.fromList(pool, this.lang, g.lastDisplay); }
       else q = QB.fromList(g.kinds, this.lang, g.lastDisplay);
       g.q = q;
       g.lastDisplay = q.display;
@@ -1175,7 +1185,9 @@
         kicker: g.kicker, title, stars, hint, score: fmtNum(g.score),
         record: g.score > prevBest && prevBest > 0 ? this.tr(`Kỷ lục mới · +${fmtNum(g.score - prevBest)}`, `New best · +${fmtNum(g.score - prevBest)}`) : g.score > 0 && prevBest === 0 ? this.tr("Kỷ lục đầu tiên!", "First record!") : "",
         stats, earned, mistakes: g.gomso ? [] : g.mistakes, primary, replay: true, retry: !g.gomso && g.mistakes.length > 0,
-        homeLabel: g.mode === "journey" ? this.tr("Bản đồ", "Map") : this.tr("Về sảnh", "Lobby")
+        homeLabel: g.mode === "journey" ? this.tr("Bản đồ", "Map") : this.tr("Về sảnh", "Lobby"),
+        // Chạy 60 giây có hạt giống: cho phép chia sẻ thẻ kết quả + link thách đấu đúng ván này (U.6.2)
+        seed: g.mode === "blitz" ? g.seed : null, rawScore: Math.max(0, Math.round(g.score))
       });
     }
 
@@ -1218,6 +1230,10 @@
       const rec = $("res-record");
       rec.textContent = o.record || "";
       rec.classList.toggle("hidden", !o.record);
+      const ch = $("res-challenge"), verdict = o.seed != null && window.Challenge ? Challenge.verdict(o.rawScore) : "";
+      ch.textContent = verdict;
+      ch.classList.toggle("hidden", !verdict);
+      $("res-share").classList.toggle("hidden", o.seed == null || !window.ShareCard);
       $("res-stats").innerHTML = (o.stats || []).map(([l, v]) => `<div class="res-stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
       $("res-stats").classList.toggle("hidden", !(o.stats && o.stats.length));
       $("res-xp").innerHTML = o.earned ? `<span id="res-xp-portal"></span><span>+${o.earned} ${this.tr("sao", "stars")}</span>` : `<span id="res-xp-portal"></span>`;
