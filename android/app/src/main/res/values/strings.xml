@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MiniGame Hub</string>
+    <string name="title_activity_main">MiniGame Hub</string>
+    <string name="package_name">asia.jienielab.minigamehub</string>
+    <string name="custom_url_scheme">asia.jienielab.minigamehub</string>
+</resources>

@@ -109,6 +109,8 @@
 
     function init() {
         if (!sw || !global.location.protocol.startsWith("http")) return;
+        // App Android (Capacitor) đã đóng gói sẵn mọi file và cập nhật qua bản APK mới: không cần SW, nút offline hay dải "Có bản mới"
+        if (global.APP_CONFIG && global.APP_CONFIG.isNativeApp && global.APP_CONFIG.isNativeApp()) return;
         sw.addEventListener("message", (e) => {
             const d = e.data || {};
             if (d.type === "GAME_STATUS") {

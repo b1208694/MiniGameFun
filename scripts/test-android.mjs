@@ -7,6 +7,8 @@
  *   node scripts/test-android.mjs [--serial=<id>] [--port=4200] [--out=test-results/android]
  * Script tự mở Chrome trên máy bằng adb, nối vào DevTools (adb forward tcp:9333 localabstract:chrome_devtools_remote).
  * Cần adb trong PATH, hoặc đặt biến ADB=<đường dẫn adb>.
+ * Chế độ APK: `node scripts/test-android.mjs --apk` — mở app Capacitor đã cài (bản debug, WebView cho gỡ lỗi),
+ * nối vào WebView (localabstract:webview_devtools_remote_<pid>), nội dung chạy từ https://localhost trong APK, không cần máy chủ.
  *
  * Kiểm: sảnh tải không lỗi JS, không cuộn ngang; mở từng game (dọc + ngang): GAME_READY, khung game phủ ≥ 96% vùng an toàn của màn hình
  * khi đang chơi, không lỗi JS trong iframe; chạm thật (tap) vào thẻ game; Service Worker đăng ký được. Chụp ảnh từng bước.
@@ -20,7 +22,9 @@ const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').
 const PORT = Number(arg('port', 4200));
 const OUT = arg('out', 'test-results/android');
 const SERIAL = arg('serial', '');
-const BASE = `http://localhost:${PORT}`;
+const APK = process.argv.includes('--apk');
+const APP_ID = 'asia.jienielab.minigamehub';
+const BASE = APK ? 'https://localhost' : `http://localhost:${PORT}`;
 const GAMES = ['ghepthe', 'tienganh1v1', 'caro1v1', 'hoctoan', 'ransanmoi', 'noitu', 'chemtraicay'];
 
 fs.mkdirSync(OUT, { recursive: true });
@@ -32,12 +36,21 @@ try { model = shell('getprop ro.product.model') + ' / Android ' + shell('getprop
   console.error('Không thấy thiết bị Android nào (adb devices).'); process.exit(2);
 }
 console.log(`[android] ${model}`);
-adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`);
-shell("echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line");
-shell('am force-stop com.android.chrome');
-shell(`am start -n com.android.chrome/com.google.android.apps.chrome.Main -a android.intent.action.VIEW -d ${BASE}/`);
-await new Promise((r) => setTimeout(r, 6000));
-adb('forward', 'tcp:9333', 'localabstract:chrome_devtools_remote');
+if (APK) {
+  shell(`am force-stop ${APP_ID}`);
+  shell(`am start -n ${APP_ID}/.MainActivity`);
+  await new Promise((r) => setTimeout(r, 6000));
+  const pid = shell(`pidof ${APP_ID}`);
+  if (!pid) { console.error('App chưa chạy: cài APK trước (adb install -r android/app/build/outputs/apk/debug/app-debug.apk)'); process.exit(2); }
+  adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
+} else {
+  adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`);
+  shell("echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line");
+  shell('am force-stop com.android.chrome');
+  shell(`am start -n com.android.chrome/com.google.android.apps.chrome.Main -a android.intent.action.VIEW -d ${BASE}/`);
+  await new Promise((r) => setTimeout(r, 6000));
+  adb('forward', 'tcp:9333', 'localabstract:chrome_devtools_remote');
+}
 
 const results = [];
 const check = (name, ok, info = '') => { results.push({ name, ok, info }); console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${info ? ' — ' + info : ''}`); };
@@ -146,12 +159,18 @@ for (const landscape of [false, true]) {
   }
 }
 
-const sw = await page.evaluate(async () => {
+const sw = APK ? '' : await page.evaluate(async () => {
   if (!('serviceWorker' in navigator)) return 'không hỗ trợ';
   const reg = await navigator.serviceWorker.ready;
   return reg && reg.active ? 'đang chạy' : 'chưa chạy';
 });
-check('Service Worker', sw === 'đang chạy', sw);
+if (APK) {
+  // Trong app: không đăng ký SW; xác nhận đang chạy dưới Capacitor native và có plugin Haptics
+  const nat = await page.evaluate(() => ({ native: !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()), haptics: !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics), sw: navigator.serviceWorker ? !!navigator.serviceWorker.controller : false }));
+  check('Chạy trong app Capacitor (native)', nat.native, JSON.stringify(nat));
+  check('Plugin Haptics có sẵn', nat.haptics);
+  check('Không dùng Service Worker trong app', !nat.sw);
+} else check('Service Worker', sw === 'đang chạy', sw);
 
 await setRotation(false);
 shell('settings put system accelerometer_rotation 1');

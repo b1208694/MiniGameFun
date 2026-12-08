@@ -37,3 +37,19 @@ Dự án là web tĩnh deploy lên Cloudflare (Workers Assets, cấu hình `wran
 - **Tự động (tùy chọn):** workflow `.github/workflows/db-backup.yml` chạy mỗi Chủ nhật và khi bấm "Run workflow". Cần secret `SUPABASE_DB_URL` (Settings -> Database -> Connection string; dùng URI có mật khẩu). Kết quả là artifact `supabase-backup-<run>` (giữ 30 ngày) gồm `schema.sql` và `data.sql`. Thiếu secret thì job bỏ qua. Artifact chứa dữ liệu người dùng: không chia sẻ công khai.
 - **Tay:** `supabase db dump --db-url "$SUPABASE_DB_URL" -f schema.sql` và `... --data-only --use-copy -f data.sql`. Bản trả phí của Supabase còn có sao lưu hằng ngày/PITR trong Dashboard -> Database -> Backups.
 - **Khôi phục:** tạo project Supabase trống (hoặc CSDL thử), `psql "$DB_URL" -f schema.sql` rồi `-f data.sql`. Thử khôi phục định kỳ vào CSDL thử để chắc bản sao lưu dùng được.
+
+## Bản Android (Capacitor 7)
+
+Cần: JDK **21** (Capacitor 7 không build được với JDK 17), Android SDK (platform 35), biến `ANDROID_HOME` trỏ tới SDK (chỉ một đường dẫn SDK; nếu máy có cả `ANDROID_SDK_ROOT` khác đường dẫn thì Gradle báo lỗi).
+
+```powershell
+$env:JAVA_HOME = "D:\opt\jdk-21"; $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"; Remove-Item Env:ANDROID_SDK_ROOT -ErrorAction SilentlyContinue
+npm run android:apk            # build dist → cap sync → android/app/build/outputs/apk/debug/app-debug.apk
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+npm run test:android:apk       # mở app, nối vào WebView, kiểm sảnh + 7 game dọc/ngang
+```
+
+- Icon (thường/tròn/adaptive) và ảnh splash sinh từ `public/assets/icons/icon-512.png`: `npm run android:assets` (chạy lại khi đổi icon).
+- App chạy toàn màn hình (immersive, `MainActivity.java`), vuốt mép màn hình để hiện tạm thanh hệ thống.
+- Trong app không đăng ký Service Worker và không có nút "Tải offline" (mọi file đã nằm trong APK); cập nhật nội dung bằng bản APK mới.
+- Bản phát hành (release, ký khóa) chưa cấu hình: cần tạo keystore riêng, **không commit keystore/mật khẩu**.
