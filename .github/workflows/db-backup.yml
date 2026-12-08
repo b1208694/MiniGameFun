@@ -40,7 +40,7 @@ jobs:
           supabase db dump --db-url "$SUPABASE_DB_URL" --data-only --use-copy -f backup/data.sql
           ls -la backup
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.gate.outputs.run == 'true'
         with:
           name: supabase-backup-${{ github.run_id }}
