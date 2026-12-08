@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * toast-3d.js - Thông báo nổi 3D (phá kỷ lục, mở khóa chiến tích, XP)
  * Dùng textContent nên an toàn với dữ liệu từ game/server.

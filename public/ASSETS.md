@@ -53,3 +53,7 @@ SOFTWARE
 ## Ghi chú tối ưu ảnh (U.2.2)
 - Ảnh tự tạo, không thêm nguồn ngoài. Đã nén lại bằng `sharp`: JPEG mozjpeg quality 80 (`public/assets/ghepthe/*.jpg`), PNG lượng tử hoá bảng màu 256 (`public/assets/icons/*.png`), giữ nguyên kích thước và tên file.
 - Muốn nén lại ảnh gốc mới: dùng cùng thông số trên (không nén chồng nhiều lần vì sẽ giảm chất lượng).
+
+## Ảnh trong build (U.2.2)
+- `scripts/images.mjs` chạy trong `npm run build`: với mỗi `<img>` JPG/PNG trong HTML, sinh thêm bản AVIF + WebP cạnh ảnh gốc, bọc `<picture>`, thêm `width/height`, `loading="lazy"` (ảnh hero: `data-hero` hoặc `fetchpriority="high"`). Ảnh gốc giữ nguyên làm dự phòng.
+- Đã xóa `assets/banner_portal.jpg` (728KB) và `assets/logo_3d.jpg` (520KB): không còn nơi nào dùng (đã grep toàn repo, chỉ còn nhắc trong tài liệu kế hoạch). Icon PWA nằm ở `assets/icons/`.

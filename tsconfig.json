@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": false,
+    "noImplicitAny": false,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": [
+    "types/**/*.d.ts",
+    "src/games/shared/*.js",
+    "src/js/bridge-host.js",
+    "src/js/telemetry.js",
+    "src/js/offline-ui.js",
+    "src/js/site-config.js",
+    "src/js/toast-3d.js",
+    "src/js/daily.js"
+  ]
+}

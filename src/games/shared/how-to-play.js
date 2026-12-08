@@ -1,3 +1,4 @@
+// @ts-check
 (function () {
   'use strict';
   function attach(options) {
@@ -31,7 +32,7 @@
     var body = overlay.querySelector('.howto-body'), dialog = overlay.querySelector('.howto-dialog');
     function open() {
       sources.forEach(function (el) { el.classList.add('howto-moved'); body.appendChild(el); });
-      overlay.hidden = false; document.body.classList.add('howto-open'); dialog.focus();
+      overlay.hidden = false; document.body.classList.add('howto-open'); /** @type {HTMLElement} */ (dialog).focus();
     }
     function close() {
       if (overlay.hidden) return;

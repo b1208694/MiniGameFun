@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * site-guard.js - Chặn game khi admin đã tắt (kể cả mở thẳng link games/<tên>/index.html).
  * Tự nạp js/config.js + js/site-config.js của Portal, đọc cấu hình rồi phủ màn "Đang bảo trì".
@@ -20,7 +21,7 @@
 
     function block(note) {
         if (document.getElementById("site-guard")) return;
-        try { document.querySelectorAll("audio,video").forEach(function (a) { a.pause(); }); } catch (_) {}
+        try { document.querySelectorAll("audio,video").forEach(function (a) { /** @type {HTMLMediaElement} */ (a).pause(); }); } catch (_) {}
         var home = base.replace(/js\/$/, "index.html");
         var d = document.createElement("div");
         d.id = "site-guard";

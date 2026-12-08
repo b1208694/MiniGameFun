@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * bridge-host.js - Phía Portal của MiniGameBridge
  *  Game -> Portal: GAME_READY, GAME_SCORE, GAME_ACHIEVEMENT, GAME_ERROR (PORTAL_BACK vẫn do portal.js xử lý)
@@ -13,7 +14,7 @@
             this.getActiveGame = getActiveGame;
             global.addEventListener("message", (e) => this.onMessage(e));
             global.addEventListener("sfx-change", () => this.sendContext());
-            global.addEventListener("motion-level-change", (e) => this.sendFxLevel(e.detail && e.detail.level));
+            global.addEventListener("motion-level-change", /** @param {CustomEvent} e */ (e) => this.sendFxLevel(e.detail && e.detail.level));
             global.addEventListener("resize", () => this.sendContext());
             global.addEventListener("orientationchange", () => this.sendContext());
             if (global.MiniGameAPI) {

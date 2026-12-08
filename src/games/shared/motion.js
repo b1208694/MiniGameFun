@@ -1,3 +1,4 @@
+// @ts-check
 /* Shared motion preference for Portal and games. */
 (function (global) {
     "use strict";

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * offline-ui.js - Giao diện PWA offline (U.2.1)
  *  - Đăng ký Service Worker.
@@ -60,7 +61,7 @@
     }
 
     function refreshCards() {
-        document.querySelectorAll(".game-portal-card[data-game-id]").forEach((c) => decorate(c, c.dataset.gameId));
+        document.querySelectorAll(".game-portal-card[data-game-id]").forEach((c) => decorate(c, /** @type {HTMLElement} */ (c).dataset.gameId));
     }
 
     function showUpdateBar(reg) {

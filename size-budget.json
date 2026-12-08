@@ -1,0 +1,10 @@
+{
+  "_ghi_chu": "Đơn vị byte. Portal tính gzip; SW lõi, gói game, ảnh tính byte thô. Nới ngân sách phải có lý do trong PR. ghepthe (ảnh màn chơi) và noitu (từ điển 56k từ) nặng hơn mặc định.",
+  "portalJsGzip": 122880,
+  "portalCssGzip": 40960,
+  "portalFirstLoadGzip": 153600,
+  "swCorePrecache": 921600,
+  "gameBundleDefault": 614400,
+  "gameBundles": { "ghepthe": 1536000, "noitu": 1433600 },
+  "largestImage": 204800
+}

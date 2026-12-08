@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * site-config.js - Cấu hình dùng chung do admin quản lý + thống kê truy cập.
  *  - Bật/tắt từng game, theme/background theo sự kiện (có ngày bắt đầu/kết thúc), thông báo toàn site.
@@ -96,7 +97,7 @@
                 var data = null;
                 try { data = t ? JSON.parse(t) : null; } catch (_) {}
                 if (!res.ok) {
-                    var err = new Error((data && (data.message || data.error_description)) || ("HTTP " + res.status));
+                    /** @type {Error & {status?: number}} */ var err = new Error((data && (data.message || data.error_description)) || ("HTTP " + res.status));
                     err.status = res.status;
                     throw err;
                 }

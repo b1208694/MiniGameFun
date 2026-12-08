@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * sfx.js - Âm thanh dùng chung (Portal + 7 game). Mã tự viết, không thư viện.
  *  - MỘT AudioContext cho cả trang; bus: master -> (sfx | music).
@@ -23,7 +24,7 @@
     // Thư mục assets: suy ra từ vị trí file này (…/games/shared/sfx.js -> …/assets/)
     const script = document.currentScript;
     const ASSETS = (function () {
-        try { return new URL("../../assets/", script.src).href; } catch (_) { return "/assets/"; }
+        try { return new URL("../../assets/", /** @type {HTMLScriptElement} */ (script).src).href; } catch (_) { return "/assets/"; }
     })();
 
     // Tên sự kiện -> file (nhiều file = chọn ngẫu nhiên cho đỡ nhàm) + âm lượng gốc
@@ -134,7 +135,7 @@
         const c = ensureCtx();
         if (!c) return Promise.resolve(null);
         const p = fetch(ASSETS + file + ".mp3")
-            .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+            .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
             .then((data) => new Promise((res, rej) => c.decodeAudioData(data, res, rej)))
             .then((buf) => { buffers.set(file, buf); return buf; })
             .catch(() => null);

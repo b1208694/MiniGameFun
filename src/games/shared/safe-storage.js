@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * safe-storage.js - Chống crash khi trình duyệt/iframe chặn localStorage (chế độ Khách vẫn phải chạy).
  * Nạp ĐẦU TIÊN trong <head> của mọi game. Nếu truy cập localStorage ném lỗi (SecurityError, chế độ riêng tư,

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * telemetry.js - Báo lỗi JS (U.7.1) + Web Vitals thực tế (U.7.2), ẩn danh.
  *  - Ghi qua RPC report_error / report_vitals (supabase/migrations/009_client_telemetry.sql).
@@ -124,7 +125,7 @@
     observe("event", (e) => { if (e.interactionId && (vitals.inp === null || e.duration > vitals.inp)) vitals.inp = e.duration; }, { durationThreshold: 40 });
     observe("paint", (e) => { if (e.name === "first-contentful-paint") vitals.fcp = e.startTime; });
     try {
-        const nav = performance.getEntriesByType("navigation")[0];
+        const nav = /** @type {PerformanceNavigationTiming} */ (performance.getEntriesByType("navigation")[0]);
         if (nav) vitals.ttfb = nav.responseStart;
     } catch (_) {}
 

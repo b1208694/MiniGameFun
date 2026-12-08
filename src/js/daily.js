@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * daily.js - Thử thách hằng ngày (6D.2, phiên bản phía client)
  * 3 nhiệm vụ mỗi ngày sinh từ seed theo ngày (cùng ngày = cùng nhiệm vụ), chuỗi ngày liên tiếp.

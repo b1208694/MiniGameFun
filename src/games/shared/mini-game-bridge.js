@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * mini-game-bridge.js - Cầu nối chuẩn hóa Game Con <-> Portal qua postMessage.
  * Game -> Portal: GAME_READY, GAME_SCORE, GAME_ACHIEVEMENT, GAME_ERROR (lỗi JS, U.7.1), PORTAL_BACK (tương thích ngược)
@@ -15,6 +16,10 @@
 
     let roundStart = Date.now();
 
+    /**
+     * @param {import("../../../types/bridge").GameToPortalMessage["type"]} type
+     * @param {Record<string, unknown>} [payload]
+     */
     function postToPortal(type, payload) {
         if (!global.parent || global.parent === global) return;
         try {
@@ -22,6 +27,7 @@
         } catch (_) {}
     }
 
+    /** @type {import("../../../types/bridge").MiniGameBridgeApi} */
     const Bridge = {
         gameId: GAME_ID,
         userContext: null,
@@ -51,6 +57,7 @@
 
         /** data: { achievementKey, value } */
         unlockAchievement(data) {
+            /** @type {{gameId?: string, achievementKey?: string, value?: number}} */
             const d = data || {};
             postToPortal("GAME_ACHIEVEMENT", {
                 gameId: d.gameId || GAME_ID,

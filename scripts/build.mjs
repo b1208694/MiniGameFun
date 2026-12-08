@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { optimize } from './optimize.mjs';
+import { optimizeImages } from './images.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -39,6 +40,8 @@ copyRecursive(SRC_DIR, DIST_DIR);
 
 // Gộp CSS theo trang, nén JS/CSS, gắn ?v=hash (bỏ qua với --no-optimize để gỡ lỗi)
 if (!process.argv.includes('--no-optimize')) await optimize(DIST_DIR);
+// Ảnh JPG/PNG dùng bởi <img> trong HTML → AVIF/WebP + <picture> + width/height (U.2.2)
+await optimizeImages(DIST_DIR);
 
 // ── Service Worker 2 tầng (U.2.1): CORE tải lúc cài, mỗi game một bộ file tải khi cần ──
 const all = listFiles(DIST_DIR).filter((f) => f !== 'sw.js' && !f.endsWith('.map')).sort();
@@ -53,7 +56,7 @@ function refsOf(rel, seen = new Set()) {
   const text = fs.readFileSync(path.join(DIST_DIR, rel), 'utf8');
   const dir = path.posix.dirname(rel);
   const re = rel.endsWith('.html')
-    ? /\b(?:src|href)=["']([^"']+)["']/g
+    ? /\b(?:src|href|srcset)=["']([^"']+)["']/g // srcset: <picture><source> của images.mjs (mỗi nguồn một URL)
     : /(?:url\(\s*['"]?([^'")]+)['"]?\s*\)|@import\s*['"]([^'"]+)['"])/g;
   for (const m of text.matchAll(re)) {
     const u = (m[1] || m[2] || '').split(/[?#]/)[0].trim();
