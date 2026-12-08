@@ -15,7 +15,7 @@
     "test:e2e": "npm run build && playwright test",
     "test:e2e:ui": "playwright test --ui",
     "lint": "eslint .",
-    "test:sql": "node tests/sql/migrations.test.mjs",
+    "test:sql": "node tests/sql/migrations.test.mjs && node tests/sql/online-friends.test.mjs",
     "typecheck": "tsc -p .",
     "size": "node scripts/size-budget.mjs",
     "test:visual": "node scripts/test-visual.mjs",

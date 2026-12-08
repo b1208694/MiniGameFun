@@ -275,10 +275,25 @@
 
             if (API.isSignedIn() && (await ensureFreshSession())) {
                 try {
-                    const r = await rpc("submit_game_score", {
+                    const args = {
                         p_game_id: gameId, p_mode: mode, p_score: score, p_is_win: isWin,
                         p_duration_sec: durationSec, p_meta: meta
-                    });
+                    };
+                    // U.3.2: token phiên chơi (chỉ có khi server đã chạy migration 010) + nhật ký thao tác (game có seed)
+                    const token = typeof data.sessionToken === "string" && /^[0-9a-f-]{36}$/i.test(data.sessionToken) ? data.sessionToken : "";
+                    if (token) {
+                        args.p_session = token;
+                        if (Array.isArray(data.log) && data.log.length) args.p_log = data.log.slice(0, 2000);
+                    }
+                    let r;
+                    try {
+                        r = await rpc("submit_game_score", args);
+                    } catch (err) {
+                        // Phiên hết hạn/không hợp lệ (để tab quá lâu...) → gửi lại không kèm token; server quyết định có nhận không
+                        if (!token || !/invalid_session|session_expired/.test(err.message)) throw err;
+                        delete args.p_session; delete args.p_log;
+                        r = await rpc("submit_game_score", args);
+                    }
                     result = { xpGained: r.xp_gained, newBest: r.new_best, unlocked: r.unlocked || [], bestScore: r.best_score };
                     await refreshRemoteProfile();
                 } catch (err) {
@@ -302,6 +317,19 @@
             emit("profile", API.getProfile());
             result.unlocked.forEach((id) => emit("unlock", ACHIEVEMENTS.find((a) => a.id === id)));
             return result;
+        },
+
+        /**
+         * U.3.2: xin máy chủ cấp phiên chơi cho một ván. Khách / chưa cấu hình / lỗi mạng → null (không gọi mạng với Khách).
+         * @returns {Promise<{token:string, seed:number, startedAt:number}|null>}
+         */
+        async startGameSession(gameId, mode) {
+            if (!MAX_SCORE[gameId] || !isConfigured() || !API.isSignedIn()) return null;
+            try {
+                if (!(await ensureFreshSession())) return null;
+                const r = await rpc("start_game_session", { p_game: gameId, p_mode: mode ? String(mode).slice(0, 32) : null });
+                return r && r.token ? { token: String(r.token), seed: Number(r.seed) || 0, startedAt: Date.now() } : null;
+            } catch (_) { return null; }
         },
 
         /** Báo tiến độ chiến tích dạng metric (combo, chuỗi từ, màn đã qua...). Lấy giá trị lớn nhất. */
@@ -357,10 +385,43 @@
             };
         },
 
+        /**
+         * U.6.4: BXH mùa giải tuần (Thứ Hai 00:00 giờ VN, bỏ điểm chờ duyệt). weekOffset 1 = tuần trước.
+         * Server chưa có migration 012 → dùng BXH "week" cũ; Khách/offline → như getLeaderboard (chỉ mình).
+         * @returns {Promise<{source:"server"|"local", entries:Array, weekStart?:string, weekEnd?:string}>}
+         */
+        async getWeeklyLeaderboard({ gameId = "all", difficulty = "all", weekOffset = 0 } = {}) {
+            if (isConfigured()) {
+                try {
+                    await ensureFreshSession();
+                    const rows = await rpc("get_weekly_leaderboard", {
+                        p_game_id: gameId, p_diff: difficulty === "all" ? null : difficulty,
+                        p_week_offset: Math.max(0, Math.min(52, Number(weekOffset) || 0)), p_limit: 20
+                    });
+                    const myId = session && session.user && session.user.id;
+                    const first = (rows || [])[0];
+                    return {
+                        source: "server",
+                        weekStart: first ? first.week_start : undefined,
+                        weekEnd: first ? first.week_end : undefined,
+                        entries: (rows || []).map((r) => ({
+                            rank: Number(r.rank), name: r.display_name, avatar: r.avatar_id,
+                            value: Number(r.value), wins: Number(r.wins), isMe: Boolean(myId && r.user_id === myId)
+                        }))
+                    };
+                } catch (_) { /* chưa có RPC mới hoặc mất mạng → rơi xuống BXH tuần cũ */ }
+            }
+            if (Number(weekOffset) > 0) return { source: "local", entries: [] }; // tuần trước chỉ có trên máy chủ
+            return API.getLeaderboard({ gameId, period: "week", difficulty });
+        },
+
         /* ───────────── Xác thực ───────────── */
-        async signUp(email, password, displayName) {
+        // captchaToken (U.3.4): token Cloudflare Turnstile, bắt buộc khi đã bật Captcha ở Supabase Auth.
+        async signUp(email, password, displayName, captchaToken) {
             if (!isConfigured()) throw new Error("Chưa cấu hình Supabase.");
-            const r = await sbFetch("/auth/v1/signup", { method: "POST", auth: false, body: { email, password, data: { display_name: displayName || undefined } } });
+            const body = { email, password, data: { display_name: displayName || undefined } };
+            if (captchaToken) body.gotrue_meta_security = { captcha_token: captchaToken };
+            const r = await sbFetch("/auth/v1/signup", { method: "POST", auth: false, body });
             if (r && r.access_token) {
                 saveSession(sessionFromTokenResponse(r));
                 await API._afterSignIn();
@@ -369,18 +430,22 @@
             return { needsConfirm: true };
         },
 
-        async signIn(email, password) {
+        async signIn(email, password, captchaToken) {
             if (!isConfigured()) throw new Error("Chưa cấu hình Supabase.");
-            const r = await sbFetch("/auth/v1/token?grant_type=password", { method: "POST", auth: false, body: { email, password } });
+            const body = { email, password };
+            if (captchaToken) body.gotrue_meta_security = { captcha_token: captchaToken };
+            const r = await sbFetch("/auth/v1/token?grant_type=password", { method: "POST", auth: false, body });
             saveSession(sessionFromTokenResponse(r));
             await API._afterSignIn();
         },
 
         /** Gửi email đặt lại mật khẩu. Luôn báo thành công (server không tiết lộ email có tồn tại hay không). */
-        async resetPassword(email) {
+        async resetPassword(email, captchaToken) {
             if (!isConfigured()) throw new Error("Chưa cấu hình Supabase.");
             const redirect = encodeURIComponent(global.location.origin + global.location.pathname);
-            await sbFetch("/auth/v1/recover?redirect_to=" + redirect, { method: "POST", auth: false, body: { email } });
+            const body = { email };
+            if (captchaToken) body.gotrue_meta_security = { captcha_token: captchaToken };
+            await sbFetch("/auth/v1/recover?redirect_to=" + redirect, { method: "POST", auth: false, body });
         },
 
         /** true (một lần) nếu trang vừa được mở từ link đặt lại mật khẩu: UI nên hiện hộp "Đặt mật khẩu mới". */

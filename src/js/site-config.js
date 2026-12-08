@@ -340,6 +340,11 @@
         load: load, save: save, get: function () { return clone(cfg); },
         isGameEnabled: isGameEnabled, gameNote: gameNote, activeEvent: activeEvent, applyGame: applyGame,
         track: track, stats: stats, telemetry: telemetry, funnel: funnel, checkAdmin: checkAdmin, normalize: normalize,
+        /** Gọi RPC bất kỳ bằng phiên hiện tại (trang admin: duyệt điểm U.5.6, mùa giải U.6.4). Không có Supabase → null. */
+        rpc: function (name, body) {
+            if (!remote()) return Promise.resolve(null);
+            return sbFetch("/rest/v1/rpc/" + name, { method: "POST", body: body || {} });
+        },
         onChange: function (fn) { listeners.push(fn); },
         todayStr: todayStr, escapeHtml: escapeHtml
     };

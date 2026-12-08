@@ -31,7 +31,8 @@
                 <button class="ad-tab" data-tab="notice" role="tab">📢 Thông báo</button>
                 <button class="ad-tab" data-tab="health" role="tab">🩺 Lỗi &amp; tốc độ</button>
                 <button class="ad-tab" data-tab="funnel" role="tab">📈 Phễu</button>
-                <button class="ad-tab" data-tab="flags" role="tab">🚩 Cờ tính năng</button>
+                <button class="ad-tab" data-tab="flags" role="tab">🎚️ Cờ tính năng</button>
+                <button class="ad-tab" data-tab="review" role="tab">🚩 Điểm cần duyệt</button>
             </nav>
 
             <!-- Thống kê -->
@@ -122,6 +123,31 @@
                         <button id="flag-add" class="ad-btn">+ Thêm cờ</button>
                     </div>
                     <div id="flags-list"></div>
+                </div>
+            </section>
+
+            <!-- Điểm bất thường chờ duyệt (U.5.6) + mùa giải tuần (U.6.4) -->
+            <section id="tab-review" class="ad-panel" hidden>
+                <div class="ad-row">
+                    <label>Trạng thái
+                        <select id="review-status">
+                            <option value="pending" selected>Chờ duyệt</option>
+                            <option value="approved">Đã duyệt</option>
+                            <option value="rejected">Đã từ chối</option>
+                        </select>
+                    </label>
+                    <button id="review-refresh" class="ad-btn">↻ Tải lại</button>
+                </div>
+                <div class="ad-card">
+                    <h2>Điểm bất thường</h2>
+                    <p class="ad-sub">Điểm vượt xa mặt bằng chung của cùng game và chế độ (z-score) được tự đánh dấu: vẫn được ghi nhưng bị ẩn khỏi bảng xếp hạng cho tới khi duyệt. Từ chối sẽ trừ lại XP của ván đó và tính lại kỷ lục người chơi.</p>
+                    <div id="review-list"></div>
+                </div>
+                <div class="ad-card">
+                    <h2>Mùa giải tuần</h2>
+                    <p class="ad-sub">Top 3 mỗi bảng tuần trước nhận huy hiệu mùa. Thường do lịch pg_cron tự chạy lúc 00:05 thứ Hai; bấm nút nếu cần trao tay (gọi lại không tạo trùng).</p>
+                    <button id="season-award" class="ad-btn">🏅 Trao huy hiệu tuần trước</button>
+                    <span id="season-status" class="ad-sub" role="status"></span>
                 </div>
             </section>
 

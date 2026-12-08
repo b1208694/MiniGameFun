@@ -1,17 +1,22 @@
 // @ts-check
 /**
  * bridge-host.js - Phía Portal của MiniGameBridge
- *  Game -> Portal: GAME_READY, GAME_START (mỗi ván, phễu U.7.3), GAME_SCORE, GAME_ACHIEVEMENT, GAME_ERROR, GAME_ONLINE_RESULT (PORTAL_BACK vẫn do portal.js xử lý)
- *  Portal -> Game: PORTAL_USER_CONTEXT
+ *  Game -> Portal: GAME_READY, GAME_START (phễu U.7.3), GAME_ROUND_START, GAME_SCORE, GAME_ACHIEVEMENT, GAME_ERROR, GAME_ONLINE_RESULT (PORTAL_BACK vẫn do portal.js xử lý)
+ *  Portal -> Game: PORTAL_USER_CONTEXT, PORTAL_SESSION
+ *  U.3.2: người chơi đã đăng nhập → mỗi ván xin máy chủ một phiên chơi (token + seed) khi game sẵn sàng / bắt đầu ván,
+ *  token đi kèm điểm khi ghi. Khách không gọi mạng (chơi offline hoàn toàn).
  * Chỉ nhận tin từ đúng iframe đang chạy, cùng origin, và gameId phải khớp game đang mở.
  */
 (function (global) {
-    const ALLOWED = new Set(["GAME_READY", "GAME_START", "GAME_SCORE", "GAME_ACHIEVEMENT", "GAME_ERROR", "GAME_ONLINE_RESULT"]);
+    const ALLOWED = new Set(["GAME_READY", "GAME_START", "GAME_ROUND_START", "GAME_SCORE", "GAME_ACHIEVEMENT", "GAME_ERROR", "GAME_ONLINE_RESULT"]);
+    const SESSION_REUSE_MS = 5000;   // xin phiên trong vòng 5 giây trước đó thì dùng lại, không xin thêm
+    const SESSION_WAIT_MS = 1500;    // khi ghi điểm, chờ phiên đang xin tối đa chừng này
 
     class BridgeHost {
         constructor(getIframe, getActiveGame) {
             this.getIframe = getIframe;
             this.getActiveGame = getActiveGame;
+            this.session = null; // { gameId, requestedAt, promise, data: {token, seed} | null }
             global.addEventListener("message", (e) => this.onMessage(e));
             global.addEventListener("sfx-change", () => this.sendContext());
             global.addEventListener("motion-level-change", /** @param {CustomEvent} e */ (e) => this.sendFxLevel(e.detail && e.detail.level));
@@ -64,6 +69,36 @@
             try { frame.contentWindow.postMessage(msg, global.location.origin); } catch (_) {}
         }
 
+        /** Xin phiên chơi mới cho game đang mở (chỉ khi đã đăng nhập). force=false: dùng lại phiên vừa xin. */
+        newSession(game, force) {
+            const api = global.MiniGameAPI;
+            if (!game || !api || typeof api.startGameSession !== "function" || !api.isSignedIn()) { this.session = null; return; }
+            const cur = this.session;
+            if (!force && cur && cur.gameId === game.id && Date.now() - cur.requestedAt < SESSION_REUSE_MS) return;
+            const s = { gameId: game.id, requestedAt: Date.now(), data: null };
+            s.promise = api.startGameSession(game.id).then((d) => {
+                s.data = d || null;
+                if (d && this.session === s) this.sendSession(d);
+                return s.data;
+            }, () => null);
+            this.session = s;
+        }
+
+        /** Lấy (và tiêu) phiên của game này để gửi kèm điểm. Không có / chưa kịp xin → null (server tự quyết). */
+        async takeSession(gameId) {
+            const s = this.session;
+            this.session = null;
+            if (!s || s.gameId !== gameId) return null;
+            if (s.data) return s.data;
+            return Promise.race([s.promise, new Promise((r) => global.setTimeout(() => r(null), SESSION_WAIT_MS))]);
+        }
+
+        sendSession(d) {
+            const frame = this.getIframe();
+            if (!frame || !frame.contentWindow) return;
+            try { frame.contentWindow.postMessage({ type: "PORTAL_SESSION", payload: { seed: d.seed } }, global.location.origin); } catch (_) {}
+        }
+
         sendFxLevel(level) {
             if (!["full", "lite", "off"].includes(level)) return;
             const frame = this.getIframe();
@@ -86,6 +121,11 @@
             if (data.type === "GAME_READY") {
                 this.sendContext();
                 global.setTimeout(() => this.sendContext(), 600); // đo lại khi HUD đã ổn định
+                this.newSession(game, false);
+                return;
+            }
+            if (data.type === "GAME_ROUND_START") {
+                this.newSession(game, false);
                 return;
             }
             if (data.type === "GAME_ERROR") {
@@ -103,7 +143,11 @@
 
             if (data.type === "GAME_SCORE") {
                 const before = api.getProfile();
-                const r = await api.submitScore(payload);
+                const sess = await this.takeSession(game.id);
+                // Token chỉ do Portal gắn (game không tự đặt được); log chỉ gửi khi có phiên
+                const submission = { ...payload, sessionToken: sess ? sess.token : undefined, log: sess && Array.isArray(payload.log) ? payload.log : undefined };
+                const r = await api.submitScore(submission);
+                { const g = this.getActiveGame(); if (g && g.id === game.id) this.newSession(game, true); } // chuẩn bị sẵn phiên cho ván kế tiếp
                 if (r) {
                     this.announceScore(game, r);
                     const achievements = (r.unlocked || []).map((key) => {

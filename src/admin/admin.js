@@ -392,13 +392,77 @@ window.EventFXForce = true;
         });
     }
 
+    /* ───────────── Điểm cần duyệt (U.5.6) ───────────── */
+    var reviewLoaded = false;
+    function gameInfo(id) {
+        return (typeof PORTAL_GAMES !== "undefined" ? PORTAL_GAMES : []).filter(function (x) { return x.id === id; })[0];
+    }
+    function loadReview() {
+        reviewLoaded = true;
+        var host = $("review-list");
+        var status = $("review-status").value;
+        host.textContent = "Đang tải…";
+        SC.rpc("admin_list_flagged_scores", { p_status: status, p_limit: 100 }).then(function (r) {
+            host.textContent = "";
+            if (!r) { host.textContent = "Chưa kết nối Supabase: hàng chờ duyệt chỉ có trên bản đã deploy."; return; }
+            var tab = document.querySelector('.ad-tab[data-tab="review"]');
+            if (tab) tab.textContent = "🚩 Điểm cần duyệt" + (r.pending_total ? " (" + r.pending_total + ")" : "");
+            var items = r.items || [];
+            if (!items.length) { host.textContent = status === "pending" ? "Không có điểm nào chờ duyệt 🎉" : "Chưa có mục nào."; return; }
+            var table = el("table", { class: "ad-table" });
+            table.appendChild(el("tr", {}, ["Lúc", "Người chơi", "Game", "Chế độ", "Điểm", "Kỷ lục trước", "Lý do", "Phiên", ""].map(function (h) { return el("th", { text: h }); })));
+            items.forEach(function (it) {
+                var info = gameInfo(it.game_id);
+                var actions = el("td", { class: "ad-actions" });
+                function decide(approve) {
+                    if (!approve && !window.confirm("Từ chối điểm " + fmt(it.score) + " của " + (it.display_name || "?") + "? Điểm sẽ không lên bảng xếp hạng và XP ván này bị trừ.")) return;
+                    actions.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+                    SC.rpc("admin_review_score", { p_score_id: it.id, p_approve: approve, p_note: null }).then(function () {
+                        setStatus((approve ? "Đã duyệt" : "Đã từ chối") + " điểm #" + it.id, "ok");
+                        loadReview();
+                    }).catch(function (e) {
+                        setStatus("Không cập nhật được: " + ((e && e.message) || "lỗi"), "err");
+                        actions.querySelectorAll("button").forEach(function (b) { b.disabled = false; });
+                    });
+                }
+                if (it.status !== "approved") actions.appendChild(el("button", { class: "ad-btn", type: "button", text: "✅ Duyệt", onclick: function () { decide(true); } }));
+                if (it.status !== "rejected") actions.appendChild(el("button", { class: "ad-btn ad-btn--ghost", type: "button", text: "⛔ Từ chối", onclick: function () { decide(false); } }));
+                table.appendChild(el("tr", {}, [
+                    el("td", { text: it.created_at ? new Date(it.created_at).toLocaleString("vi-VN") : "" }),
+                    el("td", { text: (it.display_name || "?") + (it.user_rejected ? " (đã bị từ chối " + it.user_rejected + " lần)" : "") }),
+                    el("td", { text: info ? info.icon + " " + info.title : it.game_id }),
+                    el("td", { text: it.mode }),
+                    el("td", { text: fmt(it.score) }),
+                    el("td", { text: it.user_prev_best == null ? "—" : fmt(it.user_prev_best) }),
+                    el("td", { text: it.reason || "", class: "ad-msg" }),
+                    el("td", { text: it.verified ? "Có token" : "Không token" }),
+                    actions
+                ]));
+            });
+            host.appendChild(table);
+        }).catch(function (e) {
+            host.textContent = "Không tải được: " + ((e && e.message) || "lỗi") + " (đã chạy migration 011 chưa?)";
+        });
+    }
+    function awardSeason() {
+        var st = $("season-status");
+        if (!window.confirm("Trao huy hiệu mùa cho Top 3 mỗi bảng của tuần trước?")) return;
+        st.textContent = "Đang trao…";
+        SC.rpc("award_weekly_season", { p_week_offset: 1 }).then(function (r) {
+            st.textContent = r ? "Đã trao " + fmt(r.awarded) + " huy hiệu mới." : "Chưa kết nối Supabase.";
+        }).catch(function (e) {
+            st.textContent = "Không trao được: " + ((e && e.message) || "lỗi") + " (đã chạy migration 012 chưa?)";
+        });
+    }
+
     /* ───────────── Sự kiện giao diện ───────────── */
     document.querySelectorAll(".ad-tab").forEach(function (b) {
         b.addEventListener("click", function () {
             document.querySelectorAll(".ad-tab").forEach(function (x) { x.classList.toggle("active", x === b); });
-            ["stats", "games", "events", "notice", "health", "funnel", "flags"].forEach(function (t) { $("tab-" + t).hidden = t !== b.dataset.tab; });
+            ["stats", "games", "events", "notice", "health", "funnel", "flags", "review"].forEach(function (t) { $("tab-" + t).hidden = t !== b.dataset.tab; });
             if (b.dataset.tab === "health" && !healthLoaded) loadHealth();
             if (b.dataset.tab === "funnel" && !funnelLoaded) loadFunnel();
+            if (b.dataset.tab === "review" && !reviewLoaded) loadReview();
         });
     });
     $("stats-refresh").addEventListener("click", loadStats);
@@ -407,6 +471,9 @@ window.EventFXForce = true;
     $("funnel-days").addEventListener("change", loadFunnel);
     $("flag-add").addEventListener("click", addFlag);
     $("health-days").addEventListener("change", loadHealth);
+    $("review-refresh").addEventListener("click", loadReview);
+    $("review-status").addEventListener("change", loadReview);
+    $("season-award").addEventListener("click", awardSeason);
     $("stats-days").addEventListener("change", loadStats);
     $("stats-seed").addEventListener("click", seedLocalStats);
     $("stats-clear").addEventListener("click", function () {

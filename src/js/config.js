@@ -35,6 +35,9 @@
         siteUrl: "https://minigamehub.tnhweb.workers.dev",
         // Khóa công khai VAPID (Web Push). Để trống = ẩn mục bật thông báo (xem supabase/functions/send-reminders/README.md)
         vapidPublicKey: "",
+        // U.3.4: Cloudflare Turnstile (vô hình) cho đăng ký/đăng nhập email. Rỗng = tắt, không tải script.
+        // Khi điền site key phải bật Captcha (Turnstile + secret key) ở Supabase: Authentication → Attack Protection.
+        turnstileSiteKey: "",
         contactEmail: "minigamehubvn@gmail.com"
     };
 

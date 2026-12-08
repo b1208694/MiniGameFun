@@ -91,6 +91,14 @@
         "select",
         "delete"
       ]
+    },
+    "season_badges": {
+      "anon": [
+        "select"
+      ],
+      "authenticated": [
+        "select"
+      ]
     }
   },
   "_hamNoiBo": "Hàm security definer chỉ gọi nội bộ: anon/authenticated KHÔNG được EXECUTE.",
@@ -106,6 +114,8 @@
     "track_event",
     "report_error",
     "report_vitals",
-    "track_funnel"
+    "track_funnel",
+    "get_weekly_leaderboard",
+    "season_week_start"
   ]
 }
