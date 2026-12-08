@@ -1,6 +1,8 @@
 /**
  * components-3d.css - Các thành phần UI 3D Tactile (Nút nổi, Thẻ Cartridge, Bục Vinh Quang, Tủ Chiến Tích)
  */
+@layer components {
+
 
 /* Nút bấm 3D vật lý */
 .btn-3d {
@@ -533,7 +535,7 @@
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fff6c8, #fbbf24 60%, #b45309);
+    background: radial-gradient(circle at 35% 30%, var(--bgl-fff6c8), #fbbf24 60%, #b45309);
     box-shadow: 0 3px 0 rgba(146, 100, 0, 0.6), inset 0 0 0 3px rgba(255, 255, 255, 0.55);
     transform-style: preserve-3d;
     backface-visibility: visible;
@@ -599,3 +601,4 @@ html[data-fx-level="off"] .toast-3d.show .toast-3d-badge { animation: none; }
 .card-big-icon .emoji3d { filter: drop-shadow(0 6px 0 rgba(42, 27, 93, 0.28)); }
 .dock-item-icon, .hud-pill-avatar, .trophy-icon-3d, .avatar-choice { line-height: 1; }
 .dock-item-icon .emoji3d { vertical-align: 0; }
+}

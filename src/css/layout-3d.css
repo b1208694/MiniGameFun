@@ -1,6 +1,8 @@
 /**
  * layout-3d.css - Bố cục 3D Arcade Hub, Floating Header, Bottom 3D Dock & Edge-to-Edge Player
  */
+@layer components {
+
 
 body {
     display: flex;
@@ -45,7 +47,7 @@ body {
 .brand-text h1 {
     font-size: 1.28rem;
     font-weight: 900;
-    background: linear-gradient(135deg, #FFFFFF 0%, #67E8F9 60%, #A5B4FC 100%);
+    background: linear-gradient(135deg, var(--bgl-ffffff) 0%, #67E8F9 60%, #A5B4FC 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     line-height: 1.15;
@@ -716,10 +718,10 @@ body.is-playing .desktop-nav-tabs {
     margin-top: 6px;
     min-height: 44px;
     padding: 4px 12px;
-    border: 2px solid var(--ink, #2A1B5D);
+    border: 2px solid var(--ink, var(--edge));
     border-radius: 999px;
-    background: #fff;
-    color: var(--ink, #2A1B5D);
+    background: var(--bgl-ffffff);
+    color: var(--ink, var(--ink));
     font: inherit;
     font-size: 0.78rem;
     font-weight: 800;
@@ -727,10 +729,10 @@ body.is-playing .desktop-nav-tabs {
     cursor: pointer;
     align-self: flex-start;
 }
-.btn-offline:hover { background: #FFF1B8; }
+.btn-offline:hover { background: var(--bgl-fff1b8); }
 .btn-offline:focus-visible { outline: 3px solid var(--accent, #FF5FA2); outline-offset: 2px; }
-.btn-offline.is-cached { background: #DDF7E3; border-color: #1F7A3A; color: #145A2A; }
-.btn-offline.is-busy { cursor: progress; background: #E0F4FF; }
+.btn-offline.is-cached { background: var(--bgl-ddf7e3); border-color: #1F7A3A; color: var(--fgd-145a2a); }
+.btn-offline.is-busy { cursor: progress; background: var(--bgl-e0f4ff); }
 
 /* Dải "Có bản mới" (js/offline-ui.js) */
 .sw-update-bar {
@@ -745,12 +747,12 @@ body.is-playing .desktop-nav-tabs {
     width: max-content;
     max-width: min(440px, calc(100% - 24px));
     padding: 8px 8px 8px 16px;
-    border: 3px solid var(--ink, #2A1B5D);
+    border: 3px solid var(--ink, var(--edge));
     border-radius: 18px;
-    background: #fff;
-    color: var(--ink, #2A1B5D);
+    background: var(--bgl-ffffff);
+    color: var(--ink, var(--ink));
     font-weight: 800;
-    box-shadow: 0 4px 0 var(--ink, #2A1B5D);
+    box-shadow: 0 4px 0 var(--ink, var(--edge));
 }
 .sw-update-bar > span { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
 .sw-update-bar .btn-3d { flex: 0 0 auto; min-height: 44px; padding: 0 16px; white-space: nowrap; }
@@ -774,3 +776,4 @@ body.is-playing .sw-update-bar { display: none; }
 .friend-bests { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.82rem; }
 .friend-best { padding: 2px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.06); font-weight: 800; }
 .friend-remove { min-height: 44px; }
+}

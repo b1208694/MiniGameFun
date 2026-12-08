@@ -101,7 +101,7 @@
         const label = opts.scoreLabel || "điểm";
         overlay = document.createElement("div");
         overlay.className = "rs-overlay";
-        overlay.innerHTML = '<section class="rs-dialog cp-modal-card" role="dialog" aria-modal="true" aria-labelledby="rs-title" aria-describedby="rs-score"><div class="rs-main"><p class="rs-kicker">KẾT QUẢ VÁN CHƠI</p><h2 class="rs-title" id="rs-title"></h2><div class="rs-score" id="rs-score"><strong class="rs-score-value"></strong><span class="rs-score-label"></span></div><div class="rs-stars" aria-label="Số sao"></div><p class="rs-record" aria-live="polite"></p><p class="rs-challenge" aria-live="polite"></p><div class="rs-stats"></div></div><aside class="rs-extra" aria-live="polite" aria-atomic="true"><div class="rs-portal-lines"><p class="rs-xp"></p><p class="rs-level"></p><ul class="rs-achievements"></ul></div></aside><div class="rs-actions"><button type="button" class="cp-btn rs-replay"></button><button type="button" class="cp-btn cp-btn--ghost rs-lobby">Về sảnh</button><button type="button" class="cp-btn cp-btn--yellow rs-share" hidden>Chia sẻ</button></div></section>';
+        overlay.innerHTML = '<section class="rs-dialog cp-modal-card" role="dialog" aria-modal="true" aria-labelledby="rs-title" aria-describedby="rs-score"><div class="rs-main"><p class="rs-kicker">KẾT QUẢ VÁN CHƠI</p><h2 class="rs-title" id="rs-title"></h2><div class="rs-score" id="rs-score"><strong class="rs-score-value"></strong><span class="rs-score-label"></span></div><div class="rs-stars" role="img" aria-label="Số sao"></div><p class="rs-record" aria-live="polite"></p><p class="rs-challenge" aria-live="polite"></p><div class="rs-stats"></div></div><aside class="rs-extra" aria-live="polite" aria-atomic="true"><div class="rs-portal-lines"><p class="rs-xp"></p><p class="rs-level"></p><ul class="rs-achievements"></ul></div></aside><p class="sr-only rs-announce" role="status" aria-live="polite" aria-atomic="true"></p><div class="rs-actions"><button type="button" class="cp-btn rs-replay"></button><button type="button" class="cp-btn cp-btn--ghost rs-lobby">Về sảnh</button><button type="button" class="cp-btn cp-btn--yellow rs-share" hidden>Chia sẻ</button></div></section>';
         const $ = (s) => overlay.querySelector(s);
         const title = opts.title || (opts.isWin ? "Bạn đã thắng!" : "Ván chơi kết thúc");
         $(".rs-title").textContent = title;
@@ -130,6 +130,7 @@
         if (opts.stars != null) {
             stars.hidden = false;
             const count = Math.max(0, Math.min(3, Math.floor(number(opts.stars))));
+            stars.setAttribute("aria-label", `S\u1ED1 sao: ${count} tr\u00EAn 3`);
             for (let i = 0; i < 3; i++) {
                 const star = document.createElement("span"); star.textContent = "★";
                 star.className = i < count ? "is-earned" : ""; star.setAttribute("aria-hidden", "true"); stars.appendChild(star);
@@ -189,7 +190,10 @@
         requestAnimationFrame(() => { if (overlay) $(".rs-replay").focus(); });
         const level = global.Motion ? global.Motion.level() : "full";
         const isRecord = best != null && score > best;
-        try { if (opts.customSound) opts.customSound(isRecord); else if (global.Sfx) global.Sfx.play(isRecord ? "record" : opts.isWin ? "win" : "lose"); } catch (_) {}
+        // Announce the result once after insertion; do not announce each score count tick.
+        const announce = [title, `${score.toLocaleString()} ${label}`, stars.hidden ? "" : stars.getAttribute("aria-label"), record.textContent].filter(Boolean).join(". ");
+        global.setTimeout(() => { const a = overlay && overlay.querySelector(".rs-announce"); if (a) a.textContent = announce; }, 120);
+        try { if (opts.customSound) { opts.customSound(isRecord); if (global.Haptics) global.Haptics[isRecord || opts.isWin ? "win" : "lose"](); } else if (global.Sfx) global.Sfx.play(isRecord ? "record" : opts.isWin ? "win" : "lose"); } catch (_) {}
         try { if (level !== "off" && (isRecord || opts.isWin) && global.FX && global.FX.preset) global.FX.preset(isRecord ? "record" : "win"); } catch (_) {}
 
         const applyPortalResult = (data) => {

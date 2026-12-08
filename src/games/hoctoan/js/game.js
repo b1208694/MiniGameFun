@@ -97,6 +97,7 @@
         el.textContent = this.lang === "en" && ui[k] ? ui[k] : el.dataset.vi;
       });
       $("btn-lang").textContent = this.lang === "en" ? "EN" : "VI";
+      $("btn-lang").setAttribute("aria-label", `${$("btn-lang").textContent}: đổi ngôn ngữ / Switch language`);
       const how = document.querySelector(".howto-btn");
       if (how) how.textContent = this.tr("Cách chơi", "How to play");
       $("input-name2").placeholder = this.tr("Người chơi 2", "Player 2");
