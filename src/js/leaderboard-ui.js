@@ -92,7 +92,10 @@
             if (!this.podiumEl || !this.listEl) return;
             const token = ++this.renderToken || (this.renderToken = 1);
             const api = global.MiniGameAPI;
-            const difficulty = DIFFICULTY_GAMES.has(this.selectedGame) ? this.selectedDifficulty : "all";
+            if (this.gameSelect) this.gameSelect.hidden = this.timeframe === "elo";
+            if (this.timeframe === "elo") { await this.renderElo(token); return; }
+            this.updateDifficultyVisibility();
+            const difficulty =DIFFICULTY_GAMES.has(this.selectedGame) ? this.selectedDifficulty : "all";
             const weekly = (this.timeframe === "week" || this.timeframe === "lastweek") && typeof api.getWeeklyLeaderboard === "function";
             const { source, entries } = weekly
                 ? await api.getWeeklyLeaderboard({ gameId: this.selectedGame, difficulty, weekOffset: this.timeframe === "lastweek" ? 1 : 0 })
@@ -141,7 +144,48 @@
         }
     }
 
-    LeaderboardUI.prototype.renderSeasonNote = function (source) {
+    /** 6D.5: tab Elo Caro (Elo do máy chủ tính từ trận online hai phía xác nhận). Khách/offline: trạng thái rỗng thân thiện. */
+    LeaderboardUI.prototype.renderElo = async function (token) {
+        const api = global.MiniGameAPI;
+        if (this.difficultySelect) this.difficultySelect.hidden = true;
+        const res = typeof api.getEloLeaderboard === "function" ? await api.getEloLeaderboard({ gameId: "caro1v1" }) : { source: "local", entries: [] };
+        if (token !== this.renderToken) return;
+        this.renderSeasonNote(res.source);
+        const fmt = (n) => Number(n).toLocaleString(global.MiniI18n.locale());
+        const entries = res.entries;
+        if (!entries.length) {
+            this.podiumEl.innerHTML = "";
+            this.listEl.innerHTML = `<div class="empty-state" style="text-align:center;padding:32px 16px;color:var(--text-muted);">
+                <div style="font-size:2.4rem;">♟️</div>
+                <p>${tr(res.source === "local" ? "lb.eloOffline" : "lb.eloEmpty")}</p></div>`;
+            return;
+        }
+        const byRank = [entries[1], entries[0], entries[2]];
+        const rankClasses = ["rank-2", "rank-1", "rank-3"];
+        const rankNums = ["2", "1", "3"];
+        const unit = tr("lb.eloUnit");
+        this.podiumEl.innerHTML = byRank.map((p, idx) => p ? `
+            <div class="podium-slot ${rankClasses[idx]}">
+                <div class="podium-avatar">${Emoji3D.render(p.avatar)}</div>
+                <div class="podium-name">${esc(p.name)}</div>
+                <div class="podium-score">${fmt(p.rating)} ${unit}</div>
+                <div class="podium-block">${rankNums[idx]}</div>
+            </div>` : "").join("");
+        this.listEl.innerHTML = entries.map((p) => `
+            <div class="leaderboard-row ${p.isMe ? "is-me" : ""}">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <strong style="width:28px;color:var(--neon-amber);">#${p.rank}</strong>
+                    <span style="font-size:1.4rem;">${Emoji3D.render(p.avatar)}</span>
+                    <div>
+                        <div style="font-weight:900;">${esc(p.name)}${p.isMe ? " " + tr("lb.me") : ""}</div>
+                        <div style="font-size:0.78rem;color:var(--text-muted);">${tr("lb.eloGames", { n: fmt(p.games) })}</div>
+                    </div>
+                </div>
+                <div style="font-weight:900;color:var(--neon-cyan);">${fmt(p.rating)} ${unit}</div>
+            </div>`).join("");
+    };
+
+    LeaderboardUI.prototype.renderSeasonNote =function (source) {
         const el = this.seasonEl;
         if (!el) return;
         if (this.timeframe !== "week" && this.timeframe !== "lastweek") { el.hidden = true; return; }
