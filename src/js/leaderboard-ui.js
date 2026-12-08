@@ -2,6 +2,8 @@
  * leaderboard-ui.js - Giao diện Bảng Xếp Hạng 3D Podium (Phase 2: Local Preview + Sẵn sàng Phase 3 Supabase)
  */
 (function (global) {
+    const tr = (key, vars) => global.MiniI18n.t(key, vars);
+    const gameTitle = (g) => (typeof global.portalGameText === "function" ? global.portalGameText(g) : g).title;
     const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const DIFFICULTY_GAMES = new Set(["caro1v1", "noitu", "chemtraicay", "ransanmoi", "hoctoan", "tienganh1v1"]);
     const DAY_MS = 86400000, VN_OFFSET_MS = 7 * 3600000; // Việt Nam UTC+7, không đổi giờ
@@ -39,7 +41,7 @@
                 global.PORTAL_GAMES.forEach((g) => {
                     const opt = document.createElement("option");
                     opt.value = g.id;
-                    opt.textContent = `${g.icon} ${g.title}`;
+                    opt.textContent = `${g.icon} ${gameTitle(g)}`;
                     this.gameSelect.appendChild(opt);
                 });
                 this.gameSelect.addEventListener("change", (e) => {
@@ -71,6 +73,17 @@
             });
         }
 
+        /** Đổi ngôn ngữ: tên game trong ô lọc + vẽ lại bảng. */
+        relocalize() {
+            if (this.gameSelect && Array.isArray(global.PORTAL_GAMES)) {
+                Array.from(this.gameSelect.options).forEach((opt) => {
+                    const g = global.PORTAL_GAMES.find((x) => x.id === opt.value);
+                    if (g) opt.textContent = `${g.icon} ${gameTitle(g)}`;
+                });
+            }
+            this.render();
+        }
+
         updateDifficultyVisibility() {
             if (this.difficultySelect) this.difficultySelect.hidden = !DIFFICULTY_GAMES.has(this.selectedGame);
         }
@@ -86,14 +99,14 @@
                 : await api.getLeaderboard({ gameId: this.selectedGame, period: this.timeframe, difficulty });
             if (token !== this.renderToken) return; // có yêu cầu mới hơn
             this.renderSeasonNote(source);
-            const unit = this.selectedGame === "all" ? "XP" : "điểm";
-            const fmt = (n) => Number(n).toLocaleString("vi-VN");
+            const unit = this.selectedGame === "all" ? "XP" : tr("lb.unit");
+            const fmt = (n) => Number(n).toLocaleString(global.MiniI18n.locale());
 
             if (!entries.length) {
                 this.podiumEl.innerHTML = "";
                 this.listEl.innerHTML = `<div class="empty-state" style="text-align:center;padding:32px 16px;color:var(--text-muted);">
                     <div style="font-size:2.4rem;">🏆</div>
-                    <p>Chưa có ai trên bảng xếp hạng này. Hãy chơi một ván để ghi tên!</p></div>`;
+                    <p>${tr("lb.empty")}</p></div>`;
                 return;
             }
 
@@ -110,7 +123,7 @@
 
             const note = source === "local"
                 ? `<div style="text-align:center;font-size:0.82rem;color:var(--text-muted);padding:6px 8px 10px;">
-                    Bảng xếp hạng toàn cầu cần kết nối tài khoản. Đang hiển thị thành tích trên thiết bị của bạn.</div>` : "";
+                    ${tr("lb.localNote")}</div>` : "";
 
             this.listEl.innerHTML = note + entries.map((p) => `
                 <div class="leaderboard-row ${p.isMe ? "is-me" : ""}">
@@ -118,8 +131,8 @@
                         <strong style="width:28px;color:var(--neon-amber);">#${p.rank}</strong>
                         <span style="font-size:1.4rem;">${Emoji3D.render(p.avatar)}</span>
                         <div>
-                            <div style="font-weight:900;">${esc(p.name)}${p.isMe ? " (Bạn)" : ""}</div>
-                            <div style="font-size:0.78rem;color:var(--text-muted);">${fmt(p.wins)} trận thắng</div>
+                            <div style="font-weight:900;">${esc(p.name)}${p.isMe ? " " + tr("lb.me") : ""}</div>
+                            <div style="font-size:0.78rem;color:var(--text-muted);">${tr("lb.wins", { n: fmt(p.wins) })}</div>
                         </div>
                     </div>
                     <div style="font-weight:900;color:var(--neon-cyan);">${fmt(p.value)} ${unit}</div>
@@ -136,13 +149,16 @@
         const w = seasonWeek();
         const fmtDay = (ms) => new Date(ms + VN_OFFSET_MS).toISOString().slice(5, 10).split("-").reverse().join("/");
         if (this.timeframe === "lastweek") {
-            el.textContent = `🏅 Mùa tuần trước (${fmtDay(w.start - 7 * DAY_MS)} – ${fmtDay(w.start - DAY_MS)}): Top 3 mỗi bảng nhận huy hiệu mùa.`;
+            el.textContent = tr("lb.season.last", { from: fmtDay(w.start - 7 * DAY_MS), to: fmtDay(w.start - DAY_MS) });
             return;
         }
         const left = Math.max(0, w.end - Date.now());
         const d = Math.floor(left / DAY_MS), h = Math.floor((left % DAY_MS) / 3600000);
-        el.textContent = `🏁 Mùa giải tuần (${fmtDay(w.start)} – ${fmtDay(w.end - DAY_MS)}) kết thúc sau ${d > 0 ? d + " ngày " : ""}${h} giờ · Top 3 nhận huy hiệu mùa`
-            + (source === "local" ? " (cần đăng nhập để đua top)." : ".");
+        el.textContent = tr("lb.season.now", {
+            from: fmtDay(w.start), to: fmtDay(w.end - DAY_MS),
+            left: d > 0 ? tr("lb.left.dh", { d, h }) : tr("lb.left.h", { h }),
+            tail: source === "local" ? tr("lb.tail.local") : "."
+        });
     };
     LeaderboardUI.seasonWeek = seasonWeek;
 

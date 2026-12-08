@@ -1,6 +1,8 @@
 // @ts-check
 (function () {
   'use strict';
+  function tr(key) { return window.MiniI18n.t(key); }
+  function tv(text) { return window.MiniI18n.tv(text); }
   function attach(options) {
     options = options || {};
     if (document.querySelector('.howto-btn')) return;
@@ -20,20 +22,21 @@
     if (!header) return;
     var button = document.createElement('button');
     button.type = 'button'; button.className = 'howto-btn';
-    button.textContent = options.buttonLabel || '❓ Cách chơi';
+    if (options.buttonLabel) button.textContent = tv(options.buttonLabel); else { button.textContent = tr('howto.button'); button.setAttribute('data-i18n', 'howto.button'); }
     button.setAttribute('aria-haspopup', 'dialog');
     var sound = header.querySelector('#btn-sound, #btn-sound-menu, #btn-sound-toggle, [title*="âm thanh"], [aria-label*="Sound"]');
     (sound && sound.parentNode ? sound.parentNode : header).insertBefore(button, sound || null);
     var overlay = document.createElement('div');
     overlay.className = 'howto-modal'; overlay.hidden = true;
-    overlay.innerHTML = '<section class="howto-dialog" role="dialog" aria-modal="true" aria-labelledby="howto-title" tabindex="-1"><header class="howto-head"><h2 id="howto-title"></h2><button type="button" class="howto-close" aria-label="Đóng">×</button></header><div class="howto-body"></div></section>';
+    overlay.innerHTML = '<section class="howto-dialog" role="dialog" aria-modal="true" aria-labelledby="howto-title" tabindex="-1"><header class="howto-head"><h2 id="howto-title"></h2><button type="button" class="howto-close" aria-label="Đóng" data-i18n-attr="aria-label:common.close">×</button></header><div class="howto-body"></div></section>';
     document.body.appendChild(overlay);
-    overlay.querySelector('h2').textContent = options.title || 'Cách chơi';
+    if (options.title) overlay.querySelector('h2').textContent = tv(options.title); else { overlay.querySelector('h2').textContent = tr('howto.title'); overlay.querySelector('h2').setAttribute('data-i18n', 'howto.title'); }
     var body = overlay.querySelector('.howto-body'), dialog = overlay.querySelector('.howto-dialog');
     // Hướng dẫn từng bước (chung cho mọi game): mỗi <li> trong nội dung là một bước; bước hiện tại được tô sáng, các bước khác mờ đi.
     var nav = document.createElement('div'); nav.className = 'howto-nav'; nav.hidden = true;
-    nav.innerHTML = '<button type="button" class="howto-prev">‹ Trước</button><span class="howto-count" aria-live="polite"></span><button type="button" class="howto-next">Tiếp ›</button><button type="button" class="howto-all">Xem tất cả</button>';
+    nav.innerHTML = '<button type="button" class="howto-prev" data-i18n="howto.prev">‹ Trước</button><span class="howto-count" aria-live="polite"></span><button type="button" class="howto-next" data-i18n="howto.next">Tiếp ›</button><button type="button" class="howto-all"></button>';
     dialog.appendChild(nav);
+    window.MiniI18n.apply(overlay);
     var steps = [], cur = 0, stepMode = false;
     function paintStep() {
       steps.forEach(function (li, i) { li.classList.toggle('howto-step-current', stepMode && i === cur); li.classList.toggle('howto-step-dim', stepMode && i !== cur); });
@@ -41,9 +44,10 @@
       nav.querySelector('.howto-count').textContent = stepMode ? (cur + 1) + ' / ' + steps.length : '';
       /** @type {HTMLButtonElement} */ (nav.querySelector('.howto-prev')).disabled = !stepMode || cur === 0;
       /** @type {HTMLButtonElement} */ (nav.querySelector('.howto-next')).disabled = !stepMode || cur === steps.length - 1;
-      nav.querySelector('.howto-all').textContent = stepMode ? 'Xem tất cả' : 'Từng bước';
+      nav.querySelector('.howto-all').textContent = stepMode ? tr('howto.all') : tr('howto.steps');
       if (stepMode && steps[cur]) steps[cur].scrollIntoView({ block: 'center', behavior: 'auto' });
     }
+    window.addEventListener('mg-lang-change', function () { paintStep(); });
     function go(d) { cur = Math.max(0, Math.min(steps.length - 1, cur + d)); paintStep(); }
     nav.querySelector('.howto-prev').addEventListener('click', function () { go(-1); });
     nav.querySelector('.howto-next').addEventListener('click', function () { go(1); });

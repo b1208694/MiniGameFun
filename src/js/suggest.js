@@ -10,7 +10,9 @@
     "use strict";
     var KEY = "mg_play_log";
     var STALE_DAYS = 3;
-    var NAMES = { ghepthe: "Ghép Thẻ", tienganh1v1: "Tiếng Anh", caro1v1: "Caro", hoctoan: "Toán Nhanh Trí", ransanmoi: "Rắn", noitu: "Nối Từ", chemtraicay: "Chém Trái Cây" };
+    var NAMES = { ghepthe: 1, tienganh1v1: 1, caro1v1: 1, hoctoan: 1, ransanmoi: 1, noitu: 1, chemtraicay: 1 };   // chỉ dùng làm danh sách id; tên hiển thị: khóa "suggest.game.<id>"
+    function tr(key, vars) { return global.MiniI18n.t(key, vars); }
+    function gname(id) { return tr("suggest.game." + id); }
     var DAY = 86400000;
 
     function readLog() { try { var v = JSON.parse(global.localStorage.getItem(KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch (_) { return {}; } }
@@ -36,18 +38,18 @@
             var e = log[id], b = Number(best[id]) || 0;
             if (!e || !b || e.lastScore >= b) return;
             var gap = b - e.lastScore;
-            if (e.lastScore >= b * 0.6) out.push({ kind: "record", gameId: id, gap: gap, text: "Còn " + gap + " điểm nữa là phá kỷ lục " + NAMES[id] + "!" });
+            if (e.lastScore >= b * 0.6) out.push({ kind: "record", gameId: id, gap: gap, text: tr("suggest.record", { gap: gap, game: gname(id) }) });
         });
         out.sort(function (a, b) { return a.gap - b.gap; });
         out = out.slice(0, 1);
         if (daily && daily.streak >= 1 && !daily.done) {
-            out.push({ kind: "streak", gameId: "", text: "Chuỗi " + daily.streak + " ngày của bạn sắp đứt, hoàn thành thử thách hôm nay nhé!" });
+            out.push({ kind: "streak", gameId: "", text: tr("suggest.streak", { n: daily.streak }) });
         }
         var stale = Object.keys(log).filter(function (id) { return NAMES[id] && log[id].n > 0 && now - log[id].last >= STALE_DAYS * DAY; })
             .sort(function (a, b) { return log[a].last - log[b].last; });
         if (stale.length) {
             var days = Math.floor((now - log[stale[0]].last) / DAY);
-            out.push({ kind: "stale", gameId: stale[0], text: "Đã " + days + " ngày bạn chưa chơi " + NAMES[stale[0]] + ", thử lại không?" });
+            out.push({ kind: "stale", gameId: stale[0], text: tr("suggest.stale", { days: days, game: gname(stale[0]) }) });
         }
         return out.slice(0, max || 2);
     }
@@ -70,7 +72,7 @@
             box = document.createElement("div");
             box.id = "suggest-chips";
             box.className = "suggest-chips";
-            box.setAttribute("aria-label", "Gợi ý cho bạn");
+            box.setAttribute("aria-label", tr("suggest.aria"));
             var anchor = document.getElementById("daily-card") || lobby.querySelector(".section-header");
             lobby.insertBefore(box, anchor || null);
         }
@@ -96,6 +98,6 @@
         });
     }
 
-    global.Suggest = { compute: compute, record: record, render: render, _key: KEY };
+    global.Suggest = { compute: compute, record: record, render: render, relocalize: render, _key: KEY };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })(window);

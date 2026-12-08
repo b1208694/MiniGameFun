@@ -8,6 +8,9 @@
     let portalTimer = 0;
     const reduced = () => global.Motion && global.Motion.level() === "off";
     const number = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
+    const tr = (key, vars) => global.MiniI18n.t(key, vars);
+    const tv = (text) => global.MiniI18n.tv(text);   // chuỗi game truyền vào trùng từ điển Việt thì đổi theo ngôn ngữ
+    const loc = () => global.MiniI18n.locale();
 
     /* ───── Thẻ chia sẻ kết quả (U.6.2): vẽ ảnh PNG bằng Canvas → Web Share Level 2 (kèm ảnh) → tải ảnh + chép liên kết ───── */
     const CARD_GAMES = {
@@ -23,13 +26,13 @@
     function cardInfo(opts, score) {
         const id = opts.gameId || gameIdFromPath();
         const meta = CARD_GAMES[id] || [opts.gameName || "MiniGame Hub", "#7C5CFF", "#FF5C9D"];
-        const name = opts.playerName || (global.PlayerName ? global.PlayerName.get() : "Khách");
+        const name = opts.playerName || (global.PlayerName ? global.PlayerName.get() : tr("rs.guest"));
         const site = siteUrl();
         const seed = opts.seed != null ? opts.seed : null;
         const url = seed != null && global.Challenge && site
             ? global.Challenge.link(site, id, seed, score, name)
             : (site ? site + (id ? "/game/" + id + "/" : "/") : "");
-        return { gameId: id, gameName: opts.gameName || meta[0], c1: meta[1], c2: meta[2], score, scoreLabel: opts.scoreLabel || "điểm", playerName: name, url, siteHost: site.replace(/^https?:\/\//, ""), challenge: seed != null };
+        return { gameId: id, gameName: opts.gameName || meta[0], c1: meta[1], c2: meta[2], score, scoreLabel: tv(opts.scoreLabel) || tr("rs.points"), playerName: name, url, siteHost: site.replace(/^https?:\/\//, ""), challenge: seed != null };
     }
     function roundRect(ctx, x, y, w, h, r) {
         ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
@@ -53,17 +56,17 @@
         ctx.fillStyle = "#FFFFFF"; roundRect(ctx, 90, 136, 900, 790, 56); ctx.fill();
         ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
         ctx.fillStyle = "#7D6FAA"; ctx.font = '800 38px "Nunito",system-ui,sans-serif';
-        ctx.fillText("KẾT QUẢ VÁN CHƠI", S / 2, 235);
+        ctx.fillText(tr("rs.kicker"), S / 2, 235);
         ctx.fillStyle = "#2A1B5D"; fitText(ctx, info.gameName, 800, 68, 800);
         ctx.fillText(info.gameName, S / 2, 335);
-        ctx.fillStyle = info.c1 || "#7C5CFF"; fitText(ctx, Number(info.score).toLocaleString("vi-VN"), 800, 230, 800);
-        ctx.fillText(Number(info.score).toLocaleString("vi-VN"), S / 2, 580);
+        ctx.fillStyle = info.c1 || "#7C5CFF"; fitText(ctx, Number(info.score).toLocaleString(loc()), 800, 230, 800);
+        ctx.fillText(Number(info.score).toLocaleString(loc()), S / 2, 580);
         ctx.fillStyle = "#5A4A8C"; ctx.font = '800 54px "Nunito",system-ui,sans-serif';
         ctx.fillText(info.scoreLabel, S / 2, 655);
         ctx.fillStyle = "#2A1B5D"; fitText(ctx, info.playerName, 760, 62, 800);
         ctx.fillText(info.playerName, S / 2, 770);
         ctx.fillStyle = "#FF5C9D"; ctx.font = '800 40px "Nunito",system-ui,sans-serif';
-        ctx.fillText(info.challenge ? "Bạn có vượt được không?" : "Bạn thử vượt mình nhé!", S / 2, 850);
+        ctx.fillText(info.challenge ? tr("rs.card.challenge") : tr("rs.card.try"), S / 2, 850);
         ctx.fillStyle = "#FFFFFF"; fitText(ctx, info.siteHost || "MiniGame Hub", 880, 52, 800);
         ctx.fillText(info.siteHost || "MiniGame Hub", S / 2, 1010);
         return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob"))), "image/png"));
@@ -77,7 +80,8 @@
     async function shareCard(info) {
         let blob;
         try { blob = await renderCard(info); } catch (_) { return "error"; }
-        const text = info.playerName + " đạt " + Number(info.score).toLocaleString("vi-VN") + " " + info.scoreLabel + " ở " + info.gameName + (info.challenge ? ". Chơi đúng ván này và vượt mình nhé!" : ". Bạn thử vượt mình nhé!");
+        const text = tr("rs.share.text", { name: info.playerName, score: Number(info.score).toLocaleString(loc()), label: info.scoreLabel, game: info.gameName })
+            + (info.challenge ? tr("rs.share.challenge") : tr("rs.share.try"));
         const file = new File([blob], "ket-qua-" + (info.gameId || "minigame") + ".png", { type: "image/png" });
         const nav = global.navigator;
         try {
@@ -98,17 +102,20 @@
         hide();
         previousFocus = document.activeElement;
         const score = number(opts.score), best = opts.best == null ? null : number(opts.best);
-        const label = opts.scoreLabel || "điểm";
+        const label = tv(opts.scoreLabel) || tr("rs.points");
         overlay = document.createElement("div");
         overlay.className = "rs-overlay";
-        overlay.innerHTML = '<section class="rs-dialog cp-modal-card" role="dialog" aria-modal="true" aria-labelledby="rs-title" aria-describedby="rs-score"><div class="rs-main"><p class="rs-kicker">KẾT QUẢ VÁN CHƠI</p><h2 class="rs-title" id="rs-title"></h2><div class="rs-score" id="rs-score"><strong class="rs-score-value"></strong><span class="rs-score-label"></span></div><div class="rs-stars" role="img" aria-label="Số sao"></div><p class="rs-record" aria-live="polite"></p><p class="rs-challenge" aria-live="polite"></p><div class="rs-stats"></div></div><aside class="rs-extra" aria-live="polite" aria-atomic="true"><div class="rs-portal-lines"><p class="rs-xp"></p><p class="rs-level"></p><ul class="rs-achievements"></ul></div></aside><p class="sr-only rs-announce" role="status" aria-live="polite" aria-atomic="true"></p><div class="rs-actions"><button type="button" class="cp-btn rs-replay"></button><button type="button" class="cp-btn cp-btn--ghost rs-lobby">Về sảnh</button><button type="button" class="cp-btn cp-btn--yellow rs-share" hidden>Chia sẻ</button></div></section>';
+        overlay.innerHTML = '<section class="rs-dialog cp-modal-card" role="dialog" aria-modal="true" aria-labelledby="rs-title" aria-describedby="rs-score"><div class="rs-main"><p class="rs-kicker" data-i18n="rs.kicker"></p><h2 class="rs-title" id="rs-title"></h2><div class="rs-score" id="rs-score"><strong class="rs-score-value"></strong><span class="rs-score-label"></span></div><div class="rs-stars" role="img"></div><p class="rs-record" aria-live="polite"></p><p class="rs-challenge" aria-live="polite"></p><div class="rs-stats"></div></div><aside class="rs-extra" aria-live="polite" aria-atomic="true"><div class="rs-portal-lines"><p class="rs-xp"></p><p class="rs-level"></p><ul class="rs-achievements"></ul></div></aside><p class="sr-only rs-announce" role="status" aria-live="polite" aria-atomic="true"></p><div class="rs-actions"><button type="button" class="cp-btn rs-replay"></button><button type="button" class="cp-btn cp-btn--ghost rs-lobby"></button><button type="button" class="cp-btn cp-btn--yellow rs-share" data-i18n="rs.share" hidden></button></div></section>';
         const $ = (s) => overlay.querySelector(s);
-        const title = opts.title || (opts.isWin ? "Bạn đã thắng!" : "Ván chơi kết thúc");
+        $(".rs-kicker").textContent = tr("rs.kicker");
+        $(".rs-share").textContent = tr("rs.share");
+        $(".rs-stars").setAttribute("aria-label", tr("rs.starsLabel"));
+        const title = tv(opts.title) || (opts.isWin ? tr("rs.win") : tr("rs.over"));
         $(".rs-title").textContent = title;
         $(".rs-title").classList.toggle("is-loss", opts.isWin === false);
         $(".rs-score-label").textContent = label;
-        $(".rs-replay").textContent = opts.replayLabel || "Chơi lại";
-        $(".rs-lobby").textContent = opts.lobbyLabel || "Về sảnh";
+        $(".rs-replay").textContent = tv(opts.replayLabel) || tr("rs.replay");
+        $(".rs-lobby").textContent = tv(opts.lobbyLabel) || tr("rs.lobby");
         const scoreEl = $(".rs-score-value");
         const motion = global.Motion ? global.Motion.level() : "full";
         const animate = motion !== "off";
@@ -130,7 +137,7 @@
         if (opts.stars != null) {
             stars.hidden = false;
             const count = Math.max(0, Math.min(3, Math.floor(number(opts.stars))));
-            stars.setAttribute("aria-label", `S\u1ED1 sao: ${count} tr\u00EAn 3`);
+            stars.setAttribute("aria-label", tr("rs.stars", { n: count }));
             for (let i = 0; i < 3; i++) {
                 const star = document.createElement("span"); star.textContent = "★";
                 star.className = i < count ? "is-earned" : ""; star.setAttribute("aria-hidden", "true"); stars.appendChild(star);
@@ -141,10 +148,11 @@
         const record = $(".rs-record");
         function localRecord() {
             if (best == null) { record.textContent = ""; return; }
-            if (score > best) record.textContent = best > 0 ? `Kỷ lục mới! +${(score - best).toLocaleString()} so với kỷ lục cũ` : "Kỷ lục mới!";
-            else if (score < best) record.textContent = `Còn ${ (best - score).toLocaleString() } điểm tới kỷ lục`;
-            else record.textContent = "+0 so với kỷ lục";
-            record.classList.toggle("is-new", /^Kỷ lục mới/.test(record.textContent));
+            let isNew = false;
+            if (score > best) { isNew = true; record.textContent = best > 0 ? tr("rs.newBestBy", { d: (score - best).toLocaleString() }) : tr("rs.newBest"); }
+            else if (score < best) record.textContent = tr("rs.toRecord", { d: (best - score).toLocaleString() });
+            else record.textContent = tr("rs.vsRecord", { d: "0" });
+            record.classList.toggle("is-new", isNew);
         }
         localRecord();
         const challengeLine = global.Challenge && global.Challenge.verdict ? global.Challenge.verdict(score) : "";
@@ -168,15 +176,15 @@
             btn.disabled = true;
             const r = await shareCard(cardInfo(opts, score));
             btn.disabled = false;
-            if (r === "saved") btn.textContent = "Đã lưu ảnh và chép liên kết";
-            else if (r === "error") btn.textContent = "Chưa chia sẻ được";
+            if (r === "saved") btn.textContent = tr("rs.saved");
+            else if (r === "error") btn.textContent = tr("rs.shareFail");
             if (r === "saved" || r === "error") global.setTimeout(() => { btn.textContent = old; }, 2600);
         });
         if (opts.extraAction && typeof opts.extraAction.onClick === "function") {
             const extra = document.createElement("button");
             extra.type = "button";
             extra.className = "cp-btn cp-btn--yellow rs-extra-action";
-            extra.textContent = String(opts.extraAction.label || "");
+            extra.textContent = tv(String(opts.extraAction.label || ""));
             extra.addEventListener("click", () => { hide(); opts.extraAction.onClick(); });
             $(".rs-actions").appendChild(extra);
         }
@@ -203,17 +211,17 @@
             $(".rs-extra").classList.remove("is-empty");
             const xp = $(".rs-xp"), levelEl = $(".rs-level"), achievements = $(".rs-achievements");
             xp.textContent = data.xpGained != null ? `+${number(data.xpGained)} XP` : "";
-            levelEl.textContent = data.levelUp ? "Lên cấp!" : "";
+            levelEl.textContent = data.levelUp ? tr("rs.levelUp") : "";
             achievements.replaceChildren();
             (Array.isArray(data.newAchievements) ? data.newAchievements : []).forEach((achievement) => {
                 const li = document.createElement("li"), icon = document.createElement("span"), name = document.createElement("span");
-                icon.textContent = achievement.icon || "🏆"; name.textContent = achievement.name || achievement.key || "Chiến tích mới";
+                icon.textContent = achievement.icon || "🏆"; name.textContent = achievement.name || achievement.key || tr("rs.newAchievement");
                 li.append(icon, name); achievements.appendChild(li);
             });
-            if (data.isNewBest) record.textContent = (best != null && best > 0 && score > best) ? `Kỷ lục mới! +${(score - best).toLocaleString()} so với kỷ lục cũ` : "Kỷ lục mới!";
-            else if (data.bestScore != null && number(data.bestScore) > score) record.textContent = `Còn ${(number(data.bestScore) - score).toLocaleString()} điểm tới kỷ lục`;
-            else if (data.bestScore != null) record.textContent = `+${Math.max(0, score - number(data.bestScore)).toLocaleString()} so với kỷ lục`;
-            record.classList.toggle("is-new", /^Kỷ lục mới/.test(record.textContent));
+            if (data.isNewBest) record.textContent = (best != null && best > 0 && score > best) ? tr("rs.newBestBy", { d: (score - best).toLocaleString() }) : tr("rs.newBest");
+            else if (data.bestScore != null && number(data.bestScore) > score) record.textContent = tr("rs.toRecord", { d: (number(data.bestScore) - score).toLocaleString() });
+            else if (data.bestScore != null) record.textContent = tr("rs.vsRecord", { d: Math.max(0, score - number(data.bestScore)).toLocaleString() });
+            record.classList.toggle("is-new", Boolean(data.isNewBest));
             levelEl.classList.toggle("is-up", Boolean(data.levelUp));
             overlay.classList.add("has-portal-result");
         };

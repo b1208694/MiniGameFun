@@ -8,18 +8,19 @@
 (function (global) {
     "use strict";
 
+    const tr = (key, vars) => global.MiniI18n.t(key, vars);
     const ONLINE_GAMES = ["caro1v1", "noitu", "ransanmoi"];
     const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const gameInfo = (id) => {
         const g = typeof PORTAL_GAMES !== "undefined" ? PORTAL_GAMES.find((x) => x.id === id) : null;
-        return { id, title: g ? g.title : id, icon: g ? g.icon : "🎮", hash: g ? g.hash : id };
+        return { id, title: g ? (typeof global.portalGameText === "function" ? global.portalGameText(g).title : g.title) : id, icon: g ? g.icon : "🎮", hash: g ? g.hash : id };
     };
-    const STATUS_TEXT = {
-        not_found: "Không tìm thấy mã bạn bè này.",
-        self: "Đây là mã của chính bạn.",
-        limit: "Bạn đã có tối đa 100 bạn.",
-        rate_limited: "Bạn thử quá nhiều lần. Hãy đợi ít phút rồi thử lại."
-    };
+    const statusText = (status) => ({
+        not_found: tr("friends.err.not_found"),
+        self: tr("friends.err.self"),
+        limit: tr("friends.err.limit"),
+        rate_limited: tr("friends.err.rate_limited")
+    }[status]);
 
     class FriendsUI {
         constructor(box) {
@@ -32,6 +33,9 @@
             global.MiniGameAPI.onChange((evt) => { if (evt === "auth") { this.code = ""; this.friends = null; this.refresh(); } });
             this.refresh();
         }
+
+        /** Đổi ngôn ngữ: vẽ lại (thông báo cũ đã là chuỗi ngôn ngữ trước nên xóa). */
+        relocalize() { this.msg = ""; this.render(); }
 
         api() { return global.MiniGameAPI; }
         signedIn() { const a = this.api(); return Boolean(a && a.isConfigured() && a.isSignedIn() && typeof a.rpcSigned === "function"); }
@@ -48,7 +52,7 @@
                 this.code = typeof code === "string" ? code : "";
                 this.friends = Array.isArray(list) ? list : [];
             } catch (_) {
-                this.msg = "Chưa tải được danh sách bạn bè. Hãy thử lại sau.";
+                this.msg = tr("friends.loadFail");
             }
             this.loading = false;
             this.render();
@@ -62,23 +66,23 @@
 
         async addFriend(code) {
             const clean = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-            if (!/^[A-HJ-NP-Z2-9]{8}$/.test(clean)) { this.msg = "Mã bạn bè gồm 8 ký tự (chữ và số)."; this.render(); return; }
+            if (!/^[A-HJ-NP-Z2-9]{8}$/.test(clean)) { this.msg = tr("friends.codeFmt"); this.render(); return; }
             try {
                 const r = await this.api().rpcSigned("add_friend_by_code", { p_code: clean });
                 if (r && r.status === "ok") {
-                    this.msg = `Đã kết bạn với ${(r.friend && r.friend.display_name) || "bạn mới"}.`;
+                    this.msg = tr("friends.added", { name: (r.friend && r.friend.display_name) || tr("friends.newFriend") });
                     await this.refresh();
                     return;
                 }
-                this.msg = STATUS_TEXT[r && r.status] || "Chưa thêm được bạn.";
+                this.msg = statusText(r && r.status) || tr("friends.addFail");
             } catch (err) {
-                this.msg = /rate_limited/.test(String(err && err.message)) ? STATUS_TEXT.rate_limited : "Chưa thêm được bạn. Hãy kiểm tra mạng.";
+                this.msg = /rate_limited/.test(String(err && err.message)) ? statusText("rate_limited") : tr("friends.addFailNet");
             }
             this.render();
         }
 
         async removeFriend(id, name) {
-            if (!global.confirm(`Bỏ kết bạn với ${name}?`)) return;
+            if (!global.confirm(tr("friends.confirmRemove", { name }))) return;
             try { await this.api().rpcSigned("remove_friend", { p_friend: id }); } catch (_) {}
             await this.refresh();
         }
@@ -86,7 +90,7 @@
         copyCode() {
             const code = this.code;
             if (!code) return;
-            const done = () => { if (global.Toast3D) global.Toast3D.show({ icon: "📋", title: "Đã sao chép mã bạn bè", text: code, duration: 2200 }); };
+            const done = () => { if (global.Toast3D) global.Toast3D.show({ icon: "📋", title: tr("friends.copied"), text: code, duration: 2200 }); };
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, () => {});
         }
 
@@ -100,10 +104,10 @@
                 <li class="friend-row">
                     <span class="friend-avatar" aria-hidden="true">${esc(f.avatar_id || "🧑‍🚀")}</span>
                     <span class="friend-meta">
-                        <strong>${esc(f.display_name)}</strong> <small>Cấp ${Number(f.level) || 1}</small>
-                        <span class="friend-bests">${chips || "<small>Chưa có kỷ lục</small>"}</span>
+                        <strong>${esc(f.display_name)}</strong> <small>${tr("friends.level", { n: Number(f.level) || 1 })}</small>
+                        <span class="friend-bests">${chips || `<small>${tr("friends.noRecord")}</small>`}</span>
                     </span>
-                    <button type="button" class="btn-3d-ghost friend-remove" data-friend-remove="${esc(f.friend_id)}" data-friend-name="${esc(f.display_name)}" aria-label="Bỏ kết bạn với ${esc(f.display_name)}">Bỏ bạn</button>
+                    <button type="button" class="btn-3d-ghost friend-remove" data-friend-remove="${esc(f.friend_id)}" data-friend-name="${esc(f.display_name)}" aria-label="${tr("friends.removeAria", { name: esc(f.display_name) })}">${tr("friends.remove")}</button>
                 </li>`;
         }
 
@@ -111,30 +115,30 @@
             const signed = this.signedIn();
             const invite = ONLINE_GAMES.map((id) => {
                 const g = gameInfo(id);
-                return `<button type="button" class="btn-3d-ghost" data-invite-game="${esc(id)}">${esc(g.icon)} Mời bạn: ${esc(g.title)}</button>`;
+                return `<button type="button" class="btn-3d-ghost" data-invite-game="${esc(id)}">${esc(g.icon)} ${tr("friends.invite", { game: esc(g.title) })}</button>`;
             }).join("");
             let social;
             if (!signed) {
-                social = `<p class="friends-note">Đăng nhập để có mã bạn bè, kết bạn và so kỷ lục.</p>`;
+                social = `<p class="friends-note">${tr("friends.needLogin")}</p>`;
             } else if (this.loading && !this.friends) {
-                social = `<p class="friends-note">Đang tải...</p>`;
+                social = `<p class="friends-note">${tr("friends.loading")}</p>`;
             } else {
                 const list = this.friends || [];
                 social = `
-                    <div class="friends-code">Mã bạn bè của bạn:
-                        <button type="button" class="btn-3d-ghost friends-code-btn" data-copy-code aria-label="Sao chép mã bạn bè ${esc(this.code)}">${esc(this.code || "—")} 📋</button>
+                    <div class="friends-code">${tr("friends.myCode")}
+                        <button type="button" class="btn-3d-ghost friends-code-btn" data-copy-code aria-label="${tr("friends.copyAria", { code: esc(this.code) })}">${esc(this.code || "—")} 📋</button>
                     </div>
                     <form class="friends-add" data-add-friend novalidate>
-                        <input class="auth-input" name="code" maxlength="12" autocomplete="off" placeholder="Nhập mã bạn bè (8 ký tự)" aria-label="Mã bạn bè">
-                        <button type="submit" class="btn-3d">Kết bạn</button>
+                        <input class="auth-input" name="code" maxlength="12" autocomplete="off" placeholder="${tr("friends.code.ph")}" aria-label="${tr("friends.code.aria")}">
+                        <button type="submit" class="btn-3d">${tr("friends.add")}</button>
                     </form>
-                    <ul class="friends-list">${list.length ? list.map((f) => this.friendRow(f)).join("") : `<li class="friends-note">Chưa có bạn nào. Gửi mã của bạn cho bạn bè nhé!</li>`}</ul>`;
+                    <ul class="friends-list">${list.length ? list.map((f) => this.friendRow(f)).join("") : `<li class="friends-note">${tr("friends.empty")}</li>`}</ul>`;
             }
             this.box.innerHTML = `
                 <div class="profile-card-3d friends-card">
-                    <h3 class="friends-title">👥 Bạn bè &amp; phòng riêng</h3>
+                    <h3 class="friends-title">${tr("friends.title")}</h3>
                     <div class="friends-invite">${invite}</div>
-                    <p class="friends-note">Game sẽ mở sẵn phòng riêng; bấm nút sao chép link mời trong game rồi gửi cho bạn.</p>
+                    <p class="friends-note">${tr("friends.note")}</p>
                     ${social}
                     <div class="auth-msg" role="status">${esc(this.msg)}</div>
                 </div>`;

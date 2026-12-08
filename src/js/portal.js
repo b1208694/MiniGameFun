@@ -2,35 +2,7 @@
  * portal.js - Bộ điều khiển trung tâm MiniGame Hub 3D (Phase 2)
  */
 
-const INFO_CONTENT = {
-    about: `
-        <h3>🏠 Giới Thiệu MiniGame Hub 3D</h3>
-        <p><strong>MiniGame Hub 3D</strong> là nền tảng trò chơi giáo dục và giải trí trực tuyến siêu nhẹ, hoạt động mượt mà trên điện thoại, máy tính bảng và máy tính.</p>
-        <ul>
-            <li><strong>🧮 Toán Nhanh Trí:</strong> Hành trình 5 đảo số, Boss, Gom số, Chạy 60 giây, đấu Bot kéo co &amp; 2 người, song ngữ Việt – Anh.</li>
-            <li><strong>🎈 Đấu Trường Từ Vựng Tiếng Anh 1v1:</strong> Hơn 310 từ vựng phát âm chuẩn bản xứ.</li>
-            <li><strong>🐑 Siêu Thử Thách Ghép Thẻ 3 Tầng:</strong> 7 màn chơi rèn luyện trí nhớ &amp; tư duy chiến thuật.</li>
-            <li><strong>❌⭕ Cờ Caro Vui 1v1 Online:</strong> Bàn 15×15 đấu Bot AI 3 cấp độ hoặc P2P với bạn bè.</li>
-            <li><strong>🐍 Rắn Săn Mồi 1v1 Online:</strong> Đấu trường sinh tồn ăn kẹo ngọt 2 người.</li>
-            <li><strong>🔗 Nối Từ Vui:</strong> Từ điển 56.000+ từ tiếng Việt, hỗ trợ gõ không dấu.</li>
-            <li><strong>🍉 Chém Trái Cây Vui:</strong> Phản xạ vuốt chém, né bom và ăn combo.</li>
-        </ul>
-    `,
-    privacy: `
-        <h3>🔒 Chính Sách Quyền Riêng Tư</h3>
-        <p>Chế độ Khách chỉ lưu dữ liệu trên thiết bị của bạn. Tài khoản lưu email, tên hiển thị, avatar và điểm số để làm bảng xếp hạng. Chúng tôi không bán dữ liệu và không dùng quảng cáo.</p>
-        <p><a href="privacy/">Đọc chính sách đầy đủ →</a></p>
-    `,
-    terms: `
-        <h3>📜 Điều Khoản Sử Dụng</h3>
-        <p>Hãy chơi công bằng: không gian lận điểm, không đặt tên xúc phạm và không phá hoại trải nghiệm của người khác.</p>
-        <p><a href="terms/">Đọc điều khoản đầy đủ →</a></p>
-    `,
-    contact: `
-        <h3>📩 Liên Hệ Hợp Tác &amp; Góp Ý</h3>
-        <p>Mọi ý kiến đóng góp tính năng mới, báo lỗi trò chơi hoặc liên hệ hợp tác xin gửi về email: <strong>minigamehubvn@gmail.com</strong>.</p>
-    `
-};
+const INFO_TABS = ["about", "privacy", "terms", "contact"];   // nội dung từng tab: từ điển i18n, khóa "info.<tab>"
 
 class GamePortal {
     constructor() {
@@ -55,6 +27,7 @@ class GamePortal {
         this.renderCategories();
         this.renderGames();
         this.handleInitialRoute();
+        this.initLanguage();
         window.addEventListener("resize", () => this.updateDockPill());
         window.addEventListener("load", () => this.updateDockPill());
     }
@@ -90,6 +63,44 @@ class GamePortal {
         this.btnCloseInfoModal = document.getElementById("btn-close-info-modal");
     }
 
+    /** Ngôn ngữ Việt/Anh (U.4.6): ô chọn ở header + tab Hồ sơ; đổi xong vẽ lại mọi phần có chữ dựng bằng JS. */
+    initLanguage() {
+        const i18n = window.MiniI18n;
+        if (!i18n) return;
+        const select = document.getElementById("lang-select");
+        if (select) {
+            select.value = i18n.lang();
+            select.addEventListener("change", () => i18n.setLang(select.value));
+        }
+        i18n.onChange(() => {
+            if (select) select.value = i18n.lang();
+            this.applyLanguage();
+        });
+        if (i18n.lang() !== "vi") this.applyLanguage();
+    }
+
+    applyLanguage() {
+        this.renderCategories();
+        this.renderGames();
+        this.updateFullscreenButtons();
+        if (this.activeGame) {
+            const game = portalGameText(this.activeGame);
+            this.playerTitle.textContent = game.title;
+            document.title = `${game.title} - MiniGame Hub 3D`;
+        } else {
+            document.title = window.MiniI18n.t("portal.title");
+        }
+        if (this.infoModal && !this.infoModal.classList.contains("hidden")) {
+            const active = this.infoModal.querySelector(".portal-modal-tab.active");
+            this.openInfoModal(active ? active.getAttribute("data-info-tab") : "about");
+        }
+        // Các module giao diện tự vẽ lại phần chữ dựng bằng JS
+        [window.DailyChallenge, window.Suggest, window.achievementsUI, window.leaderboardUI, window.friendsUI, window.authUI, window.OfflineUI].forEach((mod) => {
+            try { if (mod && typeof mod.relocalize === "function") mod.relocalize(); } catch (e) { /* phần phụ, không chặn */ }
+        });
+        this.updateDockPill();
+    }
+
     initSubModules() {
         this.stage3d = typeof HeroStage3D === "function" ? new HeroStage3D("hero-3d-canvas") : null;
         window.authUI = typeof AuthUI === "function" ? new AuthUI() : null;
@@ -105,7 +116,7 @@ class GamePortal {
         if (window.MiniGameAPI) {
             window.MiniGameAPI.onChange((evt, data) => {
                 if (evt === "unlock" && data && window.Toast3D) {
-                    window.Toast3D.show({ icon: data.icon, kind: "gold", title: "Mở khóa chiến tích!", text: data.title, duration: 4800 });
+                    window.Toast3D.show({ icon: data.icon, kind: "gold", title: window.MiniI18n.t("toast.unlock"), text: typeof window.achievementLabel === "function" ? window.achievementLabel(data, "title") : data.title, duration: 4800 });
                     if (window.Sfx) { window.Sfx.play("level"); window.Sfx.vibrate([30, 40, 30]); }
                     if (window.FX) window.FX.preset("unlock", window.innerWidth - 60, 60);
                 }
@@ -294,8 +305,8 @@ class GamePortal {
     }
 
     openInfoModal(tab = "about") {
-        const key = INFO_CONTENT[tab] ? tab : "about";
-        if (this.infoModalBody) this.infoModalBody.innerHTML = INFO_CONTENT[key];
+        const key = INFO_TABS.includes(tab) ? tab : "about";
+        if (this.infoModalBody) this.infoModalBody.innerHTML = window.MiniI18n.t("info." + key);
         document.querySelectorAll(".portal-modal-tab").forEach((btn) => {
             btn.classList.toggle("active", btn.getAttribute("data-info-tab") === key);
         });
@@ -313,7 +324,7 @@ class GamePortal {
         PORTAL_CATEGORIES.forEach((cat) => {
             const pill = document.createElement("button");
             pill.className = `category-pill ${this.currentCategory === cat.id ? "active" : ""}`;
-            pill.innerHTML = `<span>${cat.icon}</span> <span>${cat.name}</span>`;
+            pill.innerHTML = `<span>${cat.icon}</span> <span>${portalCategoryName(cat)}</span>`;
             pill.addEventListener("click", () => {
                 this.currentCategory = cat.id;
                 document.querySelectorAll(".category-pill[data-lb-time]").length; // no-op
@@ -327,7 +338,7 @@ class GamePortal {
 
     getLocalBestScore(gameId) {
         const best = window.MiniGameAPI ? window.MiniGameAPI.getBestScore(gameId) : 0;
-        return best ? `${best} điểm` : "Chưa có kỷ lục";
+        return best ? window.MiniI18n.t("card.points", { n: best }) : window.MiniI18n.t("card.noRecord");
     }
 
     renderGames() {
@@ -341,12 +352,13 @@ class GamePortal {
         this.gamesGrid.innerHTML = "";
         this.gamesGrid.classList.remove("is-loading");
 
+        const t = window.MiniI18n.t;
         const filtered = PORTAL_GAMES.filter((g) => {
             const matchCategory = this.currentCategory === "all" || g.category === this.currentCategory;
-            const matchSearch = !this.searchQuery ||
-                g.title.toLowerCase().includes(this.searchQuery) ||
-                g.desc.toLowerCase().includes(this.searchQuery) ||
-                g.tags.some((t) => t.toLowerCase().includes(this.searchQuery));
+            const matchSearch = !this.searchQuery || [g, portalGameText(g)].some((x) =>
+                x.title.toLowerCase().includes(this.searchQuery) ||
+                x.desc.toLowerCase().includes(this.searchQuery) ||
+                x.tags.some((tag) => tag.toLowerCase().includes(this.searchQuery)));
             return matchCategory && matchSearch;
         });
 
@@ -354,8 +366,8 @@ class GamePortal {
             this.gamesGrid.innerHTML = `
                 <div class="empty-state" style="grid-column:1/-1;text-align:center;padding:40px 16px;">
                     <div style="font-size: 3rem;">🔍</div>
-                    <h3>Không tìm thấy tựa game nào phù hợp!</h3>
-                    <p style="color:var(--text-muted);">Hãy thử tìm bằng từ khóa khác hoặc bấm chọn Tất Cả Game.</p>
+                    <h3>${t("lobby.empty.title")}</h3>
+                    <p style="color:var(--text-muted);">${t("lobby.empty.text")}</p>
                 </div>
             `;
             return;
@@ -364,7 +376,8 @@ class GamePortal {
         const allowTilt = window.matchMedia("(pointer: fine)").matches &&
             !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-        filtered.forEach((game, idx) => {
+        filtered.forEach((rawGame, idx) => {
+            const game = portalGameText(rawGame);
             const card = document.createElement("div");
             card.className = isFilterUpdate ? "game-portal-card" : "game-portal-card card-enter";
             card.dataset.gameId = game.id;
@@ -379,7 +392,7 @@ class GamePortal {
                     <h3 class="card-title">${game.title}</h3>
                     <p class="card-desc">${game.desc}</p>
                     <div class="card-personal-stats">
-                        <span>🏆 Kỷ lục: ${this.getLocalBestScore(game.id)}</span>
+                        <span>🏆 ${t("card.record")}: ${this.getLocalBestScore(game.id)}</span>
                         <span>⭐ ${game.rating}</span>
                     </div>
                     <div class="card-tags">
@@ -390,7 +403,7 @@ class GamePortal {
                             <span class="plays">👥 ${game.plays}</span>
                         </div>
                         <button class="btn-3d btn-play-game ${game.isComingSoon ? "disabled" : ""}">
-                            ${game.isComingSoon ? "Sắp Ra Mắt" : "Chơi Ngay 🎮"}
+                            ${game.isComingSoon ? t("card.soon") : t("card.play")}
                         </button>
                     </div>
                 </div>
@@ -401,12 +414,12 @@ class GamePortal {
             if (maintenance) {
                 card.classList.add("is-maintenance");
                 const btn = card.querySelector(".btn-play-game");
-                btn.textContent = "🛠️ Đang bảo trì";
+                btn.textContent = t("card.maintenance");
                 btn.setAttribute("aria-disabled", "true");
                 const note = sc.gameNote(game.id);
                 const p = document.createElement("p");
                 p.className = "maintenance-note";
-                p.textContent = note || "Game tạm đóng để bảo trì, bạn quay lại sau nhé!";
+                p.textContent = note || t("card.maintenanceNote");
                 card.querySelector(".card-footer-meta").before(p);
             }
 
@@ -426,12 +439,12 @@ class GamePortal {
 
             if (!game.isComingSoon && !maintenance) {
                 // Tải trước trang game khi người chơi sắp bấm (rê chuột / chạm / focus) để mở nhanh hơn
-                const warm = () => this.prefetchGame(game);
+                const warm = () => this.prefetchGame(rawGame);
                 card.addEventListener("pointerenter", warm, { once: true });
                 card.addEventListener("touchstart", warm, { once: true, passive: true });
                 card.addEventListener("focusin", warm, { once: true });
-                card.querySelector(".btn-play-game").addEventListener("click", () => this.launchGame(game));
-                card.querySelector(".card-hero").addEventListener("click", () => this.launchGame(game));
+                card.querySelector(".btn-play-game").addEventListener("click", () => this.launchGame(rawGame));
+                card.querySelector(".card-hero").addEventListener("click", () => this.launchGame(rawGame));
             }
 
             if (window.OfflineUI) window.OfflineUI.decorate(card, game.id);
@@ -558,7 +571,7 @@ class GamePortal {
             if (gameParam) targetId = gameParam;
         } catch (e) {}
 
-        if (targetId && INFO_CONTENT[targetId]) {
+        if (targetId && INFO_TABS.includes(targetId)) {
             this.showLobbyScreen();
             this.openInfoModal(targetId);
             return;
@@ -588,7 +601,7 @@ class GamePortal {
             return;
         }
 
-        if (INFO_CONTENT[hash]) {
+        if (INFO_TABS.includes(hash)) {
             this.showLobbyScreen();
             this.openInfoModal(hash);
             return;
@@ -605,7 +618,7 @@ class GamePortal {
     showPlayerScreen(game) {
         if (window.SiteConfig && !window.SiteConfig.isGameEnabled(game.id)) {
             // Game bị admin tắt: không mở, quay về sảnh
-            if (window.Toast3D) window.Toast3D.show({ icon: "🛠️", kind: "gold", title: "Game đang bảo trì", text: window.SiteConfig.gameNote(game.id) || game.title, duration: 4200 });
+            if (window.Toast3D) window.Toast3D.show({ icon: "🛠️", kind: "gold", title: window.MiniI18n.t("toast.maintenance"), text: window.SiteConfig.gameNote(game.id) || portalGameText(game).title, duration: 4200 });
             if (window.location.hash) { try { history.replaceState(null, "", window.location.pathname); } catch (_) {} }
             this.showLobbyScreen();
             return;
@@ -617,9 +630,10 @@ class GamePortal {
         Object.values(this.tabScreens).forEach((el) => el && el.classList.add("hidden"));
         this.playerScreen.classList.remove("hidden");
 
-        this.playerTitle.textContent = game.title;
+        const gameText = portalGameText(game);
+        this.playerTitle.textContent = gameText.title;
         this.playerIcon.innerHTML = Emoji3D.render(game.icon);
-        document.title = `${game.title} - MiniGame Hub 3D`;
+        document.title = `${gameText.title} - MiniGame Hub 3D`;
         this.setGameFavicon(game);
 
         this.frameLoader.classList.remove("hidden");
@@ -683,7 +697,7 @@ class GamePortal {
         document.body.classList.remove("is-playing");
         this.playerScreen.classList.add("hidden");
         this.switchTab(this.currentTab || "lobby");
-        document.title = "MiniGame Hub 3D - Cổng Game Trực Tuyến Đa Năng";
+        document.title = window.MiniI18n.t("portal.title");
         this.setGameFavicon(null);
         this.cleanUrlToLobby();
 
@@ -705,13 +719,13 @@ class GamePortal {
         const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
         if (this.btnLobbyFullscreen) {
             this.btnLobbyFullscreen.innerHTML = isFs
-                ? '<span>↙️</span> <span class="btn-fs-label">Thu Nhỏ</span>'
-                : '<span>⛶</span> <span class="btn-fs-label">Toàn MH</span>';
+                ? `<span>↙️</span> <span class="btn-fs-label">${window.MiniI18n.t("fs.exit")}</span>`
+                : `<span>⛶</span> <span class="btn-fs-label">${window.MiniI18n.t("fs.label")}</span>`;
         }
         if (this.btnFullscreen) {
             this.btnFullscreen.innerHTML = isFs
-                ? '<span>↙️</span> <span class="btn-tool-label">Thu Nhỏ</span>'
-                : '<span>⛶</span> <span class="btn-tool-label">Toàn MH</span>';
+                ? `<span>↙️</span> <span class="btn-tool-label">${window.MiniI18n.t("fs.exit")}</span>`
+                : `<span>⛶</span> <span class="btn-tool-label">${window.MiniI18n.t("fs.label")}</span>`;
         }
     }
 
@@ -731,8 +745,8 @@ class GamePortal {
     shareCurrentGame() {
         const shareUrl = window.location.href;
         const shareData = {
-            title: this.activeGame ? this.activeGame.title : "MiniGame Hub 3D",
-            text: "Cùng chơi game vui vẻ không cần cài đặt tại đây nhé!",
+            title: this.activeGame ? portalGameText(this.activeGame).title : "MiniGame Hub 3D",
+            text: window.MiniI18n.t("share.text"),
             url: shareUrl
         };
 
@@ -740,9 +754,9 @@ class GamePortal {
             navigator.share(shareData).catch(() => {});
         } else {
             navigator.clipboard.writeText(shareUrl).then(() => {
-                alert("🎉 Đã sao chép liên kết game vào bộ nhớ tạm!");
+                alert(window.MiniI18n.t("share.copied"));
             }).catch(() => {
-                prompt("Sao chép link này để chia sẻ:", shareUrl);
+                prompt(window.MiniI18n.t("share.prompt"), shareUrl);
             });
         }
     }
@@ -783,7 +797,7 @@ function initPWAInstall() {
             if (choice.outcome === "accepted") btnInstall.classList.add("hidden");
             deferredPrompt = null;
         } else if (isIOS) {
-            alert("📲 Để cài thành App trên iPhone/iPad:\n1. Bấm nút Chia sẻ.\n2. Chọn 'Thêm vào Màn hình chính' (Add to Home Screen).");
+            alert(window.MiniI18n.t("pwa.ios"));
         }
     });
 

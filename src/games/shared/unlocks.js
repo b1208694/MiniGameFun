@@ -15,7 +15,7 @@
         known() { const c = ctx(); return !!c && Number.isFinite(Number(c.level)); },
         level() { return Unlocks.known() ? Math.max(1, Math.floor(Number(ctx().level))) : 1; },
         isUnlocked(req) { return !Unlocks.known() || Unlocks.level() >= (Number(req) || 1); },
-        lockText(req) { return "Mở ở cấp " + req; },
+        lockText(req) { return global.MiniI18n.t("unlock.lock", { n: req }); },
         onChange(fn) { global.addEventListener("portal-user-context", fn); }
     };
     global.Unlocks = Unlocks;

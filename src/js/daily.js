@@ -8,8 +8,9 @@
 (function (global) {
     "use strict";
     const KEY = "mg_daily";
-    const NAMES = { ghepthe: "Ghép Thẻ", tienganh1v1: "Tiếng Anh", caro1v1: "Caro", hoctoan: "Toán Nhanh Trí", ransanmoi: "Rắn Săn Mồi", noitu: "Nối Từ", chemtraicay: "Chém Trái Cây" };
-    const IDS = Object.keys(NAMES);
+    const IDS = ["ghepthe", "tienganh1v1", "caro1v1", "hoctoan", "ransanmoi", "noitu", "chemtraicay"];
+    const tr = (key, vars) => global.MiniI18n.t(key, vars);
+    const gameName = (id) => tr("daily.game." + id);
     // Ngưỡng điểm "vừa sức" cho nhiệm vụ đạt điểm (khoảng 30% điểm tối đa, Caro tính số nước)
     const SCORE_GOAL = { ghepthe: 800, tienganh1v1: 400, caro1v1: 20, hoctoan: 300, ransanmoi: 300, noitu: 30, chemtraicay: 400 };
 
@@ -28,9 +29,9 @@
         if (g2 === g1) g2 = IDS[(IDS.indexOf(g1) + 1 + Math.floor(r() * (IDS.length - 1))) % IDS.length];
         const plays = 2 + Math.floor(r() * 3);
         return [
-            { id: "plays", kind: "plays", target: plays, label: `Chơi ${plays} ván bất kỳ` },
-            { id: "play_" + g1, kind: "playGame", gameId: g1, target: 1, label: `Chơi 1 ván ${NAMES[g1]}` },
-            { id: "score_" + g2, kind: "score", gameId: g2, target: 1, goal: SCORE_GOAL[g2], label: `Đạt ${SCORE_GOAL[g2]} điểm ở ${NAMES[g2]}` }
+            { id: "plays", kind: "plays", target: plays, label: tr("daily.task.plays", { n: plays }) },
+            { id: "play_" + g1, kind: "playGame", gameId: g1, target: 1, label: tr("daily.task.playGame", { game: gameName(g1) }) },
+            { id: "score_" + g2, kind: "score", gameId: g2, target: 1, goal: SCORE_GOAL[g2], label: tr("daily.task.score", { goal: SCORE_GOAL[g2], game: gameName(g2) }) }
         ];
     }
 
@@ -65,7 +66,7 @@
             try {
                 if (api && !api.isSignedIn()) { api.updateProfile({ xp: (api.getProfile().xp || 0) + xp }); rewarded = true; }
             } catch (_) {}
-            if (global.Toast3D) global.Toast3D.show({ icon: "📅", kind: "gold", title: "Hoàn thành thử thách ngày!", text: `Chuỗi ${s.streak} ngày` + (rewarded ? ` · +${xp} XP` : "") });
+            if (global.Toast3D) global.Toast3D.show({ icon: "📅", kind: "gold", title: tr("daily.done.title"), text: tr("daily.done.text", { n: s.streak }) + (rewarded ? ` · +${xp} XP` : "") });
             if (global.Sfx) { try { global.Sfx.play("level"); } catch (_) {} }
         }
         save(s);
@@ -80,7 +81,7 @@
             card = document.createElement("section");
             card.id = "daily-card";
             card.className = "daily-card";
-            card.setAttribute("aria-label", "Thử thách hằng ngày");
+            card.setAttribute("aria-label", tr("daily.aria"));
             const header = lobby.querySelector(".section-header");
             lobby.insertBefore(card, header || null);
         }
@@ -89,8 +90,8 @@
         card.replaceChildren();
         const head = document.createElement("div");
         head.className = "daily-head";
-        const h = document.createElement("h2"); h.className = "daily-title"; h.textContent = "📅 Thử thách hôm nay";
-        const st = document.createElement("span"); st.className = "daily-streak"; st.textContent = "🔥 Chuỗi " + s.streak + " ngày";
+        const h = document.createElement("h2"); h.className = "daily-title"; h.textContent = tr("daily.title");
+        const st = document.createElement("span"); st.className = "daily-streak"; st.textContent = tr("daily.streak", { n: s.streak });
         head.append(h, st);
         const ul = document.createElement("ul"); ul.className = "daily-list";
         tasks.forEach((t, i) => {
@@ -100,12 +101,12 @@
             const mark = document.createElement("span"); mark.className = "daily-mark"; mark.textContent = ok ? "✅" : "⬜"; mark.setAttribute("aria-hidden", "true");
             const lb = document.createElement("span"); lb.className = "daily-label"; lb.textContent = t.label;
             const pr = document.createElement("span"); pr.className = "daily-prog";
-            pr.textContent = t.target > 1 ? Math.min(s.progress[i], t.target) + "/" + t.target : (ok ? "Xong" : "Chưa");
+            pr.textContent = t.target > 1 ? Math.min(s.progress[i], t.target) + "/" + t.target : (ok ? tr("daily.done") : tr("daily.todo"));
             li.append(mark, lb, pr);
             ul.appendChild(li);
         });
         card.append(head, ul);
-        if (s.done) { const f = document.createElement("p"); f.className = "daily-foot"; f.textContent = "Hoàn thành! Quay lại vào ngày mai để giữ chuỗi."; card.appendChild(f); }
+        if (s.done) { const f = document.createElement("p"); f.className = "daily-foot"; f.textContent = tr("daily.foot"); card.appendChild(f); }
     }
 
     function init() {
@@ -113,6 +114,6 @@
         const api = global.MiniGameAPI;
         if (api && api.onChange) api.onChange((evt, data) => { if (evt === "score" && data) onScore(data.gameId, data.score); });
     }
-    global.DailyChallenge = { init, render, _makeTasks: makeTasks, _load: load };
+    global.DailyChallenge = { init, render, relocalize: render, _makeTasks: makeTasks, _load: load };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })(window);

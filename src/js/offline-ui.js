@@ -11,7 +11,8 @@
     const state = { ready: false, games: {}, busy: {} };
     let reloading = false;
 
-    const fmt = (bytes) => (bytes >= 1048576 ? (bytes / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB");
+    const tr = (key, vars) => global.MiniI18n.t(key, vars);
+    const fmt = (bytes) => (bytes >= 1048576 ? (bytes / 1048576).toFixed(1).replace(".", global.MiniI18n.lang() === "en" ? "." : ",") + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB");
     const toast = (opts) => { if (global.Toast3D) global.Toast3D.show(opts); };
 
     function post(msg) {
@@ -32,10 +33,10 @@
                 const cur = state.games[gameId];
                 if (!cur || state.busy[gameId] !== undefined) return;
                 if (cur.cached) {
-                    if (global.confirm("Xóa bản offline của game này để giải phóng " + fmt(cur.bytes) + "?")) post({ type: "UNCACHE_GAME", id: gameId });
+                    if (global.confirm(tr("offline.confirmRemove", { size: fmt(cur.bytes) }))) post({ type: "UNCACHE_GAME", id: gameId });
                     return;
                 }
-                if (!navigator.onLine) { toast({ icon: "📶", title: "Đang mất mạng", text: "Kết nối mạng để tải game về máy." }); return; }
+                if (!navigator.onLine) { toast({ icon: "📶", title: tr("offline.lostTitle"), text: tr("offline.lostText") }); return; }
                 state.busy[gameId] = 0;
                 refreshCards();
                 post({ type: "CACHE_GAME", id: gameId });
@@ -48,15 +49,15 @@
         btn.classList.toggle("is-busy", pct !== undefined);
         if (pct !== undefined) {
             btn.textContent = "⏳ " + pct + "%";
-            btn.setAttribute("aria-label", pct + "% — đang tải game để chơi offline");
+            btn.setAttribute("aria-label", tr("offline.busyAria", { pct }));
         } else if (info.cached) {
-            btn.textContent = "✅ Offline";
-            btn.setAttribute("aria-label", "Offline — đã tải, chơi được khi mất mạng. Bấm để xóa bản offline");
-            btn.title = "Đã có trên máy (" + fmt(info.bytes) + ") — bấm để xóa";
+            btn.textContent = tr("offline.cached");
+            btn.setAttribute("aria-label", tr("offline.cachedAria"));
+            btn.title = tr("offline.cachedTitle", { size: fmt(info.bytes) });
         } else {
-            btn.textContent = "⬇️ Offline · " + fmt(info.bytes);
-            btn.setAttribute("aria-label", "Offline · " + fmt(info.bytes) + " — tải game về máy để chơi khi mất mạng");
-            btn.title = "Tải về để chơi offline";
+            btn.textContent = tr("offline.get", { size: fmt(info.bytes) });
+            btn.setAttribute("aria-label", tr("offline.getAria", { size: fmt(info.bytes) }));
+            btn.title = tr("offline.getTitle");
         }
     }
 
@@ -70,11 +71,13 @@
         bar.id = "sw-update-bar";
         bar.className = "sw-update-bar";
         bar.setAttribute("role", "status");
-        bar.innerHTML = '<span>✨ Đã có bản mới</span>';
+        bar.innerHTML = '<span data-i18n="update.msg"></span>';
+        bar.querySelector("span").textContent = tr("update.msg");
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn-3d";
-        btn.textContent = "Cập nhật";
+        btn.textContent = tr("update.btn");
+        btn.setAttribute("data-i18n", "update.btn");
         btn.addEventListener("click", () => {
             btn.disabled = true;
             if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
@@ -82,7 +85,8 @@
         const later = document.createElement("button");
         later.type = "button";
         later.className = "sw-update-later";
-        later.setAttribute("aria-label", "Để sau");
+        later.setAttribute("aria-label", tr("update.later"));
+        later.setAttribute("data-i18n-attr", "aria-label:update.later");
         later.textContent = "✕";
         later.addEventListener("click", () => bar.remove());
         bar.append(btn, later);
@@ -121,8 +125,8 @@
                 refreshCards();
                 if (wasBusy) {
                     toast(d.ok
-                        ? { icon: "✅", kind: "gold", title: "Đã tải xong", text: "Game này chơi được cả khi mất mạng." }
-                        : { icon: "⚠️", title: "Tải chưa xong", text: "Mạng chập chờn — bấm tải lại nhé." });
+                        ? { icon: "✅", kind: "gold", title: tr("offline.doneTitle"), text: tr("offline.doneText") }
+                        : { icon: "⚠️", title: tr("offline.failTitle"), text: tr("offline.failText") });
                 }
             }
         });
@@ -138,6 +142,6 @@
         }).catch(() => {});
     }
 
-    global.OfflineUI = { decorate, refresh: () => post({ type: "GAME_STATUS" }) };
+    global.OfflineUI = { decorate, relocalize: refreshCards, refresh: () => post({ type: "GAME_STATUS" }) };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })(window);

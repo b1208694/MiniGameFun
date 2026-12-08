@@ -39,6 +39,12 @@
     <link rel="stylesheet" href="css/portal-dark.css" media="not all" data-dark-css>
     <!-- Apply theme and font scale before first paint. -->
     <script src="games/shared/theme-init.js"></script>
+    <!-- Ngôn ngữ Việt/Anh (U.4.6): bộ dịch + từ điển (script cổ điển, không nạp bằng fetch) -->
+    <script src="games/shared/i18n.js"></script>
+    <script src="i18n/vi.js"></script>
+    <script src="i18n/en.js"></script>
+    <script src="i18n/portal-vi.js"></script>
+    <script src="i18n/portal-en.js"></script>
 
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -90,47 +96,51 @@
                 </div>
                 <div class="brand-text">
                     <h1>MiniGame Hub 3D</h1>
-                    <div class="brand-tagline">Arcade Đa Nền Tảng</div>
+                    <div class="brand-tagline" data-i18n="brand.tagline">Arcade Đa Nền Tảng</div>
                 </div>
             </a>
 
             <!-- Thanh tìm kiếm -->
             <div class="search-box">
                 <span class="search-icon-svg" aria-hidden="true">🔍</span>
-                <input type="text" id="search-game-input" aria-label="Game search" placeholder="Tìm game (ghép thẻ, tiếng Anh, caro...)" autocomplete="off" />
+                <input type="text" id="search-game-input" aria-label="Game search" placeholder="Tìm game (ghép thẻ, tiếng Anh, caro...)" autocomplete="off" data-i18n-attr="aria-label:search.aria;placeholder:search.placeholder" />
             </div>
 
             <!-- Player HUD Pill + Nút Cài App / Fullscreen -->
             <div class="header-actions">
-                <label class="sr-only" for="theme-select">Giao di&#x1EC7;n</label>
-                <select id="theme-select" class="btn-3d-ghost" aria-label="Giao di&#x1EC7;n">
-                    <option value="auto">T&#x1EF1; &#x111;&#x1ED9;ng</option>
-                    <option value="light">S&#xE1;ng</option>
-                    <option value="dark">T&#x1ED1;i</option>
+                <label class="sr-only" for="theme-select" data-i18n="theme.label">Giao di&#x1EC7;n</label>
+                <select id="theme-select" class="btn-3d-ghost" aria-label="Giao di&#x1EC7;n" data-i18n-attr="aria-label:theme.label">
+                    <option value="auto" data-i18n="theme.auto">T&#x1EF1; &#x111;&#x1ED9;ng</option>
+                    <option value="light" data-i18n="theme.light">S&#xE1;ng</option>
+                    <option value="dark" data-i18n="theme.dark">T&#x1ED1;i</option>
                 </select>
-                <button id="btn-hud-profile" class="player-hud-pill" data-nav-tab="profile" title="Hồ sơ người chơi">
+                <select id="lang-select" class="btn-3d-ghost" aria-label="Ngôn ngữ" data-i18n-attr="aria-label:lang.label">
+                    <option value="vi">VI</option>
+                    <option value="en">EN</option>
+                </select>
+                <button id="btn-hud-profile" class="player-hud-pill" data-nav-tab="profile" title="Hồ sơ người chơi" data-i18n-attr="title:hud.profile">
                     <span id="hud-player-avatar" class="hud-pill-avatar" data-e3d="🧑‍🚀">🧑‍🚀</span>
                     <span class="hud-pill-meta">
                         <span id="hud-player-name" class="hud-pill-name">Khách</span>
                         <span id="hud-player-xp" class="hud-pill-xp">0 XP</span>
                     </span>
                 </button>
-                <button id="btn-install-pwa" class="btn-3d hidden" title="Cài đặt thành ứng dụng" aria-label="Cài App">
-                    <span>📲</span> <span class="btn-fs-label">Cài App</span>
+                <button id="btn-install-pwa" class="btn-3d hidden" title="Cài đặt thành ứng dụng" aria-label="Cài App" data-i18n-attr="title:pwa.title;aria-label:pwa.label">
+                    <span>📲</span> <span class="btn-fs-label" data-i18n="pwa.label">Cài App</span>
                 </button>
-                <button id="btn-lobby-fullscreen" class="btn-3d-ghost btn-lobby-fullscreen" title="Mở toàn màn hình" aria-label="Toàn MH (mở toàn màn hình)">
-                    <span>⛶</span> <span class="btn-fs-label">Toàn MH</span>
+                <button id="btn-lobby-fullscreen" class="btn-3d-ghost btn-lobby-fullscreen" title="Mở toàn màn hình" aria-label="Toàn MH (mở toàn màn hình)" data-i18n-attr="title:fs.title;aria-label:fs.aria">
+                    <span>⛶</span> <span class="btn-fs-label" data-i18n="fs.label">Toàn MH</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Desktop Navigation Tabs -->
-    <nav id="desktop-nav-tabs" class="desktop-nav-tabs" aria-label="Điều hướng chính">
-        <button class="nav-tab-btn active" data-nav-tab="lobby">🎮 Sảnh Game</button>
-        <button class="nav-tab-btn" data-nav-tab="leaderboard">🏆 Đua Top</button>
-        <button class="nav-tab-btn" data-nav-tab="achievements">🎖️ Chiến Tích</button>
-        <button class="nav-tab-btn" data-nav-tab="profile">👤 Hồ Sơ</button>
+    <nav id="desktop-nav-tabs" class="desktop-nav-tabs" aria-label="Điều hướng chính" data-i18n-attr="aria-label:nav.aria">
+        <button class="nav-tab-btn active" data-nav-tab="lobby" data-i18n="nav.lobby">🎮 Sảnh Game</button>
+        <button class="nav-tab-btn" data-nav-tab="leaderboard" data-i18n="nav.leaderboard">🏆 Đua Top</button>
+        <button class="nav-tab-btn" data-nav-tab="achievements" data-i18n="nav.achievements">🎖️ Chiến Tích</button>
+        <button class="nav-tab-btn" data-nav-tab="profile" data-i18n="nav.profile">👤 Hồ Sơ</button>
     </nav>
 
     <!-- Thanh phân loại thể loại game (chỉ hiện ở tab Sảnh Game) -->
@@ -146,23 +156,23 @@
             <div class="hero-showcase">
                 <canvas id="hero-3d-canvas" aria-hidden="true"></canvas>
                 <div class="hero-info">
-                    <span class="hero-badge">🌟 SÂN KHẤU 3D NỔI BẬT</span>
-                    <h2 class="hero-title">Đấu Trường Học Tiếng Anh 1v1 Cho Mọi Người</h2>
-                    <p class="hero-desc">Vừa chơi vừa học từ vựng tiếng Anh với phát âm chuẩn bản xứ và đối kháng 2 người trên cùng màn hình!</p>
+                    <span class="hero-badge" data-i18n="hero.badge">🌟 SÂN KHẤU 3D NỔI BẬT</span>
+                    <h2 class="hero-title" data-i18n="hero.title">Đấu Trường Học Tiếng Anh 1v1 Cho Mọi Người</h2>
+                    <p class="hero-desc" data-i18n="hero.desc">Vừa chơi vừa học từ vựng tiếng Anh với phát âm chuẩn bản xứ và đối kháng 2 người trên cùng màn hình!</p>
                     <div class="hero-actions">
-                        <button id="btn-hero-play" class="btn-3d">🎮 Chơi Ngay</button>
-                        <button class="btn-3d-ghost" data-nav-tab="leaderboard">🏆 Xem BXH</button>
-                        <button id="btn-hero-tilt" class="btn-3d-ghost hero-tilt-toggle" type="button" aria-pressed="true" title="Bật/tắt hiệu ứng nghiêng">🌀 Nghiêng</button>
+                        <button id="btn-hero-play" class="btn-3d" data-i18n="hero.play">🎮 Chơi Ngay</button>
+                        <button class="btn-3d-ghost" data-nav-tab="leaderboard" data-i18n="hero.lb">🏆 Xem BXH</button>
+                        <button id="btn-hero-tilt" class="btn-3d-ghost hero-tilt-toggle" type="button" aria-pressed="true" title="Bật/tắt hiệu ứng nghiêng" data-i18n="hero.tilt" data-i18n-attr="title:hero.tiltTitle">🌀 Nghiêng</button>
                     </div>
                 </div>
-                <div class="hero-visual-3d hero-mascot"><img src="assets/mascot/keo-wave.svg" alt="Linh vật Kẹo đang vẫy tay" width="200" height="200" decoding="async"></div>
+                <div class="hero-visual-3d hero-mascot"><img src="assets/mascot/keo-wave.svg" alt="Linh vật Kẹo đang vẫy tay" width="200" height="200" decoding="async" data-i18n-attr="alt:hero.mascotAlt"></div>
             </div>
 
             <!-- Giữ chỗ sẵn cho thẻ thử thách (daily.js điền nội dung) để không xô lệch bố cục (CLS) -->
-            <section id="daily-card" class="daily-card" aria-label="Thử thách hằng ngày"></section>
+            <section id="daily-card" class="daily-card" aria-label="Thử thách hằng ngày" data-i18n-attr="aria-label:daily.aria"></section>
 
             <div class="section-header">
-                <h2 class="section-title">🔥 Kho Game 3D Trực Tuyến</h2>
+                <h2 class="section-title" data-i18n="lobby.title">🔥 Kho Game 3D Trực Tuyến</h2>
             </div>
             <div id="games-grid" class="games-grid is-loading"></div>
         </section>
@@ -170,20 +180,20 @@
         <!-- 2. BẢNG XẾP HẠNG 3D -->
         <section id="screen-leaderboard" class="tab-screen hidden">
             <div class="section-header">
-                <h2 class="section-title">🏆 Bục Vinh Quang Đua Top</h2>
+                <h2 class="section-title" data-i18n="lb.title">🏆 Bục Vinh Quang Đua Top</h2>
                 <div class="leaderboard-filters" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                    <select id="lb-game-filter" class="btn-3d-ghost" aria-label="Lọc theo game">
-                        <option value="all">🎮 Tất cả game</option>
+                    <select id="lb-game-filter" class="btn-3d-ghost" aria-label="Lọc theo game" data-i18n-attr="aria-label:lb.gameAria">
+                        <option value="all" data-i18n="lb.allGames">🎮 Tất cả game</option>
                     </select>
-                    <select id="lb-difficulty-filter" class="btn-3d-ghost" aria-label="Lọc theo độ khó" hidden>
-                        <option value="all">Tất cả độ khó</option>
-                        <option value="easy">Dễ</option>
-                        <option value="medium">Vừa</option>
-                        <option value="hard">Khó</option>
+                    <select id="lb-difficulty-filter" class="btn-3d-ghost" aria-label="Lọc theo độ khó" data-i18n-attr="aria-label:lb.diffAria" hidden>
+                        <option value="all" data-i18n="lb.allDiff">Tất cả độ khó</option>
+                        <option value="easy" data-i18n="lb.easy">Dễ</option>
+                        <option value="medium" data-i18n="lb.medium">Vừa</option>
+                        <option value="hard" data-i18n="lb.hard">Khó</option>
                     </select>
-                    <button class="category-pill active" data-lb-time="week">Tuần Này</button>
-                    <button class="category-pill" data-lb-time="lastweek">Tuần Trước</button>
-                    <button class="category-pill" data-lb-time="all">Mọi Thời Đại</button>
+                    <button class="category-pill active" data-lb-time="week" data-i18n="lb.week">Tuần Này</button>
+                    <button class="category-pill" data-lb-time="lastweek" data-i18n="lb.lastweek">Tuần Trước</button>
+                    <button class="category-pill" data-lb-time="all" data-i18n="lb.alltime">Mọi Thời Đại</button>
                 </div>
             </div>
             <div id="leaderboard-podium" class="podium-stage"></div>
@@ -193,7 +203,7 @@
         <!-- 3. TỦ CHIẾN TÍCH 3D -->
         <section id="screen-achievements" class="tab-screen hidden">
             <div class="section-header">
-                <h2 class="section-title">🎖️ Tủ Chiến Tích &amp; Huy Hiệu</h2>
+                <h2 class="section-title" data-i18n="ach.title">🎖️ Tủ Chiến Tích &amp; Huy Hiệu</h2>
             </div>
             <div id="achievements-grid" class="trophy-grid"></div>
         </section>
@@ -201,7 +211,7 @@
         <!-- 4. HỒ SƠ NGƯỜI CHƠI -->
         <section id="screen-profile" class="tab-screen hidden">
             <div class="section-header">
-                <h2 class="section-title">👤 Hồ Sơ &amp; Cài Đặt 3D</h2>
+                <h2 class="section-title" data-i18n="profile.title">👤 Hồ Sơ &amp; Cài Đặt 3D</h2>
             </div>
             <div id="profile-view"></div>
             <div id="friends-view"></div>
@@ -210,23 +220,23 @@
         <!-- 5. MÀN HÌNH CHƠI GAME (EDGE-TO-EDGE + FLOATING HUD) -->
         <section id="screen-player" class="player-screen-container hidden">
             <div id="player-hud" class="player-floating-hud">
-                <button id="btn-hud-toggle" class="hud-pill-toggle" title="Mở menu điều khiển game" aria-label="Mở menu điều khiển game" aria-expanded="true">
+                <button id="btn-hud-toggle" class="hud-pill-toggle" title="Mở menu điều khiển game" aria-label="Mở menu điều khiển game" aria-expanded="true" data-i18n-attr="title:hud.menu;aria-label:hud.menu">
                     <span id="player-game-icon" class="hud-game-icon">🎮</span>
                     <span id="player-game-title" class="hud-game-title">Tên Game</span>
                     <span class="hud-chevron">▾</span>
                 </button>
                 <div id="player-hud-actions" class="hud-actions-drawer">
-                    <button id="btn-back-lobby" class="hud-action-btn hud-btn-back" title="Quay về Sảnh Game" aria-label="Về Sảnh">
-                        <span>⬅️</span> <span class="hud-btn-label">Về Sảnh</span>
+                    <button id="btn-back-lobby" class="hud-action-btn hud-btn-back" title="Quay về Sảnh Game" aria-label="Về Sảnh" data-i18n-attr="title:hud.backTitle;aria-label:hud.back">
+                        <span>⬅️</span> <span class="hud-btn-label" data-i18n="hud.back">Về Sảnh</span>
                     </button>
-                    <button id="btn-player-reload" class="hud-action-btn" title="Nạp lại ván chơi" aria-label="Chơi lại">
-                        <span>🔄</span> <span class="hud-btn-label">Chơi Lại</span>
+                    <button id="btn-player-reload" class="hud-action-btn" title="Nạp lại ván chơi" aria-label="Chơi lại" data-i18n-attr="title:hud.reloadTitle;aria-label:hud.reloadAria">
+                        <span>🔄</span> <span class="hud-btn-label" data-i18n="hud.reload">Chơi Lại</span>
                     </button>
-                    <button id="btn-player-share" class="hud-action-btn" title="Chia sẻ liên kết game này" aria-label="Chia sẻ">
-                        <span>🔗</span> <span class="hud-btn-label">Chia Sẻ</span>
+                    <button id="btn-player-share" class="hud-action-btn" title="Chia sẻ liên kết game này" aria-label="Chia sẻ" data-i18n-attr="title:hud.shareTitle;aria-label:hud.shareAria">
+                        <span>🔗</span> <span class="hud-btn-label" data-i18n="hud.share">Chia Sẻ</span>
                     </button>
-                    <button id="btn-player-fullscreen" class="hud-action-btn" title="Mở toàn màn hình" aria-label="Toàn màn hình">
-                        <span>⛶</span> <span class="btn-tool-label">Toàn MH</span>
+                    <button id="btn-player-fullscreen" class="hud-action-btn" title="Mở toàn màn hình" aria-label="Toàn màn hình" data-i18n-attr="title:fs.title;aria-label:hud.fsAria">
+                        <span>⛶</span> <span class="btn-tool-label" data-i18n="fs.label">Toàn MH</span>
                     </button>
                 </div>
             </div>
@@ -235,7 +245,7 @@
                 <div id="frame-loader" class="frame-loader-overlay">
                     <img class="loader-mascot" src="assets/mascot/keo-think.svg" alt="" width="120" height="120" decoding="async">
                     <div class="loader-bar" aria-hidden="true"><span></span></div>
-                    <div style="font-weight: 800; color: var(--text-secondary);">Đang tải trò chơi, vui lòng đợi giây lát...</div>
+                    <div style="font-weight: 800; color: var(--text-secondary);" data-i18n="loader.text">Đang tải trò chơi, vui lòng đợi giây lát...</div>
                 </div>
                 <iframe id="game-frame" src="about:blank" allow="autoplay; fullscreen"></iframe>
             </div>
@@ -244,48 +254,48 @@
     </main>
 
     <!-- Bottom 3D Dock (Mobile & Tablet <= 1366px) -->
-    <nav id="bottom-dock" class="bottom-3d-dock" aria-label="Thanh điều hướng nhanh">
+    <nav id="bottom-dock" class="bottom-3d-dock" aria-label="Thanh điều hướng nhanh" data-i18n-attr="aria-label:dock.aria">
         <button class="dock-item active" data-nav-tab="lobby">
             <span class="dock-item-icon" data-e3d="🎮">🎮</span>
-            <span>Sảnh</span>
+            <span data-i18n="dock.lobby">Sảnh</span>
         </button>
         <button class="dock-item" data-nav-tab="leaderboard">
             <span class="dock-item-icon" data-e3d="🏆">🏆</span>
-            <span>Đua Top</span>
+            <span data-i18n="dock.leaderboard">Đua Top</span>
         </button>
         <button class="dock-item" data-nav-tab="achievements">
             <span class="dock-item-icon" data-e3d="🎖️">🎖️</span>
-            <span>Chiến Tích</span>
+            <span data-i18n="dock.achievements">Chiến Tích</span>
         </button>
         <button class="dock-item" data-nav-tab="profile">
             <span class="dock-item-icon" data-e3d="🧑‍🚀">👤</span>
-            <span>Hồ Sơ</span>
+            <span data-i18n="dock.profile">Hồ Sơ</span>
         </button>
     </nav>
 
     <!-- Footer gọn -->
     <footer class="portal-footer">
         <div class="footer-links">
-            <a href="#" data-return-lobby>Trang Chủ</a>
-            <a href="#about" data-info-tab="about">Giới Thiệu</a>
-            <a href="privacy/">Bảo Mật</a>
-            <a href="terms/">Điều Khoản</a>
-            <a href="#contact" data-info-tab="contact">Liên Hệ</a>
+            <a href="#" data-return-lobby data-i18n="foot.home">Trang Chủ</a>
+            <a href="#about" data-info-tab="about" data-i18n="foot.about">Giới Thiệu</a>
+            <a href="privacy/" data-i18n="foot.privacy">Bảo Mật</a>
+            <a href="terms/" data-i18n="foot.terms">Điều Khoản</a>
+            <a href="#contact" data-info-tab="contact" data-i18n="foot.contact">Liên Hệ</a>
         </div>
-        <div>&copy; 2026 MiniGame Hub 3D. Nền tảng giải trí &amp; giáo dục đa thiết bị.</div>
+        <div data-i18n="foot.copy">&copy; 2026 MiniGame Hub 3D. Nền tảng giải trí &amp; giáo dục đa thiết bị.</div>
     </footer>
 
     <!-- Modal Thông Tin & Pháp Lý -->
-    <div id="info-modal" class="portal-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Thông tin MiniGame Hub">
+    <div id="info-modal" class="portal-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Thông tin MiniGame Hub" data-i18n-attr="aria-label:info.aria">
         <div class="portal-modal-card">
             <div class="portal-modal-header">
                 <div class="portal-modal-tabs">
-                    <button class="portal-modal-tab" data-info-tab="about">🏠 Giới Thiệu</button>
-                    <button class="portal-modal-tab" data-info-tab="privacy">🔒 Bảo Mật</button>
-                    <button class="portal-modal-tab" data-info-tab="terms">📜 Điều Khoản</button>
-                    <button class="portal-modal-tab" data-info-tab="contact">📩 Liên Hệ</button>
+                    <button class="portal-modal-tab" data-info-tab="about" data-i18n="info.tab.about">🏠 Giới Thiệu</button>
+                    <button class="portal-modal-tab" data-info-tab="privacy" data-i18n="info.tab.privacy">🔒 Bảo Mật</button>
+                    <button class="portal-modal-tab" data-info-tab="terms" data-i18n="info.tab.terms">📜 Điều Khoản</button>
+                    <button class="portal-modal-tab" data-info-tab="contact" data-i18n="info.tab.contact">📩 Liên Hệ</button>
                 </div>
-                <button id="btn-close-info-modal" class="portal-modal-close" aria-label="Đóng">✕</button>
+                <button id="btn-close-info-modal" class="portal-modal-close" aria-label="Đóng" data-i18n-attr="aria-label:common.close">✕</button>
             </div>
             <div id="info-modal-body" class="portal-modal-body"></div>
         </div>
