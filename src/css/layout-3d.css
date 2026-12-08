@@ -756,3 +756,21 @@ body.is-playing .desktop-nav-tabs {
 .sw-update-bar .btn-3d { flex: 0 0 auto; min-height: 44px; padding: 0 16px; white-space: nowrap; }
 .sw-update-later { min-width: 44px; min-height: 44px; border: 0; background: transparent; font-size: 1.1rem; cursor: pointer; color: inherit; }
 body.is-playing .sw-update-bar { display: none; }
+
+/* U.6.5 Bạn bè & phòng riêng (tab Hồ Sơ) */
+#friends-view { margin-top: 16px; }
+.friends-card { display: flex; flex-direction: column; gap: 10px; }
+.friends-title { font-size: 1.1rem; font-weight: 900; }
+.friends-invite { display: flex; flex-wrap: wrap; gap: 8px; }
+.friends-note { font-size: 0.85rem; color: var(--text-muted); list-style: none; }
+.friends-code { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 800; }
+.friends-code-btn { font-family: ui-monospace, monospace; letter-spacing: 0.12em; }
+.friends-add { display: flex; gap: 8px; flex-wrap: wrap; }
+.friends-add .auth-input { flex: 1 1 180px; min-width: 0; text-transform: uppercase; }
+.friends-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.friend-row { display: flex; align-items: center; gap: 10px; }
+.friend-avatar { font-size: 1.6rem; }
+.friend-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.friend-bests { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.82rem; }
+.friend-best { padding: 2px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.06); font-weight: 800; }
+.friend-remove { min-height: 44px; }

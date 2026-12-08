@@ -27,7 +27,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'node scripts/dev.mjs --dist',
-    env: { PORT: String(PORT) },
+    env: { PORT: String(PORT), E2E_ALLOW_LOCAL_WS: '1' }, // online.spec: WebSocket tới máy chủ Realtime giả
     url: `http://127.0.0.1:${PORT}/`,
     reuseExistingServer: !process.env.CI,
     timeout: 20_000,

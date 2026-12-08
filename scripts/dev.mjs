@@ -59,7 +59,12 @@ function loadCsp() {
   } catch (_) {}
   return null;
 }
-const CSP = loadCsp();
+// E2E (U.3.3): cho phép WebSocket tới máy chủ Realtime giả trên 127.0.0.1 (chỉ khi test bật E2E_ALLOW_LOCAL_WS; header thật không đổi)
+const CSP = (() => {
+  const c = loadCsp();
+  if (!c || process.env.E2E_ALLOW_LOCAL_WS !== '1') return c;
+  return c.replace(/connect-src ([^;]*)/, 'connect-src $1 ws://127.0.0.1:*');
+})();
 
 const server = http.createServer((req, res) => {
   const filePath = resolveFile(req.url || '/');
