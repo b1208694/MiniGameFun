@@ -233,7 +233,7 @@
             card.type = 'button';
             card.setAttribute('role', 'option');
             card.style.background = w.bg;
-            card.setAttribute('aria-label', w.name + (open ? ', ' + cleared + ' trên 12 màn' : ', chưa mở, cần ' + w.needStars + ' sao'));
+            // Không đặt aria-label: tên truy cập lấy từ chữ hiển thị trên thẻ (WCAG 2.5.3 Label in Name)
             var tag = '';
             if (open && w.id === last.id && cleared > 0) tag = '<span class="gt-tag">Đang chơi</span>';
             else if (open && cleared === 0 && i > 0) tag = '<span class="gt-tag">Mới</span>';

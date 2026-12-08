@@ -138,6 +138,14 @@ class GamePortal {
     }
 
     bindEvents() {
+        const themeSelect = document.getElementById("theme-select");
+        if (themeSelect && window.MGTheme) {
+            themeSelect.value = window.MGTheme.get();
+            themeSelect.addEventListener("change", () => window.MGTheme.set(themeSelect.value));
+            window.addEventListener("mg-theme-change", (event) => {
+                themeSelect.value = event.detail.preference;
+            });
+        }
         window.addEventListener("message", (e) => {
             if (!e.data || e.origin !== window.location.origin) return;
             if (this.gameIframe && e.source !== this.gameIframe.contentWindow) return;
@@ -277,7 +285,9 @@ class GamePortal {
         }
 
         document.querySelectorAll("[data-nav-tab]").forEach((btn) => {
-            btn.classList.toggle("active", btn.getAttribute("data-nav-tab") === target);
+            const on = btn.getAttribute("data-nav-tab") === target;
+            btn.classList.toggle("active", on);
+            if (on) btn.setAttribute("aria-current", "page"); else btn.removeAttribute("aria-current");
         });
         this.updateDockPill();
     }

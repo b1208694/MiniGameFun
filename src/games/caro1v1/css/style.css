@@ -25,8 +25,8 @@
     /* Quân cờ */
     --stone-x-bg:    #2C3E50;
     --stone-x-fg:    #FFFFFF;
-    --stone-o-bg:    #FFFFFF;
-    --stone-o-fg:    #2C3E50;
+    --stone-o-bg:    var(--bgl-ffffff);
+    --stone-o-fg:    var(--fgd-2c3e50);
     --stone-win:     #FFD93D;
 
     /* Nền */
@@ -337,7 +337,7 @@ body {
     padding: 14px 10px;
     border: 3px solid #E8E8E8;
     border-radius: var(--radius-md);
-    background: white;
+    background: var(--bgl-ffffff);
     cursor: pointer;
     transition: transform 0.2s var(--ease), opacity 0.2s var(--ease), background-color 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.2s var(--ease);
     font-family: inherit;
@@ -384,7 +384,7 @@ body {
 }
 
 .skin-chip {
-    background: white;
+    background: var(--bgl-ffffff);
     border: 3px solid #E8E8E8;
     border-radius: var(--radius-md);
     padding: 10px 4px;
@@ -461,7 +461,7 @@ body {
     display: block;
     width: 100%;
     padding: 13px 20px;
-    background: white;
+    background: var(--bgl-ffffff);
     color: var(--text-dark);
     border: 3px solid #E8E8E8;
     border-radius: var(--radius-lg);
@@ -498,7 +498,7 @@ body {
     padding: 10px;
     border: 3px solid #E8E8E8;
     border-radius: var(--radius-md);
-    background: white;
+    background: var(--bgl-ffffff);
     font-family: inherit;
     font-size: 0.88rem;
     font-weight: 800;
@@ -528,7 +528,7 @@ body {
     font-weight: 900;
     letter-spacing: 8px;
     color: var(--secondary);
-    background: white;
+    background: var(--bgl-ffffff);
     padding: 10px 20px;
     border-radius: var(--radius-md);
     display: inline-block;
@@ -629,7 +629,7 @@ body {
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    background: linear-gradient(135deg, #fff9e6, #fff3cd);
+    background: linear-gradient(135deg, var(--bgl-fff9e6), var(--bgl-fff3cd));
     border: 3px solid var(--accent);
     border-radius: var(--radius-md);
     padding: 8px 16px;
@@ -820,7 +820,7 @@ body {
 .name-input {
     display: block; width: 100%; padding: 12px 14px; margin-bottom: 12px;
     border: 3px solid #E8E8E8; border-radius: var(--radius-md);
-    font-family: inherit; font-size: 1rem; font-weight: 800; background: #fff;
+    font-family: inherit; font-size: 1rem; font-weight: 800; background: var(--bgl-ffffff);
 }
 .name-input:focus { outline: none; border-color: var(--secondary); box-shadow: 0 0 0 4px rgba(78,205,196,0.15); }
 .name-input.hidden { display: none; }
@@ -829,3 +829,19 @@ body {
 /* Continue last match button */
 .continue-saved { display:block; width:100%; min-height:48px; margin:0 auto 12px; padding:10px 14px; border:1px solid rgba(255,255,255,.28); border-radius:14px; background:linear-gradient(135deg,#5b4de8,#8a43c6); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
 .continue-saved[hidden] { display:none; }
+
+/* dark-accent */
+/* Chủ đề tối: chữ đặt trên nền màu nhấn sáng (vàng/xanh/cam...) giữ mực đậm để đủ tương phản. Chủ đề sáng không bị ảnh hưởng. */
+html[data-theme="dark"] .diff-btn { --ink: var(--ds-ink); --cp-ink: var(--ds-ink); --text-primary: var(--ds-ink); --cp-text: var(--ds-ink); --text-secondary: var(--ds-text-2); --cp-text-soft: var(--ds-text-2); --text-muted: var(--ds-text-muted); --cp-text-mute: var(--ds-text-faint); color: var(--ds-ink); }
+html[data-theme="dark"] .skin-chip { --ink: var(--ds-ink); --cp-ink: var(--ds-ink); --text-primary: var(--ds-ink); --cp-text: var(--ds-ink); --text-secondary: var(--ds-text-2); --cp-text-soft: var(--ds-text-2); --text-muted: var(--ds-text-muted); --cp-text-mute: var(--ds-text-faint); color: var(--ds-ink); }
+html[data-theme="dark"] .btn-secondary { --ink: var(--ds-ink); --cp-ink: var(--ds-ink); --text-primary: var(--ds-ink); --cp-text: var(--ds-ink); --text-secondary: var(--ds-text-2); --cp-text-soft: var(--ds-text-2); --text-muted: var(--ds-text-muted); --cp-text-mute: var(--ds-text-faint); }
+html[data-theme="dark"] .online-tab { --ink: var(--ds-ink); --cp-ink: var(--ds-ink); --text-primary: var(--ds-ink); --cp-text: var(--ds-ink); --text-secondary: var(--ds-text-2); --cp-text-soft: var(--ds-text-2); --text-muted: var(--ds-text-muted); --cp-text-mute: var(--ds-text-faint); color: var(--ds-ink); }
+html[data-theme="dark"] .room-code { --ink: var(--ds-ink); --cp-ink: var(--ds-ink); --text-primary: var(--ds-ink); --cp-text: var(--ds-ink); --text-secondary: var(--ds-text-2); --cp-text-soft: var(--ds-text-2); --text-muted: var(--ds-text-muted); --cp-text-mute: var(--ds-text-faint); }
+html[data-theme="dark"] .name-input { --ink: var(--ds-ink); --cp-ink: var(--ds-ink); --text-primary: var(--ds-ink); --cp-text: var(--ds-ink); --text-secondary: var(--ds-text-2); --cp-text-soft: var(--ds-text-2); --text-muted: var(--ds-text-muted); --cp-text-mute: var(--ds-text-faint); color: var(--ds-ink); }
+html[data-theme="dark"] .app-title { --ink: var(--ink-fixed); --cp-ink: var(--ink-fixed); --text-primary: var(--ink-fixed); --cp-text: var(--ink-fixed); --text-secondary: #3F3178; --cp-text-soft: #3F3178; --text-muted: #3F3178; --cp-text-mute: #3F3178; color: var(--ink-fixed); }
+html[data-theme="dark"] .btn-portal { --ink: var(--ink-fixed); --cp-ink: var(--ink-fixed); --text-primary: var(--ink-fixed); --cp-text: var(--ink-fixed); --text-secondary: #3F3178; --cp-text-soft: #3F3178; --text-muted: #3F3178; --cp-text-mute: #3F3178; }
+html[data-theme="dark"] .btn-start { --ink: var(--ink-fixed); --cp-ink: var(--ink-fixed); --text-primary: var(--ink-fixed); --cp-text: var(--ink-fixed); --text-secondary: #3F3178; --cp-text-soft: #3F3178; --text-muted: #3F3178; --cp-text-mute: #3F3178; }
+html[data-theme="dark"] .online-tab.active { --ink: var(--ink-fixed); --cp-ink: var(--ink-fixed); --text-primary: var(--ink-fixed); --cp-text: var(--ink-fixed); --text-secondary: #3F3178; --cp-text-soft: #3F3178; --text-muted: #3F3178; --cp-text-mute: #3F3178; }
+html[data-theme="dark"] .btn-undo { --ink: var(--ink-fixed); --cp-ink: var(--ink-fixed); --text-primary: var(--ink-fixed); --cp-text: var(--ink-fixed); --text-secondary: #3F3178; --cp-text-soft: #3F3178; --text-muted: #3F3178; --cp-text-mute: #3F3178; }
+html[data-theme="dark"] .btn-new { --ink: var(--ink-fixed); --cp-ink: var(--ink-fixed); --text-primary: var(--ink-fixed); --cp-text: var(--ink-fixed); --text-secondary: #3F3178; --cp-text-soft: #3F3178; --text-muted: #3F3178; --cp-text-mute: #3F3178; }
+html[data-theme="dark"] .btn-menu { --ink: var(--ink-fixed); --cp-ink: var(--ink-fixed); --text-primary: var(--ink-fixed); --cp-text: var(--ink-fixed); --text-secondary: #3F3178; --cp-text-soft: #3F3178; --text-muted: #3F3178; --cp-text-mute: #3F3178; }

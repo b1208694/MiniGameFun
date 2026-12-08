@@ -18,13 +18,20 @@
     <link rel="stylesheet" href="assets/fonts/fonts.css">
 
     <!-- 3D Design System CSS -->
-    <link rel="stylesheet" href="css/tokens-3d.css">
+    <link rel="stylesheet" href="css/design-tokens.css">
+    <link rel="stylesheet" href="css/portal-base.css">
     <link rel="stylesheet" href="css/components-3d.css">
     <link rel="stylesheet" href="css/layout-3d.css">
     <link rel="stylesheet" href="css/theme-candy.css">
     <link rel="stylesheet" href="css/daily.css">
     <link rel="stylesheet" href="css/juicy.css">
     <link rel="stylesheet" href="css/site-notices.css">
+
+    <!-- Dark-theme CSS stays disabled until theme-init.js selects dark mode. -->
+    <link rel="stylesheet" href="css/design-tokens-dark.css" media="not all" data-dark-css>
+    <link rel="stylesheet" href="css/portal-dark.css" media="not all" data-dark-css>
+    <!-- Apply theme and font scale before first paint. -->
+    <script src="games/shared/theme-init.js"></script>
 
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -82,12 +89,18 @@
 
             <!-- Thanh tìm kiếm -->
             <div class="search-box">
-                <span class="search-icon-svg">🔍</span>
-                <input type="text" id="search-game-input" placeholder="Tìm game (ghép thẻ, tiếng Anh, caro...)" autocomplete="off" />
+                <span class="search-icon-svg" aria-hidden="true">🔍</span>
+                <input type="text" id="search-game-input" aria-label="Game search" placeholder="Tìm game (ghép thẻ, tiếng Anh, caro...)" autocomplete="off" />
             </div>
 
             <!-- Player HUD Pill + Nút Cài App / Fullscreen -->
             <div class="header-actions">
+                <label class="sr-only" for="theme-select">Giao di&#x1EC7;n</label>
+                <select id="theme-select" class="btn-3d-ghost" aria-label="Giao di&#x1EC7;n">
+                    <option value="auto">T&#x1EF1; &#x111;&#x1ED9;ng</option>
+                    <option value="light">S&#xE1;ng</option>
+                    <option value="dark">T&#x1ED1;i</option>
+                </select>
                 <button id="btn-hud-profile" class="player-hud-pill" data-nav-tab="profile" title="Hồ sơ người chơi">
                     <span id="hud-player-avatar" class="hud-pill-avatar" data-e3d="🧑‍🚀">🧑‍🚀</span>
                     <span class="hud-pill-meta">
@@ -98,7 +111,7 @@
                 <button id="btn-install-pwa" class="btn-3d hidden" title="Cài đặt thành ứng dụng" aria-label="Cài App">
                     <span>📲</span> <span class="btn-fs-label">Cài App</span>
                 </button>
-                <button id="btn-lobby-fullscreen" class="btn-3d-ghost btn-lobby-fullscreen" title="Mở toàn màn hình" aria-label="Toàn màn hình">
+                <button id="btn-lobby-fullscreen" class="btn-3d-ghost btn-lobby-fullscreen" title="Mở toàn màn hình" aria-label="Toàn MH (mở toàn màn hình)">
                     <span>⛶</span> <span class="btn-fs-label">Toàn MH</span>
                 </button>
             </div>
@@ -279,6 +292,7 @@
     <script src="js/api-client.js"></script>
     <script src="js/emoji3d.js"></script>
     <script src="games/shared/motion.js"></script>
+    <script src="games/shared/haptics.js"></script>
     <script src="games/shared/sfx.js"></script>
     <script src="games/shared/fx.js"></script>
     <script src="js/toast-3d.js"></script>

@@ -9,7 +9,7 @@ const CAPS = {
   noitu: { vs_bot: 120 }, chemtraicay: { classic: 1500, timed: 600 },
 };
 
-test.beforeEach(({}, testInfo) => {
+test.beforeEach(({ page: _page }, testInfo) => {
   test.skip(!['desktop', 'phone'].includes(testInfo.project.name), 'gameplay chỉ chạy trên desktop + phone');
 });
 

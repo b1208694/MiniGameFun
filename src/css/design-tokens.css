@@ -1,0 +1,202 @@
+
+@layer tokens, base, components, utilities;
+
+@layer tokens {
+    
+    :root {
+        color-scheme: light;
+
+        --ds-ink: #2A1B5D;            
+        --ds-ink-fixed: #2A1B5D;      
+        --ds-edge: #2A1B5D;           
+        --ds-paper: #FFFFFF;          
+        --ds-cream: #FFF4DC;          
+        --ds-text-2: #5A4A8C;         
+        --ds-text-muted: #6F619E;     
+        --ds-text-faint: #756AA2;     
+        --ds-elevated: #FFF1F7;
+        --ds-bg-top: #FFF4DC;
+        --ds-bg-mid: #FFEFD0;
+        --ds-bg-bot: #FFE7C2;
+        --ds-sky-top: #BDEBFF;
+        --ds-sky-bot: #FFF4DC;
+        --ds-cloud-opacity: 0.9;
+        --ds-border-glass: rgba(42, 27, 93, 0.2);
+        --ds-cyan: #0A8FCB;           
+        --ds-amber: #B85C00;
+        --ds-indigo-deep: #4B33C9;
+        --ds-pink-strong: #D42E68;    
+        --ds-amber-text: #A84300;     
+        --ds-focus: #5B3BE8;          
+
+        
+        --ds-pink: #FF5C9D;
+        --ds-yellow: #FFC93C;
+        --ds-sky: #34C3FF;
+        --ds-mint: #2FE0A0;
+        --ds-violet: #7C5CFF;
+        --ds-orange: #FF8A3D;
+        --ds-red: #FF4D4D;
+        --pink: var(--ds-pink);
+        --yellow: var(--ds-yellow);
+        --sky: var(--ds-sky);
+        --mint: var(--ds-mint);
+        --violet: var(--ds-violet);
+        --orange: var(--ds-orange);
+        --red: var(--ds-red);
+
+        
+        --ink: var(--ds-ink);
+        --cream: var(--ds-cream);
+        --edge: var(--ds-edge);
+        --ink-fixed: var(--ds-ink-fixed);
+        --paper: var(--ds-paper);
+
+        --bg-space-top: var(--ds-bg-top);
+        --bg-space-mid: var(--ds-bg-mid);
+        --bg-space-bot: var(--ds-bg-bot);
+        --surface-glass: var(--ds-paper);
+        --surface-card: var(--ds-paper);
+        --surface-card-top: var(--ds-paper);
+        --surface-elevated: var(--ds-elevated);
+
+        --neon-indigo: var(--ds-violet);
+        --neon-indigo-deep: var(--ds-indigo-deep);
+        --neon-cyan: var(--ds-cyan);
+        --neon-amber: var(--ds-amber);
+        --neon-emerald: var(--ds-mint);
+        --neon-rose: var(--ds-pink);
+
+        --text-primary: var(--ds-ink);
+        --text-secondary: var(--ds-text-2);
+        --text-muted: var(--ds-text-muted);
+        --border-glass: var(--ds-border-glass);
+        --border-highlight: var(--ds-edge);
+
+        
+        --shadow-3d-card: 0 6px 0 var(--ds-edge);
+        --shadow-3d-card-hover: 0 10px 0 var(--ds-edge);
+        --shadow-3d-btn: 0 4px 0 var(--ds-edge);
+        --shadow-3d-btn-pressed: 0 1px 0 var(--ds-edge);
+
+        
+        --radius-xl: 26px;
+        --radius-lg: 20px;
+        --radius-md: 16px;
+        --radius-pill: 999px;
+
+        
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-5: 24px;
+        --space-6: 32px;
+
+        --dock-height: 68px;
+
+        
+        --font-display: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+        --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+
+        
+        --j-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0) 100%);
+        --j-ring: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+        --j-inner-top: inset 0 3px 0 rgba(255, 255, 255, 0.6);
+        --j-inner-bot: inset 0 -3px 0 rgba(0, 0, 0, 0.06);
+        --j-frame: inset 0 0 0 4px rgba(255, 255, 255, 0.85), inset 0 0 0 6px rgba(52, 195, 255, 0.55);
+        --j-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --j-sky-top: var(--ds-sky-top);
+        --j-sky-bot: var(--ds-sky-bot);
+
+        
+        --cp-ink: var(--ds-ink);
+        --cp-edge: var(--ds-edge);
+        --cp-cream: var(--ds-cream);
+        --cp-paper: var(--ds-paper);
+        --cp-pink: var(--ds-pink);
+        --cp-yellow: var(--ds-yellow);
+        --cp-sky: var(--ds-sky);
+        --cp-mint: var(--ds-mint);
+        --cp-violet: var(--ds-violet);
+        --cp-orange: var(--ds-orange);
+        --cp-red: var(--ds-red);
+        --cp-text: var(--ds-ink);
+        --cp-text-soft: var(--ds-text-2);
+        --cp-text-mute: var(--ds-text-faint);
+
+        --cp-border: 3px solid var(--cp-edge);
+        --cp-shadow: 0 5px 0 var(--cp-edge);
+        --cp-shadow-lg: 0 8px 0 var(--cp-edge);
+        --cp-shadow-press: 0 1px 0 var(--cp-edge);
+        --cp-radius: 20px;
+        --cp-radius-lg: 26px;
+        --cp-radius-pill: 999px;
+
+        --cp-t-fast: 120ms;
+        --cp-t-mid: 220ms;
+        --cp-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+        --cp-font-display: var(--font-display);
+        --cp-font-body: var(--font-body);
+
+        
+    --bgl-ddf7e3: #ddf7e3;
+    --bgl-e0f4ff: #e0f4ff;
+    --bgl-e4f6ff: #e4f6ff;
+    --bgl-e9f8ff: #e9f8ff;
+    --bgl-efe8ff: #efe8ff;
+    --bgl-f1ecff: #f1ecff;
+    --bgl-f6f2ff: #f6f2ff;
+    --bgl-ffe0ec: #ffe0ec;
+    --bgl-fff1b8: #fff1b8;
+    --bgl-fff4dc: var(--ds-cream);
+    --bgl-fff6c8: #fff6c8;
+    --bgl-fff7e8: #fff7e8;
+    --bgl-fff7fb: #fff7fb;
+    --bgl-ffffff: var(--ds-paper);
+    --fgd-145a2a: #145a2a;
+    --fgd-362345: #362345;
+    }
+
+
+    
+    @media (prefers-contrast: more) {
+        :root {
+            --ds-text-2: #3B2D75;
+            --ds-text-muted: #3B2D75;
+            --ds-text-faint: #3B2D75;
+            --ds-border-glass: #2A1B5D;
+        }
+    }
+}
+
+@layer base {
+    html {
+        
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+    html[data-font-scale="115"] { font-size: 115%; }
+    html[data-font-scale="130"] { font-size: 130%; }
+}
+
+@layer utilities {
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+}
+
+
+:where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="option"], [role="tab"]):focus-visible {
+    outline: 3px solid var(--ds-focus);
+    outline-offset: 3px;
+}

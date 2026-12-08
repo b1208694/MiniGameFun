@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+    <script src="../shared/theme-init.js"></script>
     <script src="../shared/safe-storage.js"></script>
     <script src="../shared/motion.js"></script>
+    <script src="../shared/haptics.js"></script>
     <script src="../shared/sfx.js"></script>
     <script src="../shared/fx.js"></script>
     <script src="../shared/result-screen.js"></script>
@@ -63,7 +65,7 @@
                     <span class="section-label">🌈 1. Chọn Chủ Đề</span>
                     <span id="selected-theme-badge" class="selected-chip">Động Vật</span>
                 </div>
-                <div id="theme-list" class="theme-rail" role="listbox" aria-label="Chọn chủ đề từ vựng">
+                <div id="theme-list" class="theme-rail" role="group" aria-label="Chọn chủ đề từ vựng">
                     <!-- Render tự động từ vocabulary.js -->
                 </div>
             </div>

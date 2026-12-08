@@ -62,6 +62,8 @@
                 const musicOn = global.Sfx && global.Sfx.isMusicEnabled ? global.Sfx.isMusicEnabled() : true;
                 const voiceOn = global.Sfx && global.Sfx.isVoiceEnabled ? global.Sfx.isVoiceEnabled() : true;
                 const hapticOn = global.Sfx && global.Sfx.isHapticsEnabled ? global.Sfx.isHapticsEnabled() : true;
+                const themePref = global.MGTheme ? global.MGTheme.get() : "auto";
+                const fontScale = global.MGTheme ? global.MGTheme.getFontScale() : 100;
                 const volPct = global.Sfx && global.Sfx.getVolume ? Math.round(global.Sfx.getVolume() * 100) : 80;
                 this.profileBox.innerHTML = `
                     <div class="profile-card-3d">
@@ -90,6 +92,14 @@
                             <div class="motion-setting">
                                 <strong>Hiệu ứng:</strong>
                                 ${[["full", "Đầy đủ"], ["lite", "Gọn"], ["off", "Tắt"]].map(([level, label]) => `<button type="button" class="btn-3d-ghost motion-level-btn ${motionLevel === level ? "active" : ""}" data-motion-level="${level}" aria-pressed="${motionLevel === level}">${label}</button>`).join("")}
+                            </div>
+                            <div class="motion-setting" role="group" aria-label="Giao diện">
+                                <strong>Giao diện:</strong>
+                                ${[["auto", "Tự động"], ["light", "Sáng"], ["dark", "Tối"]].map(([mode, label]) => `<button type="button" class="btn-3d-ghost motion-level-btn ${themePref === mode ? "active" : ""}" data-theme-pref="${mode}" aria-pressed="${themePref === mode}">${label}</button>`).join("")}
+                            </div>
+                            <div class="motion-setting" role="group" aria-label="Cỡ chữ">
+                                <strong>Cỡ chữ:</strong>
+                                ${[[100, "100%"], [115, "115%"], [130, "130%"]].map(([size, label]) => `<button type="button" class="btn-3d-ghost motion-level-btn ${fontScale === size ? "active" : ""}" data-font-scale-set="${size}" aria-pressed="${fontScale === size}">${label}</button>`).join("")}
                             </div>
                         </div>
 
@@ -180,6 +190,16 @@
                         this.renderAll();
                     });
                 }
+                // Đổi giao diện / cỡ chữ: vẽ lại hồ sơ rồi trả tiêu điểm bàn phím về đúng nút vừa bấm
+                const refocus = (selector) => { this.renderAll(); const el = this.profileBox.querySelector(selector); if (el) el.focus(); };
+                this.profileBox.querySelectorAll("[data-theme-pref]").forEach((btn) => btn.addEventListener("click", () => {
+                    if (global.MGTheme) global.MGTheme.set(btn.getAttribute("data-theme-pref"));
+                    refocus(`[data-theme-pref="${btn.getAttribute("data-theme-pref")}"]`);
+                }));
+                this.profileBox.querySelectorAll("[data-font-scale-set]").forEach((btn) => btn.addEventListener("click", () => {
+                    if (global.MGTheme) global.MGTheme.setFontScale(Number(btn.getAttribute("data-font-scale-set")));
+                    refocus(`[data-font-scale-set="${btn.getAttribute("data-font-scale-set")}"]`);
+                }));
                 this.profileBox.querySelectorAll("[data-motion-level]").forEach((btn) => btn.addEventListener("click", () => {
                     if (global.Motion) global.Motion.set(btn.getAttribute("data-motion-level"));
                     this.renderAll();

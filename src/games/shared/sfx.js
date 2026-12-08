@@ -178,6 +178,7 @@
     /** Phát một hiệu ứng theo tên. Bỏ qua im lặng nếu tắt tiếng. */
     function play(name, o) {
         o = o || {};
+        if (global.Haptics) global.Haptics.forSound(name); // Haptics are independent of sound settings.
         if (!isEnabled()) return;
         const def = SOUNDS[name];
         if (!def) return;
@@ -266,16 +267,10 @@
 
     /** Rung nhẹ (web navigator.vibrate hoac Capacitor Haptics). Ton trong cong tac rung va giam chuyen dong. */
     function vibrate(pattern) {
+        if (global.Haptics) { global.Haptics.vibrate(pattern); return; } // Shared haptics implementation.
         try {
             if (!isHapticsEnabled()) return;
             if (global.Motion ? global.Motion.level() !== "full" : (global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
-            const cap = global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.Haptics;
-            if (cap) {
-                const total = Array.isArray(pattern) ? pattern.reduce((a, b) => a + b, 0) : (pattern || 15);
-                if (cap.vibrate) cap.vibrate({ duration: Math.min(total, 400) });
-                else if (cap.impact) cap.impact({ style: total > 40 ? "HEAVY" : "LIGHT" });
-                return;
-            }
             if (navigator.vibrate) navigator.vibrate(pattern || 15);
         } catch (_) {}
     }

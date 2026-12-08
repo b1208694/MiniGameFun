@@ -2,46 +2,7 @@
  * theme-candy.css - "Candy Pop Arcade": phong cách sáng, vui, sticker 3D (viền mực dày + bóng cứng)
  * Nạp SAU tokens/components/layout để ghi đè token và các thành phần. Xóa thẻ <link> này là về lại giao diện tối.
  */
-:root {
-    --ink: #2A1B5D;
-    --cream: #FFF4DC;
-    --pink: #FF5C9D;
-    --yellow: #FFC93C;
-    --sky: #34C3FF;
-    --mint: #2FE0A0;
-    --violet: #7C5CFF;
-    --orange: #FF8A3D;
-
-    --bg-space-top: #FFF4DC;
-    --bg-space-mid: #FFEFD0;
-    --bg-space-bot: #FFE7C2;
-    --surface-glass: #FFFFFF;
-    --surface-card: #FFFFFF;
-    --surface-card-top: #FFFFFF;
-    --surface-elevated: #FFF1F7;
-
-    --neon-indigo: var(--violet);
-    --neon-indigo-deep: #4B33C9;
-    --neon-cyan: #0A8FCB;      /* chữ phụ nhấn (đủ tương phản trên nền trắng) */
-    --neon-amber: #B85C00;
-    --neon-emerald: var(--mint);
-    --neon-rose: var(--pink);
-
-    --text-primary: var(--ink);
-    --text-secondary: #5A4A8C;
-    --text-muted: #6F619E; /* ≥ 4.5:1 trên nền trắng, kem, vàng nhạt, xanh nhạt (WCAG AA) */
-    --border-glass: rgba(42, 27, 93, 0.2);
-    --border-highlight: var(--ink);
-
-    --shadow-3d-card: 0 6px 0 var(--ink);
-    --shadow-3d-card-hover: 0 10px 0 var(--ink);
-    --shadow-3d-btn: 0 4px 0 var(--ink);
-    --shadow-3d-btn-pressed: 0 1px 0 var(--ink);
-
-    --radius-xl: 26px;
-    --radius-lg: 20px;
-    --radius-md: 16px;
-}
+/* Shared colors, radii, and shadows live in design-tokens.css. */
 
 html, body {
     font-family: 'Nunito', system-ui, sans-serif;
@@ -62,11 +23,11 @@ h1, h2, h3, .btn-3d, .btn-3d-ghost, .nav-tab-btn, .category-pill, .card-title, .
 
 /* ───── Header ───── */
 .portal-header {
-    background: #FFFFFF;
+    background: var(--bgl-ffffff);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    border: 3px solid var(--ink);
-    box-shadow: 0 6px 0 var(--ink);
+    border: 3px solid var(--edge);
+    box-shadow: 0 6px 0 var(--edge);
 }
 .brand-text h1 {
     background: linear-gradient(90deg, var(--pink), var(--orange) 45%, var(--violet));
@@ -78,8 +39,8 @@ h1, h2, h3, .btn-3d, .btn-3d-ghost, .nav-tab-btn, .category-pill, .card-title, .
 }
 .brand-tagline { color: var(--text-muted); }
 .search-box input {
-    background: #FFF7E8;
-    border: 3px solid var(--ink);
+    background: var(--bgl-fff7e8);
+    border: 3px solid var(--edge);
     color: var(--ink);
 }
 .search-box input:focus {
@@ -88,60 +49,60 @@ h1, h2, h3, .btn-3d, .btn-3d-ghost, .nav-tab-btn, .category-pill, .card-title, .
 }
 .player-hud-pill {
     background: var(--yellow);
-    border: 3px solid var(--ink);
-    color: var(--ink);
-    box-shadow: 0 4px 0 var(--ink);
+    border: 3px solid var(--edge);
+    color: var(--ink-fixed);
+    box-shadow: 0 4px 0 var(--edge);
 }
-.hud-pill-avatar { background: #FFFFFF; border: 2px solid var(--ink); }
+.hud-pill-avatar { background: var(--bgl-ffffff); border: 2px solid var(--edge); }
 .hud-pill-xp { color: var(--ink); opacity: 0.8; }
 
 /* ───── Nút ───── */
 .btn-3d {
-    background: var(--pink);
+    background: var(--ds-pink-strong);
     color: #FFFFFF;
-    border: 3px solid var(--ink);
+    border: 3px solid var(--edge);
     text-shadow: 0 2px 0 rgba(42, 27, 93, 0.45);
-    box-shadow: 0 5px 0 var(--ink);
+    box-shadow: 0 5px 0 var(--edge);
 }
-.btn-3d:hover { filter: none; transform: translateY(-2px); box-shadow: 0 7px 0 var(--ink); }
-.btn-3d:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.btn-3d:hover { filter: none; transform: translateY(-2px); box-shadow: 0 7px 0 var(--edge); }
+.btn-3d:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge); }
 .btn-3d-ghost {
-    background: #FFFFFF;
+    background: var(--bgl-ffffff);
     color: var(--ink);
-    border: 3px solid var(--ink);
-    box-shadow: 0 4px 0 var(--ink);
+    border: 3px solid var(--edge);
+    box-shadow: 0 4px 0 var(--edge);
 }
-.btn-3d-ghost:hover { background: #FFF1B8; }
-.btn-3d-ghost:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.btn-3d-ghost:hover { background: var(--bgl-fff1b8); }
+.btn-3d-ghost:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
 select.btn-3d-ghost { padding-right: 10px; }
 
 /* ───── Tab & pill ───── */
 .nav-tab-btn {
-    background: #FFFFFF;
+    background: var(--bgl-ffffff);
     color: var(--ink);
-    border: 3px solid var(--ink);
-    box-shadow: 0 4px 0 var(--ink);
+    border: 3px solid var(--edge);
+    box-shadow: 0 4px 0 var(--edge);
 }
 .nav-tab-btn:hover { transform: translateY(-2px); }
 .nav-tab-btn.active {
     background: var(--violet);
     color: #FFFFFF;
-    border-color: var(--ink);
+    border-color: var(--edge);
     text-shadow: 0 2px 0 rgba(42, 27, 93, 0.45);
-    box-shadow: 0 4px 0 var(--ink);
+    box-shadow: 0 4px 0 var(--edge);
 }
 .category-pill {
-    background: #FFFFFF;
+    background: var(--bgl-ffffff);
     color: var(--ink);
-    border: 3px solid var(--ink);
-    box-shadow: 0 3px 0 var(--ink);
+    border: 3px solid var(--edge);
+    box-shadow: 0 3px 0 var(--edge);
 }
-.category-pill:hover { background: #FFF1B8; }
+.category-pill:hover { background: var(--bgl-fff1b8); }
 .category-pill.active {
     background: var(--sky);
-    color: var(--ink);
-    border-color: var(--ink);
-    box-shadow: 0 3px 0 var(--ink);
+    color: var(--ink-fixed);
+    border-color: var(--edge);
+    box-shadow: 0 3px 0 var(--edge);
 }
 
 /* ───── Hero ───── */
@@ -150,31 +111,31 @@ select.btn-3d-ghost { padding-right: 10px; }
         radial-gradient(circle at 90% 15%, rgba(255, 201, 60, 0.95) 0 70px, transparent 71px),
         radial-gradient(circle at 70% 110%, rgba(52, 195, 255, 0.75) 0 140px, transparent 141px),
         linear-gradient(120deg, var(--violet) 0%, var(--pink) 62%, var(--orange) 100%);
-    border: 4px solid var(--ink);
-    box-shadow: 0 9px 0 var(--ink);
+    border: 4px solid var(--edge);
+    box-shadow: 0 9px 0 var(--edge);
     color: #FFFFFF;
 }
 .hero-badge {
     background: var(--yellow);
-    color: var(--ink);
-    border: 3px solid var(--ink);
-    box-shadow: 0 3px 0 var(--ink);
+    color: var(--ink-fixed);
+    border: 3px solid var(--edge);
+    box-shadow: 0 3px 0 var(--edge);
     transform: rotate(-2deg);
 }
 .hero-title {
     font-size: 2.1rem;
     line-height: 1.1;
     color: #FFFFFF;
-    text-shadow: 0 4px 0 var(--ink), 2px 2px 0 var(--ink), -2px 2px 0 var(--ink);
+    text-shadow: 0 4px 0 var(--edge), 2px 2px 0 var(--edge), -2px 2px 0 var(--edge);
 }
 .hero-desc { color: #FFFFFF; font-weight: 700; text-shadow: 0 2px 0 rgba(42, 27, 93, 0.55); }
 .hero-visual-3d {
-    background: #FFFFFF;
-    border: 4px solid var(--ink);
-    box-shadow: 0 9px 0 var(--ink);
+    background: var(--bgl-ffffff);
+    border: 4px solid var(--edge);
+    box-shadow: 0 9px 0 var(--edge);
 }
-.hero-showcase .btn-3d { background: var(--yellow); color: var(--ink); text-shadow: none; }
-.hero-showcase .btn-3d-ghost { background: #FFFFFF; }
+.hero-showcase .btn-3d { background: var(--yellow); color: var(--ink-fixed); text-shadow: none; }
+.hero-showcase .btn-3d-ghost { background: var(--bgl-ffffff); }
 
 .section-title {
     font-size: 1.55rem;
@@ -184,9 +145,9 @@ select.btn-3d-ghost { padding-right: 10px; }
 /* ───── Thẻ game (sticker) ───── */
 .games-grid { gap: 26px; }
 .game-portal-card {
-    background: #FFFFFF;
-    border: 3px solid var(--ink);
-    box-shadow: 0 7px 0 var(--ink);
+    background: var(--bgl-ffffff);
+    border: 3px solid var(--edge);
+    box-shadow: 0 7px 0 var(--edge);
 }
 .game-portal-card:nth-child(4n + 1) { --accent: var(--pink); }
 .game-portal-card:nth-child(4n + 2) { --accent: var(--sky); }
@@ -194,12 +155,12 @@ select.btn-3d-ghost { padding-right: 10px; }
 .game-portal-card:nth-child(4n + 4) { --accent: var(--mint); }
 .game-portal-card:hover {
     transform: translateY(-8px) rotate(-0.8deg) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-    border-color: var(--ink);
-    box-shadow: 0 13px 0 var(--ink);
+    border-color: var(--edge);
+    box-shadow: 0 13px 0 var(--edge);
 }
 .card-hero {
     height: 160px;
-    border-bottom: 3px solid var(--ink);
+    border-bottom: 3px solid var(--edge);
     background-image: none;
 }
 .card-hero::after {
@@ -208,8 +169,8 @@ select.btn-3d-ghost { padding-right: 10px; }
         radial-gradient(circle at 86% 80%, rgba(255, 255, 255, 0.3) 0 42px, transparent 43px);
 }
 .card-badge {
-    border: 3px solid var(--ink);
-    box-shadow: 0 3px 0 var(--ink);
+    border: 3px solid var(--edge);
+    box-shadow: 0 3px 0 var(--edge);
     transform: rotate(-3deg);
     text-shadow: 0 1px 0 rgba(42, 27, 93, 0.5);
 }
@@ -219,105 +180,105 @@ select.btn-3d-ghost { padding-right: 10px; }
     padding: 3px 10px;
     border-radius: 999px;
     background: var(--accent, var(--sky));
-    color: var(--ink);
-    border: 2px solid var(--ink);
+    color: var(--ink-fixed);
+    border: 2px solid var(--edge);
 }
 .card-title { color: var(--ink); font-size: 1.28rem; line-height: 1.15; }
 .card-desc { color: var(--text-secondary); }
 .card-personal-stats {
-    background: #FFF4DC;
-    border: 2px dashed var(--ink);
+    background: var(--bgl-fff4dc);
+    border: 2px dashed var(--edge);
     color: var(--ink);
 }
 .game-tag {
-    background: #F1ECFF;
-    color: #4B33C9;
+    background: var(--bgl-f1ecff);
+    color: var(--neon-indigo-deep);
     border: 2px solid rgba(42, 27, 93, 0.25);
 }
 .card-stats { color: var(--text-muted); }
-.game-portal-card .btn-3d { background: var(--accent, var(--pink)); color: var(--ink); text-shadow: none; }
-.game-portal-card:nth-child(4n + 1) .btn-3d { color: #FFFFFF; text-shadow: 0 2px 0 rgba(42, 27, 93, 0.45); }
+.game-portal-card .btn-3d { background: var(--accent, var(--pink)); color: var(--ink-fixed); text-shadow: none; }
+.game-portal-card:nth-child(4n + 1) .btn-3d { background: var(--ds-pink-strong); color: #FFFFFF; text-shadow: 0 2px 0 rgba(42, 27, 93, 0.45); }
 
 /* ───── Đua top / Chiến tích / Hồ sơ ───── */
 .podium-avatar {
-    background: #FFFFFF;
-    border: 4px solid var(--ink);
-    box-shadow: 0 5px 0 var(--ink);
+    background: var(--bgl-ffffff);
+    border: 4px solid var(--edge);
+    box-shadow: 0 5px 0 var(--edge);
 }
-.podium-slot.rank-1 .podium-avatar { border-color: var(--ink); background: var(--yellow); box-shadow: 0 6px 0 var(--ink), 0 0 0 6px rgba(255, 201, 60, 0.5); }
+.podium-slot.rank-1 .podium-avatar { border-color: var(--edge); background: var(--yellow); box-shadow: 0 6px 0 var(--edge), 0 0 0 6px rgba(255, 201, 60, 0.5); }
 .podium-name { color: var(--ink); }
 .podium-score { color: var(--neon-cyan); }
-.podium-block { border: 3px solid var(--ink); box-shadow: 0 6px 0 var(--ink); text-shadow: 0 2px 0 rgba(42, 27, 93, 0.5); }
-.podium-slot.rank-1 .podium-block { background: var(--yellow); color: var(--ink); text-shadow: none; }
+.podium-block { border: 3px solid var(--edge); box-shadow: 0 6px 0 var(--edge); text-shadow: 0 2px 0 rgba(42, 27, 93, 0.5); }
+.podium-slot.rank-1 .podium-block { background: var(--yellow); color: var(--ink-fixed); text-shadow: none; }
 .podium-slot.rank-2 .podium-block { background: var(--sky); }
 .podium-slot.rank-3 .podium-block { background: var(--orange); }
 
 .leaderboard-row {
-    background: #FFFFFF;
-    border: 3px solid var(--ink);
-    box-shadow: 0 4px 0 var(--ink);
+    background: var(--bgl-ffffff);
+    border: 3px solid var(--edge);
+    box-shadow: 0 4px 0 var(--edge);
 }
-.leaderboard-row.is-me { background: #E9F8FF; border-color: var(--ink); box-shadow: 0 4px 0 var(--sky); }
+.leaderboard-row.is-me { background: var(--bgl-e9f8ff); border-color: var(--edge); box-shadow: 0 4px 0 var(--sky); }
 
 .trophy-card {
-    background: #FFFFFF;
-    border: 3px solid var(--ink);
-    box-shadow: 0 5px 0 var(--ink);
+    background: var(--bgl-ffffff);
+    border: 3px solid var(--edge);
+    box-shadow: 0 5px 0 var(--edge);
 }
-.trophy-card.locked { opacity: 0.75; filter: grayscale(0.6); background: #F6F2FF; }
-.trophy-icon-3d { background: #FFF1B8; border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
-.trophy-progress-bar { background: #EFE8FF; border: 2px solid var(--ink); height: 12px; }
+.trophy-card.locked { opacity: 0.75; filter: grayscale(0.6); background: var(--bgl-f6f2ff); }
+.trophy-icon-3d { background: var(--bgl-fff1b8); border: 3px solid var(--edge); box-shadow: 0 3px 0 var(--edge); }
+.trophy-progress-bar { background: var(--bgl-efe8ff); border: 2px solid var(--edge); height: 12px; }
 .trophy-progress-fill { background: linear-gradient(90deg, var(--mint), var(--sky)); }
 
-.profile-card-3d { background: #FFFFFF; border: 3px solid var(--ink); box-shadow: 0 7px 0 var(--ink); }
-.profile-avatar-big { background: var(--yellow); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
-.avatar-choice { background: #FFF4DC; border: 3px solid var(--ink); }
-.avatar-choice.active { background: var(--yellow); border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
-.stat-box-3d { background: #FFF4DC; border: 3px solid var(--ink); }
+.profile-card-3d { background: var(--bgl-ffffff); border: 3px solid var(--edge); box-shadow: 0 7px 0 var(--edge); }
+.profile-avatar-big { background: var(--yellow); border: 3px solid var(--edge); box-shadow: 0 5px 0 var(--edge); }
+.avatar-choice { background: var(--bgl-fff4dc); border: 3px solid var(--edge); }
+.avatar-choice.active { background: var(--yellow); border-color: var(--edge); box-shadow: 0 3px 0 var(--edge); }
+.stat-box-3d { background: var(--bgl-fff4dc); border: 3px solid var(--edge); }
 .stat-box-val { color: var(--pink); font-family: 'Baloo 2', sans-serif; }
 .stat-box-lbl { color: var(--text-muted); }
 
 /* ───── Dock mobile ───── */
 .bottom-3d-dock {
-    background: #FFFFFF;
+    background: var(--bgl-ffffff);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    border: 3px solid var(--ink);
-    box-shadow: 0 5px 0 var(--ink);
+    border: 3px solid var(--edge);
+    box-shadow: 0 5px 0 var(--edge);
 }
 .dock-item { color: var(--text-muted); }
 .dock-item.active {
     background: var(--yellow);
-    color: var(--ink);
-    border: 2px solid var(--ink);
-    box-shadow: 0 2px 0 var(--ink);
+    color: var(--ink-fixed);
+    border: 2px solid var(--edge);
+    box-shadow: 0 2px 0 var(--edge);
 }
 
 /* ───── Footer, modal, toast, auth ───── */
 .portal-footer, .footer-links a { color: var(--text-secondary); }
 .portal-modal-backdrop { background: rgba(42, 27, 93, 0.55); }
-.portal-modal-card { background: #FFFFFF; color: var(--ink); border: 4px solid var(--ink); box-shadow: 0 9px 0 var(--ink); }
-.portal-modal-header { border-bottom: 3px solid var(--ink); background: #FFF4DC; }
-.portal-modal-tab { background: #FFFFFF; color: var(--ink); border: 2px solid var(--ink); }
+.portal-modal-card { background: var(--bgl-ffffff); color: var(--ink); border: 4px solid var(--edge); box-shadow: 0 9px 0 var(--edge); }
+.portal-modal-header { border-bottom: 3px solid var(--edge); background: var(--bgl-fff4dc); }
+.portal-modal-tab { background: var(--bgl-ffffff); color: var(--ink); border: 2px solid var(--edge); }
 .portal-modal-tab.active { background: var(--violet); color: #FFFFFF; }
-.portal-modal-close { background: var(--pink); color: #FFFFFF; border: 3px solid var(--ink); }
+.portal-modal-close { background: var(--pink); color: #FFFFFF; border: 3px solid var(--edge); }
 .portal-modal-body { color: var(--text-secondary); }
 .portal-modal-body h3 { color: var(--ink); }
-.auth-input { background: #FFF7E8; border: 3px solid var(--ink); color: var(--ink); }
+.auth-input { background: var(--bgl-fff7e8); border: 3px solid var(--edge); color: var(--ink); }
 .auth-input:focus { outline: 3px solid var(--violet); }
-.auth-note { background: #FFF1B8; border: 2px solid var(--ink); color: var(--ink); }
+.auth-note { background: var(--bgl-fff1b8); border: 2px solid var(--edge); color: var(--ink); }
 .auth-msg { color: #C0194F; }
 .auth-msg.ok { color: #0B8A5B; }
 
-.toast-3d { background: #FFFFFF; color: var(--ink); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
-.toast-3d.toast-gold { background: var(--yellow); border-color: var(--ink); box-shadow: 0 5px 0 var(--ink); }
-.toast-3d.toast-warn { background: #FFE0EC; border-color: var(--ink); }
+.toast-3d { background: var(--bgl-ffffff); color: var(--ink); border: 3px solid var(--edge); box-shadow: 0 5px 0 var(--edge); }
+.toast-3d.toast-gold { background: var(--yellow); border-color: var(--edge); box-shadow: 0 5px 0 var(--edge); }
+.toast-3d.toast-warn { background: var(--bgl-ffe0ec); border-color: var(--edge); }
 
 /* ───── Màn chơi: giữ khung tối để game nổi bật ───── */
-.game-viewport-card { border: 4px solid var(--ink); box-shadow: 0 7px 0 var(--ink); }
+.game-viewport-card { border: 4px solid var(--edge); box-shadow: 0 7px 0 var(--edge); }
 .frame-loader-overlay { background: var(--cream); color: var(--ink); }
 .spinner { border-color: rgba(42, 27, 93, 0.15); border-top-color: var(--pink); }
-.player-floating-hud { background: var(--ink); border: 3px solid #FFFFFF; box-shadow: 0 5px 0 rgba(42, 27, 93, 0.5); }
+.player-floating-hud { background: var(--ink-fixed); border: 3px solid #FFFFFF; box-shadow: 0 5px 0 rgba(42, 27, 93, 0.5); }
 
 @media (max-width: 768px) {
     .hero-title { font-size: 1.5rem; }
@@ -388,8 +349,8 @@ select.btn-3d-ghost { padding-right: 10px; }
     padding: 8px 36px 8px 14px;
     border-radius: 14px;
     border: 2px solid var(--cp-ink, #362345);
-    background: var(--cp-card, #fff7fb);
-    color: var(--cp-ink, #362345);
+    background: var(--cp-card, var(--bgl-fff7fb));
+    color: var(--cp-ink, var(--fgd-362345));
     font: inherit;
     font-weight: 800;
     box-shadow: 0 4px 0 rgba(54, 35, 69, 0.18);
@@ -404,6 +365,7 @@ select.btn-3d-ghost { padding-right: 10px; }
 html[data-fx-level="off"] *, html[data-fx-level="off"] *::before, html[data-fx-level="off"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 html.is-hidden * { animation-play-state: paused !important; }
 .motion-setting { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#theme-select { min-height: 44px; max-width: 136px; }
 .motion-level-btn { min-height: 44px; min-width: 72px; }
 .motion-level-btn.active { outline: 3px solid var(--pink, #ff5c9d); }
 .audio-vol { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: .88rem; }
@@ -418,3 +380,15 @@ html.is-hidden * { animation-play-state: paused !important; }
 .auth-link { background: none; border: 0; padding: 4px 0; font: inherit; font-weight: 800; font-size: .88rem; color: #5B3FD0; text-decoration: underline; cursor: pointer; text-align: center; text-shadow: none; -webkit-text-stroke: 0; box-shadow: none; }
 .auth-link:hover { color: #3A22A8; }
 .auth-link.hidden { display: none; }
+
+/* ───── Container query: thẻ game tự co theo bề rộng của chính nó (không theo viewport) ─────
+   Thẻ ≥ 300px (mọi cỡ màn hình hiện tại) giữ nguyên diện mạo; chỉ khi thẻ hẹp hơn (cột 1 trên màn rất hẹp,
+   cửa sổ chia đôi, iframe nhỏ) mới thu gọn hình đại diện và khoảng đệm. */
+.game-portal-card { container: game-card / inline-size; }
+@container game-card (max-width: 299px) {
+    .card-hero { height: 112px; }
+    .card-big-icon { font-size: 3.6rem; }
+    .card-content { padding: 12px 14px 14px; gap: 8px; }
+    .card-title { font-size: 1.12rem; }
+    .card-desc { font-size: 0.82rem; }
+}

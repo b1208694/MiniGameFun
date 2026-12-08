@@ -1,8 +1,8 @@
 /* Thử thách hằng ngày (6D.2) */
-.daily-card { margin: 0 0 16px; padding: 12px 14px; background: var(--surface-card, #fff); border: 2px solid var(--ink, #2A1B5D); border-radius: 18px; box-shadow: 0 4px 0 var(--ink, #2A1B5D); color: var(--ink, #2A1B5D); }
+.daily-card { margin: 0 0 16px; padding: 12px 14px; background: var(--surface-card, var(--bgl-ffffff)); border: 2px solid var(--ink, var(--edge)); border-radius: 18px; box-shadow: 0 4px 0 var(--ink, var(--edge)); color: var(--ink, var(--ink)); }
 .daily-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .daily-title { margin: 0; font-size: 1.05rem; }
-.daily-streak { font-weight: 800; font-size: .9rem; background: var(--yellow, #FFC93C); border: 2px solid var(--ink, #2A1B5D); border-radius: 999px; padding: 2px 10px; }
+.daily-streak { font-weight: 800; font-size: .9rem; background: var(--yellow, #FFC93C); border: 2px solid var(--ink, var(--edge)); border-radius: 999px; padding: 2px 10px; }
 .daily-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .daily-list li { display: flex; align-items: center; gap: 8px; min-height: 32px; font-weight: 700; }
 .daily-list li.is-done .daily-label { text-decoration: line-through; opacity: .6; }
