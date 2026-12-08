@@ -9,7 +9,7 @@ const CAPS = {
   noitu: { vs_bot: 120 }, chemtraicay: { classic: 1500, timed: 600 },
 };
 
-// eslint-disable-next-line no-empty-pattern
+// eslint-disable-next-line no-empty-pattern -- Playwright bắt buộc tham số đầu dạng destructuring
 test.beforeEach(({}, testInfo) => {
   test.skip(!['desktop', 'phone'].includes(testInfo.project.name), 'gameplay chỉ chạy trên desktop + phone');
 });
@@ -132,7 +132,7 @@ test('caro1v1: đấu Bot (dễ), đánh rải rác đến khi có người th�
   const moves = [];
   for (const r of [7, 8]) for (let c = 0; c < 15; c++) moves.push([r, c]);
   for (const [r, c] of moves) {
-    if (await over.isVisible()) break;
+    if (await over.isVisible() || await f.locator('.rs-overlay').isVisible()) break; // màn kết quả dùng chung (ResultScreen) hoặc màn cũ
     const cell = f.locator(`.cell[data-row="${r}"][data-col="${c}"]`);
     await cell.click({ force: true });
     // Cảm ứng: mặc định "chạm 2 lần" (ngắm rồi đặt quân); trên máy tính lần 2 là no-op vì ô đã có quân

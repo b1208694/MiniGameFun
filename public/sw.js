@@ -97,6 +97,40 @@ self.addEventListener("activate", (event) => {
     })());
 });
 
+// Thông báo đẩy (U.6.3, người chơi tự bật): chỉ nhắc chuỗi ngày/thử thách ngày, máy chủ giới hạn 1 thông báo/ngày.
+self.addEventListener("push", (event) => {
+    let d = {};
+    try { d = event.data ? event.data.json() : {}; } catch (_) { d = { body: event.data ? event.data.text() : "" }; }
+    const title = String(d.title || "MiniGame Hub").slice(0, 80);
+    event.waitUntil(self.registration.showNotification(title, {
+        body: String(d.body || "").slice(0, 200),
+        icon: "./assets/icons/icon-192.png",
+        badge: "./assets/icons/icon-192.png",
+        tag: String(d.tag || "mg-reminder"),
+        data: { url: typeof d.url === "string" ? d.url : "./" }
+    }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+    event.notification.close();
+    // Chỉ mở địa chỉ cùng origin (chống link lạ trong payload)
+    let target = new URL("./", self.registration.scope);
+    try {
+        const u = new URL((event.notification.data && event.notification.data.url) || "./", self.registration.scope);
+        if (u.origin === target.origin) target = u;
+    } catch (_) {}
+    event.waitUntil((async () => {
+        const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+        for (const c of list) {
+            if (new URL(c.url).origin === target.origin && "focus" in c) {
+                try { await c.navigate(target.href); } catch (_) {}
+                return c.focus();
+            }
+        }
+        return self.clients.openWindow(target.href);
+    })());
+});
+
 self.addEventListener("message", (event) => {
     const msg = event.data || {};
     const reply = (data) => { if (event.source) event.source.postMessage(data); };

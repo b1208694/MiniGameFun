@@ -31,6 +31,10 @@
             url: "https://busjrwuiytpdajjaageo.supabase.co",
             anonKey: "sb_publishable_5hIXPDFcjyq96Nsc0f3_QQ_Q-PcsXDH"
         },
+        // Địa chỉ gốc của bản chạy thật: dùng cho sitemap, canonical, og:url, thẻ chia sẻ (scripts/build.mjs đọc dòng này)
+        siteUrl: "https://minigamehub.tnhweb.workers.dev",
+        // Khóa công khai VAPID (Web Push). Để trống = ẩn mục bật thông báo (xem supabase/functions/send-reminders/README.md)
+        vapidPublicKey: "",
         contactEmail: "minigamehubvn@gmail.com"
     };
 

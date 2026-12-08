@@ -27,7 +27,7 @@ window.MATH_I18N = {
     puFreeze: "Freeze", puFifty: "Drop 2", puSkip: "Swap",
     gsNeed: "TARGET", gsNow: "MERGING",
     gsHelp: "Tap two neighbouring tiles (side by side or above/below), then pick a sign to hit the target. Used tiles drop away and new ones fall in.",
-    wrongList: "MISTAKES", replay: "Play again", retryWrong: "Retry mistakes", home: "Lobby",
+    wrongList: "MISTAKES", replay: "Play again", share: "Share", retryWrong: "Retry mistakes", home: "Lobby",
     paused: "Paused", resume: "Resume", quit: "Quit", pickBot: "Pick an opponent", answerBy: "Answer with",
     byKeypad: "Number pad", byChoice: "Multiple choice", topic: "Topic", names: "Player names",
     ops: "Operations", range: "Number range (+, −)", tables: "Times tables (×, ÷)", allTables: "All",
