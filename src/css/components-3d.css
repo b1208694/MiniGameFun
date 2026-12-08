@@ -240,6 +240,8 @@
 }
 
 /* Bục Vinh Quang 3D (Podium Top 1-2-3) */
+.lb-season-note { margin: 4px 0 10px; text-align: center; font-size: 0.85rem; font-weight: 700; color: var(--text-muted); }
+.lb-season-note[hidden] { display: none; }
 .podium-stage {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -565,6 +567,8 @@ html[data-fx-level="off"] .toast-3d.show .toast-3d-badge { animation: none; }
 .auth-input:focus { outline: 2px solid #22d3ee; outline-offset: 1px; }
 .auth-msg { min-height: 1.2em; font-size: 0.85rem; color: #f87171; }
 .auth-msg.ok { color: #34d399; }
+.auth-captcha { display: flex; justify-content: center; }
+.auth-captcha:empty { display: none; }
 .auth-note { font-size: 0.9rem; padding: 10px 12px; border-radius: 12px; background: rgba(251, 191, 36, 0.12); }
 
 /* ───────── Emoji 3D cục bộ (assets/emoji3d, xem public/ASSETS.md) ───────── */

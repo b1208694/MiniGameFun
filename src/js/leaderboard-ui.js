@@ -4,12 +4,28 @@
 (function (global) {
     const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const DIFFICULTY_GAMES = new Set(["caro1v1", "noitu", "chemtraicay", "ransanmoi", "hoctoan", "tienganh1v1"]);
+    const DAY_MS = 86400000, VN_OFFSET_MS = 7 * 3600000; // Việt Nam UTC+7, không đổi giờ
+
+    /** U.6.4: mốc tuần mùa giải (Thứ Hai 00:00 giờ VN), khớp public.season_week_start() ở server. */
+    function seasonWeek(now = Date.now()) {
+        const local = now + VN_OFFSET_MS;
+        const dow = (new Date(local).getUTCDay() + 6) % 7; // Thứ Hai = 0
+        const start = Math.floor(local / DAY_MS) * DAY_MS - dow * DAY_MS - VN_OFFSET_MS;
+        return { start, end: start + 7 * DAY_MS };
+    }
 
     class LeaderboardUI {
         constructor() {
             this.selectedGame = "all";
             this.timeframe = "week";
             this.podiumEl = document.getElementById("leaderboard-podium");
+            if (this.podiumEl && !document.getElementById("lb-season-note")) {
+                this.seasonEl = document.createElement("p");
+                this.seasonEl.id = "lb-season-note";
+                this.seasonEl.className = "lb-season-note";
+                this.seasonEl.setAttribute("aria-live", "polite");
+                this.podiumEl.parentNode.insertBefore(this.seasonEl, this.podiumEl);
+            }
             this.listEl = document.getElementById("leaderboard-list");
             this.gameSelect = document.getElementById("lb-game-filter");
             this.difficultySelect = document.getElementById("lb-difficulty-filter");
@@ -63,11 +79,13 @@
             if (!this.podiumEl || !this.listEl) return;
             const token = ++this.renderToken || (this.renderToken = 1);
             const api = global.MiniGameAPI;
-            const { source, entries } = await api.getLeaderboard({
-                gameId: this.selectedGame, period: this.timeframe,
-                difficulty: DIFFICULTY_GAMES.has(this.selectedGame) ? this.selectedDifficulty : "all"
-            });
+            const difficulty = DIFFICULTY_GAMES.has(this.selectedGame) ? this.selectedDifficulty : "all";
+            const weekly = (this.timeframe === "week" || this.timeframe === "lastweek") && typeof api.getWeeklyLeaderboard === "function";
+            const { source, entries } = weekly
+                ? await api.getWeeklyLeaderboard({ gameId: this.selectedGame, difficulty, weekOffset: this.timeframe === "lastweek" ? 1 : 0 })
+                : await api.getLeaderboard({ gameId: this.selectedGame, period: this.timeframe, difficulty });
             if (token !== this.renderToken) return; // có yêu cầu mới hơn
+            this.renderSeasonNote(source);
             const unit = this.selectedGame === "all" ? "XP" : "điểm";
             const fmt = (n) => Number(n).toLocaleString("vi-VN");
 
@@ -109,6 +127,24 @@
             `).join("");
         }
     }
+
+    LeaderboardUI.prototype.renderSeasonNote = function (source) {
+        const el = this.seasonEl;
+        if (!el) return;
+        if (this.timeframe !== "week" && this.timeframe !== "lastweek") { el.hidden = true; return; }
+        el.hidden = false;
+        const w = seasonWeek();
+        const fmtDay = (ms) => new Date(ms + VN_OFFSET_MS).toISOString().slice(5, 10).split("-").reverse().join("/");
+        if (this.timeframe === "lastweek") {
+            el.textContent = `🏅 Mùa tuần trước (${fmtDay(w.start - 7 * DAY_MS)} – ${fmtDay(w.start - DAY_MS)}): Top 3 mỗi bảng nhận huy hiệu mùa.`;
+            return;
+        }
+        const left = Math.max(0, w.end - Date.now());
+        const d = Math.floor(left / DAY_MS), h = Math.floor((left % DAY_MS) / 3600000);
+        el.textContent = `🏁 Mùa giải tuần (${fmtDay(w.start)} – ${fmtDay(w.end - DAY_MS)}) kết thúc sau ${d > 0 ? d + " ngày " : ""}${h} giờ · Top 3 nhận huy hiệu mùa`
+            + (source === "local" ? " (cần đăng nhập để đua top)." : ".");
+    };
+    LeaderboardUI.seasonWeek = seasonWeek;
 
     global.LeaderboardUI = LeaderboardUI;
 })(window);
