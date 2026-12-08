@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * unlocks.js - Mở khóa giao diện (skin, chủ đề) theo cấp của người chơi.
  * Cấp lấy từ PORTAL_USER_CONTEXT (Portal gửi { level, xp }). Chạy độc lập, không có Portal

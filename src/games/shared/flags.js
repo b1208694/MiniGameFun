@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * flags.js - Feature flags dùng chung cho Portal và game con (U.7.4).
  * Nguồn: localStorage "mg_flags" = { "<tên>": { on: boolean, pct?: 0..100 } }

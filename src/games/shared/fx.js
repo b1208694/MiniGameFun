@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * fx.js - Hiệu ứng hạt dùng chung (confetti, tia sáng, sao, chữ bay). Mã tự viết, không thư viện.
  *  - MỘT canvas phủ toàn màn hình (pointer-events: none), tạo lười, vòng rAF chỉ chạy khi còn hạt.
@@ -107,7 +108,7 @@
         if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = 0; }
         else if (parts.length && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
     });
-    global.addEventListener("motion-level-change", (e) => {
+    global.addEventListener("motion-level-change", /** @param {CustomEvent} e */ (e) => {
         if (e.detail && e.detail.level === "off") {
             parts.length = 0;
             if (raf) cancelAnimationFrame(raf);

@@ -24,10 +24,20 @@ jobs:
 
       - run: npm ci
       - run: npm run lint
+      - run: npm run typecheck       # U.1.2: @ts-check + JSDoc cho games/shared và js/ nhỏ
+      - run: npm run test:rls        # U.3.5: RLS/quyền trên mọi migration (PGlite, không đụng Supabase thật)
       - run: npm run build
+      - run: npm run size            # U.1.6: ngân sách dung lượng (size-budget.json)
       - run: npm run test:smoke
 
+      # U.3.5: lỗ hổng mức high làm đỏ bước này nhưng KHÔNG chặn (hiện còn 1 cái trong tar <- @capacitor/cli, công cụ dev, không vào bản build).
+      # Mức moderate/low chỉ hiển thị trong log. Xem thêm Dependabot (.github/dependabot.yml).
+      - name: npm audit (high)
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
       # Google Chrome có sẵn trên ubuntu-latest; playwright.config.mjs dùng channel 'chrome'.
+      # Visual regression (VISUAL=1) KHÔNG chạy ở CI: ảnh chuẩn là bản Windows (xem README mục Visual regression).
       - run: npx playwright test
 
       - name: Upload playwright-report
@@ -39,3 +49,48 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+      - name: Upload dist cho bản xem thử
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          retention-days: 3
+
+  # U.1.5: bản xem thử Cloudflare cho nhánh không phải main. BỎ QUA nếu thiếu secret CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID
+  # (và với PR từ fork, vì fork không có secret). Dùng `wrangler versions upload` theo wrangler.jsonc: tạo phiên bản
+  # mới KHÔNG đưa lên production; URL xem thử nằm trong log và Summary của job.
+  preview:
+    needs: test
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Kiểm tra secret
+        id: gate
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Thiếu CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID: bỏ qua bản xem thử." >> "$GITHUB_STEP_SUMMARY"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          name: dist
+          path: dist
+
+      - name: Upload phiên bản xem thử (wrangler)
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          npx --yes wrangler@4 versions upload --message "PR #${{ github.event.number }} ${{ github.head_ref }}" --tag "pr-${{ github.event.number }}" | tee wrangler.log
+          { echo "### Bản xem thử Cloudflare"; grep -Eo 'https://[^ ]+' wrangler.log | head -3; } >> "$GITHUB_STEP_SUMMARY"

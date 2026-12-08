@@ -23,7 +23,18 @@ npm run test:smoke  # sau build: kiểm liên kết tĩnh trong dist/
 npm run test:e2e    # build rồi chạy E2E Playwright (Portal + 7 game, 4 khung hình) bằng Chrome cài sẵn
 npm run test:e2e:ui # mở giao diện Playwright để xem từng bước
 npm run preview  # chạy thử dist/
+npm run typecheck   # tsc checkJs cho games/shared + vài file js/ (kiểu Bridge: types/bridge.d.ts)
+npm run size        # sau build: ngân sách dung lượng (size-budget.json), vượt = exit 1
+npm run test:rls    # nạp supabase/migrations vào PGlite, kiểm RLS/quyền (scripts/rls-expectations.json)
+npm run test:visual # visual regression (opt-in, VISUAL=1), xem bên dưới
+npm run changelog   # in mục CHANGELOG từ git log kể từ tag gần nhất (xem RELEASE.md)
 ```
+
+### Visual regression (U.1.4)
+`tests/e2e/visual.spec.mjs` chụp sảnh Portal và màn kết quả ván (desktop 1366x800 + phone 390x844) bằng `toHaveScreenshot`.
+Chỉ chạy khi `VISUAL=1` (`npm run test:visual`), CI bỏ qua vì Windows và Linux render chữ khác nhau.
+Ảnh chuẩn là bản **Windows** (`*-win32.png`) nằm trong `tests/e2e/visual.spec.mjs-snapshots/`. Sau khi cố ý đổi giao diện:
+`npm run build && npm run test:visual -- --update-snapshots`, xem ảnh mới rồi commit. Máy khác (macOS/Linux) tự sinh ảnh chuẩn riêng, đừng commit chúng.
 
 ## 7 game
 ghepthe · tienganh1v1 · caro1v1 · hoctoan · ransanmoi · noitu · chemtraicay

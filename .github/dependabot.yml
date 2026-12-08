@@ -1,0 +1,19 @@
+# U.3.5: Dependabot cập nhật phụ thuộc hằng tuần (npm + GitHub Actions)
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      capacitor:
+        patterns: ["@capacitor/*"]
+      dev-tools:
+        patterns: ["eslint", "@eslint/*", "globals", "typescript", "esbuild", "sharp", "@electric-sql/pglite"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday

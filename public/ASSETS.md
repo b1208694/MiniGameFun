@@ -56,3 +56,6 @@ SOFTWARE
 
 ## Ảnh chia sẻ từng game (U.6.1)
 - `public/assets/og/<id>.png` (1200x630) tự tạo bằng `node scripts/gen-og.mjs` từ biểu tượng `gameicons/` + font Baloo 2/Nunito (OFL) có sẵn; không có nguồn ngoài.
+## Ảnh trong build (U.2.2)
+- `scripts/images.mjs` chạy trong `npm run build`: với mỗi `<img>` JPG/PNG trong HTML, sinh thêm bản AVIF + WebP cạnh ảnh gốc, bọc `<picture>`, thêm `width/height`, `loading="lazy"` (ảnh hero: `data-hero` hoặc `fetchpriority="high"`). Ảnh gốc giữ nguyên làm dự phòng.
+- Đã xóa `assets/banner_portal.jpg` (728KB) và `assets/logo_3d.jpg` (520KB): không còn nơi nào dùng (đã grep toàn repo, chỉ còn nhắc trong tài liệu kế hoạch). Icon PWA nằm ở `assets/icons/`.

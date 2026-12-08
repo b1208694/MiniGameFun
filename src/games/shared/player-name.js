@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * player-name.js - Ten nguoi choi dung chung cho game.
  * Nguon ten (theo thu tu): ten tai khoan/khach do Portal gui (MiniGameBridge.userContext.displayName)
@@ -40,7 +41,7 @@
         var name = get();
         var locked = inPortal() && fromAccount();
         INPUT_IDS.forEach(function (id) {
-            var el = document.getElementById(id);
+            var el = /** @type {HTMLInputElement} */ (document.getElementById(id));
             if (!el) return;
             {
                 el.value = name;
