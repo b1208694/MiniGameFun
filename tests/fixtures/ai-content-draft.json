@@ -1,0 +1,7 @@
+{
+  "game": "noitu",
+  "items": [
+    { "word": "chao", "meaning": "A greeting", "approved": false },
+    { "word": "cam on", "meaning": "An expression of thanks", "approved": true }
+  ]
+}

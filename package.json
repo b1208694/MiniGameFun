@@ -16,7 +16,8 @@
     "test:e2e": "npm run build && playwright test",
     "test:e2e:ui": "playwright test --ui",
     "lint": "eslint .",
-    "test:sql": "node tests/sql/migrations.test.mjs && node tests/sql/online-friends.test.mjs",
+    "test:sql": "node tests/sql/migrations.test.mjs && node tests/sql/online-friends.test.mjs && node tests/sql/ai-hints.test.mjs",
+    "test:ai-content": "node tests/ai-content.test.mjs",
     "typecheck": "tsc -p .",
     "size": "node scripts/size-budget.mjs",
     "test:visual": "node scripts/test-visual.mjs",
@@ -24,6 +25,7 @@
     "changelog": "node scripts/changelog.mjs"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "@capacitor/android": "^7.0.0",
     "@capacitor/cli": "^7.0.0",
     "@capacitor/core": "^7.0.0",
@@ -37,8 +39,8 @@
     "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
-    "ws": "^8.23.1",
     "sharp": "^0.35.6",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "ws": "^8.23.1"
   }
 }

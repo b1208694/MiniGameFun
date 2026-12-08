@@ -104,7 +104,8 @@
   "_hamNoiBo": "Hàm security definer chỉ gọi nội bộ: anon/authenticated KHÔNG được EXECUTE.",
   "internalFunctions": [
     "_set_progress",
-    "telemetry_take"
+    "telemetry_take",
+    "ai_hint_daily_limit"
   ],
   "_hamAnon": "Hàm RPC cho phép anon gọi (còn lại anon không được EXECUTE hàm security definer).",
   "anonCallableFunctions": [
