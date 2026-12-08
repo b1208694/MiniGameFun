@@ -7,6 +7,10 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    ignore:
+      # Capacitor bản lớn (8, 9…) cần Node ≥ 24 và nâng cả dự án android/: làm tay, có test APK
+      - dependency-name: "@capacitor/*"
+        update-types: ["version-update:semver-major"]
     groups:
       capacitor:
         patterns: ["@capacitor/*"]
