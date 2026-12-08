@@ -331,11 +331,11 @@ window.EventFXForce = true;
                 if (!window.confirm("Xóa cờ \"" + name + "\"? Code dùng cờ này sẽ quay về giá trị mặc định.")) return;
                 delete draft.flags[name]; renderFlags(); markDirty();
             } });
-            host.appendChild(el("div", { class: "ad-game-row" }, [
+            host.appendChild(el("div", { class: "ad-game-row ad-flag-row" }, [
                 el("div", { class: "icon", text: "🚩" }),
                 el("div", {}, [el("strong", { text: name }), el("div", { class: "ad-sub", text: cb.checked ? "Bật cho " + (f.pct == null ? 100 : f.pct) + "% người chơi" : "Đang tắt" })]),
                 el("label", { class: "ad-switch" }, [cb, el("i")]),
-                el("label", {}, [document.createTextNode("% người chơi "), pct]),
+                el("label", { class: "ad-flag-pct" }, [document.createTextNode("% người chơi"), pct]),
                 del
             ]));
         });

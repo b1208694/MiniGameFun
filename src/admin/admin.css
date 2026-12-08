@@ -35,6 +35,11 @@ input[type="color"] { width: 54px; height: 38px; padding: 2px; border: 3px solid
 .ad-game-row:first-child { border-top: 0; }
 .ad-game-row .icon { font-size: 1.5rem; text-align: center; }
 .ad-game-row .note { grid-column: 2 / 4; }
+/* Hàng cờ tính năng: biểu tượng | tên | công tắc | % người chơi | Xóa */
+.ad-game-row.ad-flag-row { grid-template-columns: 34px 1fr auto auto auto; }
+.ad-flag-row .ad-flag-pct { display: flex; align-items: center; gap: 6px; font-size: .85rem; white-space: nowrap; }
+.ad-flag-row .ad-flag-pct input { width: 4.5em; }
+@media (max-width: 560px) { .ad-game-row.ad-flag-row { grid-template-columns: 28px 1fr auto; } .ad-flag-row .ad-flag-pct { grid-column: 2; } }
 .ad-hbar { height: 12px; background: #34C3FF; border: 2px solid var(--ad-ink); border-radius: 999px; margin-top: 4px; }
 .ad-switch { position: relative; width: 56px; height: 30px; }
 .ad-switch input { opacity: 0; width: 100%; height: 100%; position: absolute; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
