@@ -128,6 +128,18 @@ if (sw === before || !sw.includes(version) || sw.includes('/*PRECACHE_LIST*/') |
 fs.writeFileSync(swPath, sw);
 
 console.log(`[seo] ${seo.urls.length} URL trong sitemap (${seo.site})`);
+// Mọi url() cục bộ trong gói CSS phải trỏ tới file có thật (chặn lỗi viết lại đường dẫn làm hỏng font/ảnh)
+const brokenUrls = [];
+for (const f of all.filter((x) => /^bundles\/.*\.css$/.test(x))) {
+  for (const m of fs.readFileSync(path.join(DIST_DIR, f), 'utf8').matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)) {
+    const u = m[1].split(/[?#]/)[0].trim();
+    if (!isLocalRef(u) || u.startsWith('data:')) continue;
+    const target = u.startsWith('/') ? u.slice(1) : path.posix.normalize(path.posix.join('bundles', u));
+    if (!exists(target)) brokenUrls.push(`${f} → ${u}`);
+  }
+}
+if (brokenUrls.length) throw new Error('url() trong CSS trỏ tới file không có:\n  ' + [...new Set(brokenUrls)].slice(0, 20).join('\n  '));
+
 const kb = (n) => (n / 1024).toFixed(0) + 'KB';
 console.log(`[MiniGame Hub] Built dist/ (SW v${version}): vỏ ${precache.length} file ${kb(sizeOf(coreList))}; ` +
   GAME_IDS.map((id) => `${id} ${kb(games[id].bytes)}`).join(', '));

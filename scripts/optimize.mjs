@@ -29,10 +29,13 @@ function inlineCss(absFile, targetDir, seen = new Set()) {
   const dir = path.dirname(absFile);
   let css = fs.readFileSync(absFile, 'utf8');
 
+  // Phần @import nhúng vào đã được viết lại url() theo thư mục của chính nó: giữ chỗ để không bị viết lại lần hai
+  const inlined = [];
   css = css.replace(/@import\s+(?:url\(\s*)?(['"]?)([^'")\s;]+)\1\s*\)?\s*([^;]*);/g, (all, _q, href, media) => {
     if (!isLocal(href)) return all;
     const inner = inlineCss(path.resolve(dir, href), targetDir, seen);
-    return media.trim() ? `@media ${media.trim()}{\n${inner}\n}` : inner;
+    inlined.push(media.trim() ? `@media ${media.trim()}{\n${inner}\n}` : inner);
+    return `\u0000IMPORT${inlined.length - 1}\u0000`;
   });
 
   css = css.replace(/url\(\s*(['"]?)([^'")]*)\1\s*\)/g, (all, q, u) => {
@@ -41,6 +44,7 @@ function inlineCss(absFile, targetDir, seen = new Set()) {
     const rebased = toPosix(path.relative(targetDir, path.resolve(dir, p))) + suffix;
     return `url(${q}${rebased}${q})`;
   });
+  css = css.replace(/\u0000IMPORT(\d+)\u0000/g, (_, i) => inlined[Number(i)]);
   return `/* ${toPosix(path.basename(absFile))} */\n${css}\n`;
 }
 

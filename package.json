@@ -22,6 +22,7 @@
     "size": "node scripts/size-budget.mjs",
     "test:visual": "node scripts/test-visual.mjs",
     "test:rls": "node scripts/test-rls.mjs",
+    "test:android": "node scripts/test-android.mjs",
     "changelog": "node scripts/changelog.mjs"
   },
   "devDependencies": {
