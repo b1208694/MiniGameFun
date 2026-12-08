@@ -1,6 +1,6 @@
 /**
  * mini-game-bridge.js - Cầu nối chuẩn hóa Game Con <-> Portal qua postMessage.
- * Game -> Portal: GAME_READY, GAME_SCORE, GAME_ACHIEVEMENT, GAME_ERROR (lỗi JS, U.7.1), PORTAL_BACK (tương thích ngược)
+ * Game -> Portal: GAME_READY, GAME_START (mỗi ván, phễu U.7.3), GAME_SCORE, GAME_ACHIEVEMENT, GAME_ERROR (lỗi JS, U.7.1), PORTAL_BACK (tương thích ngược)
  * Portal -> Game: PORTAL_USER_CONTEXT  (đọc qua MiniGameBridge.userContext / sự kiện "portal-user-context")
  * Chạy độc lập (không trong iframe) thì mọi lệnh gửi là no-op, game vẫn chơi bình thường (Guest).
  */
@@ -14,6 +14,13 @@
     const GAME_ID = m ? m[1] : "";
 
     let roundStart = Date.now();
+    let roundOpen = false;   // true từ lúc báo GAME_START đến khi nộp điểm
+
+    function markStart() {
+        if (roundOpen) return;
+        roundOpen = true;
+        postToPortal("GAME_START", { gameId: GAME_ID });
+    }
 
     function postToPortal(type, payload) {
         if (!global.parent || global.parent === global) return;
@@ -28,7 +35,7 @@
         lastResult: null,
 
         /** Gọi khi bắt đầu một ván để tính thời lượng chính xác (tùy chọn). */
-        startRound() { roundStart = Date.now(); },
+        startRound() { roundStart = Date.now(); markStart(); },
 
         notifyReady(gameId, version) {
             postToPortal("GAME_READY", { gameId: gameId || GAME_ID, version: version || VERSION });
@@ -47,6 +54,7 @@
                 meta: d.meta || {}
             });
             roundStart = Date.now();
+            roundOpen = false;
         },
 
         /** data: { achievementKey, value } */
@@ -108,6 +116,9 @@
         const msg = r && r.message ? r.message : String(r);
         if (!/Failed to fetch|NetworkError|Load failed/i.test(msg)) forwardError("Promise: " + msg, "", 0);
     });
+
+    // Game nào không gọi startRound(): coi lần chạm/bấm phím đầu tiên của ván là lúc bắt đầu.
+    ["pointerdown", "keydown"].forEach((t) => global.addEventListener(t, markStart, { capture: true, passive: true }));
 
     global.MiniGameBridge = Bridge;
 

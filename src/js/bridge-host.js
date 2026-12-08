@@ -1,11 +1,11 @@
 /**
  * bridge-host.js - Phía Portal của MiniGameBridge
- *  Game -> Portal: GAME_READY, GAME_SCORE, GAME_ACHIEVEMENT, GAME_ERROR (PORTAL_BACK vẫn do portal.js xử lý)
+ *  Game -> Portal: GAME_READY, GAME_START (bắt đầu ván, cho phễu U.7.3), GAME_SCORE, GAME_ACHIEVEMENT, GAME_ERROR (PORTAL_BACK vẫn do portal.js xử lý)
  *  Portal -> Game: PORTAL_USER_CONTEXT
  * Chỉ nhận tin từ đúng iframe đang chạy, cùng origin, và gameId phải khớp game đang mở.
  */
 (function (global) {
-    const ALLOWED = new Set(["GAME_READY", "GAME_SCORE", "GAME_ACHIEVEMENT", "GAME_ERROR"]);
+    const ALLOWED = new Set(["GAME_READY", "GAME_START", "GAME_SCORE", "GAME_ACHIEVEMENT", "GAME_ERROR"]);
 
     class BridgeHost {
         constructor(getIframe, getActiveGame) {
@@ -93,6 +93,11 @@
                 }
                 return;
             }
+            if (data.type === "GAME_START") {
+                if (global.Funnel) global.Funnel.roundStart(game.id);
+                return;
+            }
+            if (data.type === "GAME_SCORE" && global.Funnel) global.Funnel.track("round_end", game.id);
             if (!api) return;
 
             if (data.type === "GAME_SCORE") {
