@@ -17,7 +17,7 @@
         root.setAttribute("data-theme-pref", p);
         var s = scale();
         if (s === 100) root.removeAttribute("data-font-scale"); else root.setAttribute("data-font-scale", String(s));        var darkCss = document.querySelectorAll("link[data-dark-css]");
-        for (var i = 0; i < darkCss.length; i++) darkCss[i].media = dark ? "all" : "not all";
+        for (var i = 0; i < darkCss.length; i++) /** @type {HTMLLinkElement} */ (darkCss[i]).media = dark ? "all" : "not all";
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute("content", dark ? "#151030" : "#FFF4DC");
         try { global.dispatchEvent(new CustomEvent("mg-theme-change", { detail: { preference: p, theme: dark ? "dark" : "light" } })); } catch (_) {}
