@@ -31,6 +31,9 @@
             url: "https://busjrwuiytpdajjaageo.supabase.co",
             anonKey: "sb_publishable_5hIXPDFcjyq96Nsc0f3_QQ_Q-PcsXDH"
         },
+        // U.3.4: Cloudflare Turnstile (vô hình) cho đăng ký/đăng nhập email. Rỗng = tắt, không tải script.
+        // Khi điền site key phải bật Captcha (Turnstile + secret key) ở Supabase: Authentication → Attack Protection.
+        turnstileSiteKey: "",
         contactEmail: "minigamehubvn@gmail.com"
     };
 

@@ -3,6 +3,58 @@
  * Không có Supabase cấu hình => chỉ hiển thị thông báo và cho chơi Khách.
  */
 (function (global) {
+    /**
+     * U.3.4: Cloudflare Turnstile (vô hình) cho đăng ký / đăng nhập / quên mật khẩu bằng email.
+     * Site key: APP_CONFIG.turnstileSiteKey. Rỗng = tắt hoàn toàn (không tải script, không gửi token).
+     * Token gửi lên Supabase Auth trong gotrue_meta_security.captcha_token (xem MiniGameAPI.signUp/signIn/resetPassword).
+     */
+    const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    const Captcha = {
+        siteKey() { return String((global.APP_CONFIG && global.APP_CONFIG.turnstileSiteKey) || "").trim(); },
+        enabled() { return Boolean(this.siteKey()); },
+        loadScript() {
+            if (!this.enabled()) return Promise.resolve(null);
+            if (global.turnstile) return Promise.resolve(global.turnstile);
+            if (!this._loading) {
+                this._loading = new Promise((resolve, reject) => {
+                    const el = document.createElement("script");
+                    el.src = TURNSTILE_SRC;
+                    el.async = true;
+                    el.onload = () => (global.turnstile ? resolve(global.turnstile) : reject(new Error("captcha_unavailable")));
+                    el.onerror = () => { this._loading = null; el.remove(); reject(new Error("captcha_unavailable")); };
+                    document.head.appendChild(el);
+                });
+            }
+            return this._loading;
+        },
+        /** Lấy một token dùng một lần. Tắt → null. Lỗi/hết giờ → ném lỗi "captcha_failed". */
+        async getToken(container) {
+            if (!this.enabled()) return null;
+            const ts = await this.loadScript();
+            return new Promise((resolve, reject) => {
+                let done = false;
+                const finish = (fn, v) => { if (done) return; done = true; global.clearTimeout(timer); fn(v); };
+                const timer = global.setTimeout(() => finish(reject, new Error("captcha_failed")), 30000);
+                const opts = {
+                    sitekey: this.siteKey(),
+                    execution: "execute",
+                    appearance: "interaction-only",
+                    language: "vi",
+                    callback: (token) => finish(resolve, token),
+                    "error-callback": () => finish(reject, new Error("captcha_failed")),
+                    "expired-callback": () => finish(reject, new Error("captcha_failed"))
+                };
+                try {
+                    // Token chỉ dùng được một lần: mỗi lần lấy token dựng lại widget với callback mới
+                    if (this.widget !== undefined) { try { ts.remove(this.widget); } catch (_) {} }
+                    container.textContent = "";
+                    this.widget = ts.render(container, opts);
+                    ts.execute(this.widget);
+                } catch (_) { finish(reject, new Error("captcha_failed")); }
+            });
+        }
+    };
+
     class AuthUI {
         constructor() {
             this.mode = "login";
@@ -35,6 +87,7 @@
                             <input id="auth-name" class="auth-input hidden" type="text" maxlength="24" placeholder="Tên hiển thị (bắt buộc)" autocomplete="nickname" required>
                             <input id="auth-email" class="auth-input" type="email" placeholder="Email" autocomplete="email" required>
                             <input id="auth-password" class="auth-input" type="password" minlength="6" placeholder="Mật khẩu (từ 6 ký tự)" autocomplete="current-password" required>
+                            <div id="auth-captcha" class="auth-captcha"></div>
                             <div id="auth-msg" class="auth-msg" role="alert"></div>
                             <button id="auth-submit" type="submit" class="btn-3d">Đăng nhập</button>
                             <button id="auth-forgot" type="button" class="auth-link">Quên mật khẩu?</button>
@@ -91,10 +144,14 @@
             this.el.querySelector("#auth-google").classList.toggle("hidden", !configured);
             this.setMode(mode);
             this.el.classList.remove("hidden");
+            // Tải trước script Turnstile (chỉ khi đã cấu hình site key) để lúc bấm nút không phải chờ
+            if (configured && Captcha.enabled()) Captcha.loadScript().catch(() => {});
             if (configured) this.el.querySelector("#auth-email").focus();
         }
 
         close() { this.el.classList.add("hidden"); }
+
+        captchaBox() { return this.el.querySelector("#auth-captcha"); }
 
         /** Hop thoai dat/doi ten hien thi. first=true: lan dau cho khach (co nut dung ten tu dong). */
         promptName(first = false) {
@@ -209,6 +266,8 @@
             if (/rate limit|too many|seconds/i.test(m)) return "Bạn thử quá nhiều lần. Hãy đợi ít phút rồi thử lại.";
             if (/same password|different from the old/i.test(m)) return "Mật khẩu mới phải khác mật khẩu cũ.";
             if (/Failed to fetch|NetworkError/i.test(m)) return "Không kết nối được máy chủ. Hãy kiểm tra mạng.";
+            if (/captcha_unavailable/i.test(m)) return "Không tải được bước xác minh chống spam. Hãy kiểm tra mạng rồi thử lại.";
+            if (/captcha/i.test(m)) return "Xác minh chống spam chưa thành công. Hãy thử lại.";
             return m;
         }
 
@@ -219,7 +278,8 @@
                 if (!/^\S+@\S+\.\S+$/.test(email)) { this.setMsg("Vui lòng nhập email đã đăng ký."); return; }
                 this.submitBtn.disabled = true;
                 try {
-                    await global.MiniGameAPI.resetPassword(email);
+                    const captcha = await Captcha.getToken(this.captchaBox());
+                    await global.MiniGameAPI.resetPassword(email, captcha || undefined);
                     this.setMsg("Nếu email này đã đăng ký, bạn sẽ nhận được thư hướng dẫn đặt lại mật khẩu trong ít phút (kiểm tra cả mục Spam).", true);
                 } catch (err) {
                     this.setMsg(this.humanize(err));
@@ -234,13 +294,15 @@
                 const api = global.MiniGameAPI;
                 if (this.mode === "register") {
                     if (!this.nameInput.value.trim()) { this.setMsg("Vui lòng nhập tên hiển thị."); return; }
-                    const r = await api.signUp(email, password, this.nameInput.value.trim());
+                    const captcha = await Captcha.getToken(this.captchaBox());
+                    const r = await api.signUp(email, password, this.nameInput.value.trim(), captcha || undefined);
                     if (r.needsConfirm) {
                         this.setMsg("Đã gửi email xác nhận. Hãy bấm liên kết trong email rồi đăng nhập.", true);
                         return;
                     }
                 } else {
-                    await api.signIn(email, password);
+                    const captcha = await Captcha.getToken(this.captchaBox());
+                    await api.signIn(email, password, captcha || undefined);
                 }
                 this.close();
                 if (global.Toast3D) global.Toast3D.show({ icon: "✅", title: "Đăng nhập thành công", text: "Điểm của bạn sẽ được lưu lên bảng xếp hạng." });
@@ -253,4 +315,5 @@
     }
 
     global.AuthUI = AuthUI;
+    global.AuthCaptcha = Captcha;
 })(window);
