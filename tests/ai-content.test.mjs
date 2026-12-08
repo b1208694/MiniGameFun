@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {validateItem} from '../scripts/ai-content/lib.mjs';
+const fixture=JSON.parse(fs.readFileSync(new URL('./fixtures/ai-content-draft.json',import.meta.url),'utf8'));
+assert.equal(fixture.items.filter(item=>item.approved).length,1);
+const {approved,...approvedItem}=fixture.items.find(item=>item.approved);
+assert.equal(validateItem(fixture.game,approvedItem).word,'cam on');
+assert.equal(validateItem('noitu',{word:'chao',meaning:'A greeting'}).word,'chao');
+assert.throws(()=>validateItem('noitu',{word:'bé',meaning:'A person'}),/banned/);
+assert.throws(()=>validateItem('noitu',{word:'word',meaning:'x'.repeat(181)}),/invalid meaning/);
+assert.throws(()=>validateItem('hoctoan',{kind:'word',display:'1 + 1',answer:'2',choices:[],keypad:false,say:{vi:'x'},sayAnswer:{vi:'x'},explain:{vi:'x'}}),/math question shape/);
+assert.throws(()=>validateItem('tienganh1v1',{id:'a',word:'cat',vi:'meo',phonetic:'x',emoji:'x',color:'#fff',extra:true}),/extra/);
+console.log('[ai-content] fixture validation passed');

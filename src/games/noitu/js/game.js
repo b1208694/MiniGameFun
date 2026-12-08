@@ -973,4 +973,6 @@ async function loadDictionary() {
     if (typeof DICT_FALLBACK_WORDS !== 'undefined') $('btn-use-fallback').classList.remove('hidden');
 }
 
+window.getAIHintContext = function () { return M && M.required || ''; };
+window.addEventListener('DOMContentLoaded', function () { if (window.MiniAIHint) window.MiniAIHint.init('noitu'); });
 window.addEventListener('DOMContentLoaded', boot);
