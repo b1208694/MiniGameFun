@@ -1,0 +1,9 @@
+/* Chào mừng lần đầu (U.4.4) + chip gợi ý (U.5.2) */
+.welcome-card { text-align: center; max-width: 420px; padding: 20px; }
+.welcome-icon { font-size: 3.2rem; line-height: 1; margin-bottom: 8px; }
+.welcome-card h2 { margin: 0 0 8px; font-size: 1.3rem; }
+.welcome-sub { margin: 0 0 16px; }
+.welcome-actions { display: flex; flex-direction: column; gap: 8px; }
+.suggest-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.suggest-chip { cursor: pointer; font: inherit; font-weight: 700; text-align: left; padding: 8px 14px; min-height: 40px; border-radius: 999px; border: 2px solid var(--ink, #2A1B5D); background: var(--surface-card, #fff); color: var(--ink, #2A1B5D); box-shadow: 0 3px 0 var(--ink, #2A1B5D); }
+.suggest-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink, #2A1B5D); }

@@ -9,7 +9,7 @@ const CAPS = {
   noitu: { vs_bot: 120 }, chemtraicay: { classic: 1500, timed: 600 },
 };
 
-test.beforeEach(({}, testInfo) => {
+test.beforeEach(({ browserName }, testInfo) => {
   test.skip(!['desktop', 'phone'].includes(testInfo.project.name), 'gameplay chỉ chạy trên desktop + phone');
 });
 
@@ -119,6 +119,7 @@ test('tienganh1v1: đấu Bot (Nghe – Chọn hình), bấm thẻ đầu tiên 
 });
 
 test('caro1v1: đấu Bot (dễ), đánh rải rác đến khi có người thắng', async ({ page, errors }) => {
+  test.setTimeout(90_000); // ván dài tới ~43s trong điều kiện máy bận, sát trần 45s mặc định
   const f = await open(page, 'caro1v1');
   await f.locator('.mode-card[data-mode="vs_bot"]').click();
   await f.locator('.diff-btn[data-diff="easy"]').click();
