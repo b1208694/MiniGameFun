@@ -415,6 +415,29 @@
             return API.getLeaderboard({ gameId, period: "week", difficulty });
         },
 
+        /**
+         * 6D.5: BXH Elo Caro online (Elo chỉ do máy chủ tính từ trận hai phía xác nhận).
+         * Khách/offline/chưa có migration 017 → source "local" với danh sách rỗng.
+         * @returns {Promise<{source:"server"|"local", entries:Array<{rank,name,avatar,rating,games,isMe}>}>}
+         */
+        async getEloLeaderboard({ gameId = "caro1v1", limit = 20 } = {}) {
+            if (isConfigured()) {
+                try {
+                    await ensureFreshSession();
+                    const rows = await rpc("get_elo_leaderboard", { p_game: gameId, p_limit: limit });
+                    const myId = session && session.user && session.user.id;
+                    return {
+                        source: "server",
+                        entries: (rows || []).map((r) => ({
+                            rank: Number(r.rank), name: r.display_name, avatar: r.avatar_id,
+                            rating: Number(r.rating), games: Number(r.games), isMe: Boolean(myId && r.user_id === myId)
+                        }))
+                    };
+                } catch (_) { /* chưa có RPC hoặc mất mạng */ }
+            }
+            return { source: "local", entries: [] };
+        },
+
         /* ───────────── Xác thực ───────────── */
         // captchaToken (U.3.4): token Cloudflare Turnstile, bắt buộc khi đã bật Captcha ở Supabase Auth.
         async signUp(email, password, displayName, captchaToken) {
