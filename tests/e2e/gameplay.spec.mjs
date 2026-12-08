@@ -9,6 +9,7 @@ const CAPS = {
   noitu: { vs_bot: 120 }, chemtraicay: { classic: 1500, timed: 600 },
 };
 
+// eslint-disable-next-line no-empty-pattern
 test.beforeEach(({}, testInfo) => {
   test.skip(!['desktop', 'phone'].includes(testInfo.project.name), 'gameplay chỉ chạy trên desktop + phone');
 });
@@ -105,6 +106,7 @@ test('noitu: đấu Bot, không nhập từ nào — hết giờ 3 lần (page.c
 });
 
 test('tienganh1v1: đấu Bot (Nghe – Chọn hình), bấm thẻ đầu tiên mỗi vòng đến hết các vòng', async ({ page, errors }) => {
+  test.slow(); // chạy song song 8 luồng thì ván dài gần chạm trần 45s
   await page.clock.install(); // vòng nào cũng có độ trễ chuyển vòng/bot → tua giờ giả cho nhanh
   const f = await open(page, 'tienganh1v1');
   await f.locator('#btn-play-bot').click();
@@ -119,6 +121,7 @@ test('tienganh1v1: đấu Bot (Nghe – Chọn hình), bấm thẻ đầu tiên 
 });
 
 test('caro1v1: đấu Bot (dễ), đánh rải rác đến khi có người thắng', async ({ page, errors }) => {
+  test.slow(); // chạy song song 8 luồng thì ván dài gần chạm trần 45s
   const f = await open(page, 'caro1v1');
   await f.locator('.mode-card[data-mode="vs_bot"]').click();
   await f.locator('.diff-btn[data-diff="easy"]').click();

@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
     <script src="../shared/safe-storage.js"></script>
+    <script src="../shared/skill.js"></script>
     <script src="../shared/motion.js"></script>
     <script src="../shared/sfx.js"></script>
     <script src="../shared/fx.js"></script>
@@ -138,12 +139,17 @@
                     <div id="difficulty-section" class="config-block">
                         <div class="config-sub-label">🧠 Độ khó Robot:</div>
                         <div class="diff-row">
+                            <button type="button" class="diff-btn diff-auto active" data-diff="auto" title="Tự chọn mức phù hợp với trình độ của bạn">
+                                <span class="diff-emoji">🎯</span>
+                                <span class="diff-name">Tự động</span>
+                                <span class="diff-desc">Hợp trình</span>
+                            </button>
                             <button type="button" class="diff-btn diff-easy" data-diff="easy">
                                 <span class="diff-emoji">🐌</span>
                                 <span class="diff-name">Ốc Sên</span>
                                 <span class="diff-desc">Dễ</span>
                             </button>
-                            <button type="button" class="diff-btn diff-medium active" data-diff="medium">
+                            <button type="button" class="diff-btn diff-medium" data-diff="medium">
                                 <span class="diff-emoji">🦊</span>
                                 <span class="diff-name">Cáo Ranh</span>
                                 <span class="diff-desc">Vừa</span>

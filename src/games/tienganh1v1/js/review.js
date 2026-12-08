@@ -1,47 +1,53 @@
 /**
- * review.js - Ôn từ sai kiểu lặp lại ngắt quãng đơn giản (6D.6, Tiếng Anh)
- * Từ người chơi 1 trả lời sai/hết giờ (chế độ đấu Bot) được ghi nhớ; ở các vòng sau từ đó
- * được ưu tiên xuất hiện lại. Trả lời đúng 3 lần liên tiếp thì coi như đã thuộc và bỏ khỏi danh sách.
- * Lưu trong localStorage (ta_review); lỗi lưu trữ thì bỏ qua, game vẫn chạy bình thường.
+ * review.js - Ôn từ sai bằng lặp lại ngắt quãng SM-2 (U.5.3, nâng cấp từ 6D.6). Giữ nguyên API WordReview.
+ * Từ người chơi 1 trả lời sai/hết giờ được đưa vào hàng ôn (shared/srs.js, bộ 'en_vocab'); từ ĐẾN HẠN được trộn
+ * vào các vòng sau (xác suất CHANCE mỗi vòng) và là nội dung của màn "Ôn câu sai". Trả lời đúng thì khoảng cách
+ * ôn tăng dần (1 → 3 → ... ngày); sai lại thì quay về đến hạn ngay. Lỗi lưu trữ thì bỏ qua, game vẫn chạy.
  */
 (function (global) {
     "use strict";
-    const KEY = "ta_review";
-    const NEED = 3;       // số lần đúng liên tiếp để thuộc
-    const CHANCE = 0.4;   // xác suất một vòng lấy từ cần ôn (khi có)
-
-    function load() {
-        try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); return v && typeof v === "object" ? v : {}; } catch (_) { return {}; }
-    }
-    function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (_) {} }
+    const DECK = "en_vocab";
+    const OLD_KEY = "ta_review";   // dữ liệu bản cũ → nhập một lần vào SRS (đến hạn ngay)
+    const CHANCE = 0.4;            // xác suất một vòng lấy từ cần ôn (khi có)
     const k = (theme, id) => theme + ":" + id;
 
+    function migrate() {
+        try {
+            const raw = localStorage.getItem(OLD_KEY);
+            if (!raw || !global.MGSrs) return;
+            const d = JSON.parse(raw);
+            if (d && typeof d === "object") Object.keys(d).forEach((key) => { if (!global.MGSrs.has(DECK, key)) global.MGSrs.fail(DECK, key); });
+            localStorage.removeItem(OLD_KEY);
+        } catch (_) {}
+    }
+    migrate();
+
+    const dueIds = (theme) => {
+        if (!global.MGSrs) return [];
+        const p = theme + ":";
+        return global.MGSrs.due(DECK).map((x) => x.id).filter((x) => x.indexOf(p) === 0).map((x) => x.slice(p.length));
+    };
+
     global.WordReview = {
-        miss(theme, id) {
-            const d = load();
-            const e = d[k(theme, id)] || { ok: 0, miss: 0 };
-            e.miss += 1; e.ok = 0;
-            d[k(theme, id)] = e;
-            save(d);
-        },
+        miss(theme, id) { if (global.MGSrs) global.MGSrs.fail(DECK, k(theme, id)); },
         hit(theme, id) {
-            const d = load();
-            const e = d[k(theme, id)];
-            if (!e) return false;
-            e.ok += 1;
-            if (e.ok >= NEED) delete d[k(theme, id)];
-            save(d);
+            if (!global.MGSrs || !global.MGSrs.has(DECK, k(theme, id))) return false;
+            global.MGSrs.pass(DECK, k(theme, id));
             return true;
         },
-        /** Chọn một từ cần ôn trong danh sách ứng viên (hoặc null). */
+        /** Chọn một từ ĐẾN HẠN trong danh sách ứng viên (hoặc null). */
         pick(theme, candidates) {
-            const d = load();
-            const due = candidates.filter((c) => d[k(theme, c.id)]);
-            if (!due.length || Math.random() >= CHANCE) return null;
-            return due[Math.floor(Math.random() * due.length)];
+            const due = new Set(dueIds(theme));
+            const pool = candidates.filter((c) => due.has(String(c.id)));
+            if (!pool.length || Math.random() >= CHANCE) return null;
+            return pool[Math.floor(Math.random() * pool.length)];
         },
-        isDue(theme, id) { return Boolean(load()[k(theme, id)]); },
-        list(theme) { const p = theme + ":"; return Object.keys(load()).filter((x) => x.indexOf(p) === 0).map((x) => x.slice(p.length)); },
-        count(theme) { return this.list(theme).length; }
+        isDue(theme, id) { return dueIds(theme).indexOf(String(id)) >= 0; },
+        /** Danh sách id từ đến hạn của chủ đề. */
+        list(theme) { return dueIds(theme); },
+        /** Số từ đến hạn của chủ đề. */
+        count(theme) { return dueIds(theme).length; },
+        /** Tổng số từ đang theo dõi (mọi chủ đề). */
+        total() { return global.MGSrs ? global.MGSrs.total(DECK) : 0; }
     };
 })(window);

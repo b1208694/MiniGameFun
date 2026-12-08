@@ -47,20 +47,49 @@ const Dict = {
     },
 
     // ───────── Nạp dữ liệu ─────────
-    _addWords(list) {
-        for (const w of list) {
+    _addWords(list, pre) {
+        for (let i = 0; i < list.length; i++) {
+            const w = list[i];
             if (!w || this.set.has(w)) continue;
             this.set.add(w);
             const first = this.firstSyl(w);
-            const tone = this.stripTone(first);
+            const tone = pre ? pre.tones[i] : this.stripTone(first);
             if (!this.exact.has(first)) this.exact.set(first, []);
             this.exact.get(first).push(w);
             if (!this.loose.has(tone)) this.loose.set(tone, []);
             this.loose.get(tone).push(w);
-            const key = this.stripAll(w);
+            const key = pre ? pre.keys[i] : this.stripAll(w);
             if (!this.keyMap.has(key)) this.keyMap.set(key, []);
             this.keyMap.get(key).push(w);
         }
+    },
+
+    /** Phân tích một shard trong Web Worker; trả null nếu không dùng được Worker (khi đó xử lý ngay trên luồng chính). */
+    _parseInWorker(text) {
+        if (this._workerBroken || typeof Worker === 'undefined') return Promise.resolve(null);
+        try {
+            if (!this._worker) {
+                this._worker = new Worker('js/dict-worker.js');
+                this._wpending = new Map();
+                this._wid = 0;
+                this._worker.onmessage = (e) => {
+                    const r = this._wpending.get(e.data.id);
+                    if (r) { this._wpending.delete(e.data.id); r(e.data); }
+                };
+                this._worker.onerror = () => {
+                    this._workerBroken = true;
+                    this._wpending.forEach((r) => r(null));
+                    this._wpending.clear();
+                    try { this._worker.terminate(); } catch (e) {}
+                    this._worker = null;
+                };
+            }
+            const id = ++this._wid;
+            return new Promise((resolve) => {
+                this._wpending.set(id, resolve);
+                try { this._worker.postMessage({ id, text }); } catch (e) { this._wpending.delete(id); resolve(null); }
+            });
+        } catch (e) { this._workerBroken = true; return Promise.resolve(null); }
     },
 
     async _fetchText(url) {
@@ -96,12 +125,16 @@ const Dict = {
                 if (failCount[i] >= 3 && okCount[i] === 0) continue;
                 try {
                     const text = await this._fetchText(`${bases[i]}words_${letter}.txt`);
+                    // Ưu tiên Web Worker (không chặn giao diện); lỗi Worker → xử lý trên luồng chính như cũ
+                    const w = await this._parseInWorker(text);
+                    if (w && w.list) { okCount[i]++; return { list: w.list, pre: { tones: w.tones, keys: w.keys } }; }
+                    if (w && w.bad) throw new Error('bad shard');
                     const lines = text.normalize('NFC').split('\n').map((s) => s.trim()).filter(Boolean);
                     // Chống "soft 404" (máy chủ trả trang HTML với mã 200): chỉ nhận dòng toàn chữ cái & dấu cách
                     const list = lines.filter((s) => /^[\p{L} ]+$/u.test(s));
                     if (list.length < 5 || list.length < lines.length * 0.95) throw new Error('bad shard');
                     okCount[i]++;
-                    return list;
+                    return { list };
                 } catch (e) {
                     failCount[i]++;
                 }
@@ -110,9 +143,9 @@ const Dict = {
         };
 
         await Promise.all(todo.map(async (letter) => {
-            const list = await loadLetter(letter);
-            if (list) {
-                this._addWords(list);
+            const res = await loadLetter(letter);
+            if (res) {
+                this._addWords(res.list, res.pre);
                 this.loaded.add(letter);
             } else {
                 this.failedLetters.push(letter);
