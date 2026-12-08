@@ -21,7 +21,7 @@ test.describe('visual', () => {
     await expect(page).toHaveScreenshot('lobby.png', {
       ...common,
       // Nội dung đổi theo ngày/ngẫu nhiên: thử thách ngày, sân khấu 3D, banner sự kiện
-      mask: [page.locator('#daily-card, #hero-3d-canvas, .hero-visual-3d')],
+      mask: [page.locator('#daily-card, .hero-visual-3d')],
     });
   });
 

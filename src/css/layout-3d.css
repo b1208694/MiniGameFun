@@ -241,14 +241,81 @@ body {
     overflow: hidden;
 }
 
+/* Lớp hiệu ứng nền Hero (stage-3d.js): viên ngọc CSS 3D + SVG và hạt lấp lánh, thay cho Three.js */
 #hero-3d-canvas {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
     pointer-events: none;
     z-index: 1;
+    overflow: hidden;
+    contain: strict;
 }
+#hero-3d-canvas[hidden] { display: none; }
+.hero-gem {
+    position: absolute;
+    right: 230px;
+    top: 50%;
+    width: 78px;
+    height: 78px;
+    margin-top: -39px;
+    perspective: 400px;
+    animation: hero-gem-float 4.5s ease-in-out infinite;
+}
+.hero-gem-spin {
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    animation: hero-gem-spin 9s linear infinite;
+}
+.hero-gem-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 6px 10px rgba(122, 42, 0, 0.45));
+}
+.hero-gem-glow {
+    position: absolute;
+    inset: -30%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 201, 60, 0.45), transparent 65%);
+    animation: hero-gem-glow 3s ease-in-out infinite;
+}
+.hero-spark {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+    opacity: 0.2;
+    animation: hero-spark 4s ease-in-out infinite;
+}
+@keyframes hero-gem-float {
+    0%, 100% { transform: translateY(-6px); }
+    50% { transform: translateY(6px); }
+}
+@keyframes hero-gem-spin {
+    0% { transform: rotateX(14deg) rotateY(0deg); }
+    100% { transform: rotateX(14deg) rotateY(360deg); }
+}
+@keyframes hero-gem-glow {
+    0%, 100% { opacity: 0.55; transform: scale(0.92); }
+    50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes hero-spark {
+    0%, 100% { opacity: 0.15; transform: scale(0.6); }
+    50% { opacity: 0.85; transform: scale(1.2); }
+}
+@media (max-width: 640px) {
+    .hero-gem { right: 16px; top: 10px; margin-top: 0; width: 38px; height: 38px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero-gem, .hero-gem-spin, .hero-gem-glow, .hero-spark { animation: none; }
+}
+html[data-fx-level="off"] .hero-gem,
+html[data-fx-level="off"] .hero-gem-spin,
+html[data-fx-level="off"] .hero-gem-glow,
+html[data-fx-level="off"] .hero-spark { animation: none; }
+body.is-playing #hero-3d-canvas * { animation-play-state: paused; }
 
 .hero-info {
     position: relative;

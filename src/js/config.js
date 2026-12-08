@@ -24,7 +24,6 @@
         isNativeApp: () => isCapacitorNative,
         isPWA: () => isPWAStandalone,
         graphics: {
-            enableWebGLStage: true,
             respectReducedMotion: true
         },
         supabase: {

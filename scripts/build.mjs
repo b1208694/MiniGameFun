@@ -72,14 +72,14 @@ function refsOf(rel, seen = new Set()) {
 }
 const under = (prefix) => all.filter((f) => f.startsWith(prefix));
 
-// Vỏ Portal: những gì index.html dùng + biểu tượng/emoji/linh vật + manifest. Không gồm Three.js (chỉ máy bàn, tải lúc rảnh).
+// Vỏ Portal: những gì index.html dùng + biểu tượng/emoji/linh vật + manifest. (Hero dùng CSS/SVG, không còn Three.js.)
 const core = new Set([
   ...refsOf('index.html'),
   ...refsOf('privacy/index.html'), ...refsOf('terms/index.html'),
   'manifest.webmanifest',
   // Biểu tượng PWA trong manifest do trình duyệt tự tải khi cài, không cần precache
   'assets/icons/apple-touch-180.png', ...under('assets/emoji3d/'), ...under('assets/mascot/'), ...under('assets/gameicons/'),
-].filter((f) => exists(f) && !f.startsWith('vendor/three')));
+].filter((f) => exists(f)));
 
 const GAME_IDS = fs.readdirSync(path.join(DIST_DIR, 'games'), { withFileTypes: true })
   .filter((e) => e.isDirectory() && e.name !== 'shared' && exists(`games/${e.name}/index.html`)).map((e) => e.name);

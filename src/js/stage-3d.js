@@ -1,152 +1,61 @@
 /**
- * stage-3d.js - Hero 3D Stage dùng Three.js có chọn lọc + Adaptive Quality & Fallback
+ * stage-3d.js - Lớp hiệu ứng nền của Hero bằng CSS 3D + SVG (không dùng WebGL/Three.js).
+ * Viên ngọc đa diện xoay nhẹ + hạt sáng lấp lánh. Chỉ dùng transform/opacity (chạy trên GPU, không tốn CPU vẽ lại).
+ * Tắt được trong Hồ Sơ (localStorage `mg_fx_3d` = "off"); đứng yên khi `prefers-reduced-motion` hoặc mức hiệu ứng "off".
  */
 (function (global) {
     const STORAGE_KEY = "mg_fx_3d";
+    const SPARKS = 14;
 
-    function shouldUseWebGL() {
-        const cfg = global.APP_CONFIG && global.APP_CONFIG.graphics;
-        if (cfg && cfg.enableWebGLStage === false) return false;
-        if (localStorage.getItem(STORAGE_KEY) === "off") return false;
-        if (global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            return false;
-        }
-        const cores = navigator.hardwareConcurrency || 4;
-        if (cores <= 2) return false;
-        // Điện thoại/máy tính bảng: hero dùng bản CSS 3D, không tải Three.js (~136KB nén) để tiết kiệm dữ liệu, pin và CPU.
-        if (global.matchMedia && global.matchMedia("(max-width: 1024px), (pointer: coarse)").matches) return false;
-        const conn = navigator.connection;
-        if (conn && (conn.saveData || /(^|-)2g$|3g/.test(conn.effectiveType || ""))) return false;
-        if (navigator.deviceMemory && navigator.deviceMemory <= 2) return false;
-        try {
-            const c = document.createElement("canvas");
-            return Boolean(c.getContext("webgl2") || c.getContext("webgl"));
-        } catch (e) {
-            return false;
-        }
-    }
-
-    function whenIdleAfterLoad() {
-        return new Promise((resolve) => {
-            const idle = () => (global.requestIdleCallback ? global.requestIdleCallback(() => resolve(), { timeout: 3000 }) : setTimeout(resolve, 1500));
-            if (document.readyState === "complete") idle();
-            else global.addEventListener("load", idle, { once: true });
-        });
+    function gemSvg() {
+        // Viên ngọc 12 mặt nhìn nghiêng: các mặt tam giác tô sáng/tối khác nhau để giả khối.
+        return '<svg class="hero-gem-svg" viewBox="0 0 100 100" focusable="false">' +
+            '<polygon points="50,4 86,30 50,40" fill="#FFE08A"/>' +
+            '<polygon points="50,4 14,30 50,40" fill="#FFD04D"/>' +
+            '<polygon points="14,30 50,40 28,74" fill="#F5A623"/>' +
+            '<polygon points="86,30 50,40 72,74" fill="#FFB938"/>' +
+            '<polygon points="50,40 28,74 72,74" fill="#FFC93C"/>' +
+            '<polygon points="14,30 28,74 6,56" fill="#C9741A"/>' +
+            '<polygon points="86,30 72,74 94,56" fill="#E08A1E"/>' +
+            '<polygon points="28,74 72,74 50,96" fill="#B8620F"/>' +
+            '<polygon points="6,56 28,74 50,96" fill="#9A4E0A"/>' +
+            '<polygon points="94,56 72,74 50,96" fill="#A9580D"/>' +
+            '<polygon points="50,4 58,18 50,40 42,18" fill="#FFF6D5" opacity="0.7"/>' +
+            "</svg>";
     }
 
     class HeroStage3D {
-        constructor(canvasId) {
-            this.canvas = document.getElementById(canvasId);
-            this.rafId = null;
-            this.isRunning = false;
-            this.renderer = null;
-            this.init();
+        constructor(layerId) {
+            this.layer = document.getElementById(layerId);
+            this.built = false;
+            this.apply();
         }
 
-        async init() {
-            if (!this.canvas || !shouldUseWebGL()) {
-                if (this.canvas) this.canvas.style.display = "none";
-                return;
+        build() {
+            if (this.built || !this.layer) return;
+            this.built = true;
+            let html = '<div class="hero-gem"><div class="hero-gem-spin">' + gemSvg() + '</div><div class="hero-gem-glow"></div></div>';
+            for (let i = 0; i < SPARKS; i++) {
+                // Vị trí cố định theo chỉ số (không ngẫu nhiên) để bố cục ổn định giữa các lần tải
+                const x = (i * 37 + 11) % 100;
+                const y = (i * 53 + 7) % 100;
+                const d = ((i * 7) % 10) / 10 * 4;
+                const s = 2 + (i % 3);
+                html += `<i class="hero-spark" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-delay:-${d.toFixed(1)}s"></i>`;
             }
-
-            // Không tranh băng thông/CPU với lần hiển thị đầu: chỉ tải Three.js sau sự kiện load và khi trình duyệt rảnh.
-            await whenIdleAfterLoad();
-            if (!this.canvas || localStorage.getItem(STORAGE_KEY) === "off") return;
-            try {
-                const THREE = await import("../vendor/three-0.170.0.module.min.js");
-                this.setupScene(THREE);
-            } catch (err) {
-                // Offline hoặc CDN bị chặn -> fallback tự nhiên về CSS 3D Stage
-                this.canvas.style.display = "none";
-            }
+            this.layer.innerHTML = html;
         }
 
-        setupScene(THREE) {
-            const host = this.canvas.parentElement;
-            const width = (host && host.clientWidth) || 600;
-            const height = (host && host.clientHeight) || 200;
-
-            const scene = new THREE.Scene();
-            const camera = new THREE.PerspectiveCamera(45, width / Math.max(height, 1), 0.1, 100);
-            camera.position.z = 6;
-
-            const renderer = new THREE.WebGLRenderer({
-                canvas: this.canvas,
-                alpha: true,
-                antialias: false,
-                powerPreference: "low-power"
-            });
-            renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, 1.5));
-            renderer.setSize(width, height, false);
-            this.renderer = renderer;
-
-            // Khối đa diện 3D nổi nhẹ
-            const geo = new THREE.IcosahedronGeometry(1.15, 0);
-            const mat = new THREE.MeshStandardMaterial({
-                color: 0xffc93c,
-                emissive: 0x7a2a00,
-                roughness: 0.25,
-                metalness: 0.45,
-                wireframe: false
-            });
-            const gem = new THREE.Mesh(geo, mat);
-            gem.position.set(2.2, 0.1, 0);
-            scene.add(gem);
-
-            // Hạt không gian nhẹ (giảm số lượng trên thiết bị yếu)
-            const cores = navigator.hardwareConcurrency || 4;
-            const count = cores <= 4 ? 36 : 70;
-            const pGeo = new THREE.BufferGeometry();
-            const positions = new Float32Array(count * 3);
-            for (let i = 0; i < count; i++) {
-                positions[i * 3] = (Math.random() - 0.5) * 12;
-                positions[i * 3 + 1] = (Math.random() - 0.5) * 5;
-                positions[i * 3 + 2] = (Math.random() - 0.5) * 4;
-            }
-            pGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-            const pMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.1, transparent: true, opacity: 0.75 });
-            const particles = new THREE.Points(pGeo, pMat);
-            scene.add(particles);
-
-            const light1 = new THREE.DirectionalLight(0xffffff, 1.5);
-            light1.position.set(3, 4, 5);
-            scene.add(light1, new THREE.AmbientLight(0xffb3d9, 0.9));
-
-            const onResize = () => {
-                if (!host || !this.renderer) return;
-                const w = host.clientWidth;
-                const h = Math.max(host.clientHeight, 1);
-                camera.aspect = w / h;
-                camera.updateProjectionMatrix();
-                this.renderer.setSize(w, h, false);
-            };
-            global.addEventListener("resize", onResize);
-
-            const animate = () => {
-                if (!this.isRunning) return;
-                if (!document.body.classList.contains("is-playing")) {
-                    gem.rotation.x += 0.008;
-                    gem.rotation.y += 0.012;
-                    particles.rotation.y += 0.002;
-                    renderer.render(scene, camera);
-                }
-                this.rafId = requestAnimationFrame(animate);
-            };
-
-            this.isRunning = true;
-            animate();
+        apply() {
+            if (!this.layer) return;
+            const on = localStorage.getItem(STORAGE_KEY) !== "off";
+            if (on) this.build();
+            this.layer.hidden = !on;
         }
 
         setEnabled(enabled) {
             localStorage.setItem(STORAGE_KEY, enabled ? "on" : "off");
-            if (!enabled) {
-                this.isRunning = false;
-                if (this.rafId) cancelAnimationFrame(this.rafId);
-                if (this.canvas) this.canvas.style.display = "none";
-            } else if (this.canvas) {
-                this.canvas.style.display = "block";
-                if (!this.renderer) this.init();
-            }
+            this.apply();
         }
     }
 
