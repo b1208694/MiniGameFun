@@ -60,6 +60,8 @@ input[type="color"] { width: 54px; height: 38px; padding: 2px; border: 3px solid
 .ad-table th, .ad-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e7e1f5; vertical-align: top; }
 .ad-table th { font-weight: 800; }
 .ad-table .ad-msg { max-width: 420px; word-break: break-word; font-family: ui-monospace, Consolas, monospace; font-size: .82rem; }
+.ad-table .ad-actions { white-space: nowrap; }
+.ad-table .ad-actions .ad-btn { padding: 4px 10px; margin: 0 4px 4px 0; }
 .ad-good { color: #145A2A; font-weight: 800; }
 .ad-mid { color: #8A5A00; font-weight: 800; }
 .ad-bad { color: #A1122E; font-weight: 800; }
