@@ -1,13 +1,14 @@
 /**
  * mini-game-bridge.js - Cầu nối chuẩn hóa Game Con <-> Portal qua postMessage.
- * Game -> Portal: GAME_READY, GAME_SCORE, GAME_ACHIEVEMENT, GAME_ERROR (lỗi JS, U.7.1), PORTAL_BACK (tương thích ngược)
+ * Game -> Portal: GAME_READY, GAME_ROUND_START (U.3.2), GAME_SCORE, GAME_ACHIEVEMENT, GAME_ERROR (lỗi JS, U.7.1), PORTAL_BACK (tương thích ngược)
  * Portal -> Game: PORTAL_USER_CONTEXT  (đọc qua MiniGameBridge.userContext / sự kiện "portal-user-context")
+ *                 PORTAL_SESSION { seed } (U.3.2, chỉ khi đã đăng nhập: MiniGameBridge.session / sự kiện "portal-session")
  * Chạy độc lập (không trong iframe) thì mọi lệnh gửi là no-op, game vẫn chơi bình thường (Guest).
  */
 (function (global) {
     const origin = (global.location.origin && global.location.origin !== "null") ? global.location.origin : "*";
     const VERSION = "1.0.0";
-    const PORTAL_MESSAGES = new Set(["PORTAL_USER_CONTEXT", "PORTAL_FX_LEVEL", "GAME_SCORE_RESULT"]);
+    const PORTAL_MESSAGES = new Set(["PORTAL_USER_CONTEXT", "PORTAL_FX_LEVEL", "GAME_SCORE_RESULT", "PORTAL_SESSION"]);
 
     // gameId lấy từ đường dẫn /games/<gameId>/...
     const m = (global.location.pathname || "").match(/\/games\/([^/]+)\//);
@@ -26,26 +27,35 @@
         gameId: GAME_ID,
         userContext: null,
         lastResult: null,
+        /** U.3.2: phiên chơi máy chủ cấp cho ván hiện tại ({ seed }), null khi chơi Khách/offline. */
+        session: null,
 
-        /** Gọi khi bắt đầu một ván để tính thời lượng chính xác (tùy chọn). */
-        startRound() { roundStart = Date.now(); },
+        /** Gọi khi bắt đầu một ván để tính thời lượng chính xác (tùy chọn). Portal xin phiên chơi mới (nếu đã đăng nhập). */
+        startRound() {
+            roundStart = Date.now();
+            postToPortal("GAME_ROUND_START", { gameId: GAME_ID });
+        },
 
         notifyReady(gameId, version) {
             postToPortal("GAME_READY", { gameId: gameId || GAME_ID, version: version || VERSION });
         },
 
-        /** data: { score, isWin, mode, durationSec?, meta? } — gameId tự điền. */
+        /** data: { score, isWin, mode, durationSec?, meta?, log? } — gameId tự điền.
+         *  log (tùy chọn, game có seed): mảng thao tác rút gọn để máy chủ chấm lại (U.3.2), tối đa 2000 phần tử. */
         submitScore(data) {
             const d = data || {};
             const durationSec = d.durationSec != null ? d.durationSec : Math.round((Date.now() - roundStart) / 1000);
-            postToPortal("GAME_SCORE", {
+            const payload = {
                 gameId: d.gameId || GAME_ID,
                 mode: d.mode || "default",
                 score: Number(d.score) || 0,
                 isWin: Boolean(d.isWin),
                 durationSec,
                 meta: d.meta || {}
-            });
+            };
+            if (Array.isArray(d.log) && d.log.length) payload.log = d.log.slice(0, 2000);
+            postToPortal("GAME_SCORE", payload);
+            Bridge.session = null;
             roundStart = Date.now();
         },
 
@@ -74,6 +84,10 @@
         } else if (d && d.type === "PORTAL_FX_LEVEL" && d.payload) {
             if (global.Motion && ["full", "lite", "off"].includes(d.payload.level)) global.Motion.set(d.payload.level);
             try { global.dispatchEvent(new CustomEvent("portal-fx-level", { detail: d.payload })); } catch (_) {}
+        } else if (d && d.type === "PORTAL_SESSION" && d.payload) {
+            const seed = Number(d.payload.seed);
+            Bridge.session = Number.isFinite(seed) ? { seed } : null;
+            try { global.dispatchEvent(new CustomEvent("portal-session", { detail: Bridge.session })); } catch (_) {}
         } else if (d && d.type === "GAME_SCORE_RESULT" && d.payload) {
             Bridge.lastResult = d.payload; Bridge.lastResultAt = Date.now();
             try { global.dispatchEvent(new CustomEvent("portal-score-result", { detail: d.payload })); } catch (_) {}
