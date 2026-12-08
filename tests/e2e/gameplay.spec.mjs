@@ -9,6 +9,7 @@ const CAPS = {
   noitu: { vs_bot: 120 }, chemtraicay: { classic: 1500, timed: 600 },
 };
 
+// eslint-disable-next-line no-empty-pattern -- Playwright bắt buộc tham số đầu là object destructuring
 test.beforeEach(({}, testInfo) => {
   test.skip(!['desktop', 'phone'].includes(testInfo.project.name), 'gameplay chỉ chạy trên desktop + phone');
 });

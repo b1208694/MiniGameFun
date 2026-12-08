@@ -14,7 +14,8 @@
     "cap:open": "npx cap open android",
     "test:e2e": "npm run build && playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:sql": "node tests/sql/migrations.test.mjs"
   },
   "devDependencies": {
     "@capacitor/android": "^7.0.0",
