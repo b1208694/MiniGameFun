@@ -8,7 +8,7 @@
 
 const State = {
     mode: 'vs_bot',   // vs_bot | local | online
-    diff: 'medium',   // easy | medium | hard (bot)
+    diff: 'auto',     // auto | easy | medium | hard (lựa chọn bot; 'auto' quy đổi theo điểm kỹ năng khi vào ván)
     rule: 'easy',     // easy = bỏ qua dấu thanh | hard = khớp cả dấu thanh
     name: 'Bạn',
     vocab: (() => { try { return localStorage.getItem('noitu_vocab') === 'common' ? 'common' : 'full'; } catch (e) { return 'full'; } })(),   // vốn từ: full | common
@@ -366,7 +366,10 @@ function endMatch(winner, reason, opts) {
         if (window.MiniGameBridge && youWin !== null && !forfeitWin) {
             const myWords = M.players[M.mode === 'online' ? M.me : 0].words;
             const meta = { rule: M.rule, byForfeit: false };
-            if (M.mode === 'vs_bot') meta.diff = M.diff;
+            if (M.mode === 'vs_bot') {
+                meta.diff = M.diff;
+                if (window.MGSkill) MGSkill.record('noitu_vs_bot', Math.max(0, NOITU_LEVELS.indexOf(M.diff)), NOITU_LEVELS, youWin ? 1 : 0);
+            }
             if (M.mode !== 'solo60') MiniGameBridge.submitScore({ mode: M.mode, score: calcSubmitScore(myWords), isWin: youWin, meta });
             MiniGameBridge.unlockAchievement({ achievementKey: 'word_chain', value: myWords });
             if (youWin && M.rule === 'hard' && (M.mode === 'vs_bot' || M.mode === 'online')) {
@@ -669,9 +672,10 @@ function startFromMenu() {
         startRound(Dict.pickStart(State.rule, M.used), 0, 'Bắt đầu 60 giây!' + (M.theme ? ' Chủ đề thưởng: ' + NOITU_THEMES[M.theme].name : ''));
         return;
     } else if (State.mode === 'vs_bot') {
-        const prof = BotAI.profiles[State.diff];
+        const eff = resolveBotDiff(State.diff);
+        const prof = BotAI.profiles[eff];
         startMatch({
-            mode: 'vs_bot', diff: State.diff, rule: State.rule,
+            mode: 'vs_bot', diff: eff, rule: State.rule,
             names: [State.name, `Bot ${prof.label}`], emojis: ['🙂', prof.emoji], me: 0
         });
     } else {
@@ -681,6 +685,13 @@ function startFromMenu() {
         });
     }
     startRound(Dict.pickStart(State.rule, M.used), 0, 'Vòng 1 · Bắt đầu!');
+}
+
+const NOITU_LEVELS = ['easy', 'medium', 'hard'];
+/** 'auto' → mức bot theo điểm kỹ năng (MGSkill) để tỉ lệ thắng ~55–65%; còn lại giữ nguyên. */
+function resolveBotDiff(setting) {
+    if (NOITU_LEVELS.includes(setting)) return setting;
+    return NOITU_LEVELS[window.MGSkill ? MGSkill.pickLevel('noitu_vs_bot', NOITU_LEVELS) : 1];
 }
 
 function playAgain() {
@@ -820,9 +831,9 @@ function bindUI() {
     const continueButton = $('btn-continue-saved');
     try {
         const saved = JSON.parse(localStorage.getItem('noitu_last_match'));
-        if (saved && ['vs_bot', 'local', 'solo60'].includes(saved.mode) && ['easy', 'medium', 'hard'].includes(saved.diff) && ['easy', 'hard'].includes(saved.rule)) {
+        if (saved && ['vs_bot', 'local', 'solo60'].includes(saved.mode) && ['auto', 'easy', 'medium', 'hard'].includes(saved.diff) && ['easy', 'hard'].includes(saved.rule)) {
             const modeName = saved.mode === 'vs_bot' ? '\u0110\u1ea5u Bot' : saved.mode === 'solo60' ? 'Solo 60 gi\u00e2y' : 'Hai ng\u01b0\u1eddi';
-            continueButton.textContent = `▶ Chơi tiếp: ${modeName} · ${saved.diff === 'easy' ? 'Dễ' : saved.diff === 'hard' ? 'Khó' : 'Vừa'} · ${saved.rule === 'hard' ? 'Đúng dấu' : 'Bỏ dấu'}`;
+            continueButton.textContent = `▶ Chơi tiếp: ${modeName} · ${saved.diff === 'auto' ? 'Tự động' : saved.diff === 'easy' ? 'Dễ' : saved.diff === 'hard' ? 'Khó' : 'Vừa'} · ${saved.rule === 'hard' ? 'Đúng dấu' : 'Bỏ dấu'}`;
             continueButton.hidden = false;
             continueButton.addEventListener('click', () => {
                 State.mode = saved.mode; State.diff = saved.diff; State.rule = saved.rule;

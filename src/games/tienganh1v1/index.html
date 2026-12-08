@@ -2,6 +2,8 @@
 <html lang="vi">
 <head>
     <script src="../shared/safe-storage.js"></script>
+    <script src="../shared/skill.js"></script>
+    <script src="../shared/srs.js"></script>
     <script src="../shared/motion.js"></script>
     <script src="../shared/sfx.js"></script>
     <script src="../shared/fx.js"></script>
@@ -72,8 +74,9 @@
             <div class="lobby-block">
                 <div class="section-label">🤖 2. Độ Khó &amp; Kiểu Chơi</div>
                 <div class="bot-diff-row">
+                    <button class="diff-badge active" data-diff="auto" type="button" title="Tự chọn mức phù hợp với trình độ của bạn">🎯 Tự động</button>
                     <button class="diff-badge" data-diff="easy" type="button">🐢 Dễ</button>
-                    <button class="diff-badge active" data-diff="medium" type="button">🐱 Vừa</button>
+                    <button class="diff-badge" data-diff="medium" type="button">🐱 Vừa</button>
                     <button class="diff-badge" data-diff="hard" type="button">🐰 Khó</button>
                 </div>
                 <div class="variant-switch" role="group" aria-label="Kiểu câu hỏi khi đấu Bot">
@@ -115,7 +118,7 @@
                 </button>
                 <button id="btn-review-words" class="dock-btn" type="button">
                     <span class="dock-icon">🔁</span>
-                    <span class="dock-label">Ôn Từ (<span id="review-word-count">0</span>)</span>
+                    <span class="dock-label">Ôn Câu Sai (<span id="review-word-count">0</span>)</span>
                 </button>
             </div>
         </section>
@@ -345,7 +348,7 @@
     <!-- MODAL ÔN TỪ SAI -->
     <div id="review-words-modal" class="review-words-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="review-words-title">
         <div class="review-words-card modal-candy">
-            <h2 id="review-words-title">🔁 Các từ cần ôn</h2>
+            <h2 id="review-words-title">🔁 Ôn câu sai: <span id="review-due-count">0</span> từ đến hạn</h2>
             <div id="review-words-list"></div>
             <div class="review-words-actions">
                 <button id="btn-review-start" class="btn-modal-primary" type="button">Luyện các từ này</button>

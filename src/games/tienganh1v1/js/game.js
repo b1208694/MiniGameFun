@@ -9,8 +9,10 @@ class EnglishKidsGame {
         this.currentMode = "vs_bot"; // "vs_bot" | "split_screen" | "listening" | "flashcard"
         this.botVariant = "classic";  // "classic" (mặc định: Nghe - Chọn hình) | "mix" (Hỗn hợp 3 pha)
         this.currentThemeKey = "animals";
-        this.botDifficulty = "medium";
+        this.diffSetting = "auto";    // lựa chọn của người chơi: "auto" | "easy" | "medium" | "hard"
+        this.botDifficulty = "medium"; // mức bot đang dùng (đã quy đổi nếu chọn Tự động)
         this.bot = new AIBot("medium");
+        this.resolveDifficulty();
 
         this.roundCount = 10;
         this.currentRound = 0;
@@ -149,8 +151,8 @@ class EnglishKidsGame {
                 window.audioMgr.playClick();
                 document.querySelectorAll(".diff-badge").forEach(b => b.classList.remove("active"));
                 btn.classList.add("active");
-                this.botDifficulty = btn.dataset.diff;
-                this.bot.setDifficulty(this.botDifficulty);
+                this.diffSetting = btn.dataset.diff;
+                this.resolveDifficulty();
                 this.updateLobbyBanner();
             });
         });
@@ -271,6 +273,15 @@ class EnglishKidsGame {
         this.btnSound.textContent = window.audioMgr.isMuted ? "🔇" : "🔊";
     }
 
+    /** "Tự động" → mức bot theo điểm kỹ năng (MGSkill) để tỉ lệ thắng ~55–65%; còn lại dùng đúng mức đã chọn. */
+    resolveDifficulty() {
+        const levels = ["easy", "medium", "hard"];
+        this.botDifficulty = levels.includes(this.diffSetting)
+            ? this.diffSetting
+            : levels[window.MGSkill ? window.MGSkill.pickLevel("en_vs_bot", levels) : 1];
+        this.bot.setDifficulty(this.botDifficulty);
+    }
+
     updateLobbyBanner() {
         const i1 = document.getElementById("input-name1");
         const clean = (s, fb) => { const t = (s || "").trim(); return t && t.length <= 14 ? t : fb; };
@@ -327,10 +338,12 @@ class EnglishKidsGame {
         if (!window.WordReview) return;
         const ids = window.WordReview.list(this.currentThemeKey);
         if (!ids.length) {
-            this.showToast("Bạn chưa có từ sai nào trong chủ đề này!", "success");
+            this.showToast("Chưa có từ nào đến hạn ôn trong chủ đề này. Bạn làm tốt lắm!", "success");
             return;
         }
         const items = (VOCABULARY_THEMES[this.currentThemeKey] || {}).items || [];
+        const dueEl = document.getElementById("review-due-count");
+        if (dueEl) dueEl.textContent = String(ids.length);
         const list = document.getElementById("review-words-list");
         list.innerHTML = "";
         ids.forEach(id => {
@@ -383,16 +396,16 @@ class EnglishKidsGame {
         if (!button) return;
         try {
             const saved = JSON.parse(localStorage.getItem("tienganh1v1_last_match"));
-            if (!saved || !VOCABULARY_THEMES[saved.theme] || !["easy", "medium", "hard"].includes(saved.difficulty) || !["vs_bot", "split_screen"].includes(saved.mode)) return;
+            if (!saved || !VOCABULARY_THEMES[saved.theme] || !["auto", "easy", "medium", "hard"].includes(saved.difficulty) || !["vs_bot", "split_screen"].includes(saved.mode)) return;
             const theme = VOCABULARY_THEMES[saved.theme];
-            const diffNames = { easy: "Dễ", medium: "Vừa", hard: "Khó" };
+            const diffNames = { auto: "Tự động", easy: "Dễ", medium: "Vừa", hard: "Khó" };
             const modeName = saved.mode === "vs_bot" ? "Đấu Bot" : "2 Người";
             button.textContent = `▶ Chơi tiếp: ${theme.name} · ${diffNames[saved.difficulty]} · ${modeName}`;
             button.hidden = false;
             button.addEventListener("click", () => {
                 this.currentThemeKey = saved.theme;
-                this.botDifficulty = saved.difficulty;
-                this.bot.setDifficulty(saved.difficulty);
+                this.diffSetting = saved.difficulty;
+                this.resolveDifficulty();
                 this.currentMode = saved.mode;
                 this.botVariant = saved.variant || "classic";
                 this.reviewWordIds = null;
@@ -406,11 +419,12 @@ class EnglishKidsGame {
 
     startGame() {
         this.firstTryCorrectRounds = 0;
+        if (this.currentMode === "vs_bot") { this.resolveDifficulty(); this.updateLobbyBanner(); }
         if (["vs_bot", "split_screen"].includes(this.currentMode) && !this.reviewWordIds) {
             try {
                 localStorage.setItem("tienganh1v1_last_match", JSON.stringify({
                     theme: this.currentThemeKey,
-                    difficulty: this.botDifficulty,
+                    difficulty: this.diffSetting,
                     mode: this.currentMode,
                     variant: this.botVariant
                 }));
@@ -1088,6 +1102,10 @@ class EnglishKidsGame {
                 const mult = { easy: 0.5, medium: 0.75, hard: 1 }[this.botDifficulty] || 0.75;
                 const cap = Math.round(this.roundCount * (100 + Math.round(this.maxRoundTime * 10)) * mult);
                 const score = Math.max(0, Math.min(cap, Math.round(this.p1Score * mult)));
+                if (window.MGSkill && !wasReviewMatch) {
+                    const lv = ["easy", "medium", "hard"];
+                    window.MGSkill.record("en_vs_bot", Math.max(0, lv.indexOf(this.botDifficulty)), lv, this.p1Score > this.p2Score ? 1 : this.p1Score === this.p2Score ? 0.5 : 0);
+                }
                 MiniGameBridge.submitScore({
                     mode: this.currentMode,
                     score,

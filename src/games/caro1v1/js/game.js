@@ -28,7 +28,8 @@ const State = {
     board:         Array.from({ length: 15 }, () => Array(15).fill(0)),
     currentPlayer: 1,         // 1 = X, 2 = O
     gameMode:      'vs_bot',  // 'vs_bot' | 'local_1v1' | 'online_p2p'
-    difficulty:    'medium',  // 'easy' | 'medium' | 'hard'
+    difficulty:    'medium',  // mức bot đang dùng: 'easy' | 'medium' | 'hard' (đã quy đổi nếu chọn Tự động)
+    diffSetting:   'auto',    // lựa chọn của người chơi: 'auto' | 'easy' | 'medium' | 'hard'
     playerSide:    (() => { try { return localStorage.getItem('caro_player_side') === '2' ? 2 : 1; } catch (e) { return 1; } })(),
     humanRole:     1,
     botRole:       2,
@@ -182,6 +183,11 @@ function cancelPendingTimers() {
 
 /** Reset trạng thái ván đấu */
 function resetBoard() {
+    if (State.gameMode === 'vs_bot' && State.diffSetting === 'auto' && typeof applyDifficultySetting === 'function') {
+        applyDifficultySetting('auto'); // chọn lại mức theo điểm kỹ năng sau ván trước
+        const p2 = document.getElementById('p2-name');
+        if (p2) p2.textContent = State.p2Name;
+    }
     State.board         = Array.from({ length: 15 }, () => Array(15).fill(0));
     State.moveHistory   = [];
     State.currentPlayer = 1;
@@ -481,6 +487,19 @@ const CaroWorker = {
     cancel() { if (this.pending) { this.pending.resolve(null); this.pending = null; } }
 };
 
+const CARO_LEVELS = ['easy', 'medium', 'hard'];
+/** Áp lựa chọn độ khó; 'auto' → chọn mức theo điểm kỹ năng (MGSkill) để tỉ lệ thắng ~55–65%. */
+function applyDifficultySetting(setting) {
+    State.diffSetting = setting === 'auto' || CARO_LEVELS.includes(setting) ? setting : 'auto';
+    State.difficulty = State.diffSetting === 'auto'
+        ? CARO_LEVELS[window.MGSkill ? MGSkill.pickLevel('caro_vs_bot', CARO_LEVELS) : 1]
+        : State.diffSetting;
+    if (window.caroAI) {
+        window.caroAI.setDifficulty(State.difficulty);
+        State.p2Name = `${window.caroAI.getInfo().name}`;
+    }
+}
+
 function scheduleBotMove() {
     State.isThinking = true;
     const cfg = window.caroAI ? window.caroAI.getInfo() : { delay: [400, 700] };
@@ -538,6 +557,7 @@ function reportMatchToPortal(winner) {
             const winPts = { easy: 20, medium: 50, hard: 100 };
             score = isWin ? (winPts[diff] || 50) : (winner === 0 ? 10 : 0);
             if (State.usedUndo || State.usedHint) { score = 0; isWin = false; }
+            else if (window.MGSkill) MGSkill.record('caro_vs_bot', Math.max(0, CARO_LEVELS.indexOf(diff)), CARO_LEVELS, isWin ? 1 : (winner === 0 ? 0.5 : 0));
         } else {
             score = isWin ? 100 : (winner === 0 ? 30 : 10);
         }
@@ -1716,11 +1736,7 @@ function initMenuListeners() {
         btn.addEventListener('click', () => {
             document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            State.difficulty = btn.dataset.diff;
-            if (window.caroAI) {
-                window.caroAI.setDifficulty(State.difficulty);
-                State.p2Name = `${window.caroAI.getInfo().name}`;
-            }
+            applyDifficultySetting(btn.dataset.diff);
             audioMgr.resume();
             audioMgr.playPlace();
         });
@@ -1730,22 +1746,18 @@ function initMenuListeners() {
     const continueBtn = document.getElementById('btn-continue-saved');
     try {
         const saved = JSON.parse(localStorage.getItem('caro_last_match'));
-        if (continueBtn && saved && saved.mode === 'vs_bot' && ['easy', 'medium', 'hard'].includes(saved.diff)) {
+        if (continueBtn && saved && saved.mode === 'vs_bot' && ['auto', 'easy', 'medium', 'hard'].includes(saved.diff)) {
             const savedRule = ['free', 'exact', 'blocked'].includes(saved.rule) ? saved.rule : 'free';
-            const diffName = { easy: 'Dễ', medium: 'Vừa', hard: 'Khó' }[saved.diff];
+            const diffName = { auto: 'Tự động', easy: 'Dễ', medium: 'Vừa', hard: 'Khó' }[saved.diff];
             continueBtn.textContent = `\u25B6 Ch\u01A1i ti\u1EBFp: \u0110\u1EA5u Bot \u00B7 ${diffName} \u00B7 ${ruleName(savedRule)}`;
             continueBtn.hidden = false;
             continueBtn.addEventListener('click', () => {
                 State.gameMode = 'vs_bot';
-                State.difficulty = saved.diff;
                 State.rule = savedRule;
                 if (ruleSelect) ruleSelect.value = savedRule;
                 document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('selected', c.dataset.mode === 'vs_bot'));
                 document.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diff === saved.diff));
-                if (window.caroAI) {
-                    window.caroAI.setDifficulty(saved.diff);
-                    State.p2Name = `${window.caroAI.getInfo().name}`;
-                }
+                applyDifficultySetting(saved.diff);
                 audioMgr.resume();
                 audioMgr.playPlace();
                 applyOfflineNames();
@@ -2079,7 +2091,10 @@ function initPortalBack() {
 ═══════════════════════════════════════════ */
 
 function startGame() {
-    if (State.gameMode === 'vs_bot') { try { localStorage.setItem('caro_last_match', JSON.stringify({ mode: 'vs_bot', diff: State.difficulty, rule: State.rule })); } catch (e) {} }
+    if (State.gameMode === 'vs_bot') {
+        applyDifficultySetting(State.diffSetting); // 'auto' chọn lại mức theo điểm kỹ năng mới nhất
+        try { localStorage.setItem('caro_last_match', JSON.stringify({ mode: 'vs_bot', diff: State.diffSetting, rule: State.rule })); } catch (e) {}
+    }
     updatePlayerNames();
     updateScoreUI();
     resetBoard();

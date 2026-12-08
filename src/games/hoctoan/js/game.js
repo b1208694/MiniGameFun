@@ -39,6 +39,8 @@
   const FREEZE_MS = 5000;
   const BLITZ_MS = 60000;
   const VERSUS_MS = 60000;
+  const BOT_LEVELS = ["easy", "medium", "hard", "expert"];
+  const SRS_DECK = "math_facts";
   const ROPE_WIN = 5;
   const CHOICE_COLORS = ["c-sky", "c-mint", "c-yellow", "c-pink"];
 
@@ -59,7 +61,7 @@
       this.records = store.getJSON("toan_records", {});
       this.voice = Object.assign({ auto: true, slow: false }, store.getJSON("toan_voice", {}));
       this.practiceCfg = Object.assign({ ops: ["+", "-"], max: 20, table: "all", kind: "arith", input: "choice", n: 10, visual: true }, store.getJSON("toan_practice", {}));
-      this.versusCfg = Object.assign({ level: "medium", input: "keypad" }, store.getJSON("toan_versus", {}));
+      this.versusCfg = Object.assign({ level: "auto", input: "keypad" }, store.getJSON("toan_versus", {}));
       this.splitTopic = 1;
 
       this.mapIsland = this.currentIsland();
@@ -124,6 +126,7 @@
       $("btn-split").addEventListener("click", () => this.openSplitSheet());
       $("btn-practice").addEventListener("click", () => this.openPracticeSheet());
       $("btn-shop").addEventListener("click", () => this.openShop());
+      $("btn-review").addEventListener("click", () => { this.click(); this.startSrsReview(); });
       $("btn-records").addEventListener("click", () => this.openRecords());
 
       $("btn-map-back").addEventListener("click", () => { this.click(); this.show("home"); this.renderHome(); });
@@ -234,6 +237,9 @@
        SẢNH
        ========================================================= */
     renderHome() {
+      const due = this.dueCount(), rv = $("btn-review");
+      rv.textContent = this.tr(`Ôn câu sai (${due})`, `Review mistakes (${due})`);
+      rv.disabled = due === 0;
       $("wallet-stars").textContent = fmtNum(this.stars);
       $("home-avatar").textContent = this.avatar;
       let name = "";
@@ -444,8 +450,15 @@
       this.enterPlay();
     }
 
+    /** "Tự động" → mức bot theo điểm kỹ năng (MGSkill) để tỉ lệ thắng ~55–65%. */
+    resolveBotLevel() {
+      const levels = BOT_LEVELS, cur = this.versusCfg.level;
+      if (levels.includes(cur)) return cur;
+      return levels[window.MGSkill ? MGSkill.pickLevel("math_versus", levels) : 1];
+    }
+
     startVersus() {
-      const lv = this.versusCfg.level, bot = window.mathBot.getProfile(lv, this.lang);
+      const lv = this.resolveBotLevel(), bot = window.mathBot.getProfile(lv, this.lang);
       this.g = this.baseSession({ mode: "versus", kinds: J.POOLS.bot[lv], total: Infinity, input: this.versusCfg.input, countdown: VERSUS_MS, rope: 0, me: 0, bot: 0, botLevel: lv, botName: bot.name, diff: lv === "easy" ? "easy" : lv === "medium" ? "medium" : "hard", title: this.tr("Ai kéo được dây về mình?", "Pull the rope!"), kicker: this.tr(`ĐẤU BOT · ${bot.name.toUpperCase()}`, `BOT BATTLE · ${bot.name.toUpperCase()}`) });
       this.enterPlay();
     }
@@ -563,6 +576,40 @@
       if (g.mode === "versus") $("play-title").textContent = `${g.title} ${fmtTime(g.countdown)}`;
     }
 
+    /* ---- Ôn lặp lại ngắt quãng (U.5.3): câu sai vào hàng ôn 'math_facts', câu đến hạn được trộn vào các ván sau ---- */
+    srsId(q) { return `${q.kind || "q"}:${q.display}`; }
+    srsFail(q) {
+      const g = this.g;
+      if (!window.MGSrs || !q || !g || g.mode === "versus" || g.gomso) return;
+      try {
+        const payload = JSON.parse(JSON.stringify(q));
+        if (JSON.stringify(payload).length > 1500) return;
+        MGSrs.fail(SRS_DECK, this.srsId(q), payload);
+      } catch (e) {}
+    }
+    srsPass(q) {
+      const g = this.g;
+      if (!window.MGSrs || !q || !g || g.mode === "versus" || g.gomso) return;
+      if (MGSrs.has(SRS_DECK, this.srsId(q))) MGSrs.pass(SRS_DECK, this.srsId(q));
+    }
+    /** Có thể thay câu mới bằng một câu đến hạn ôn không (≈20% câu, chỉ ở journey thường/daily/practice). */
+    srsPick(g) {
+      if (!window.MGSrs || g.queue || g.boss || !["journey", "daily", "practice"].includes(g.mode)) return null;
+      if (Math.random() >= 0.2) return null;
+      g.srsUsed = g.srsUsed || {};
+      const cand = MGSrs.due(SRS_DECK).filter((x) => x.payload && x.payload.display !== g.lastDisplay && !g.srsUsed[x.id]);
+      if (!cand.length) return null;
+      const it = cand[0];
+      g.srsUsed[it.id] = true;
+      return it.payload;
+    }
+    dueCount() { return window.MGSrs ? MGSrs.dueCount(SRS_DECK) : 0; }
+    startSrsReview() {
+      const due = window.MGSrs ? MGSrs.due(SRS_DECK, 10).filter((x) => x.payload) : [];
+      if (!due.length) return;
+      this.startRetry(due.map((x) => ({ q: x.payload })));
+    }
+
     nextQuestion() {
       const g = this.g;
       if (!g || this.screen !== "play") return;
@@ -574,7 +621,7 @@
       let q;
       if (g.queue) q = g.queue[g.idx - 1];
       else if (g.mode === "blitz") { g.tier = Math.min(3, Math.floor(g.correct / 6)); q = QB.fromList(J.POOLS.blitz[g.tier], this.lang, g.lastDisplay); }
-      else q = QB.fromList(g.kinds, this.lang, g.lastDisplay);
+      else q = this.srsPick(g) || QB.fromList(g.kinds, this.lang, g.lastDisplay);
       g.q = q;
       g.lastDisplay = q.display;
       g.qStart = g.elapsed;
@@ -652,6 +699,7 @@
         g.locked = true;
         window.mathBot.cancel();
         const first = !g.qWrong;
+        if (first) this.srsPass(q);
         const dt = g.elapsed - g.qStart;
         let tag = "";
         if (g.mode === "retry") { if (first) g.correct++; }
@@ -698,6 +746,7 @@
         $("q-feedback").textContent = enc[Math.floor(Math.random() * enc.length)];
         if (!g.qWrong) {
           g.qWrong = true;
+          this.srsFail(q);
           if (g.mode !== "versus" && !g.mistakes.some((m) => m.q.display === q.display)) g.mistakes.push({ q });
           if (g.boss) {
             g.hearts--;
@@ -1144,6 +1193,7 @@
       } else if (g.mode === "versus") {
         const won = g.rope < 0, draw = g.rope === 0;
         isWin = won;
+        if (window.MGSkill) MGSkill.record("math_versus", Math.max(0, BOT_LEVELS.indexOf(g.botLevel)), BOT_LEVELS, won ? 1 : draw ? 0.5 : 0);
         if (won) g.score += 100;
         title = won ? this.tr("Bạn thắng!", "You win!") : draw ? this.tr("Hòa!", "Draw!") : this.tr(`${g.botName} thắng rồi!`, `${g.botName} wins!`);
         hint = reason === "rope" ? this.tr("Kéo đủ 5 nấc!", "Pulled all 5 notches!") : this.tr("Hết 60 giây.", "Time's up.");
@@ -1261,7 +1311,9 @@
     openVersusSheet() {
       this.click();
       const box = $("bot-levels");
-      box.innerHTML = ["easy", "medium", "hard", "expert"].map((lv) => {
+      const autoOn = this.versusCfg.level === "auto";
+      const autoBtn = `<button type="button" class="pill pill-wide${autoOn ? " active" : ""}" data-lv="auto" aria-pressed="${autoOn}"><b>${this.tr("Tự động", "Auto")}</b><small>${this.tr("Hợp trình bạn", "Fits your level")}</small></button>`;
+      box.innerHTML = autoBtn + BOT_LEVELS.map((lv) => {
         const p = window.mathBot.getProfile(lv, this.lang);
         const wins = (this.records.versusWins || {})[lv] | 0;
         return `<button type="button" class="pill pill-wide${lv === this.versusCfg.level ? " active" : ""}" data-lv="${lv}" aria-pressed="${lv === this.versusCfg.level}"><b>${esc(p.name)}</b><small>${esc(p.label)}${wins ? ` · ${this.tr("thắng", "won")} ${wins}` : ""}</small></button>`;
