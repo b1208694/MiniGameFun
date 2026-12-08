@@ -53,3 +53,6 @@ SOFTWARE
 ## Ghi chú tối ưu ảnh (U.2.2)
 - Ảnh tự tạo, không thêm nguồn ngoài. Đã nén lại bằng `sharp`: JPEG mozjpeg quality 80 (`public/assets/ghepthe/*.jpg`), PNG lượng tử hoá bảng màu 256 (`public/assets/icons/*.png`), giữ nguyên kích thước và tên file.
 - Muốn nén lại ảnh gốc mới: dùng cùng thông số trên (không nén chồng nhiều lần vì sẽ giảm chất lượng).
+
+## Ảnh chia sẻ từng game (U.6.1)
+- `public/assets/og/<id>.png` (1200x630) tự tạo bằng `node scripts/gen-og.mjs` từ biểu tượng `gameicons/` + font Baloo 2/Nunito (OFL) có sẵn; không có nguồn ngoài.
