@@ -1,11 +1,11 @@
 /**
  * bridge-host.js - Phía Portal của MiniGameBridge
- *  Game -> Portal: GAME_READY, GAME_SCORE, GAME_ACHIEVEMENT, GAME_ERROR (PORTAL_BACK vẫn do portal.js xử lý)
+ *  Game -> Portal: GAME_READY, GAME_SCORE, GAME_ACHIEVEMENT, GAME_ERROR, GAME_ONLINE_RESULT (PORTAL_BACK vẫn do portal.js xử lý)
  *  Portal -> Game: PORTAL_USER_CONTEXT
  * Chỉ nhận tin từ đúng iframe đang chạy, cùng origin, và gameId phải khớp game đang mở.
  */
 (function (global) {
-    const ALLOWED = new Set(["GAME_READY", "GAME_SCORE", "GAME_ACHIEVEMENT", "GAME_ERROR"]);
+    const ALLOWED = new Set(["GAME_READY", "GAME_SCORE", "GAME_ACHIEVEMENT", "GAME_ERROR", "GAME_ONLINE_RESULT"]);
 
     class BridgeHost {
         constructor(getIframe, getActiveGame) {
@@ -118,6 +118,17 @@
                 }
             } else if (data.type === "GAME_ACHIEVEMENT") {
                 await api.reportAchievement(String(payload.achievementKey || ""), payload.value);
+            } else if (data.type === "GAME_ONLINE_RESULT") {
+                // U.3.3: chỉ tài khoản đăng nhập; server chỉ ghi trận khi hai phía báo cùng tóm tắt (migration 014)
+                if (!api.isSignedIn() || typeof api.rpcSigned !== "function") return;
+                const hex64 = /^[0-9a-f]{64}$/;
+                if (!hex64.test(String(payload.matchId)) || !hex64.test(String(payload.hash))) return;
+                try {
+                    await api.rpcSigned("report_online_match", {
+                        p_match_id: payload.matchId, p_game_id: game.id, p_role: payload.role === "host" ? "host" : "guest",
+                        p_summary: String(payload.summary || "").slice(0, 300), p_hash: payload.hash
+                    });
+                } catch (_) {}
             }
         }
 

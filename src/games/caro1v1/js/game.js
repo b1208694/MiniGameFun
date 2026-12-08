@@ -540,6 +540,10 @@ function reportMatchToPortal(winner) {
             if (State.usedUndo || State.usedHint) { score = 0; isWin = false; }
         } else {
             score = isWin ? 100 : (winner === 0 ? 30 : 10);
+            // U.3.3: hai phía cùng gửi tóm tắt đã băm; server chỉ ghi trận khi khớp nhau (X = chủ phòng)
+            if (window.MiniNet && State.online.conn) {
+                MiniNet.reportResult({ conn: State.online.conn, isHost: State.online.isHost, game: 'caro1v1', winner: winner === 1 ? 'host' : winner === 2 ? 'guest' : 'draw' });
+            }
         }
         MiniGameBridge.submitScore({
             mode, score, isWin,
@@ -1089,7 +1093,7 @@ function initPeerConnection(onReady) {
         return;
     }
 
-    if (typeof Peer === 'undefined') {
+    if (typeof MiniNet === 'undefined' || !MiniNet.isAvailable()) {
         showToast('⚠️ Đang tải thư viện P2P, thử lại sau 2 giây...');
         return;
     }
@@ -1107,16 +1111,20 @@ function initPeerConnection(onReady) {
     } catch (e) {}
     const randomId = peerPrefix + (10000000 + rnd);
 
-    State.online.peer = new Peer(randomId, {
-        debug: 1,
-        config: {
-            iceServers: [
-                { urls: 'stun:stun.l.google.com:19302' },
-                { urls: 'stun:stun1.l.google.com:19302' },
-                { urls: 'stun:stun2.l.google.com:19302' },
-                { urls: 'stun:global.stun.twilio.com:3478' },
-                ...CARO_TURN_SERVERS
-            ]
+    // U.3.3: lớp truyền tin chung (PeerJS mặc định; Supabase Realtime khi bật cờ realtime_rooms)
+    State.online.peer = MiniNet.createPeer(randomId, {
+        flag: 'realtime_rooms',
+        peerjs: {
+            debug: 1,
+            config: {
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    { urls: 'stun:stun2.l.google.com:19302' },
+                    { urls: 'stun:global.stun.twilio.com:3478' },
+                    ...CARO_TURN_SERVERS
+                ]
+            }
         }
     });
 
@@ -1876,6 +1884,10 @@ function initMenuListeners() {
         // Không tự vào phòng: để khách nhập tên rồi tự bấm "Vào Phòng"
         showToast(`🔑 Đã nhận mã phòng ${roomParam.toUpperCase()} – hãy nhập tên rồi bấm Vào Phòng!`, 4000);
         document.getElementById('input-name')?.focus();
+    } else if (window.MiniNet && MiniNet.takeHostIntent()) {
+        // U.6.5 "Mời bạn" từ Portal (?host=1): mở sẵn phòng riêng, người chơi gửi link mời có sẵn
+        syncModeUI('online_p2p');
+        createOnlineRoom();
     }
 }
 

@@ -1,6 +1,6 @@
 /**
  * mini-game-bridge.js - Cầu nối chuẩn hóa Game Con <-> Portal qua postMessage.
- * Game -> Portal: GAME_READY, GAME_SCORE, GAME_ACHIEVEMENT, GAME_ERROR (lỗi JS, U.7.1), PORTAL_BACK (tương thích ngược)
+ * Game -> Portal: GAME_READY, GAME_SCORE, GAME_ACHIEVEMENT, GAME_ERROR (lỗi JS, U.7.1), GAME_ONLINE_RESULT (U.3.3), PORTAL_BACK (tương thích ngược)
  * Portal -> Game: PORTAL_USER_CONTEXT  (đọc qua MiniGameBridge.userContext / sự kiện "portal-user-context")
  * Chạy độc lập (không trong iframe) thì mọi lệnh gửi là no-op, game vẫn chơi bình thường (Guest).
  */
@@ -56,6 +56,18 @@
                 gameId: d.gameId || GAME_ID,
                 achievementKey: d.achievementKey,
                 value: Number(d.value) || 0
+            });
+        },
+
+        /** U.3.3: tóm tắt kết quả trận online đã băm (do MiniNet.reportResult tạo). Portal gửi RPC report_online_match khi đã đăng nhập. */
+        reportOnlineResult(r) {
+            const d = r || {};
+            postToPortal("GAME_ONLINE_RESULT", {
+                gameId: d.gameId || GAME_ID,
+                matchId: String(d.matchId || "").slice(0, 64),
+                role: d.role === "host" ? "host" : "guest",
+                summary: String(d.summary || "").slice(0, 300),
+                hash: String(d.hash || "").slice(0, 64)
             });
         },
 

@@ -1,0 +1,586 @@
+/**
+ * net-room.js - Lớp truyền tin dùng chung cho phòng online 1v1 (U.3.3).
+ *
+ * Một giao diện, hai cách truyền:
+ *   - "peerjs"  : PeerJS P2P (mặc định, như trước).
+ *   - "realtime": Supabase Realtime (Broadcast + Presence) qua WebSocket thuần, giao thức kênh Phoenix (vsn 1.0.0).
+ *                 Chỉ bật khi MiniFlags.isOn(<cờ>, false); không kết nối được thì tự lùi về PeerJS.
+ *
+ * Giao diện (tập con API của PeerJS mà các game đang dùng, để game đổi ít nhất có thể):
+ *   const peer = MiniNet.createPeer(id, { peerjs: opts, flag });   // thay cho `new Peer(id, opts)`; flag mặc định 'realtime_rooms'
+ *   peer.on('open' | 'connection' | 'error' | 'disconnected', fn); peer.id; peer.destroyed; peer.transport
+ *   const conn = peer.connect(targetId, { reliable: true });
+ *   conn.on('open' | 'data' | 'close' | 'error', fn); conn.send(obj); conn.close(); conn.open; conn.peer; conn.dataChannel
+ *   peer.destroy();
+ * Lỗi có `type` giống PeerJS: 'peer-unavailable', 'unavailable-id', 'network'.
+ *
+ * Mã phòng mang dấu loại kết nối: tổng mã ký tự của id chia 7 dư 0 => phòng Realtime, còn lại => PeerJS.
+ * Khách tự chọn đúng cách truyền theo mã (không phụ thuộc cờ của mình); phòng Realtime không thấy chủ phòng
+ * thì thử tiếp PeerJS (phòng do bản cũ tạo trùng dấu).
+ *
+ * Xác nhận kết quả: MiniNet.reportResult(...) băm tóm tắt trận (SHA-256) và gửi lên Portal
+ * (MiniGameBridge.reportOnlineResult) để RPC report_online_match ghi nhận khi cả hai phía báo giống nhau.
+ */
+(function (global) {
+    'use strict';
+
+    const RT_MARK = 7;
+    const RT_JOIN_TIMEOUT = 6000;     // không vào được kênh trong 6s => coi như Realtime hỏng
+    const RT_HOST_WAIT = 5000;        // khách chờ thấy chủ phòng tối đa 5s
+    const RT_HEARTBEAT = 25000;
+
+    /* ───────────── Tiện ích ───────────── */
+    function charSum(id) {
+        let s = 0;
+        for (let i = 0; i < id.length; i++) s += id.charCodeAt(i);
+        return s;
+    }
+    function isRealtimeId(id) { return typeof id === 'string' && id.length > 0 && charSum(id) % RT_MARK === 0; }
+
+    /** Đổi ký tự cuối của id (trong cùng nhóm ký tự) để id mang (hoặc không mang) dấu Realtime. */
+    function markId(id, realtime) {
+        id = String(id || '');
+        if (!id || isRealtimeId(id) === realtime) return id;
+        const last = id.charAt(id.length - 1);
+        let pool = 'ABCDEFGH';
+        if (/[0-9]/.test(last)) pool = '23456789';
+        else if (/[a-z]/.test(last)) pool = 'abcdefgh';
+        const head = id.slice(0, -1);
+        for (const ch of pool) {
+            const cand = head + ch;
+            if (isRealtimeId(cand) === realtime) return cand;
+        }
+        return id;
+    }
+
+    function randomToken(n) {
+        const abc = 'abcdefghijkmnpqrstuvwxyz23456789';
+        const bytes = new Uint8Array(n);
+        try { crypto.getRandomValues(bytes); } catch (_) { for (let i = 0; i < n; i++) bytes[i] = Math.random() * 256; }
+        let out = '';
+        for (const b of bytes) out += abc[b % abc.length];
+        return out;
+    }
+
+    class Emitter {
+        constructor() { this._h = {}; }
+        on(ev, fn) { (this._h[ev] = this._h[ev] || []).push(fn); return this; }
+        off(ev, fn) { const l = this._h[ev]; if (l) this._h[ev] = fn ? l.filter((f) => f !== fn) : []; return this; }
+        emit(ev, ...args) {
+            (this._h[ev] || []).slice().forEach((fn) => { try { fn(...args); } catch (e) { setTimeout(() => { throw e; }); } });
+        }
+    }
+
+    function makeError(type, message) {
+        const e = new Error(message || type);
+        e.type = type;
+        return e;
+    }
+
+    /* ───────────── Cấu hình Realtime ───────────── */
+    function appConfig() {
+        try { if (global.parent && global.parent !== global && global.parent.APP_CONFIG) return global.parent.APP_CONFIG; } catch (_) {}
+        return global.APP_CONFIG || null;
+    }
+
+    function isLocalHost() {
+        const h = (global.location && global.location.hostname) || '';
+        return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h.endsWith('.localhost');
+    }
+
+    /** URL WebSocket Realtime; null nếu chưa cấu hình. Máy dev (localhost) được ghi đè bằng localStorage "mg_rt_url" để test với máy chủ giả. */
+    function realtimeUrl() {
+        if (isLocalHost()) {
+            try {
+                const o = global.localStorage.getItem('mg_rt_url');
+                if (o && /^wss?:\/\//.test(o)) return o;
+            } catch (_) {}
+        }
+        const c = appConfig();
+        const sb = c && c.supabase;
+        if (!sb || !sb.url || !sb.anonKey) return null;
+        const base = String(sb.url).replace(/\/$/, '').replace(/^http/, 'ws');
+        return `${base}/realtime/v1/websocket?apikey=${encodeURIComponent(sb.anonKey)}&vsn=1.0.0`;
+    }
+
+    function flagOn(name) {
+        try { return Boolean(global.MiniFlags && global.MiniFlags.isOn(name || 'realtime_rooms', false)); } catch (_) { return false; }
+    }
+
+    /* ───────────── Ổ cắm Realtime (Phoenix channel, JSON vsn 1.0.0) ───────────── */
+    class RtSocket extends Emitter {
+        constructor(url) {
+            super();
+            this.url = url;
+            this.ref = 0;
+            this.channels = new Map(); // topic -> RtChannel
+            this.pending = new Map();  // ref -> {resolve, reject}
+            this.ws = null;
+            this.ready = null;
+            this.closed = false;
+        }
+
+        connect() {
+            if (this.ready) return this.ready;
+            this.ready = new Promise((resolve, reject) => {
+                let ws;
+                try { ws = new WebSocket(this.url); } catch (e) { reject(makeError('network', 'Không mở được WebSocket')); return; }
+                this.ws = ws;
+                const timer = setTimeout(() => { reject(makeError('network', 'Realtime quá thời gian')); try { ws.close(); } catch (_) {} }, RT_JOIN_TIMEOUT);
+                ws.onopen = () => {
+                    clearTimeout(timer);
+                    this.hb = setInterval(() => this.push('phoenix', 'heartbeat', {}), RT_HEARTBEAT);
+                    resolve(this);
+                };
+                ws.onerror = () => { clearTimeout(timer); reject(makeError('network', 'Lỗi WebSocket Realtime')); };
+                ws.onclose = () => {
+                    clearTimeout(timer);
+                    reject(makeError('network', 'Realtime đã đóng'));
+                    this.onClosed();
+                };
+                ws.onmessage = (e) => this.onMessage(e.data);
+            });
+            return this.ready;
+        }
+
+        onClosed() {
+            if (this.closed) return;
+            this.closed = true;
+            clearInterval(this.hb);
+            this.pending.forEach((p) => p.reject(makeError('network', 'Realtime đã đóng')));
+            this.pending.clear();
+            this.channels.forEach((ch) => ch.onSocketClosed());
+            this.channels.clear();
+            this.emit('close');
+        }
+
+        push(topic, event, payload, joinRef) {
+            const ref = String(++this.ref);
+            if (!this.ws || this.ws.readyState !== 1) return { ref, promise: Promise.reject(makeError('network', 'Realtime chưa kết nối')) };
+            const msg = { topic, event, payload, ref };
+            if (joinRef) msg.join_ref = joinRef;
+            const promise = new Promise((resolve, reject) => {
+                this.pending.set(ref, { resolve, reject });
+                setTimeout(() => { if (this.pending.delete(ref)) reject(makeError('network', 'Không nhận được phản hồi')); }, RT_JOIN_TIMEOUT);
+            });
+            promise.catch(() => {});
+            try { this.ws.send(JSON.stringify(msg)); } catch (_) {}
+            return { ref, promise };
+        }
+
+        onMessage(raw) {
+            let msg;
+            try { msg = JSON.parse(raw); } catch (_) { return; }
+            if (!msg || typeof msg !== 'object') return;
+            if (msg.event === 'phx_reply' && msg.ref != null && this.pending.has(String(msg.ref))) {
+                const p = this.pending.get(String(msg.ref));
+                this.pending.delete(String(msg.ref));
+                const st = msg.payload && msg.payload.status;
+                if (st === 'ok') p.resolve(msg.payload.response || {});
+                else p.reject(makeError('network', 'Realtime từ chối: ' + JSON.stringify((msg.payload && msg.payload.response) || {}).slice(0, 120)));
+                return;
+            }
+            const ch = this.channels.get(msg.topic);
+            if (ch) ch.onMessage(msg);
+        }
+
+        channel(topic, presenceKey) {
+            const ch = new RtChannel(this, topic, presenceKey);
+            this.channels.set(topic, ch);
+            return ch;
+        }
+
+        close() {
+            try { if (this.ws) this.ws.close(); } catch (_) {}
+            this.onClosed();
+        }
+    }
+
+    class RtChannel extends Emitter {
+        constructor(socket, topic, presenceKey) {
+            super();
+            this.socket = socket;
+            this.topic = topic;
+            this.key = presenceKey;
+            this.joinRef = null;
+            this.presence = {}; // key -> metas[]
+            this.gotState = false;
+            this.left = false;
+        }
+
+        join() {
+            const r = this.socket.push(this.topic, 'phx_join', {
+                config: { broadcast: { self: false, ack: false }, presence: { key: this.key }, private: false }
+            });
+            this.joinRef = r.ref;
+            return r.promise;
+        }
+
+        track(meta) {
+            return this.socket.push(this.topic, 'presence', { type: 'presence', event: 'track', payload: meta || {} }, this.joinRef).promise;
+        }
+
+        send(event, payload) {
+            if (this.left) return false;
+            const ws = this.socket.ws;
+            if (!ws || ws.readyState !== 1) return false;
+            const msg = { topic: this.topic, event: 'broadcast', payload: { type: 'broadcast', event, payload }, ref: String(++this.socket.ref), join_ref: this.joinRef };
+            try { ws.send(JSON.stringify(msg)); return true; } catch (_) { return false; }
+        }
+
+        has(key) { return Array.isArray(this.presence[key]) && this.presence[key].length > 0; }
+
+        onMessage(msg) {
+            const p = msg.payload || {};
+            if (msg.event === 'broadcast') {
+                if (p && typeof p.event === 'string') this.emit('broadcast', p.event, p.payload || {});
+            } else if (msg.event === 'presence_state') {
+                Object.keys(p).forEach((k) => { this.presence[k] = (p[k] && p[k].metas) || []; });
+                this.gotState = true;
+                this.emit('presence');
+            } else if (msg.event === 'presence_diff') {
+                const joins = p.joins || {}, leaves = p.leaves || {};
+                Object.keys(joins).forEach((k) => { this.presence[k] = ((this.presence[k] || []).concat((joins[k] && joins[k].metas) || [])); });
+                Object.keys(leaves).forEach((k) => {
+                    const gone = new Set(((leaves[k] && leaves[k].metas) || []).map((m) => m.phx_ref));
+                    this.presence[k] = (this.presence[k] || []).filter((m) => !gone.has(m.phx_ref));
+                    if (!this.presence[k].length) { delete this.presence[k]; this.emit('leave', k); }
+                });
+                this.emit('presence');
+            } else if (msg.event === 'phx_close' || msg.event === 'phx_error') {
+                this.onSocketClosed();
+            }
+        }
+
+        onSocketClosed() {
+            if (this.left) return;
+            this.left = true;
+            this.emit('closed');
+        }
+
+        leave() {
+            if (this.left) return;
+            this.socket.push(this.topic, 'phx_leave', {}, this.joinRef);
+            this.left = true;
+            this.socket.channels.delete(this.topic);
+        }
+    }
+
+    const topicOf = (id) => 'realtime:mg-' + id;
+
+    /** Một kết nối 1-1 trên kênh Realtime của chủ phòng. Cùng sự kiện với DataConnection của PeerJS. */
+    class RtLink extends Emitter {
+        constructor(channel, localId, remoteId, ownsChannel) {
+            super();
+            this.channel = channel;
+            this.localId = localId;
+            this.peer = remoteId;
+            this.open = false;
+            this.ownsChannel = ownsChannel;
+            this.closed = false;
+        }
+        get dataChannel() { const ws = this.channel.socket.ws; return { bufferedAmount: ws ? ws.bufferedAmount : 0 }; }
+        markOpen() { if (this.open || this.closed) return; this.open = true; this.emit('open'); }
+        deliver(d) { if (this.open && !this.closed) this.emit('data', d); }
+        send(d) {
+            if (!this.open || this.closed) return;
+            this.channel.send('m', { f: this.localId, t: this.peer, d });
+        }
+        close() {
+            if (this.closed) return;
+            this.channel.send('x', { f: this.localId, t: this.peer });
+            this.drop();
+            if (this.ownsChannel) this.channel.leave();
+        }
+        drop() {
+            if (this.closed) return;
+            this.closed = true;
+            this.open = false;
+            this.emit('close');
+        }
+    }
+
+    /* ───────────── Kết nối bọc (giao diện chung cho game) ───────────── */
+    class NetConn extends Emitter {
+        constructor(remoteId, localId) {
+            super();
+            this.peer = remoteId;
+            this.localId = localId;
+            this.inner = null;
+            this.transport = '';
+        }
+        attach(inner, transport) {
+            this.inner = inner;
+            this.transport = transport;
+            if (inner.localId) this.localId = inner.localId;
+            else if (inner.provider && inner.provider.id) this.localId = inner.provider.id;
+            ['open', 'data', 'close', 'error'].forEach((ev) => inner.on(ev, (...a) => this.emit(ev, ...a)));
+            if (inner.open) setTimeout(() => this.emit('open'));
+        }
+        get open() { return Boolean(this.inner && this.inner.open); }
+        get dataChannel() { return this.inner ? this.inner.dataChannel : null; }
+        send(d) { if (this.inner) this.inner.send(d); }
+        close() {
+            this.closedByUser = true;
+            if (this.inner) { try { this.inner.close(); } catch (_) {} } else this.emit('close');
+        }
+    }
+
+    /* ───────────── Peer bọc ───────────── */
+    class NetPeer extends Emitter {
+        constructor(id, options) {
+            super();
+            this.opts = options || {};
+            this.requestedId = String(id || randomToken(10));
+            this.id = null;
+            this._destroyed = false;
+            this.transport = '';
+            this.pj = null;        // Peer của PeerJS (lắng nghe)
+            this.pjOut = null;     // Peer PeerJS phụ chỉ để gọi đi (khi mình đang ở Realtime)
+            this.rt = null;        // RtSocket
+            this.home = null;      // kênh của chính mình (chủ phòng)
+            this.links = new Map(); // remoteKey -> {link, conn}
+            const url = realtimeUrl();
+            if (url && flagOn(this.opts.flag)) this.startRealtime(url);
+            else setTimeout(() => this.startPeerJs());
+        }
+
+        get destroyed() { return this._destroyed || Boolean(this.pj && this.pj.destroyed && this.transport === 'peerjs'); }
+
+        /* —— Realtime: lắng nghe trên kênh của chính mình —— */
+        startRealtime(url) {
+            this.transport = 'realtime';
+            const id = markId(this.requestedId, true);
+            const sock = new RtSocket(url);
+            this.rt = sock;
+            sock.connect().then(() => {
+                if (this._destroyed) return null;
+                const ch = sock.channel(topicOf(id), 'host');
+                this.home = ch;
+                ch.on('broadcast', (ev, p) => this.onHomeBroadcast(ev, p));
+                ch.on('leave', (k) => { const e = this.links.get(k); if (e) { this.links.delete(k); e.link.drop(); } });
+                ch.on('closed', () => this.onRealtimeLost());
+                return ch.join().then(() => this.waitPresence(ch)).then(() => {
+                    if (this._destroyed) return;
+                    if (ch.has('host')) {
+                        // Mã đã có người dùng (hiếm): báo như PeerJS để game tạo mã khác
+                        this.destroy();
+                        this.emit('error', makeError('unavailable-id', 'Mã phòng đã được dùng'));
+                        return;
+                    }
+                    return ch.track({ t: Date.now() }).then(() => {
+                        this.id = id;
+                        this.emit('open', id);
+                    });
+                });
+            }).catch((err) => {
+                if (this._destroyed || this.id) return;
+                // Realtime không dùng được => lùi về PeerJS
+                try { console.warn('[MiniNet] Realtime lỗi, dùng PeerJS:', err && err.message); } catch (_) {}
+                try { sock.close(); } catch (_) {}
+                this.rt = null;
+                this.home = null;
+                this.startPeerJs();
+            });
+        }
+
+        waitPresence(ch) {
+            if (ch.gotState) return Promise.resolve();
+            return new Promise((resolve) => {
+                const t = setTimeout(resolve, 1500);
+                ch.on('presence', () => { clearTimeout(t); resolve(); });
+            });
+        }
+
+        onRealtimeLost() {
+            if (this._destroyed) return;
+            this.links.forEach((e) => e.link.drop());
+            this.links.clear();
+            if (this.transport === 'realtime' && this.id) this.emit('disconnected');
+        }
+
+        onHomeBroadcast(ev, p) {
+            if (!p || typeof p !== 'object' || typeof p.f !== 'string' || p.f.length > 40) return;
+            if (ev === 'c') {
+                if (this.links.has(p.f)) return;
+                const link = new RtLink(this.home, this.id, p.f, false);
+                const conn = new NetConn(p.f, this.id);
+                this.links.set(p.f, { link, conn });
+                link.on('close', () => { const e = this.links.get(p.f); if (e && e.link === link) this.links.delete(p.f); });
+                conn.attach(link, 'realtime');
+                this.emit('connection', conn);
+                this.home.send('a', { f: this.id, t: p.f });
+                link.markOpen();
+            } else if (p.t === this.id) {
+                const e = this.links.get(p.f);
+                if (!e) return;
+                if (ev === 'm') e.link.deliver(p.d);
+                else if (ev === 'x') { this.links.delete(p.f); e.link.drop(); }
+            }
+        }
+
+        /* —— PeerJS —— */
+        newPeerJs(id) {
+            if (typeof global.Peer === 'undefined') return null;
+            return id ? new global.Peer(id, this.opts.peerjs || {}) : new global.Peer(this.opts.peerjs || {});
+        }
+
+        startPeerJs() {
+            if (this._destroyed) return;
+            this.transport = 'peerjs';
+            let p;
+            try { p = this.newPeerJs(markId(this.requestedId, false)); } catch (_) { p = null; }
+            if (!p) { this.emit('error', makeError('network', 'Chưa tải được thư viện kết nối')); return; }
+            this.pj = p;
+            p.on('open', (id) => { this.id = id; this.emit('open', id); });
+            p.on('connection', (inner) => {
+                const conn = new NetConn(inner.peer, p.id);
+                conn.attach(inner, 'peerjs');
+                this.emit('connection', conn);
+            });
+            p.on('error', (err) => this.emit('error', err));
+            p.on('disconnected', () => this.emit('disconnected'));
+        }
+
+        /** Peer PeerJS để gọi đi: dùng peer chính nếu đang ở PeerJS, không thì tạo peer phụ. */
+        outgoingPeerJs(cb, onFail) {
+            const ready = (p) => (p.open ? cb(p) : p.on('open', () => cb(p)));
+            if (this.transport === 'peerjs' && this.pj && !this.pj.destroyed) { ready(this.pj); return; }
+            if (this.pjOut && !this.pjOut.destroyed) { ready(this.pjOut); return; }
+            let p = null;
+            try { p = this.newPeerJs(null); } catch (_) {}
+            if (!p) { onFail(makeError('network', 'Chưa tải được thư viện kết nối')); return; }
+            this.pjOut = p;
+            p.on('error', (err) => this.emit('error', err));
+            ready(p);
+        }
+
+        connect(targetId, options) {
+            const target = String(targetId || '');
+            const conn = new NetConn(target, this.id);
+            const viaPeerJs = (failType) => {
+                this.outgoingPeerJs((p) => {
+                    if (this._destroyed || conn.closedByUser) return;
+                    let inner;
+                    try { inner = p.connect(target, options || { reliable: true }); } catch (e) { this.emit('error', makeError(failType || 'peer-unavailable')); return; }
+                    if (inner) conn.attach(inner, 'peerjs');
+                }, (err) => {
+                    if (this._destroyed || conn.closedByUser) return;
+                    this.emit('error', err && err.type ? err : makeError(failType || 'peer-unavailable'));
+                });
+            };
+            if (isRealtimeId(target) && realtimeUrl()) {
+                this.connectRealtime(target, conn).catch(() => {
+                    if (this._destroyed || conn.closedByUser || conn.inner) return;
+                    viaPeerJs('peer-unavailable');
+                });
+            } else {
+                setTimeout(() => viaPeerJs('peer-unavailable'));
+            }
+            return conn;
+        }
+
+        /** Khách vào kênh của chủ phòng. Reject nếu không có chủ phòng / Realtime lỗi (để thử PeerJS). */
+        connectRealtime(target, conn) {
+            const sock = this.rt && !this.rt.closed ? this.rt : new RtSocket(realtimeUrl());
+            if (!this.rt || this.rt.closed) this.rt = sock;
+            const myKey = 'g-' + randomToken(10);
+            return sock.connect().then(() => {
+                if (this._destroyed || conn.closedByUser) throw makeError('network');
+                const ch = sock.channel(topicOf(target), myKey);
+                return ch.join().then(() => this.waitPresence(ch)).then(() => new Promise((resolve, reject) => {
+                    if (!ch.has('host')) {
+                        const t = setTimeout(() => { ch.leave(); reject(makeError('peer-unavailable')); }, RT_HOST_WAIT);
+                        ch.on('presence', () => { if (ch.has('host')) { clearTimeout(t); resolve(ch); } });
+                    } else resolve(ch);
+                })).then(() => {
+                    const link = new RtLink(ch, myKey, target, true);
+                    conn.localId = myKey;
+                    ch.on('broadcast', (ev, p) => {
+                        if (!p || p.f !== target || p.t !== myKey) return;
+                        if (ev === 'a') link.markOpen();
+                        else if (ev === 'm') link.deliver(p.d);
+                        else if (ev === 'x') { link.drop(); ch.leave(); }
+                    });
+                    ch.on('leave', (k) => { if (k === 'host') { link.drop(); ch.leave(); } });
+                    ch.on('closed', () => link.drop());
+                    conn.attach(link, 'realtime');
+                    return ch.track({ t: Date.now() }).then(() => { ch.send('c', { f: myKey, t: target }); });
+                });
+            });
+        }
+
+        destroy() {
+            if (this._destroyed) return;
+            this._destroyed = true;
+            this.links.forEach((e) => { try { e.link.close(); } catch (_) {} });
+            this.links.clear();
+            try { if (this.home) this.home.leave(); } catch (_) {}
+            const sock = this.rt;
+            if (sock) setTimeout(() => { try { sock.close(); } catch (_) {} }, 150);
+            try { if (this.pj && !this.pj.destroyed) this.pj.destroy(); } catch (_) {}
+            try { if (this.pjOut && !this.pjOut.destroyed) this.pjOut.destroy(); } catch (_) {}
+        }
+    }
+
+    /* ───────────── Xác nhận kết quả trận ───────────── */
+    const matchCount = new WeakMap();
+
+    async function sha256Hex(text) {
+        if (!global.crypto || !global.crypto.subtle) return '';
+        const buf = await global.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    /**
+     * Gửi tóm tắt kết quả (đã băm) lên Portal. Hai phía tính ra cùng matchId và cùng tóm tắt nếu trung thực.
+     * @param {{conn: NetConn, isHost: boolean, game: string, winner: 'host'|'guest'|'draw'}} r
+     */
+    async function reportResult(r) {
+        try {
+            if (!r || !r.conn || !['host', 'guest', 'draw'].includes(r.winner)) return null;
+            const conn = r.conn;
+            const local = String(conn.localId || ''), remote = String(conn.peer || '');
+            if (!local || !remote) return null;
+            const n = (matchCount.get(conn) || 0) + 1;
+            matchCount.set(conn, n);
+            const hostId = r.isHost ? local : remote;
+            const guestId = r.isHost ? remote : local;
+            const game = String(r.game || '').slice(0, 32);
+            const matchId = await sha256Hex(`${game}|${hostId}|${guestId}|${n}`);
+            if (!matchId) return null;
+            const summary = JSON.stringify({ g: game, m: matchId, w: r.winner });
+            const hash = await sha256Hex(summary);
+            const report = { gameId: game, matchId, role: r.isHost ? 'host' : 'guest', summary, hash };
+            if (global.MiniGameBridge && global.MiniGameBridge.reportOnlineResult) global.MiniGameBridge.reportOnlineResult(report);
+            return report;
+        } catch (_) { return null; }
+    }
+
+    /* ───────────── Mời bạn: ?host=1 => tự tạo phòng ───────────── */
+    function takeHostIntent() {
+        const read = (loc) => { try { return new URLSearchParams(loc.search).get('host') === '1'; } catch (_) { return false; } };
+        const strip = (win) => {
+            try {
+                const u = new URL(win.location.href);
+                u.searchParams.delete('host');
+                win.history.replaceState(win.history.state, '', u.pathname + (u.search || '') + u.hash);
+            } catch (_) {}
+        };
+        if (read(global.location)) { strip(global); return true; }
+        try {
+            if (global.parent && global.parent !== global && read(global.parent.location)) { strip(global.parent); return true; }
+        } catch (_) {}
+        return false;
+    }
+
+    global.MiniNet = {
+        createPeer: (id, options) => new NetPeer(id, options),
+        isAvailable: () => typeof global.Peer !== 'undefined' || Boolean(realtimeUrl()),
+        isRealtimeId,
+        markId,
+        reportResult,
+        takeHostIntent,
+        sha256Hex
+    };
+})(window);

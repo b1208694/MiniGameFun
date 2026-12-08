@@ -1115,6 +1115,10 @@ function endMatch(outcome, reason, fromNetwork = false, opts = {}) {
                 });
                 if (isWin && State.mode === 'vs_bot' && State.difficulty === 'hard') MiniGameBridge.unlockAchievement({ achievementKey: 'snake_hard', value: 1 });
             }
+            // U.3.3: hai phía cùng gửi tóm tắt đã băm; server chỉ ghi trận khi khớp
+            if (State.mode === 'online_p2p' && window.MiniNet && NetworkManager.conn) {
+                MiniNet.reportResult({ conn: NetworkManager.conn, isHost: !isGuestSide, game: 'ransanmoi', winner: isDraw ? 'draw' : (isWin === meIsP1 ? 'host' : 'guest') });
+            }
         } catch (e) {}
     }
 

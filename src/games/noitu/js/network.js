@@ -39,22 +39,26 @@ const NetworkManager = {
             if (onReady) onReady();
             return;
         }
-        if (typeof Peer === 'undefined') {
+        if (typeof MiniNet === 'undefined' || !MiniNet.isAvailable()) {
             showToast('⚠️ Đang tải thư viện P2P, vui lòng thử lại sau 2 giây!');
             return;
         }
 
         const randomId = NOITU_CONFIG.PEER_PREFIX + makeNoituRoomCode();
-        this.peer = new Peer(randomId, {
-            debug: 1,
-            config: {
-                iceServers: [
-                    { urls: 'stun:stun.l.google.com:19302' },
-                    { urls: 'stun:stun1.l.google.com:19302' },
-                    { urls: 'stun:stun2.l.google.com:19302' },
-                    { urls: 'stun:global.stun.twilio.com:3478' },
-                    ...NOITU_TURN_SERVERS
-                ]
+        // U.3.3: lớp truyền tin chung (PeerJS mặc định; Supabase Realtime khi bật cờ)
+        this.peer = MiniNet.createPeer(randomId, {
+            flag: 'realtime_rooms',
+            peerjs: {
+                debug: 1,
+                config: {
+                    iceServers: [
+                        { urls: 'stun:stun.l.google.com:19302' },
+                        { urls: 'stun:stun1.l.google.com:19302' },
+                        { urls: 'stun:stun2.l.google.com:19302' },
+                        { urls: 'stun:global.stun.twilio.com:3478' },
+                        ...NOITU_TURN_SERVERS
+                    ]
+                }
             }
         });
 
@@ -315,6 +319,15 @@ const NetworkManager = {
             if (input) input.value = roomParam.toUpperCase();
             // Không tự vào phòng: để khách nhập tên rồi tự bấm "Vào phòng"
             showToast('🔑 Đã nhận mã phòng – hãy nhập tên rồi bấm vào phòng!');
+        } else if (window.MiniNet && MiniNet.takeHostIntent()) {
+            // U.6.5 "Mời bạn" từ Portal (?host=1): mở sẵn phòng riêng để gửi link mời
+            State.mode = 'online';
+            document.querySelectorAll('.mode-card').forEach((c) => c.classList.toggle('active', c.dataset.mode === 'online'));
+            switchScreen('screen-room');
+            document.querySelectorAll('.room-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === 'create'));
+            document.getElementById('tab-create')?.classList.remove('hidden');
+            document.getElementById('tab-join')?.classList.add('hidden');
+            this.createRoom();
         }
     }
 };
