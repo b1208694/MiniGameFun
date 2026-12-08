@@ -65,7 +65,7 @@ window.EventFXForce = true;
         });
     }
 
-    function renderAll() { renderGames(); renderEvents(); renderNotice(); }
+    function renderAll() { renderGames(); renderEvents(); renderNotice(); renderFlags(); }
 
     /* ───────────── Thống kê ───────────── */
     function loadStats() {
@@ -307,16 +307,105 @@ window.EventFXForce = true;
         });
     }
 
+    /* ───────────── Cờ tính năng (U.7.4) ───────────── */
+    function renderFlags() {
+        var host = $("flags-list");
+        host.innerHTML = "";
+        var names = Object.keys(draft.flags || {});
+        if (!names.length) host.appendChild(el("p", { class: "ad-sub", text: "Chưa có cờ nào." }));
+        names.forEach(function (name) {
+            var f = draft.flags[name];
+            var cb = el("input", { type: "checkbox", "aria-label": "Bật cờ " + name });
+            cb.checked = f.on === true;
+            var pct = el("input", { type: "number", min: "0", max: "100", step: "1", "aria-label": "Phần trăm người chơi của cờ " + name });
+            pct.value = String(f.pct == null ? 100 : f.pct);
+            pct.disabled = !cb.checked;
+            function sync() {
+                var v = Math.max(0, Math.min(100, Math.round(Number(pct.value))));
+                draft.flags[name] = { on: cb.checked, pct: isFinite(v) ? v : 100 };
+                pct.disabled = !cb.checked; markDirty();
+            }
+            cb.addEventListener("change", sync);
+            pct.addEventListener("input", sync);
+            var del = el("button", { class: "ad-btn ad-btn--ghost", type: "button", text: "🗑 Xóa", onclick: function () {
+                if (!window.confirm("Xóa cờ \"" + name + "\"? Code dùng cờ này sẽ quay về giá trị mặc định.")) return;
+                delete draft.flags[name]; renderFlags(); markDirty();
+            } });
+            host.appendChild(el("div", { class: "ad-game-row" }, [
+                el("div", { class: "icon", text: "🚩" }),
+                el("div", {}, [el("strong", { text: name }), el("div", { class: "ad-sub", text: cb.checked ? "Bật cho " + (f.pct == null ? 100 : f.pct) + "% người chơi" : "Đang tắt" })]),
+                el("label", { class: "ad-switch" }, [cb, el("i")]),
+                el("label", {}, [document.createTextNode("% người chơi "), pct]),
+                del
+            ]));
+        });
+    }
+    function addFlag() {
+        var inp = $("flag-new-name");
+        var name = String(inp.value || "").trim().toLowerCase();
+        if (!/^[a-z][a-z0-9_]{0,39}$/.test(name)) { setStatus("Tên cờ chỉ gồm a-z, 0-9, dấu gạch dưới và bắt đầu bằng chữ cái.", "err"); return; }
+        if (draft.flags[name]) { setStatus("Cờ \"" + name + "\" đã có.", "err"); return; }
+        draft.flags[name] = { on: false, pct: 100 };
+        inp.value = ""; renderFlags(); markDirty();
+    }
+
+    /* ───────────── Phễu & retention (U.7.3) ───────────── */
+    var STEP_LABELS = { lobby_open: "Mở sảnh", game_open: "Mở game", round_start: "Bắt đầu ván", round_end: "Hoàn thành ván", replay: "Chơi lại" };
+    var funnelLoaded = false;
+    function pctText(a, b) { return b > 0 ? Math.round(a / b * 100) + "%" : "—"; }
+    function loadFunnel() {
+        funnelLoaded = true;
+        var sHost = $("funnel-steps"), cHost = $("funnel-cohorts");
+        sHost.textContent = "Đang tải…"; cHost.textContent = "";
+        SC.funnel(Number($("funnel-days").value)).then(function (r) {
+            sHost.textContent = ""; cHost.textContent = "";
+            if (!r) { sHost.textContent = "Chưa kết nối Supabase: số liệu phễu chỉ có trên bản đã deploy."; return; }
+            var steps = r.steps || [];
+            var top = Math.max.apply(null, steps.map(function (s) { return s.visitors; }).concat([1]));
+            var st = el("table", { class: "ad-table" });
+            st.appendChild(el("tr", {}, ["Bước", "Người chơi", "So với bước trước", "So với bước đầu"].map(function (h) { return el("th", { text: h }); })));
+            steps.forEach(function (s, i) {
+                var prev = i ? steps[i - 1].visitors : null;
+                var bar = el("div", { class: "ad-hbar" }); bar.style.width = Math.max(2, Math.round(s.visitors / top * 100)) + "%";
+                st.appendChild(el("tr", {}, [
+                    el("td", { text: STEP_LABELS[s.step] || s.step }),
+                    el("td", {}, [el("strong", { text: fmt(s.visitors) }), bar]),
+                    el("td", { text: prev == null ? "—" : pctText(s.visitors, prev) }),
+                    el("td", { text: pctText(s.visitors, steps[0] ? steps[0].visitors : 0) })
+                ]));
+            });
+            sHost.appendChild(st);
+            var cs = r.cohorts || [];
+            if (!cs.length) { cHost.textContent = "Chưa có dữ liệu."; return; }
+            var ct = el("table", { class: "ad-table" });
+            ct.appendChild(el("tr", {}, ["Tuần (bắt đầu)", "Người mới", "D1", "D7"].map(function (h) { return el("th", { text: h }); })));
+            cs.forEach(function (c) {
+                ct.appendChild(el("tr", {}, [
+                    el("td", { text: c.week }), el("td", { text: fmt(c.size) }),
+                    el("td", { text: c.d1_eligible ? pctText(c.d1, c.d1_eligible) + " (" + c.d1 + "/" + c.d1_eligible + ")" : "chưa đủ ngày" }),
+                    el("td", { text: c.d7_eligible ? pctText(c.d7, c.d7_eligible) + " (" + c.d7 + "/" + c.d7_eligible + ")" : "chưa đủ ngày" })
+                ]));
+            });
+            cHost.appendChild(ct);
+        }).catch(function (e) {
+            sHost.textContent = "Không tải được: " + ((e && e.message) || "lỗi") + " (đã chạy migration 013 chưa?)";
+        });
+    }
+
     /* ───────────── Sự kiện giao diện ───────────── */
     document.querySelectorAll(".ad-tab").forEach(function (b) {
         b.addEventListener("click", function () {
             document.querySelectorAll(".ad-tab").forEach(function (x) { x.classList.toggle("active", x === b); });
-            ["stats", "games", "events", "notice", "health"].forEach(function (t) { $("tab-" + t).hidden = t !== b.dataset.tab; });
+            ["stats", "games", "events", "notice", "health", "funnel", "flags"].forEach(function (t) { $("tab-" + t).hidden = t !== b.dataset.tab; });
             if (b.dataset.tab === "health" && !healthLoaded) loadHealth();
+            if (b.dataset.tab === "funnel" && !funnelLoaded) loadFunnel();
         });
     });
     $("stats-refresh").addEventListener("click", loadStats);
     $("health-refresh").addEventListener("click", loadHealth);
+    $("funnel-refresh").addEventListener("click", loadFunnel);
+    $("funnel-days").addEventListener("change", loadFunnel);
+    $("flag-add").addEventListener("click", addFlag);
     $("health-days").addEventListener("change", loadHealth);
     $("stats-days").addEventListener("change", loadStats);
     $("stats-seed").addEventListener("click", seedLocalStats);
