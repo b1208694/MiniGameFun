@@ -49,4 +49,9 @@ export default [
       'no-empty': ['error', { allowEmptyCatch: true }],
     },
   },
+  {
+    // Playwright đọc fixture từ tham số đầu dạng object: `({}, testInfo) => ...` là cách viết chuẩn
+    files: ['tests/**/*.mjs'],
+    rules: { 'no-empty-pattern': 'off' },
+  },
 ];

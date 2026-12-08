@@ -218,6 +218,12 @@
         getUser: () => (session && session.user) || null,
         onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 
+        /** U.3.3/U.6.5: gọi RPC cần đăng nhập (bạn bè, xác nhận trận online). Kiểm tra quyền nằm ở server. */
+        async rpcSigned(name, args) {
+            if (!isConfigured() || !API.isSignedIn() || !(await ensureFreshSession())) throw new Error("Bạn chưa đăng nhập.");
+            return rpc(name, args);
+        },
+
         getProfile() {
             if (API.isSignedIn() && remoteProfile) {
                 return { ...remoteProfile, isGuest: false };

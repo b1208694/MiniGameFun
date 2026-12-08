@@ -377,6 +377,10 @@ function endMatch(winner, reason, opts) {
             }
             MiniGameBridge.unlockAchievement({ achievementKey: 'noitu_streak_40', value: myWords });
         }
+        // U.3.3: hai phía cùng gửi tóm tắt đã băm (chủ phòng là người chơi 0); server chỉ ghi khi khớp
+        if (M.mode === 'online' && !(opts && opts.noSubmit) && window.MiniNet && NetworkManager.conn) {
+            MiniNet.reportResult({ conn: NetworkManager.conn, isHost: NetworkManager.isHost, game: 'noitu', winner: winner === 0 ? 'host' : 'guest' });
+        }
     } catch (e) {}
 
     const wp = M.players[winner];
