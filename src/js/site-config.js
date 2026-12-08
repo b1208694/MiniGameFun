@@ -90,7 +90,8 @@
     }
 
     function syncFlags() { if (global.MiniFlags) { try { global.MiniFlags.save(cfg.flags || {}); } catch (_) {} } }
-    function emit() { syncFlags(); listeners.forEach(function (fn) { try { fn(cfg); } catch (_) {} }); }
+    /** @param {boolean} [keepFlags] true: giữ cờ đã lưu (không có cấu hình thật từ máy chủ/bộ nhớ đệm) */
+    function emit(keepFlags) { if (!keepFlags) syncFlags(); listeners.forEach(function (fn) { try { fn(cfg); } catch (_) {} }); }
 
     /* ───────────── Supabase (fetch thuần) ───────────── */
     function sbFetch(path, opts) {
@@ -128,9 +129,11 @@
                 emit();
                 return cfg;
             }).catch(function () {
-                cfg = normalize(readJSON(LS_CACHE_CFG, null));
+                var cached = readJSON(LS_CACHE_CFG, null);
+                cfg = normalize(cached);
                 if (apply) applyAll();
-                emit();
+                // Mất mạng, chưa có bản đệm: giữ cờ tính năng đã lưu lần trước thay vì ghi đè bằng mặc định
+                emit(!cached);
                 return cfg;
             });
         }
