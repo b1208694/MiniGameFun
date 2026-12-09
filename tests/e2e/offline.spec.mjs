@@ -56,3 +56,30 @@ test('xóa bản offline trả nút về trạng thái tải', async ({ page }) 
   const left = await page.evaluate(async () => (await caches.keys()).filter((k) => k.includes('-game-hoctoan-')).length);
   expect(left).toBe(0);
 });
+
+// T.6: tải offline cả 7 game, mất mạng, mở từng game: phải sẵn sàng (GAME_READY) và không lỗi JS/tải tài nguyên cục bộ
+test('cả 7 game chơi được khi mất mạng sau khi tải offline', async ({ page, context, errors }) => {
+  test.setTimeout(180_000);
+  const ids = ['ghepthe', 'tienganh1v1', 'caro1v1', 'hoctoan', 'ransanmoi', 'noitu', 'chemtraicay'];
+  await page.goto('/');
+  await waitForController(page);
+  for (const id of ids) {
+    const btn = page.locator(`.game-portal-card[data-game-id="${id}"] .btn-offline`);
+    await expect(btn).toContainText(/KB|MB/);
+    await btn.click();
+    await expect(btn).toHaveClass(/is-cached/, { timeout: 60_000 });
+  }
+  await context.setOffline(true);
+  const failed = [];
+  page.on('requestfailed', (r) => { const u = new URL(r.url()); if (u.origin === new URL(page.url()).origin) failed.push(u.pathname); });
+  for (const id of ids) {
+    await page.goto('/');
+    await page.evaluate(() => { window.__bridge = []; });
+    await page.goto(`/#${id}`);
+    await expect.poll(() => page.evaluate((g) => (window.__bridge || []).some((m) => m.type === 'GAME_READY' && m.payload.gameId === g), id),
+      { timeout: 25_000, message: `${id} không sẵn sàng khi offline` }).toBe(true);
+  }
+  await context.setOffline(false);
+  expect(failed).toEqual([]);
+  expect(errors.filter((e) => !/Failed to fetch|NetworkError|ERR_INTERNET_DISCONNECTED/i.test(e))).toEqual([]);
+});
