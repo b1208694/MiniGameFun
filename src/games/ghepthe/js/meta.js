@@ -23,7 +23,7 @@
         { id: 'stash', icon: '📤', name: 'Bốc 3 thẻ' }
     ];
 
-    // 24 thẻ sưu tập (6 thẻ mỗi khu, theo chủ đề của khu); `r` = độ hiếm 1 thường, 2 hiếm, 3 rất hiếm
+    // 48 thẻ sưu tập (6 thẻ mỗi khu, 8 khu, theo chủ đề của khu); `r` = độ hiếm 1 thường, 2 hiếm, 3 rất hiếm
     var CARDS = [
         { id: 'f1', world: 'food', e: '🍜', n: 'Phở bò', r: 1 }, { id: 'f2', world: 'food', e: '🥖', n: 'Bánh mì', r: 1 },
         { id: 'f3', world: 'food', e: '☕', n: 'Cà phê phin', r: 1 }, { id: 'f4', world: 'food', e: '🍲', n: 'Lẩu thái', r: 2 },
@@ -36,7 +36,20 @@
         { id: 'r5', world: 'fruit', e: '🥭', n: 'Xoài cát', r: 2 }, { id: 'r6', world: 'fruit', e: '🍍', n: 'Dứa vàng', r: 3 },
         { id: 'b1', world: 'bakery', e: '🍪', n: 'Bánh quy', r: 1 }, { id: 'b2', world: 'bakery', e: '🍩', n: 'Donut', r: 1 },
         { id: 'b3', world: 'bakery', e: '🧁', n: 'Cupcake', r: 1 }, { id: 'b4', world: 'bakery', e: '🥐', n: 'Sừng bò', r: 2 },
-        { id: 'b5', world: 'bakery', e: '🎂', n: 'Bánh kem', r: 2 }, { id: 'b6', world: 'bakery', e: '🍭', n: 'Kẹo cầu vồng', r: 3 }
+        { id: 'b5', world: 'bakery', e: '🎂', n: 'Bánh kem', r: 2 }, { id: 'b6', world: 'bakery', e: '🍭', n: 'Kẹo cầu vồng', r: 3 },
+        // Bốn khu thêm sau (mã thẻ mới nên dữ liệu đã lưu của người chơi cũ vẫn nguyên, chỉ có thêm thẻ chưa sở hữu)
+        { id: 't1', world: 'tet', e: '🧧', n: 'Bao lì xì', r: 1 }, { id: 't2', world: 'tet', e: '🌸', n: 'Hoa đào', r: 1 },
+        { id: 't3', world: 'tet', e: '🎍', n: 'Cành trúc', r: 1 }, { id: 't4', world: 'tet', e: '🥮', n: 'Bánh trung thu', r: 2 },
+        { id: 't5', world: 'tet', e: '🎆', n: 'Pháo hoa', r: 2 }, { id: 't6', world: 'tet', e: '🐲', n: 'Rồng vàng', r: 3 },
+        { id: 'a1', world: 'sea', e: '🐚', n: 'Vỏ sò', r: 1 }, { id: 'a2', world: 'sea', e: '🦀', n: 'Cua đỏ', r: 1 },
+        { id: 'a3', world: 'sea', e: '🐟', n: 'Cá bơi', r: 1 }, { id: 'a4', world: 'sea', e: '🐙', n: 'Bạch tuộc', r: 2 },
+        { id: 'a5', world: 'sea', e: '🐬', n: 'Cá heo', r: 2 }, { id: 'a6', world: 'sea', e: '🐳', n: 'Cá voi xanh', r: 3 },
+        { id: 'u1', world: 'space', e: '🌙', n: 'Trăng khuyết', r: 1 }, { id: 'u2', world: 'space', e: '⭐', n: 'Ngôi sao', r: 1 },
+        { id: 'u3', world: 'space', e: '🌍', n: 'Trái Đất', r: 1 }, { id: 'u4', world: 'space', e: '🚀', n: 'Tên lửa', r: 2 },
+        { id: 'u5', world: 'space', e: '🪐', n: 'Sao Thổ', r: 2 }, { id: 'u6', world: 'space', e: '🛸', n: 'Đĩa bay', r: 3 },
+        { id: 'g1', world: 'sports', e: '⚽', n: 'Bóng đá', r: 1 }, { id: 'g2', world: 'sports', e: '🏀', n: 'Bóng rổ', r: 1 },
+        { id: 'g3', world: 'sports', e: '🎾', n: 'Quần vợt', r: 1 }, { id: 'g4', world: 'sports', e: '🥊', n: 'Găng đấm', r: 2 },
+        { id: 'g5', world: 'sports', e: '🏆', n: 'Cúp vàng', r: 2 }, { id: 'g6', world: 'sports', e: '🥇', n: 'Huy chương vàng', r: 3 }
     ];
 
     var cache = null;

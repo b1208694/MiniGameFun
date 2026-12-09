@@ -438,6 +438,32 @@
             return { source: "local", entries: [] };
         },
 
+        /**
+         * 6I.3: BXH theo màn/chế độ (game_scores.mode, vd Ghép Thẻ "level3"). Cần migration 019.
+         * Khách/offline/chưa có RPC → source "local" với danh sách rỗng (máy chỉ lưu điểm cao nhất của cả game).
+         * @returns {Promise<{source:"server"|"local", entries:Array<{rank,name,avatar,value,wins,isMe}>}>}
+         */
+        async getModeLeaderboard({ gameId, mode, period = "week", limit = 20 } = {}) {
+            if (isConfigured() && gameId && mode) {
+                try {
+                    await ensureFreshSession();
+                    const rows = await rpc("get_leaderboard_by_mode", {
+                        p_game_id: gameId, p_mode: String(mode).slice(0, 32), p_period: period === "all" ? "all" : "week",
+                        p_week_offset: 0, p_limit: limit
+                    });
+                    const myId = session && session.user && session.user.id;
+                    return {
+                        source: "server",
+                        entries: (rows || []).map((r) => ({
+                            rank: Number(r.rank), name: r.display_name, avatar: r.avatar_id,
+                            value: Number(r.value), wins: Number(r.wins), isMe: Boolean(myId && r.user_id === myId)
+                        }))
+                    };
+                } catch (_) { /* chưa có RPC hoặc mất mạng */ }
+            }
+            return { source: "local", entries: [] };
+        },
+
         /* ───────────── Xác thực ───────────── */
         // captchaToken (U.3.4): token Cloudflare Turnstile, bắt buộc khi đã bật Captcha ở Supabase Auth.
         async signUp(email, password, displayName, captchaToken) {

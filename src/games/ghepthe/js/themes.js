@@ -106,6 +106,110 @@ const GAME_THEMES = {
             { id: 'bread', icon: '🍞', name: 'Bánh Mì Gối' },
             { id: 'popcorn', icon: '🍿', name: 'Bỏng Ngô' }
         ]
+    },
+    tet_festival: {
+        id: 'tet_festival',
+        unlockLevel: 6,
+        name: 'Tết & Lễ hội',
+        badge: '🧧',
+        description: 'Không khí Tết đỏ rực, pháo hoa và đèn lồng rộn ràng',
+        primaryColor: '#e63946',
+        bgGradient: 'linear-gradient(135deg, #ffd6a5 0%, #ff8fa3 100%)',
+        accentColor: '#b5172b',
+        items: [
+            { id: 'lixi', icon: '🧧', name: 'Bao Lì Xì' },
+            { id: 'lantern', icon: '🏮', name: 'Đèn Lồng' },
+            { id: 'firework', icon: '🎆', name: 'Pháo Hoa' },
+            { id: 'sparkler', icon: '🎇', name: 'Pháo Bông' },
+            { id: 'blossom', icon: '🌸', name: 'Hoa Đào' },
+            { id: 'dragon', icon: '🐲', name: 'Rồng Vàng' },
+            { id: 'mooncake', icon: '🥮', name: 'Bánh Trung Thu' },
+            { id: 'confetti', icon: '🎊', name: 'Hoa Giấy' },
+            { id: 'party', icon: '🎉', name: 'Pháo Giấy' },
+            { id: 'gift', icon: '🎁', name: 'Hộp Quà' },
+            { id: 'pine', icon: '🎍', name: 'Cành Trúc' },
+            { id: 'balloon', icon: '🎈', name: 'Bóng Bay' },
+            { id: 'fortune', icon: '🥠', name: 'Bánh May Mắn' },
+            { id: 'chime', icon: '🎐', name: 'Chuông Gió' }
+        ]
+    },
+    blue_sea: {
+        id: 'blue_sea',
+        unlockLevel: 7,
+        name: 'Biển xanh',
+        badge: '🐠',
+        description: 'Lặn xuống đại dương gặp bạn bè muôn loài',
+        primaryColor: '#0984e3',
+        bgGradient: 'linear-gradient(135deg, #a1ffce 0%, #5ec2f2 100%)',
+        accentColor: '#0652a3',
+        items: [
+            { id: 'tropical', icon: '🐠', name: 'Cá Nhiệt Đới' },
+            { id: 'fish', icon: '🐟', name: 'Cá Bơi' },
+            { id: 'octopus', icon: '🐙', name: 'Bạch Tuộc' },
+            { id: 'crab', icon: '🦀', name: 'Cua Đỏ' },
+            { id: 'shell', icon: '🐚', name: 'Vỏ Sò' },
+            { id: 'dolphin', icon: '🐬', name: 'Cá Heo' },
+            { id: 'whale', icon: '🐳', name: 'Cá Voi' },
+            { id: 'shark', icon: '🦈', name: 'Cá Mập' },
+            { id: 'squid', icon: '🦑', name: 'Mực Ống' },
+            { id: 'puffer', icon: '🐡', name: 'Cá Nóc' },
+            { id: 'lobster', icon: '🦞', name: 'Tôm Hùm' },
+            { id: 'shrimp', icon: '🦐', name: 'Tôm Hồng' },
+            { id: 'turtle', icon: '🐢', name: 'Rùa Biển' },
+            { id: 'wave', icon: '🌊', name: 'Sóng Biển' }
+        ]
+    },
+    outer_space: {
+        id: 'outer_space',
+        unlockLevel: 8,
+        name: 'Vũ trụ',
+        badge: '🚀',
+        description: 'Du hành giữa các vì sao và hành tinh xa xôi',
+        primaryColor: '#6c5ce7',
+        bgGradient: 'linear-gradient(135deg, #a29bfe 0%, #2d3a8c 100%)',
+        accentColor: '#4834d4',
+        items: [
+            { id: 'rocket', icon: '🚀', name: 'Tên Lửa' },
+            { id: 'ufo', icon: '🛸', name: 'Đĩa Bay' },
+            { id: 'planet', icon: '🪐', name: 'Sao Thổ' },
+            { id: 'earth', icon: '🌍', name: 'Trái Đất' },
+            { id: 'moon', icon: '🌙', name: 'Trăng Khuyết' },
+            { id: 'star', icon: '⭐', name: 'Ngôi Sao' },
+            { id: 'glow', icon: '🌟', name: 'Sao Sáng' },
+            { id: 'comet', icon: '☄️', name: 'Sao Chổi' },
+            { id: 'sun', icon: '🌞', name: 'Mặt Trời' },
+            { id: 'satellite', icon: '🛰️', name: 'Vệ Tinh' },
+            { id: 'alien', icon: '👽', name: 'Người Ngoài Hành Tinh' },
+            { id: 'telescope', icon: '🔭', name: 'Kính Thiên Văn' },
+            { id: 'galaxy', icon: '🌌', name: 'Dải Ngân Hà' },
+            { id: 'shooting', icon: '🌠', name: 'Sao Băng' }
+        ]
+    },
+    sports_arena: {
+        id: 'sports_arena',
+        unlockLevel: 9,
+        name: 'Thể thao',
+        badge: '⚽',
+        description: 'Sân đấu sôi động với đủ môn bóng và huy chương',
+        primaryColor: '#00b894',
+        bgGradient: 'linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%)',
+        accentColor: '#00805f',
+        items: [
+            { id: 'soccer', icon: '⚽', name: 'Bóng Đá' },
+            { id: 'basketball', icon: '🏀', name: 'Bóng Rổ' },
+            { id: 'football', icon: '🏈', name: 'Bóng Bầu Dục' },
+            { id: 'baseball', icon: '⚾', name: 'Bóng Chày' },
+            { id: 'tennis', icon: '🎾', name: 'Quần Vợt' },
+            { id: 'volleyball', icon: '🏐', name: 'Bóng Chuyền' },
+            { id: 'rugby', icon: '🏉', name: 'Rugby' },
+            { id: 'billiard', icon: '🎱', name: 'Bi-a' },
+            { id: 'pingpong', icon: '🏓', name: 'Bóng Bàn' },
+            { id: 'badminton', icon: '🏸', name: 'Cầu Lông' },
+            { id: 'boxing', icon: '🥊', name: 'Găng Đấm' },
+            { id: 'golf', icon: '⛳', name: 'Gôn' },
+            { id: 'trophy', icon: '🏆', name: 'Cúp Vàng' },
+            { id: 'gold', icon: '🥇', name: 'Huy Chương Vàng' }
+        ]
     }
 };
 

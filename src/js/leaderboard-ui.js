@@ -6,6 +6,10 @@
     const gameTitle = (g) => (typeof global.portalGameText === "function" ? global.portalGameText(g) : g).title;
     const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const DIFFICULTY_GAMES = new Set(["caro1v1", "noitu", "chemtraicay", "ransanmoi", "hoctoan", "tienganh1v1"]);
+    // PORTAL_GAMES khai báo bằng `const` ở games-data.js nên KHÔNG là thuộc tính của window: đọc qua tên trần
+    const portalGames = () => (typeof PORTAL_GAMES !== "undefined" && Array.isArray(PORTAL_GAMES) ? PORTAL_GAMES : (Array.isArray(global.PORTAL_GAMES) ? global.PORTAL_GAMES : []));
+    // 6I.3: game có BXH theo màn (mode "level1..N" lưu sẵn ở server; RPC get_leaderboard_by_mode, migration 019)
+    const LEVEL_GAMES = { ghepthe: 7 };
     const DAY_MS = 86400000, VN_OFFSET_MS = 7 * 3600000; // Việt Nam UTC+7, không đổi giờ
 
     /** U.6.4: mốc tuần mùa giải (Thứ Hai 00:00 giờ VN), khớp public.season_week_start() ở server. */
@@ -32,13 +36,15 @@
             this.gameSelect = document.getElementById("lb-game-filter");
             this.difficultySelect = document.getElementById("lb-difficulty-filter");
             this.selectedDifficulty = "all";
+            this.levelSelect = document.getElementById("lb-level-filter");
+            this.selectedLevel = "all";
             this.bindEvents();
             this.render();
         }
 
         bindEvents() {
-            if (this.gameSelect && Array.isArray(global.PORTAL_GAMES)) {
-                global.PORTAL_GAMES.forEach((g) => {
+            if (this.gameSelect && portalGames().length) {
+                portalGames().forEach((g) => {
                     const opt = document.createElement("option");
                     opt.value = g.id;
                     opt.textContent = `${g.icon} ${gameTitle(g)}`;
@@ -50,9 +56,19 @@
                         this.selectedDifficulty = "all";
                         if (this.difficultySelect) this.difficultySelect.value = "all";
                     }
+                    if (!LEVEL_GAMES[this.selectedGame]) this.selectedLevel = "all";
+                    this.fillLevelOptions();
                     this.updateDifficultyVisibility();
                     this.render();
                 });
+            }
+
+            if (this.levelSelect) {
+                this.levelSelect.addEventListener("change", (e) => {
+                    this.selectedLevel = e.target.value;
+                    this.render();
+                });
+                this.fillLevelOptions();
             }
 
             if (this.difficultySelect) {
@@ -75,13 +91,35 @@
 
         /** Đổi ngôn ngữ: tên game trong ô lọc + vẽ lại bảng. */
         relocalize() {
-            if (this.gameSelect && Array.isArray(global.PORTAL_GAMES)) {
+            if (this.gameSelect && portalGames().length) {
                 Array.from(this.gameSelect.options).forEach((opt) => {
-                    const g = global.PORTAL_GAMES.find((x) => x.id === opt.value);
+                    const g = portalGames().find((x) => x.id === opt.value);
                     if (g) opt.textContent = `${g.icon} ${gameTitle(g)}`;
                 });
             }
+            this.fillLevelOptions();
             this.render();
+        }
+
+        /** Ô lọc theo màn: chỉ cho game có BXH theo màn, và không hiện ở tab Tuần trước / Elo. */
+        fillLevelOptions() {
+            const sel = this.levelSelect;
+            if (!sel) return;
+            const n = LEVEL_GAMES[this.selectedGame] || 0;
+            sel.replaceChildren(sel.options[0]);
+            for (let i = 1; i <= n; i++) {
+                const opt = document.createElement("option");
+                opt.value = String(i);
+                opt.textContent = tr("lb.level", { n: i });
+                sel.appendChild(opt);
+            }
+            sel.value = this.selectedLevel;
+            this.updateLevelVisibility();
+        }
+
+        updateLevelVisibility() {
+            if (!this.levelSelect) return;
+            this.levelSelect.hidden = !LEVEL_GAMES[this.selectedGame] || this.timeframe === "elo" || this.timeframe === "lastweek";
         }
 
         updateDifficultyVisibility() {
@@ -95,9 +133,14 @@
             if (this.gameSelect) this.gameSelect.hidden = this.timeframe === "elo";
             if (this.timeframe === "elo") { await this.renderElo(token); return; }
             this.updateDifficultyVisibility();
+            this.updateLevelVisibility();
             const difficulty =DIFFICULTY_GAMES.has(this.selectedGame) ? this.selectedDifficulty : "all";
             const weekly = (this.timeframe === "week" || this.timeframe === "lastweek") && typeof api.getWeeklyLeaderboard === "function";
-            const { source, entries } = weekly
+            const levelMode = LEVEL_GAMES[this.selectedGame] && this.selectedLevel !== "all" && this.timeframe !== "lastweek"
+                && typeof api.getModeLeaderboard === "function" ? `level${this.selectedLevel}` : null;
+            const { source, entries } = levelMode
+                ? await api.getModeLeaderboard({ gameId: this.selectedGame, mode: levelMode, period: this.timeframe === "all" ? "all" : "week" })
+                : weekly
                 ? await api.getWeeklyLeaderboard({ gameId: this.selectedGame, difficulty, weekOffset: this.timeframe === "lastweek" ? 1 : 0 })
                 : await api.getLeaderboard({ gameId: this.selectedGame, period: this.timeframe, difficulty });
             if (token !== this.renderToken) return; // có yêu cầu mới hơn

@@ -73,7 +73,7 @@ test('GTMeta: xu khi thắng, rương mỗi 9 sao, thẻ trùng đổi xu, mang 
   expect(r.owned).toBe(1);
   expect(r.copies).toBe(2);
   expect(r.total).toBe(25 + 30 + 45);
-  expect(r.cards).toBe(24);
+  expect(r.cards).toBe(48);
   expect(r.norm).toEqual(['undo', 'shuffle']);
   expect(r.afterNeg).toBe(100);
   expect(r.paid).toEqual(['undo', 'shuffle']);
@@ -137,7 +137,7 @@ test('Chọn màn: mang theo tối đa 2 trợ giúp trả bằng xu, bộ sưu 
   await f.locator('#gt-sheet-coll').click();
   const coll = f.locator('#gt-coll');
   await expect(coll).toBeVisible();
-  await expect(f.locator('.gt-ccard')).toHaveCount(24);
+  await expect(f.locator('.gt-ccard')).toHaveCount(48);
   await expect(f.locator('.gt-ccard.is-own')).toHaveCount(3);
   await expect(f.locator('.gt-ccard[data-card="f1"]')).toContainText('Phở bò');
   await expect(f.locator('.gt-ccard[data-card="f1"]')).toContainText('×2');

@@ -133,6 +133,7 @@
     "track_funnel",
     "get_weekly_leaderboard",
     "season_week_start",
-    "get_elo_leaderboard"
+    "get_elo_leaderboard",
+    "get_leaderboard_by_mode"
   ]
 }
