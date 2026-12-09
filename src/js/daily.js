@@ -2,8 +2,9 @@
 /**
  * daily.js - Thử thách hằng ngày (6D.2, phiên bản phía client)
  * 3 nhiệm vụ mỗi ngày sinh từ seed theo ngày (cùng ngày = cùng nhiệm vụ), chuỗi ngày liên tiếp.
- * Tiến độ lưu trong localStorage (mg_daily). Thưởng XP chỉ cộng cho hồ sơ Khách (lưu cục bộ);
- * với tài khoản đăng nhập chỉ theo dõi tiến độ + chuỗi vì XP phải do máy chủ cấp (RPC chưa có).
+ * Tiến độ lưu trong localStorage (mg_daily). Khách: thưởng XP cộng cục bộ. Tài khoản đăng nhập: mỗi nhiệm vụ xong
+ * gọi RPC claim_daily_mission (018), máy chủ tự kiểm điểm thật rồi mới cộng XP; lỗi/offline thì im lặng và thử lại
+ * ở lần mở sau (s.claimed ghi các nhiệm vụ đã được máy chủ xác nhận).
  */
 (function (global) {
     "use strict";
@@ -35,12 +36,41 @@
         ];
     }
 
+    const missionKey = (t) => t.kind === "plays" ? "plays_" + t.target : t.id;
+    // Ngày theo giờ Việt Nam (khớp máy chủ), không phụ thuộc múi giờ thiết bị
+    const vnDay = () => { try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()); } catch (_) { return dayKey(); } };
+    let syncing = false;
+    /** Nhận XP từ máy chủ cho các nhiệm vụ đã xong mà chưa được xác nhận. Không bao giờ ném lỗi. */
+    async function syncClaims() {
+        const api = global.MiniGameAPI;
+        if (syncing || !api || !api.isSignedIn() || !api.rpcSigned) return;
+        syncing = true;
+        try {
+            const s = load();
+            const tasks = makeTasks(s.date);
+            let changed = false;
+            for (let i = 0; i < tasks.length; i++) {
+                const key = missionKey(tasks[i]);
+                if (s.progress[i] < tasks[i].target || (s.claimed && s.claimed[key] != null)) continue;
+                try {
+                    const r = await api.rpcSigned("claim_daily_mission", { p_day: vnDay(), p_mission: key });
+                    s.claimed = s.claimed || {};
+                    s.claimed[key] = Number(r && r.xp_granted) || 0;
+                    changed = true;
+                    if (s.claimed[key] > 0 && global.Toast3D) global.Toast3D.show({ icon: "📅", kind: "gold", title: tr("daily.claim.title"), text: "+" + s.claimed[key] + " XP" });
+                } catch (_) { /* lỗi mạng / máy chủ chưa có RPC / chưa đủ điểm: thử lại lần sau */ }
+            }
+            if (changed) { const cur = load(); if (cur.date === s.date) { cur.claimed = s.claimed; save(cur); } render(); }
+        } catch (_) {} finally { syncing = false; }
+    }
+
     function load() {
         let s = null;
         try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) {}
         s = s && typeof s === "object" ? s : {};
         const today = dayKey();
-        if (s.date !== today) s = { date: today, progress: [0, 0, 0], done: false, streak: s.streak || 0, last: s.last || null };
+        if (s.date !== today) s = { date: today, progress: [0, 0, 0], done: false, streak: s.streak || 0, last: s.last || null, claimed: {} };
+        if (!s.claimed || typeof s.claimed !== "object") s.claimed = {};
         if (s.last && s.last !== today && s.last !== yesterdayKey()) s.streak = 0; // đứt chuỗi
         return s;
     }
@@ -48,7 +78,7 @@
 
     function onScore(gameId, score) {
         const s = load();
-        if (s.done) return;
+        if (s.done) { syncClaims(); return; }
         const tasks = makeTasks(s.date);
         tasks.forEach((t, i) => {
             if (s.progress[i] >= t.target) return;
@@ -71,6 +101,7 @@
         }
         save(s);
         render();
+        syncClaims();
     }
 
     function render() {
@@ -102,6 +133,8 @@
             const lb = document.createElement("span"); lb.className = "daily-label"; lb.textContent = t.label;
             const pr = document.createElement("span"); pr.className = "daily-prog";
             pr.textContent = t.target > 1 ? Math.min(s.progress[i], t.target) + "/" + t.target : (ok ? tr("daily.done") : tr("daily.todo"));
+            const got = s.claimed[missionKey(t)];
+            if (ok && got > 0) pr.textContent += " · +" + got + " XP";
             li.append(mark, lb, pr);
             ul.appendChild(li);
         });
@@ -112,7 +145,11 @@
     function init() {
         render();
         const api = global.MiniGameAPI;
-        if (api && api.onChange) api.onChange((evt, data) => { if (evt === "score" && data) onScore(data.gameId, data.score); });
+        if (api && api.onChange) api.onChange((evt, data) => {
+            if (evt === "score" && data) onScore(data.gameId, data.score);
+            else if (evt === "auth" && data) syncClaims();
+        });
+        setTimeout(syncClaims, 1500); // thử lại các nhiệm vụ chưa được xác nhận từ lần trước (sau khi phiên đăng nhập sẵn sàng)
     }
     global.DailyChallenge = { init, render, relocalize: render, _makeTasks: makeTasks, _load: load };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

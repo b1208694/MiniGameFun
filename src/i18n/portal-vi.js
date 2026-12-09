@@ -64,6 +64,7 @@ MiniI18n.register("vi", {
     "daily.task.plays": "Chơi {n} ván bất kỳ",
     "daily.task.playGame": "Chơi 1 ván {game}",
     "daily.task.score": "Đạt {goal} điểm ở {game}",
+    "daily.claim.title": "Nhận thưởng thử thách",
     "daily.done.title": "Hoàn thành thử thách ngày!",
     "daily.done.text": "Chuỗi {n} ngày",
     "daily.game.ghepthe": "Ghép Thẻ",

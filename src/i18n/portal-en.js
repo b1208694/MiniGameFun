@@ -63,6 +63,7 @@ MiniI18n.register("en", {
     "daily.task.plays": "Play any {n} rounds",
     "daily.task.playGame": "Play 1 round of {game}",
     "daily.task.score": "Score {goal} points in {game}",
+    "daily.claim.title": "Challenge reward claimed",
     "daily.done.title": "Daily challenge complete!",
     "daily.done.text": "{n}-day streak",
     "daily.game.ghepthe": "Tile Match",
