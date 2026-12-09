@@ -69,6 +69,12 @@
         "select"
       ]
     },
+    "daily_challenge_claims": {
+      "anon": [],
+      "authenticated": [
+        "select"
+      ]
+    },
     "friend_codes": {
       "anon": [],
       "authenticated": [
