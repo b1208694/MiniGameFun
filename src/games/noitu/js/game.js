@@ -271,7 +271,9 @@ function submitWord(raw) {
         addChainChip(res.word, 0);
         renderWord(res.word);
         renderPlayers();
-        if (themed) setFeedback('🎯 Đúng chủ đề ' + NOITU_THEMES[M.theme].name + '! +2 điểm thưởng', 'hint');
+        const themeMsg = themed ? '🎯 Đúng chủ đề ' + NOITU_THEMES[M.theme].name + '! +2 điểm thưởng' : '';
+        const meaning = meaningLine(res.word);
+        if (themeMsg || meaning) setFeedback([themeMsg, meaning].filter(Boolean).join('\n'), 'hint');
         else clearFeedback();
         $('word-input').value = M.required + ' ';
         return;
@@ -283,7 +285,46 @@ function submitWord(raw) {
     const typed = Dict.norm(raw);
     applyMove(res.word, calcPoints(res.word), false);
     // Gõ không dấu / thiếu tiếng đầu: cho người chơi biết từ nào đã được chọn
-    if (res.word !== typed) setFeedback(`✔ Đã hiểu là “${res.word}”`, 'hint');
+    const meaning = meaningLine(res.word);
+    if (res.word !== typed) setFeedback(`✔ Đã hiểu là “${res.word}”` + (meaning ? '\n' + meaning : ''), 'hint');
+    else if (meaning) setFeedback(meaning, 'hint');
+}
+
+/** Giải nghĩa ngắn (6G.6): chỉ từ có trong NOITU_MEANINGS, không có thì trả chuỗi rỗng. */
+function meaningOf(word) {
+    return (typeof NOITU_MEANINGS !== 'undefined' && Object.hasOwn(NOITU_MEANINGS, word)) ? NOITU_MEANINGS[word] : '';
+}
+function meaningLine(word) {
+    const m = meaningOf(word);
+    return m ? `📖 ${word}: ${m}` : '';
+}
+
+/** Danh sách từ ở màn kết quả: chạm vào từ có giải nghĩa để xem nghĩa. */
+function enhanceResultWords() {
+    const row = document.querySelector('.rs-stats .rs-stat strong');
+    if (!row || !M || M.mode !== 'solo60') return;
+    const words = M.chain.map((item) => item.word);
+    row.textContent = '';
+    const note = document.createElement('span');
+    note.className = 'rs-meaning';
+    note.setAttribute('aria-live', 'polite');
+    words.forEach((w, i) => {
+        const hasMeaning = !!meaningOf(w);
+        const el = document.createElement(hasMeaning ? 'button' : 'span');
+        el.textContent = w;
+        if (hasMeaning) {
+            el.type = 'button';
+            el.className = 'rs-word has-meaning';
+            el.title = 'Chạm để xem nghĩa';
+            el.addEventListener('click', () => { note.textContent = `📖 ${w}: ${meaningOf(w)}`; });
+        } else el.className = 'rs-word';
+        row.appendChild(el);
+        if (i < words.length - 1) row.appendChild(document.createTextNode(', '));
+    });
+    if (words.some((w) => meaningOf(w))) {
+        note.textContent = 'Chạm vào từ gạch chân để xem nghĩa.';
+        row.appendChild(note);
+    }
 }
 
 function rejectInput(res) {
@@ -424,6 +465,7 @@ function endMatch(winner, reason, opts) {
                 onReplay: playAgain,
                 onShare: shareResult
             });
+            enhanceResultWords();
         } else {
             $('modal-result').classList.remove('hidden');
             AdsManager.onGameEnd();

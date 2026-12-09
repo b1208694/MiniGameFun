@@ -521,3 +521,9 @@ html[data-theme="dark"] .timer-bar.warning { --ink: var(--ink-fixed); --cp-ink: 
 html[data-theme="dark"] .timer-bar.danger { --ink: var(--ink-fixed); --cp-ink: var(--ink-fixed); --text-primary: var(--ink-fixed); --cp-text: var(--ink-fixed); --text-secondary: #3F3178; --cp-text-soft: #3F3178; --text-muted: #3F3178; --cp-text-mute: #3F3178; color: var(--ink-fixed); }
 html[data-theme="dark"] .need-syl { --ink: var(--ink-fixed); --cp-ink: var(--ink-fixed); --text-primary: var(--ink-fixed); --cp-text: var(--ink-fixed); --text-secondary: #3F3178; --cp-text-soft: #3F3178; --text-muted: #3F3178; --cp-text-mute: #3F3178; color: var(--ink-fixed); }
 html[data-theme="dark"] .btn-submit { --ink: var(--ink-fixed); --cp-ink: var(--ink-fixed); --text-primary: var(--ink-fixed); --cp-text: var(--ink-fixed); --text-secondary: #3F3178; --cp-text-soft: #3F3178; --text-muted: #3F3178; --cp-text-mute: #3F3178; }
+
+/* 6G.6 Giải nghĩa */
+.feedback { white-space: pre-line; text-align: center; }
+.feedback:not(:empty) { border-radius: 18px; }
+.rs-word.has-meaning { appearance: none; background: none; border: 0; padding: 4px 2px; margin: 0; min-height: 32px; font: inherit; color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.rs-meaning { display: block; margin-top: 6px; font-weight: 600; font-size: 13px; }
