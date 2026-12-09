@@ -228,6 +228,10 @@
         paw: { name: 'dấu chân', rows: ['.XX.XX.', '.XX.XX.', '.......', '.XXXXX.', 'XXXXXXX', 'XXXXXXX'] },
         strawberry: { name: 'quả dâu', rows: ['.XXXXX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'] },
         cake: { name: 'bánh kem', rows: ['...X...', '..XXX..', '.XXXXX.', '.XXXXX.', 'XXXXXXX', 'XXXXXXX'] },
+        lantern: { name: 'đèn lồng', rows: ['...X...', '.XXXXX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '...X...'] },
+        fish: { name: 'chú cá', rows: ['.XXX...', 'XXXXX.X', 'XXXXXXX', 'XXXXX.X', '.XXX...'] },
+        rocket: { name: 'tên lửa', rows: ['...X...', '..XXX..', '..XXX..', '.XXXXX.', 'XXXXXXX', 'X.XXX.X'] },
+        ball: { name: 'quả bóng', rows: ['..XXX..', '.XXXXX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..'] },
         crown: { name: 'vương miện', rows: ['X..X..X', 'XX.X.XX', 'XXXXXXX', 'XXXXXXX', 'XXXXXXX', '.XXXXX.'] }
     };
     var STEP_X = 46, STEP_Y = 52; // nửa bước: 23 / 26 → tầng trên đè đúng 4 thẻ dưới

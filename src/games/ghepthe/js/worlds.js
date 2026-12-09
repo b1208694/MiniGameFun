@@ -45,6 +45,38 @@
             deco: ['🎀', '☕', '🍬', '🎂', '🧈', '✨'],
             stages: ['Mẻ bánh quy', 'Tiệm donut', 'Cupcake hồng', 'Bánh sừng bò', 'Bánh waffle sáng', 'Bánh kem sinh nhật',
                 'Kẹo mút cầu vồng', 'Pudding mềm', 'Sô-cô-la nóng', 'Bánh pie táo', 'Bỏng ngô rạp phim', 'Siêu bánh cưới']
+        },
+        {
+            id: 'tet', themeId: 'tet_festival', name: 'Tết & Lễ hội', badge: '🧧', place: 'Phố hoa Tết',
+            needStars: 70, extraTypes: 1, mechanics: ['facedown', 'ice', 'stack'], intro: null, shape: 'lantern',
+            bg: 'linear-gradient(160deg,#FFB3A7,#FF6B6B)', mapBg: 'linear-gradient(180deg,#FFD9D0 0%,#FFF4DC 55%,#FFC9C9 100%)',
+            deco: ['🏮', '🌸', '🧨', '🎋', '🎆', '✨'],
+            stages: ['Dọn nhà đón Tết', 'Chợ hoa xuân', 'Mâm ngũ quả', 'Bao lì xì đỏ', 'Nồi bánh chưng', 'Đêm giao thừa',
+                'Múa lân sư rồng', 'Phố đi bộ rực rỡ', 'Hội xuân làng quê', 'Rằm trăng sáng', 'Lễ hội đèn lồng', 'Pháo hoa bất tận']
+        },
+        {
+            id: 'sea', themeId: 'blue_sea', name: 'Biển xanh', badge: '🐠', place: 'Rạn san hô',
+            needStars: 100, extraTypes: 1, mechanics: ['facedown', 'ice', 'stack'], intro: null, shape: 'fish',
+            bg: 'linear-gradient(160deg,#9BF0E0,#4FB3F6)', mapBg: 'linear-gradient(180deg,#CDEFFF 0%,#EAFBFF 55%,#BFE8F7 100%)',
+            deco: ['🌊', '🐚', '🌿', '🦀', '⚓', '☀️'],
+            stages: ['Bãi cát trắng', 'Rạn san hô', 'Hang sò ngọc', 'Đàn cá nhiệt đới', 'Rừng tảo biển', 'Cá mập tuần tra',
+                'Vịnh rùa biển', 'Hầm tàu đắm', 'Đảo cua đỏ', 'Vực sâu xanh thẳm', 'Bầy cá heo', 'Cung điện đại dương']
+        },
+        {
+            id: 'space', themeId: 'outer_space', name: 'Vũ trụ', badge: '🚀', place: 'Trạm vũ trụ',
+            needStars: 130, extraTypes: 2, mechanics: ['facedown', 'ice', 'stack'], intro: null, shape: 'rocket',
+            bg: 'linear-gradient(160deg,#B8A9FF,#3C4BB5)', mapBg: 'linear-gradient(180deg,#D9D3FF 0%,#EEF0FF 55%,#C9CCF5 100%)',
+            deco: ['⭐', '🌙', '🪐', '☄️', '🛰️', '✨'],
+            stages: ['Bệ phóng tên lửa', 'Quỹ đạo Trái Đất', 'Trạm vũ trụ', 'Mặt trăng im lặng', 'Bão sao chổi', 'Cánh đồng thiên thạch',
+                'Sao Hỏa đỏ rực', 'Vành đai sao Thổ', 'Tàu người ngoài hành tinh', 'Hố đen xa xôi', 'Dải Ngân Hà', 'Tận cùng vũ trụ']
+        },
+        {
+            id: 'sports', themeId: 'sports_arena', name: 'Thể thao', badge: '⚽', place: 'Sân đấu',
+            needStars: 160, extraTypes: 2, mechanics: ['facedown', 'ice', 'stack'], intro: null, shape: 'ball',
+            bg: 'linear-gradient(160deg,#C9F28A,#4FD08F)', mapBg: 'linear-gradient(180deg,#DDF8C6 0%,#F4FFE8 55%,#C8F0D8 100%)',
+            deco: ['🏟️', '📣', '🥅', '🚩', '🏅', '☀️'],
+            stages: ['Khởi động sân cỏ', 'Sân bóng rổ', 'Sân tennis', 'Bể bơi trong nhà', 'Sân bóng chuyền', 'Trận chung kết',
+                'Võ đài quyền anh', 'Sân gôn xanh', 'Sân cầu lông', 'Đường đua điền kinh', 'Lễ trao huy chương', 'Đấu trường vô địch']
         }
     ];
 
