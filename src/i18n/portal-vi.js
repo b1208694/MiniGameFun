@@ -128,6 +128,8 @@ MiniI18n.register("vi", {
     "ach.tier.10": "Đồng",
     "ach.tier.25": "Bạc",
     "ach.tier.50": "Vàng",
+    "ach.tierBadge": "Bậc {tier}",
+    "ach.tierBadge.locked": "Bậc {tier} (chưa mở)",
     "ach.winGame.ghepthe": "Ghép Thẻ",
     "ach.winGame.tienganh1v1": "Tiếng Anh",
     "ach.winGame.caro1v1": "Caro",
