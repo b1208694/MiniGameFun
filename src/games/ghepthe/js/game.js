@@ -487,14 +487,23 @@ class MiniGameEngine {
     }
 
     /** Bắt đầu màn `num` của khu `worldId` (bàn cố định theo seed: mọi người cùng một bàn) */
-    startStage(worldId, num) {
+    startStage(worldId, num, carry = null) {
         const world = GTWorlds.get(worldId);
         if (!world) { this.openLobby(); return; }
         const n = Math.min(Math.max(1, num | 0), GTWorlds.STAGES_PER_WORLD);
         if (!GTWorlds.isWorldOpen(world) || !GTWorlds.isStageOpen(worldId, n)) { this.openMap(worldId); return; }
         this.applyTheme(world.themeId);
         const info = this.stageConfig(worldId, n);
-        this.startLevel(info.tier, null, null, { worldId, num: n, cfg: info.cfg, timeGoal: info.timeGoal, rng: dailyMulberry32(info.seed) });
+        this.startLevel(info.tier, null, null, { worldId, num: n, cfg: info.cfg, timeGoal: info.timeGoal, rng: dailyMulberry32(info.seed), carry });
+    }
+
+    /** Trợ giúp mang theo (trả bằng xu, 6I.3): cộng lượt vào ván mới; chỉ lưu trên máy, không đổi điểm gửi Portal */
+    applyCarry(kinds) {
+        this.carried = [];
+        if (!kinds || !kinds.length || !window.GTMeta) return;
+        GTMeta.payCarry(kinds).forEach(k => {
+            if (this.powerups[k]) { this.powerups[k].count++; this.carried.push(k); }
+        });
     }
 
     nextStageNum() {
@@ -719,6 +728,7 @@ class MiniGameEngine {
             shuffle: { count: 1, giftClaimed: false, name: 'Xáo trộn thẻ bài' }
         };
         this.reviveClaimed = false;
+        this.applyCarry(stageOpts ? stageOpts.carry : null);
 
         const cfg = stageOpts ? stageOpts.cfg : LEVEL_CONFIGS[this.currentLevel - 1];
         this.trayCap = cfg.trayCap || 7;
@@ -1417,6 +1427,18 @@ class MiniGameEngine {
         ];
         if (opened.length) stats.push({ label: 'Khu mới mở', value: opened.map(w => w.badge + ' ' + w.name).join(', ') });
         else if (newBest) stats.push({ label: 'Sao', value: 'Kỷ lục mới!' });
+        // 6I.3: xu + rương sao (chỉ lưu trên máy, không ảnh hưởng điểm gửi Portal).
+        // Màn kết quả chung chỉ hiện tối đa 4 dòng: gộp rương vào dòng Xu và bỏ dòng "Trợ giúp" (đã phản ánh ở số sao).
+        if (window.GTMeta) {
+            const gain = GTMeta.awardWin(stars);
+            const chests = GTMeta.openChests(after);
+            let chestXu = 0;
+            chests.forEach(c => { chestXu += c.xu; });
+            let value = `+${gain + chestXu} (có ${GTMeta.xu()})`;
+            if (chests.length) value += ' · 🎁 Rương sao: ' + chests.map(c => `${c.card.e} ${c.card.n}${c.dup ? ' (trùng)' : ' (thẻ mới!)'}`).join(', ');
+            stats.splice(2, 1);
+            stats.push({ label: 'Xu', value });
+        }
 
         document.getElementById('win-modal')?.classList.add('hidden');
         document.getElementById('game-over-modal')?.classList.add('hidden');
