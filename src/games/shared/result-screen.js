@@ -76,25 +76,44 @@
         a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove();
         global.setTimeout(() => URL.revokeObjectURL(href), 4000);
     }
-    /** Trả "shared" | "saved" | "cancelled" | "error". */
+    /** Chép chữ vào clipboard; có phương án dự phòng execCommand cho WebView/iframe chưa cấp quyền clipboard-write. */
+    async function copyText(str) {
+        try { if (global.navigator.clipboard) { await global.navigator.clipboard.writeText(str); return true; } } catch (_) {}
+        try {
+            const ta = document.createElement("textarea");
+            ta.value = str; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
+            document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok;
+        } catch (_) { return false; }
+    }
+    /** Trả "shared" | "saved" | "copied" | "cancelled" | "error".
+     *  Thứ tự: share kèm ảnh → share chữ + link → tải ảnh + chép link.
+     *  Lỗi NotAllowedError (iframe thiếu quyền web-share, hết user activation) không được nuốt im lặng. */
     async function shareCard(info) {
-        let blob;
-        try { blob = await renderCard(info); } catch (_) { return "error"; }
+        let blob = null;
+        try { blob = await renderCard(info); } catch (_) {}
         const text = tr("rs.share.text", { name: info.playerName, score: Number(info.score).toLocaleString(loc()), label: info.scoreLabel, game: info.gameName })
             + (info.challenge ? tr("rs.share.challenge") : tr("rs.share.try"));
-        const file = new File([blob], "ket-qua-" + (info.gameId || "minigame") + ".png", { type: "image/png" });
+        const fileName = "ket-qua-" + (info.gameId || "minigame") + ".png";
         const nav = global.navigator;
-        try {
-            if (nav.canShare && nav.share && nav.canShare({ files: [file] })) {
-                await nav.share({ files: [file], title: info.gameName, text, url: info.url || undefined });
+        if (nav.share) {
+            try {
+                const file = blob ? new File([blob], fileName, { type: "image/png" }) : null;
+                if (file && nav.canShare && nav.canShare({ files: [file] })) {
+                    await nav.share({ files: [file], title: info.gameName, text, url: info.url || undefined });
+                    return "shared";
+                }
+            } catch (err) { if (err && err.name === "AbortError") return "cancelled"; }
+            try {
+                await nav.share({ title: info.gameName, text, url: info.url || undefined });
                 return "shared";
-            }
-        } catch (err) { if (err && err.name === "AbortError") return "cancelled"; }
-        download(blob, file.name);
-        try { if (nav.clipboard && info.url) await nav.clipboard.writeText(text + " " + info.url); } catch (_) {}
-        return "saved";
+            } catch (err) { if (err && err.name === "AbortError") return "cancelled"; }
+        }
+        const copied = await copyText(info.url ? text + " " + info.url : text);
+        if (blob) { try { download(blob, fileName); } catch (_) {} }
+        if (copied) return blob ? "saved" : "copied";
+        return blob ? "saved" : "error";
     }
-    const ShareCard = { info: cardInfo, render: renderCard, share: shareCard };
+    const ShareCard = { info: cardInfo, render: renderCard, share: shareCard, copyText };
 
     function show(opts) {
         opts = opts || {};
@@ -177,8 +196,9 @@
             const r = await shareCard(cardInfo(opts, score));
             btn.disabled = false;
             if (r === "saved") btn.textContent = tr("rs.saved");
+            else if (r === "copied") btn.textContent = tr("rs.copied");
             else if (r === "error") btn.textContent = tr("rs.shareFail");
-            if (r === "saved" || r === "error") global.setTimeout(() => { btn.textContent = old; }, 2600);
+            if (r === "saved" || r === "copied" || r === "error") global.setTimeout(() => { btn.textContent = old; }, 2600);
         });
         if (opts.extraAction && typeof opts.extraAction.onClick === "function") {
             const extra = document.createElement("button");

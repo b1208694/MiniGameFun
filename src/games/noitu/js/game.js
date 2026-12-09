@@ -782,14 +782,19 @@ function shareResult() {
     try { url = (window.parent !== window ? window.parent.location.href : window.location.href).split('?')[0]; } catch (e) {}
     if (!url || url.startsWith('about:') || url === 'srcdoc') url = window.location.href.split(/[?#]/)[0];
 
+    const copy = () => {
+        const full = `${text} ${url}`;
+        const done = (ok) => showToast(ok ? '📋 Đã chép lời thách đấu và liên kết!' : text);
+        if (window.ShareCard && ShareCard.copyText) { ShareCard.copyText(full).then(done); return; }
+        if (navigator.clipboard) navigator.clipboard.writeText(full).then(() => done(true), () => done(false));
+        else done(false);
+    };
     if (navigator.share) {
-        navigator.share({ title: 'Nối Từ Vui', text, url }).catch(() => {});
+        // AbortError = tự đóng bảng chia sẻ; lỗi khác (iframe thiếu quyền, WebView) → chép link thay vì im lặng
+        navigator.share({ title: 'Nối Từ Vui', text, url }).catch((err) => { if (!err || err.name !== 'AbortError') copy(); });
         return;
     }
-    navigator.clipboard?.writeText(`${text} ${url}`).then(
-        () => showToast('📋 Đã copy lời thách đấu!'),
-        () => showToast(text)
-    );
+    copy();
 }
 
 function bindUI() {

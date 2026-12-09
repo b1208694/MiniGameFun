@@ -161,7 +161,8 @@
         btn.disabled = true;
         const r = await ShareCard.share(ShareCard.info({ gameId: "hoctoan", seed: o.seed, scoreLabel: this.tr("điểm", "points") }, o.rawScore));
         btn.disabled = false;
-        if (r === "saved") { btn.textContent = this.tr("Đã lưu ảnh", "Image saved"); setTimeout(() => { btn.textContent = old; }, 2600); }
+        const msg = r === "saved" ? this.tr("Đã lưu ảnh", "Image saved") : r === "copied" ? this.tr("Đã chép liên kết", "Link copied") : r === "error" ? this.tr("Chưa chia sẻ được", "Couldn't share") : "";
+        if (msg) { btn.textContent = msg; setTimeout(() => { btn.textContent = old; }, 2600); }
       });
       $("res-retry").addEventListener("click", () => this.resultAction("retry"));
       $("res-home").addEventListener("click", () => this.resultAction("home"));

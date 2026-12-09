@@ -731,6 +731,9 @@ body {
     display: none;
 }
 
+/* Modal chia sẻ mở từ màn kết quả chung (.rs-overlay z-index 2147482000) → phải nằm trên nó, nếu không bấm "Chia sẻ" trông như không phản hồi. */
+#share-modal { z-index: 2147482500; }
+
 .modal-card {
     background: var(--bgl-ffffff);
     width: 100%;
@@ -940,7 +943,7 @@ body {
     opacity: 0;
     pointer-events: none;
     transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), color 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    z-index: 2000;
+    z-index: 2147483000; /* trên cả màn kết quả chung và modal chia sẻ */
 }
 
 .toast.show {

@@ -282,7 +282,7 @@ body {
 
 /* ───────── Toast ───────── */
 .toast-msg {
-    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 200;
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2147483000; /* trên màn kết quả chung */
     background: #1E293B; color: #fff; padding: 10px 18px; border-radius: 999px;
     font-weight: 800; font-size: 14px; max-width: 92vw; text-align: center; box-shadow: var(--shadow-md);
 }

@@ -1950,15 +1950,17 @@ class MiniGameEngine {
             return null;
         };
 
+        // AbortError = người dùng tự đóng bảng chia sẻ → im lặng; lỗi khác (iframe thiếu quyền web-share, WebView...) → chép link + báo toast.
+        const onFail = (err) => { if (!err || err.name !== 'AbortError') this.copyShareLink(); };
         if (navigator.share) {
             const withImageShare = tryShareWithImage();
             if (withImageShare) {
-                withImageShare.catch(() => {
-                    // Fallback: share text + link nếu share ảnh thất bại
-                    navigator.share({ title: 'Siêu Ghép Thẻ', text, url }).catch(() => {});
+                withImageShare.catch((err) => {
+                    if (err && err.name === 'AbortError') return;
+                    navigator.share({ title: 'Siêu Ghép Thẻ', text, url }).catch(onFail);
                 });
             } else {
-                navigator.share({ title: 'Siêu Ghép Thẻ', text, url }).catch(() => {});
+                navigator.share({ title: 'Siêu Ghép Thẻ', text, url }).catch(onFail);
             }
         } else {
             this.copyShareLink();

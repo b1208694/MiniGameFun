@@ -23,6 +23,7 @@ MiniI18n.register("en", {
     "rs.levelUp": "Level up!",
     "rs.newAchievement": "New achievement",
     "rs.saved": "Image saved and link copied",
+    "rs.copied": "Link copied",
     "rs.shareFail": "Couldn't share",
     "rs.card.challenge": "Can you beat it?",
     "rs.card.try": "Try to beat me!",

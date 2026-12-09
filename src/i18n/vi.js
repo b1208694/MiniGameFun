@@ -23,6 +23,7 @@ MiniI18n.register("vi", {
     "rs.levelUp": "Lên cấp!",
     "rs.newAchievement": "Chiến tích mới",
     "rs.saved": "Đã lưu ảnh và chép liên kết",
+    "rs.copied": "Đã chép liên kết",
     "rs.shareFail": "Chưa chia sẻ được",
     "rs.card.challenge": "Bạn có vượt được không?",
     "rs.card.try": "Bạn thử vượt mình nhé!",
