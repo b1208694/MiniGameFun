@@ -46,6 +46,7 @@
             '  <div class="gt-avatar" aria-hidden="true">🙂</div>' +
             '  <div class="gt-pname"><span id="gt-player-name">Bạn</span><small>Người chơi</small></div>' +
             '  <span class="gt-sp"></span>' +
+            '  <span class="gt-chip" title="Xu">🪙 <b id="gt-total-xu">0</b></span>' +
             '  <span class="gt-chip" title="Tổng số sao">⭐ <b id="gt-total-stars">0</b></span>' +
             '</div>' +
             '<h1 class="gt-title">Ghép <span>Thẻ</span></h1>' +
@@ -59,6 +60,7 @@
             '  <button type="button" class="gt-mode" id="gt-endless"><span class="gt-mi">♾️</span>Vô tận<small id="gt-endless-sub">Vượt càng nhiều vòng càng tốt</small></button>' +
             '</div>' +
             '<div class="gt-bottom">' +
+            '  <button type="button" class="gt-icon-btn" id="gt-lobby-coll" aria-label="Bộ sưu tập thẻ">🃏</button>' +
             '  <button type="button" class="gt-icon-btn" id="gt-help" aria-label="Cách chơi">❔</button>' +
             '  <button type="button" class="gt-icon-btn" id="gt-sound" aria-label="Bật hoặc tắt âm thanh">🔊</button>' +
             '</div>';
@@ -95,11 +97,35 @@
             '  <div class="gt-boss-note hidden" id="gt-sheet-boss">👑 <b>Màn trùm</b> — ít thời gian hơn, nhiều loại thẻ hơn. Qua được là xong một chặng!</div>' +
             '  <div class="gt-goals" id="gt-sheet-goals"></div>' +
             '  <p class="gt-best" id="gt-sheet-best"></p>' +
+            '  <div class="gt-carry" id="gt-sheet-carry">' +
+            '    <div class="gt-carry-head"><b>🎒 Mang theo</b><span class="gt-chip">🪙 <b id="gt-carry-xu">0</b></span></div>' +
+            '    <small id="gt-carry-sub"></small>' +
+            '    <div class="gt-carry-list" id="gt-carry-list" role="group" aria-label="Trợ giúp mang theo"></div>' +
+            '  </div>' +
+            '  <button type="button" class="gt-link" id="gt-sheet-coll">🃏 Bộ sưu tập thẻ <span id="gt-sheet-coll-n"></span></button>' +
             '  <button type="button" class="gt-btn gt-go" id="gt-sheet-go">BẮT ĐẦU</button>' +
             '</div>';
         document.body.appendChild(sheet);
 
+        /* ---------- Bộ sưu tập thẻ ---------- */
+        var coll = this.collEl = el('div', 'gt-screen gt-coll hidden');
+        coll.id = 'gt-coll';
+        coll.setAttribute('role', 'dialog');
+        coll.setAttribute('aria-modal', 'true');
+        coll.setAttribute('aria-label', 'Bộ sưu tập thẻ');
+        coll.innerHTML =
+            '<div class="gt-map-head">' +
+            '  <button type="button" class="gt-icon-btn" id="gt-coll-back" aria-label="Đóng bộ sưu tập">←</button>' +
+            '  <div class="gt-map-title"><span>🃏 Bộ sưu tập thẻ</span><small id="gt-coll-sub"></small></div>' +
+            '  <span class="gt-chip">🪙 <b id="gt-coll-xu">0</b></span>' +
+            '</div>' +
+            '<div class="gt-coll-body" id="gt-coll-body"></div>';
+        document.body.appendChild(coll);
+
         /* ---------- Sự kiện ---------- */
+        coll.querySelector('#gt-coll-back').addEventListener('click', function () { click(); self.closeCollection(); });
+        lobby.querySelector('#gt-lobby-coll').addEventListener('click', function () { click(); self.openCollection(); });
+        sheet.querySelector('#gt-sheet-coll').addEventListener('click', function () { click(); self.openCollection(); });
         lobby.querySelector('#gt-cta').addEventListener('click', function () {
             var w = GTWorlds.list[self.selected];
             if (!GTWorlds.isWorldOpen(w)) {
@@ -139,7 +165,7 @@
         sheet.addEventListener('click', function (e) { if (e.target === sheet) self.closeSheet(); });
         sheet.querySelector('#gt-sheet-go').addEventListener('click', function () {
             if (!self.sheetStage) return;
-            click(); self.play(self.sheetStage.worldId, self.sheetStage.num);
+            click(); self.play(self.sheetStage.worldId, self.sheetStage.num, self.carry);
         });
 
         var car = lobby.querySelector('#gt-carousel');
@@ -167,7 +193,8 @@
 
         document.addEventListener('keydown', function (e) {
             if (e.key !== 'Escape') return;
-            if (!self.sheetEl.classList.contains('hidden')) self.closeSheet();
+            if (!self.collEl.classList.contains('hidden')) self.closeCollection();
+            else if (!self.sheetEl.classList.contains('hidden')) self.closeSheet();
             else if (!self.mapEl.classList.contains('hidden')) self.showLobby();
         });
     };
@@ -183,6 +210,7 @@
         this.lobbyEl.classList.add('hidden');
         this.mapEl.classList.add('hidden');
         this.sheetEl.classList.add('hidden');
+        this.collEl.classList.add('hidden');
         document.documentElement.classList.remove('gt-in-lobby');
     };
 
@@ -190,10 +218,10 @@
         return document.documentElement.classList.contains('gt-in-lobby');
     };
 
-    GTLobby.prototype.play = function (worldId, num) {
+    GTLobby.prototype.play = function (worldId, num, carry) {
         this.hideAll();
         GTWorlds.setLastWorld(worldId);
-        this.engine.startStage(worldId, num);
+        this.engine.startStage(worldId, num, carry || null);
     };
 
     /* ---------------- Sảnh ---------------- */
@@ -207,6 +235,7 @@
         try { if (global.PlayerName) name = global.PlayerName.get(); } catch (e) {}
         this.lobbyEl.querySelector('#gt-player-name').textContent = name;
         this.lobbyEl.querySelector('#gt-total-stars').textContent = GTWorlds.totalStars();
+        this.lobbyEl.querySelector('#gt-total-xu').textContent = GTMeta.xu();
         this.lobbyEl.querySelector('#gt-resume').classList.toggle('hidden', !this.engine.isRoundActive());
         this.syncSound();
 
@@ -403,6 +432,8 @@
             '<div class="gt-goal">⭐ <span>Không dùng trợ giúp, không hoàn tác</span></div>';
         s.querySelector('#gt-sheet-best').textContent = best ? 'Tốt nhất: ' + starsText(best) : 'Chưa qua màn này';
         s.querySelector('#gt-sheet-go').textContent = best ? 'CHƠI LẠI' : 'BẮT ĐẦU';
+        this.carry = [];
+        this.renderCarry();
         s.classList.remove('hidden');
         // Ảnh xem trước cần kích thước thật của khung: vẽ sau khi bảng đã hiện
         var self = this;
@@ -438,6 +469,75 @@
             box.appendChild(d);
         });
         if (label) box.appendChild(el('span', 'gt-preview-lbl', label));
+    };
+
+    /** Trợ giúp mang theo: tối đa 2 lượt, mỗi lượt trả bằng xu khi bấm BẮT ĐẦU (6I.3) */
+    GTLobby.prototype.renderCarry = function () {
+        var self = this, M = GTMeta;
+        var xu = M.xu();
+        var list = this.sheetEl.querySelector('#gt-carry-list');
+        list.replaceChildren();
+        this.sheetEl.querySelector('#gt-carry-xu').textContent = xu;
+        this.sheetEl.querySelector('#gt-carry-sub').textContent =
+            'Thêm 1 lượt cho mỗi mục · ' + M.CARRY_COST + ' xu / lượt · tối đa ' + M.MAX_CARRY + ' lượt';
+        M.HELPERS.forEach(function (h) {
+            var on = self.carry.indexOf(h.id) !== -1;
+            var can = on || (self.carry.length < M.MAX_CARRY && (self.carry.length + 1) * M.CARRY_COST <= xu);
+            var b = el('button', 'gt-carry-btn' + (on ? ' is-on' : ''));
+            b.type = 'button';
+            b.setAttribute('data-helper', h.id);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            b.disabled = !can;
+            b.innerHTML = '<span aria-hidden="true">' + h.icon + '</span><b>' + h.name + '</b><small>' + (on ? 'Đã chọn' : '+1 · ' + M.CARRY_COST + ' xu') + '</small>';
+            b.addEventListener('click', function () {
+                click();
+                var i = self.carry.indexOf(h.id);
+                if (i === -1) self.carry.push(h.id); else self.carry.splice(i, 1);
+                self.renderCarry();
+            });
+            list.appendChild(b);
+        });
+        this.sheetEl.querySelector('#gt-sheet-coll-n').textContent = '(' + M.ownedCount() + '/' + M.CARDS.length + ')';
+    };
+
+    /* ---------------- Bộ sưu tập thẻ ---------------- */
+    GTLobby.prototype.openCollection = function () {
+        var M = GTMeta, c = this.collEl;
+        var total = GTWorlds.totalStars();
+        c.querySelector('#gt-coll-xu').textContent = M.xu();
+        var due = M.chestsDue(total);
+        c.querySelector('#gt-coll-sub').textContent = 'Đã có ' + M.ownedCount() + '/' + M.CARDS.length + ' thẻ · ' +
+            (due ? due + ' rương chờ mở (thắng một màn để mở)' : 'Rương kế tiếp: còn ' + M.starsToNextChest(total) + ' ⭐');
+        var body = c.querySelector('#gt-coll-body');
+        body.replaceChildren();
+        GTWorlds.list.forEach(function (w) {
+            var cards = M.CARDS.filter(function (k) { return k.world === w.id; });
+            var have = cards.filter(function (k) { return M.owns(k.id); }).length;
+            var sec = el('section', 'gt-coll-sec');
+            sec.appendChild(el('h3', null, w.badge + ' ' + w.name + ' <small>' + have + '/' + cards.length + '</small>'));
+            var grid = el('div', 'gt-coll-grid');
+            cards.forEach(function (k) {
+                var own = M.owns(k.id);
+                var d = el('div', 'gt-ccard r' + k.r + (own ? ' is-own' : ' is-miss'));
+                d.setAttribute('data-card', k.id);
+                d.setAttribute('role', 'img');
+                d.setAttribute('aria-label', own ? k.n + (M.copies(k.id) > 1 ? ', có ' + M.copies(k.id) + ' thẻ' : '') : 'Thẻ chưa có');
+                d.innerHTML = own
+                    ? '<span class="gt-ce" aria-hidden="true">' + k.e + '</span><b>' + k.n + '</b>' + (M.copies(k.id) > 1 ? '<i>×' + M.copies(k.id) + '</i>' : '')
+                    : '<span class="gt-ce" aria-hidden="true">?</span><b>Chưa có</b>';
+                grid.appendChild(d);
+            });
+            sec.appendChild(grid);
+            body.appendChild(sec);
+        });
+        body.appendChild(el('p', 'gt-coll-note', 'Cứ ' + M.CHEST_EVERY + ' ⭐ thu được mở một rương: +' + M.CHEST_XU + ' xu và 1 thẻ. Thẻ trùng đổi thành +' + M.DUP_XU + ' xu. Xu và thẻ chỉ lưu trên máy này.'));
+        c.classList.remove('hidden');
+        setTimeout(function () { try { c.querySelector('#gt-coll-back').focus({ preventScroll: true }); } catch (e) {} }, 30);
+    };
+
+    GTLobby.prototype.closeCollection = function () {
+        this.collEl.classList.add('hidden');
+        if (!this.sheetEl.classList.contains('hidden')) this.renderCarry();
     };
 
     GTLobby.prototype.closeSheet = function () { this.sheetEl.classList.add('hidden'); };

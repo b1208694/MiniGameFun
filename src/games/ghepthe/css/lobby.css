@@ -249,3 +249,34 @@ html[data-theme="dark"] .gt-node.is-cur { --ink: var(--ink-fixed); --cp-ink: var
 html[data-theme="dark"] .gt-node.is-boss.is-lock { --ink: var(--ink-fixed); --cp-ink: var(--ink-fixed); --text-primary: var(--ink-fixed); --cp-text: var(--ink-fixed); --text-secondary: #3F3178; --cp-text-soft: #3F3178; --text-muted: #3F3178; --cp-text-mute: #3F3178; color: var(--ink-fixed); }
 html[data-theme="dark"] .gt-sheet-num { --ink: var(--ink-fixed); --cp-ink: var(--ink-fixed); --text-primary: var(--ink-fixed); --cp-text: var(--ink-fixed); --text-secondary: #3F3178; --cp-text-soft: #3F3178; --text-muted: #3F3178; --cp-text-mute: #3F3178; color: var(--ink-fixed); }
 html[data-theme="dark"] .gt-mini.is-down { --ink: var(--ink-fixed); --cp-ink: var(--ink-fixed); --text-primary: var(--ink-fixed); --cp-text: var(--ink-fixed); --text-secondary: #3F3178; --cp-text-soft: #3F3178; --text-muted: #3F3178; --cp-text-mute: #3F3178; color: var(--ink-fixed); }
+
+
+/* ===== Giữ chân (6I.3): xu, mang theo, bộ sưu tập thẻ ===== */
+.gt-top .gt-chip { padding: 3px 9px; font-size: 14px; }
+.gt-carry { margin-top: 12px; padding: 10px 12px; background: var(--cp-paper); border: var(--cp-border); border-radius: 18px; }
+.gt-carry-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--cp-font-display); font-size: 16px; }
+.gt-carry small { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--cp-text-mute); }
+.gt-carry-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.gt-carry-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 64px; padding: 6px 4px; border: 2.5px solid var(--cp-edge); border-radius: 14px; background: var(--cp-cream); color: var(--cp-ink); box-shadow: 0 3px 0 var(--cp-edge); cursor: pointer; font-size: 13px; line-height: 1.15; }
+.gt-carry-btn span { font-size: 20px; }
+.gt-carry-btn small { margin: 0; font-size: 11.5px; }
+.gt-carry-btn.is-on { background: var(--cp-mint); color: var(--ink-fixed); }
+.gt-carry-btn.is-on small { color: var(--ink-fixed); }
+.gt-carry-btn:disabled { opacity: .5; cursor: not-allowed; }
+.gt-carry-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+.gt-link { display: block; width: 100%; min-height: 46px; margin-top: 10px; border: 2.5px solid var(--cp-edge); border-radius: 14px; background: var(--cp-paper); color: var(--cp-ink); font-family: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
+.gt-coll { z-index: 960; }
+.gt-coll-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px calc(var(--g-safe-right) + 14px) 18px calc(var(--g-safe-left) + 14px); overscroll-behavior: contain; }
+.gt-coll-sec h3 { margin: 12px 0 8px; font-family: var(--cp-font-display); font-size: 17px; }
+.gt-coll-sec h3 small { font-size: 13px; color: var(--cp-text-mute); }
+.gt-coll-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.gt-ccard { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 92px; padding: 8px 4px; border: var(--cp-border); border-radius: 16px; box-shadow: 0 3px 0 var(--cp-edge); text-align: center; background: var(--cp-paper); }
+.gt-ccard .gt-ce { font-size: 34px; line-height: 1.1; }
+.gt-ccard b { font-size: 12.5px; line-height: 1.15; }
+.gt-ccard i { position: absolute; top: 3px; right: 6px; font-style: normal; font-weight: 800; font-size: 12px; }
+.gt-ccard.r2 { background: var(--bgl-ddf7ff); }
+.gt-ccard.r3 { background: var(--cp-yellow); color: var(--ink-fixed); }
+.gt-ccard.is-miss { background: var(--bgl-d9d2ee); color: var(--cp-text-mute); box-shadow: none; border-style: dashed; }
+.gt-coll-note { margin: 14px 0 0; font-size: 12.5px; font-weight: 700; color: var(--cp-text-soft); text-align: center; }
+@media (min-width: 560px) { .gt-coll-grid { grid-template-columns: repeat(6, 1fr); } .gt-coll-body { max-width: 760px; width: 100%; margin: 0 auto; } }
+@media (max-height: 520px) and (orientation: landscape) { .gt-coll-grid { grid-template-columns: repeat(6, 1fr); } .gt-ccard { min-height: 84px; } }
