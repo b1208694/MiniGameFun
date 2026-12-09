@@ -19,6 +19,30 @@
     }
     global.achievementLabel = achievementLabel;
 
+    /** Bậc chiến tích (Đồng/Bạc/Vàng) theo ngưỡng thắng; chỉ áp cho chiến tích bậc thang win_<game>_<n> và caro_master. */
+    const TIER_KEY = { 10: "bronze", 25: "silver", 50: "gold" };
+    function tierOf(ach) {
+        const m = /^win_[a-z0-9]+_(\d+)$/.exec(String(ach.id));
+        const n = m ? Number(m[1]) : (ach.id === "caro_master" ? 10 : 0);
+        return TIER_KEY[n] ? { n, key: TIER_KEY[n] } : null;
+    }
+    /** Huy hiệu SVG tự vẽ (khiên + dải + sao). Chưa mở: xám, viền nét đứt. */
+    function tierBadge(ach, unlocked) {
+        const t = tierOf(ach);
+        if (!t) return "";
+        const name = tr("ach.tier." + t.n);
+        const label = tr(unlocked ? "ach.tierBadge" : "ach.tierBadge.locked", { tier: name });
+        return `<span class="tier-badge tier-${t.key}${unlocked ? " earned" : ""}" role="img" aria-label="${esc(label)}" title="${esc(label)}">
+            <svg viewBox="0 0 32 36" width="28" height="32" aria-hidden="true" focusable="false">
+                <path class="tb-ribbon" d="M9 2h14l-3 10H12z"/>
+                <circle class="tb-disc" cx="16" cy="22" r="11"/>
+                <circle class="tb-ring" cx="16" cy="22" r="7.5"/>
+                <path class="tb-star" d="M16 16.6l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z"/>
+            </svg>
+            <span class="tier-badge-txt">${esc(name)}</span>
+        </span>`;
+    }
+
     const AVATARS = ["🧑‍🚀", "🦊", "🐉", "🐱", "🐻", "🐰", "🤖", "🦁"];
 
     class AchievementsAndProfileUI {
@@ -62,6 +86,7 @@
                                 <div class="trophy-icon-3d">${Emoji3D.render(ach.icon)}</div>
                                 <span class="game-tag">${unlocked ? tr("ach.unlocked") : `${cur}/${ach.target}`}</span>
                             </div>
+                            ${tierBadge(ach, unlocked)}
                             <h3 style="font-size:1.02rem;font-weight:900;">${esc(achievementLabel(ach, "title"))}</h3>
                             <p style="font-size:0.84rem;color:var(--text-secondary);">${esc(achievementLabel(ach, "desc"))}</p>
                             <div class="trophy-progress-bar">

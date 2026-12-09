@@ -602,3 +602,39 @@ html[data-fx-level="off"] .toast-3d.show .toast-3d-badge { animation: none; }
 .dock-item-icon, .hud-pill-avatar, .trophy-icon-3d, .avatar-choice { line-height: 1; }
 .dock-item-icon .emoji3d { vertical-align: 0; }
 }
+
+/* Huy hiệu chiến tích 3 bậc (Đồng / Bạc / Vàng) - SVG tự vẽ, màu cố định nên dùng được ở cả giao diện tối */
+.tier-badge {
+    --tb-main: #C98A4B; --tb-dark: #7A4A1E; --tb-light: #F2C28F;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    min-height: 32px;
+    padding: 2px 10px 2px 4px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: #2A1B05;
+    background: var(--tb-light);
+    border: 2px solid var(--tb-dark);
+}
+.tier-badge.tier-silver { --tb-main: #AEB8C6; --tb-dark: #4D5868; --tb-light: #E3E8F0; }
+.tier-badge.tier-gold { --tb-main: #F5B82E; --tb-dark: #8A5A00; --tb-light: #FFE08A; }
+.tier-badge svg { display: block; flex: none; }
+.tier-badge .tb-ribbon { fill: var(--tb-dark); }
+.tier-badge .tb-disc { fill: var(--tb-main); stroke: var(--tb-dark); stroke-width: 1.5; }
+.tier-badge .tb-ring { fill: none; stroke: var(--tb-light); stroke-width: 1.2; }
+.tier-badge .tb-star { fill: var(--tb-light); stroke: var(--tb-dark); stroke-width: 0.6; }
+.tier-badge:not(.earned) {
+    background: transparent;
+    border-style: dashed;
+    color: var(--text-secondary, #6B6290);
+    border-color: currentColor;
+}
+.tier-badge:not(.earned) svg { opacity: 0.45; filter: grayscale(1); }
+.tier-badge.earned.tier-gold svg { animation: tier-shine 2.4s ease-in-out infinite; }
+@keyframes tier-shine { 0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 200, 60, 0)); } 50% { filter: drop-shadow(0 0 5px rgba(255, 200, 60, 0.9)); } }
+@media (prefers-reduced-motion: reduce) { .tier-badge.earned.tier-gold svg { animation: none; } }
+html[data-fx-level="off"] .tier-badge.earned.tier-gold svg, html[data-fx-level="lite"] .tier-badge.earned.tier-gold svg { animation: none; }
+html[data-theme="dark"] .tier-badge:not(.earned) { color: var(--ds-text-2, #CFC6EE); }

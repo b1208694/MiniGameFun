@@ -127,6 +127,8 @@ MiniI18n.register("en", {
     "ach.tier.10": "Bronze",
     "ach.tier.25": "Silver",
     "ach.tier.50": "Gold",
+    "ach.tierBadge": "{tier} tier",
+    "ach.tierBadge.locked": "{tier} tier (locked)",
     "ach.winGame.ghepthe": "Tile Match",
     "ach.winGame.tienganh1v1": "English",
     "ach.winGame.caro1v1": "Caro",
