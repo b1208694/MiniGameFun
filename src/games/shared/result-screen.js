@@ -85,6 +85,47 @@
             document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok;
         } catch (_) { return false; }
     }
+    /* ───── Bản APK (Capacitor): WebView Android không có navigator.share → dùng plugin @capacitor/share (+ filesystem để kèm ảnh) ───── */
+    function capPlugins() {
+        const wins = [global];
+        try { if (global.parent && global.parent !== global) wins.push(global.parent); } catch (_) {}
+        for (const w of wins) {
+            try {
+                const C = w.Capacitor;
+                if (C && typeof C.isNativePlatform === "function" && C.isNativePlatform() && C.Plugins && C.Plugins.Share) return C.Plugins;
+            } catch (_) {}
+        }
+        return null;
+    }
+    function blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => resolve(String(r.result).replace(/^data:[^,]*,/, ""));
+            r.onerror = () => reject(r.error);
+            r.readAsDataURL(blob);
+        });
+    }
+    const isCancel = (err) => /cancel/i.test(String((err && (err.message || err.errorMessage)) || err || ""));
+    /** Chia sẻ qua bảng chia sẻ Android. Trả "shared" | "cancelled", hoặc null nếu không phải app / plugin lỗi (để dùng phương án web). */
+    async function nativeShare(o) {
+        const P = capPlugins();
+        if (!P) return null;
+        let files;
+        if (o.blob && P.Filesystem) {
+            try {
+                const res = await P.Filesystem.writeFile({ path: o.fileName || "ket-qua.png", data: await blobToBase64(o.blob), directory: "CACHE" });
+                if (res && res.uri) files = [res.uri];
+            } catch (_) {}
+        }
+        const base = { title: o.title, text: o.text, url: o.url || undefined, dialogTitle: o.title };
+        try { await P.Share.share(files ? Object.assign({ files }, base) : base); return "shared"; }
+        catch (err) { if (isCancel(err)) return "cancelled"; }
+        if (files) {
+            try { await P.Share.share(base); return "shared"; }
+            catch (err) { if (isCancel(err)) return "cancelled"; }
+        }
+        return null;
+    }
     /** Trả "shared" | "saved" | "copied" | "cancelled" | "error".
      *  Thứ tự: share kèm ảnh → share chữ + link → tải ảnh + chép link.
      *  Lỗi NotAllowedError (iframe thiếu quyền web-share, hết user activation) không được nuốt im lặng. */
@@ -95,6 +136,8 @@
             + (info.challenge ? tr("rs.share.challenge") : tr("rs.share.try"));
         const fileName = "ket-qua-" + (info.gameId || "minigame") + ".png";
         const nav = global.navigator;
+        const nat = await nativeShare({ title: info.gameName, text, url: info.url, blob, fileName });
+        if (nat) return nat;
         if (nav.share) {
             try {
                 const file = blob ? new File([blob], fileName, { type: "image/png" }) : null;
@@ -113,7 +156,7 @@
         if (copied) return blob ? "saved" : "copied";
         return blob ? "saved" : "error";
     }
-    const ShareCard = { info: cardInfo, render: renderCard, share: shareCard, copyText };
+    const ShareCard = { info: cardInfo, render: renderCard, share: shareCard, copyText, native: nativeShare };
 
     function show(opts) {
         opts = opts || {};

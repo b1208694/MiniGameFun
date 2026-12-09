@@ -789,6 +789,14 @@ function shareResult() {
         if (navigator.clipboard) navigator.clipboard.writeText(full).then(() => done(true), () => done(false));
         else done(false);
     };
+    if (window.ShareCard && ShareCard.native) {
+        // App Android: bảng chia sẻ native; null = không phải app → dùng Web Share / chép link
+        ShareCard.native({ title: 'Nối Từ Vui', text, url }).then((r) => { if (!r) webShareNoiTu(text, url, copy); });
+        return;
+    }
+    webShareNoiTu(text, url, copy);
+}
+function webShareNoiTu(text, url, copy) {
     if (navigator.share) {
         // AbortError = tự đóng bảng chia sẻ; lỗi khác (iframe thiếu quyền, WebView) → chép link thay vì im lặng
         navigator.share({ title: 'Nối Từ Vui', text, url }).catch((err) => { if (!err || err.name !== 'AbortError') copy(); });

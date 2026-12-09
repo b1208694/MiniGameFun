@@ -1952,6 +1952,16 @@ class MiniGameEngine {
 
         // AbortError = người dùng tự đóng bảng chia sẻ → im lặng; lỗi khác (iframe thiếu quyền web-share, WebView...) → chép link + báo toast.
         const onFail = (err) => { if (!err || err.name !== 'AbortError') this.copyShareLink(); };
+        if (window.ShareCard && ShareCard.native) {
+            // App Android: bảng chia sẻ native (kèm ảnh nếu đã sinh xong); null = không phải app → Web Share bên dưới
+            const nativeDone = ShareCard.native({ title: 'Siêu Ghép Thẻ', text, url, blob: this._shareImageBlob || null, fileName: `sieu-ghep-the-man${this.currentLevel}.jpg` });
+            nativeDone.then((r) => { if (!r) this._shareWeb(text, url, tryShareWithImage, onFail); });
+            return;
+        }
+        this._shareWeb(text, url, tryShareWithImage, onFail);
+    }
+
+    _shareWeb(text, url, tryShareWithImage, onFail) {
         if (navigator.share) {
             const withImageShare = tryShareWithImage();
             if (withImageShare) {

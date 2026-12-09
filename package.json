@@ -58,5 +58,9 @@
     "*.{js,mjs}": [
       "eslint --max-warnings=100"
     ]
+  },
+  "dependencies": {
+    "@capacitor/filesystem": "^7.1.9",
+    "@capacitor/share": "^7.0.4"
   }
 }
