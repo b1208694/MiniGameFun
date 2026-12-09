@@ -1,0 +1,11 @@
+dist/
+android/
+node_modules/
+package-lock.json
+*.min.js
+public/vendor/
+public/assets/
+supabase/
+test-results/
+playwright-report/
+src/games/noitu/js/dictionary*.js
