@@ -1411,8 +1411,8 @@ function updateResumeButtonUI() {
     }
 }
 
-/** Tạo phòng P2P mới */
-function createOnlineRoom() {
+/** Tạo phòng P2P mới. isPrivate: phòng mời riêng (?host=1) thì không hiện ở "Phòng đang chờ". */
+function createOnlineRoom(isPrivate) {
     State.gameMode = 'online_p2p';
     State.online.oppName = '';
     State.online.conn = null;
@@ -1433,6 +1433,11 @@ function createOnlineRoom() {
             codeEl.style.cursor = 'pointer';
         }
 
+        // Phòng công khai: đăng lên "Phòng đang chờ" (tự gỡ khi có người vào / hủy phòng)
+        if (isPrivate !== true && State.online.peer.advertise) {
+            State.online.peer.advertise({ game: 'caro1v1', code: shortCode, name: getMyName() || (window.PlayerName ? PlayerName.get() : '') });
+        }
+
         audioMgr.playConnect();
         showToast(`📋 Đã tạo phòng: ${shortCode}`);
     });
@@ -1449,6 +1454,8 @@ function joinOnlineRoom(code) {
 
     State.gameMode = 'online_p2p';
     State.online.oppName = '';
+    // Đi vào phòng người khác: gỡ phòng mình (nếu có) khỏi danh sách
+    if (State.online.peer && State.online.peer.unadvertise) State.online.peer.unadvertise();
 
     initPeerConnection(() => {
         const targetId = `caro-vui-${code.toLowerCase().trim()}`;
@@ -1834,6 +1841,20 @@ function initMenuListeners() {
         });
     });
 
+    // 6b. Danh sách "Phòng đang chờ": bấm Vào = điền mã + vào phòng
+    if (window.RoomLobby) {
+        RoomLobby.mount(document.getElementById('room-lobby'), {
+            game: 'caro1v1',
+            valid: (c) => /^\d{6,9}$/.test(c),
+            exclude: () => State.online.roomCode,
+            onJoin: (code) => {
+                const inp = document.getElementById('room-input');
+                if (inp) inp.value = code;
+                joinOnlineRoom(code);
+            }
+        });
+    }
+
     // 7. Nút Vào phòng Online
     const joinBtn = document.getElementById('btn-join-room');
     const joinInput = document.getElementById('room-input');
@@ -1899,7 +1920,7 @@ function initMenuListeners() {
     } else if (window.MiniNet && MiniNet.takeHostIntent()) {
         // U.6.5 "Mời bạn" từ Portal (?host=1): mở sẵn phòng riêng, người chơi gửi link mời có sẵn
         syncModeUI('online_p2p');
-        createOnlineRoom();
+        createOnlineRoom(true);
     }
 }
 

@@ -166,7 +166,7 @@
 
             <div class="room-tabs">
                 <button class="room-tab active" data-tab="create">✨ Tạo Phòng Mới</button>
-                <button class="room-tab" data-tab="join">🔑 Nhập Mã Phòng</button>
+                <button class="room-tab" data-tab="join">🔍 Tìm Phòng</button>
             </div>
 
             <div id="tab-create" class="room-tab-body">
@@ -186,7 +186,8 @@
             </div>
 
             <div id="tab-join" class="room-tab-body hidden">
-                <p class="room-hint">Nhập mã phòng 8 ký tự bạn bè gửi cho bạn:</p>
+                <div id="room-lobby" class="room-lobby"></div>
+                <p class="room-hint">Hoặc nhập mã phòng 8 ký tự bạn bè gửi cho bạn:</p>
                 <div class="join-input-row">
                     <input id="input-room-code" type="text" maxlength="8" minlength="8" placeholder="VD: ABCD2345" inputmode="text" autocapitalize="characters" autocomplete="off">
                     <button id="btn-join-room" class="btn-primary">Vào Phòng 🚀</button>
@@ -334,6 +335,7 @@
 <script src="../shared/flags.js"></script>
 <script src="../shared/ai-hint.js"></script>
 <script src="../shared/net-room.js"></script>
+<script src="../shared/room-lobby.js"></script>
 <script src="js/config.js"></script>
 <script src="js/dict-fallback.js"></script>
 <script src="js/dictionary.js"></script>

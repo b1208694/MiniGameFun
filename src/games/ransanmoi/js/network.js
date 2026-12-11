@@ -111,7 +111,8 @@ const NetworkManager = {
         });
     },
 
-    createRoom() {
+    /** @param {boolean} [isPrivate] phòng mời riêng (?host=1) thì không hiện ở "Phòng đang chờ" */
+    createRoom(isPrivate) {
         const statusEl = document.getElementById('room-status-text');
         if (statusEl) statusEl.textContent = 'Đang tạo mã phòng...';
 
@@ -119,6 +120,10 @@ const NetworkManager = {
             document.getElementById('room-code-display').textContent = this.roomCode;
             document.getElementById('room-created-box')?.classList.remove('hidden');
             if (statusEl) statusEl.textContent = 'Đang chờ bạn bè vào phòng (1/2)...';
+            // Phòng công khai: đăng lên "Phòng đang chờ" để người khác thấy và bấm vào (tự gỡ khi có người vào / rời phòng)
+            if (!isPrivate && this.peer && this.peer.advertise) {
+                this.peer.advertise({ game: 'ransanmoi', code: this.roomCode, name: State.name || (window.PlayerName ? PlayerName.get() : '') });
+            }
         });
     },
 
@@ -131,6 +136,7 @@ const NetworkManager = {
 
         const joinStatus = document.getElementById('join-status-text');
         if (joinStatus) joinStatus.textContent = '⏳ Đang kết nối vào phòng...';
+        if (this.peer && this.peer.unadvertise) this.peer.unadvertise(); // đi vào phòng người khác: gỡ phòng mình khỏi danh sách
 
         this.initPeer(() => {
             const targetId = 'snake-vui-' + cleanCode;
@@ -486,7 +492,7 @@ const NetworkManager = {
             document.querySelectorAll('.room-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === 'create'));
             document.getElementById('tab-create')?.classList.remove('hidden');
             document.getElementById('tab-join')?.classList.add('hidden');
-            this.createRoom();
+            this.createRoom(true);
         }
     }
 };

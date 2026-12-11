@@ -510,8 +510,19 @@
             });
         }
 
+        /** Đăng phòng lên sảnh công khai của game (xem advertiseRoom). Tự gỡ khi có người vào hoặc khi hủy peer. */
+        advertise(o) {
+            this.unadvertise();
+            this._ad = advertiseRoom(o);
+            if (!this._adHooked) { this._adHooked = true; this.on('connection', () => this.unadvertise()); }
+            return this._ad;
+        }
+
+        unadvertise() { if (this._ad) { this._ad.stop(); this._ad = null; } }
+
         destroy() {
             if (this._destroyed) return;
+            this.unadvertise();
             this._destroyed = true;
             this.links.forEach((e) => { try { e.link.close(); } catch (_) {} });
             this.links.clear();
@@ -521,6 +532,91 @@
             try { if (this.pj && !this.pj.destroyed) this.pj.destroy(); } catch (_) {}
             try { if (this.pjOut && !this.pjOut.destroyed) this.pjOut.destroy(); } catch (_) {}
         }
+    }
+
+
+    /* ───────────── Sảnh phòng chờ công khai (Realtime Presence) ─────────────
+     * Mỗi game một kênh "mg-lobby-<game>". Chủ phòng vào kênh với khóa presence "r:<mã>" và track
+     * { c: mã, n: tên, i: ghi chú, t: lúc tạo }. Người xem vào kênh với khóa "w:<ngẫu nhiên>" và KHÔNG track,
+     * nên chỉ thấy phòng. Presence tự mất khi chủ phòng đóng tab / mất mạng / có khách vào (unadvertise).
+     * Dùng chung cho phòng PeerJS lẫn Realtime: sảnh chỉ quảng bá MÃ phòng, việc nối vẫn đi qua createPeer/connect.
+     * Dữ liệu từ người khác: game phải kiểm tra mã bằng mẫu của mình và hiển thị bằng textContent. */
+    const LOBBY_MAX_ROOMS = 30;
+    const LOBBY_RETRY_MS = 5000;
+    const lobbyTopic = (game) => 'realtime:mg-lobby-' + String(game || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24);
+    // eslint-disable-next-line no-control-regex -- cố ý loại ký tự điều khiển khỏi dữ liệu người khác
+    const cleanText = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, n);
+
+    /** Chủ phòng: { game, code, name, info } → { stop() }. Không có cấu hình Realtime thì không làm gì. */
+    function advertiseRoom(o) {
+        const url = realtimeUrl();
+        const code = cleanText(o && o.code, 24);
+        let stopped = false, sock = null, ch = null, retry = 0;
+        const start = () => {
+            if (stopped || !url || !code || !o.game) return;
+            sock = new RtSocket(url);
+            sock.on('close', () => { if (!stopped) retry = setTimeout(start, LOBBY_RETRY_MS); });
+            sock.connect().then(() => {
+                if (stopped) return null;
+                ch = sock.channel(lobbyTopic(o.game), 'r:' + code);
+                return ch.join().then(() => ch.track({ c: code, n: cleanText(o.name, 24), i: cleanText(o.info, 40), t: Date.now() }));
+            }).catch(() => { try { if (sock) sock.close(); } catch (_) {} });
+        };
+        start();
+        return {
+            stop() {
+                if (stopped) return;
+                stopped = true;
+                clearTimeout(retry);
+                try { if (ch) ch.leave(); } catch (_) {}
+                const s = sock;
+                if (s) setTimeout(() => { try { s.close(); } catch (_) {} }, 150);
+            }
+        };
+    }
+
+    /** Người xem: watchRooms(game, cb) → { stop() }. cb({ status: 'ok' | 'connecting' | 'offline', rooms: [{ code, name, info, since }] }). */
+    function watchRooms(game, cb) {
+        const url = realtimeUrl();
+        let stopped = false, sock = null, ch = null, retry = 0;
+        const emit = (status, rooms) => { if (!stopped) { try { cb({ status, rooms: rooms || [] }); } catch (_) {} } };
+        const list = () => {
+            const out = [];
+            Object.keys(ch.presence).forEach((k) => {
+                if (k.slice(0, 2) !== 'r:') return;
+                const m = ch.presence[k][0] || {};
+                const code = cleanText(m.c, 24);
+                if (!code || 'r:' + code !== k) return;
+                const t = Number(m.t);
+                out.push({ code, name: cleanText(m.n, 24), info: cleanText(m.i, 40), since: Number.isFinite(t) ? Math.min(t, Date.now()) : Date.now() });
+            });
+            out.sort((a, b) => b.since - a.since);
+            return out.slice(0, LOBBY_MAX_ROOMS);
+        };
+        const start = () => {
+            if (stopped) return;
+            if (!url) { emit('offline'); return; }
+            emit('connecting');
+            sock = new RtSocket(url);
+            sock.on('close', () => { if (!stopped) { emit('offline'); retry = setTimeout(start, LOBBY_RETRY_MS); } });
+            sock.connect().then(() => {
+                if (stopped) return null;
+                ch = sock.channel(lobbyTopic(game), 'w:' + randomToken(10));
+                ch.on('presence', () => emit('ok', list()));
+                return ch.join().then(() => { if (ch.gotState) emit('ok', list()); else setTimeout(() => { if (ch && !ch.gotState) emit('ok', []); }, 1500); });
+            }).catch(() => { try { if (sock) sock.close(); } catch (_) {} });
+        };
+        start();
+        return {
+            stop() {
+                if (stopped) return;
+                stopped = true;
+                clearTimeout(retry);
+                try { if (ch) ch.leave(); } catch (_) {}
+                const s = sock;
+                if (s) setTimeout(() => { try { s.close(); } catch (_) {} }, 150);
+            }
+        };
     }
 
     /* ───────────── Xác nhận kết quả trận ───────────── */
@@ -581,6 +677,9 @@
         markId,
         reportResult,
         takeHostIntent,
-        sha256Hex
+        sha256Hex,
+        advertiseRoom,
+        watchRooms,
+        lobbyAvailable: () => Boolean(realtimeUrl())
     };
 })(window);

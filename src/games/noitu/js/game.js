@@ -975,6 +975,21 @@ function bindUI() {
         State.name = ($('input-name').value || '').trim().slice(0, 14) || 'Bạn';
         NetworkManager.joinRoom($('input-room-code').value);
     });
+    // Danh sách "Phòng đang chờ": bấm Vào = điền mã + vào phòng
+    if (window.RoomLobby) {
+        RoomLobby.mount(document.getElementById('room-lobby'), {
+            game: 'noitu',
+            valid: (c) => /^[A-HJ-NP-Z2-9]{8}$/.test(c),
+            exclude: () => NetworkManager.roomCode,
+            onJoin: (code) => {
+                audio.playClick();
+                const inp = document.getElementById('input-room-code');
+                if (inp) inp.value = code;
+                State.name = ($('input-name').value || '').trim().slice(0, 14) || 'Bạn';
+                NetworkManager.joinRoom(code);
+            }
+        });
+    }
 }
 
 /* =========================================================

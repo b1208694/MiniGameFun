@@ -87,7 +87,7 @@
     }
     /* ───── Bản APK (Capacitor): WebView Android không có navigator.share → dùng plugin @capacitor/share (+ filesystem để kèm ảnh) ───── */
     function capPlugins() {
-        const wins = [global];
+        const wins = /** @type {any[]} */ ([global]);
         try { if (global.parent && global.parent !== global) wins.push(global.parent); } catch (_) {}
         for (const w of wins) {
             try {

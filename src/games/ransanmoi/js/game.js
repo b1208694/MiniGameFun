@@ -1718,6 +1718,20 @@ function initUIEvents() {
         const code = document.getElementById('input-room-code')?.value.trim();
         NetworkManager.joinRoom(code);
     });
+    // Danh sách "Phòng đang chờ": bấm Vào = điền mã + vào phòng
+    if (window.RoomLobby) {
+        RoomLobby.mount(document.getElementById('room-lobby'), {
+            game: 'ransanmoi',
+            valid: (c) => /^[A-HJ-NP-Z2-9]{8}$/.test(c),
+            exclude: () => NetworkManager.roomCode,
+            onJoin: (code) => {
+                audio.playClick();
+                const inp = document.getElementById('input-room-code');
+                if (inp) inp.value = code;
+                NetworkManager.joinRoom(code);
+            }
+        });
+    }
 
     document.getElementById('btn-exit-arena')?.addEventListener('click', () => {
         audio.playClick();

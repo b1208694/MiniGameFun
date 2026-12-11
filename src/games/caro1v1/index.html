@@ -204,7 +204,7 @@
                     <div id="online-panel" class="online-panel hidden">
                         <div class="online-tabs">
                             <button type="button" class="online-tab active" data-tab="create">➕ Tạo Phòng</button>
-                            <button type="button" class="online-tab" data-tab="join">🔑 Vào Phòng</button>
+                            <button type="button" class="online-tab" data-tab="join">🔍 Tìm Phòng</button>
                         </div>
                         <div id="tab-create" class="online-tab-content active">
                             <button type="button" id="btn-create-room" class="btn-start">🎲 Tạo Phòng Mới</button>
@@ -216,6 +216,7 @@
                             </div>
                         </div>
                         <div id="tab-join" class="online-tab-content hidden">
+                            <div id="room-lobby" class="room-lobby"></div>
                             <input id="room-input" class="room-input" type="text" maxlength="9" inputmode="numeric"
                                    placeholder="Nhập mã phòng (6–9 chữ số)..." autocomplete="off">
                             <button type="button" id="btn-join-room" class="btn-start">🚀 Vào Phòng!</button>
@@ -463,6 +464,7 @@
 <script src="../../js/config.js"></script>
 <script src="../shared/flags.js"></script>
 <script src="../shared/net-room.js"></script>
+<script src="../shared/room-lobby.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/ai-bot.js"></script>
 <script src="js/ads.js"></script>
