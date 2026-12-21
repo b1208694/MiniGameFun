@@ -527,3 +527,35 @@ html[data-theme="dark"] .btn-submit { --ink: var(--ink-fixed); --cp-ink: var(--i
 .feedback:not(:empty) { border-radius: 18px; }
 .rs-word.has-meaning { appearance: none; background: none; border: 0; padding: 4px 2px; margin: 0; min-height: 32px; font: inherit; color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
 .rs-meaning { display: block; margin-top: 6px; font-weight: 600; font-size: 13px; }
+
+/* ───── Bàn phím điện thoại đang mở (shared/keyboard-inset.js thêm body.kb-open) ─────
+   Màn chơi khóa 100dvh nên bàn phím che mất ô nhập dưới cùng: thu gọn còn 1 cột, ẩn phần phụ,
+   chừa đáy bằng --kb-inset (phần bị bàn phím che khi trình duyệt không tự thu nhỏ trang). */
+html body.in-game.kb-open .main-wrapper { padding-top: 4px; padding-bottom: calc(4px + var(--kb-inset, 0px)); }
+body.in-game.kb-open #screen-game:not(.hidden) { display: flex; flex-direction: column; gap: 4px; max-width: 760px; }
+body.in-game.kb-open .players-bar,
+body.in-game.kb-open .timer-wrap,
+body.in-game.kb-open .word-stage,
+body.in-game.kb-open .word-form,
+body.in-game.kb-open .feedback,
+body.in-game.kb-open .chain-log { grid-area: auto; margin: 0; }
+body.in-game.kb-open .game-actions,
+body.in-game.kb-open .turn-label,
+body.in-game.kb-open .vs-center small,
+body.in-game.kb-open .pc-lives { display: none; }
+body.in-game.kb-open .player-card { padding: 2px 8px; }
+body.in-game.kb-open .pc-score { font-size: 11px; }
+body.in-game.kb-open .player-card.active::after { display: none; }
+body.in-game.kb-open .chain-count { min-width: 34px; height: 34px; font-size: 18px; }
+body.in-game.kb-open .timer-wrap { margin: 0; }
+body.in-game.kb-open .timer-track { height: 12px; }
+body.in-game.kb-open .timer-text { min-width: 30px; height: 30px; font-size: 15px; }
+body.in-game.kb-open .word-stage { padding: 4px 8px; }
+body.in-game.kb-open .current-word { font-size: 26px; margin: 0; }
+body.in-game.kb-open .need-hint { font-size: 12px; }
+body.in-game.kb-open .chain-log { flex: 1 1 0; min-height: 0; padding: 2px 6px; }
+html.in-portal body.in-game.kb-open .word-form { margin-right: 0; }
+body.in-game.kb-open .word-input { min-height: 44px; font-size: 18px; padding: 6px 12px; }
+/* Nút "Cách chơi"/âm thanh cố định góc phải che thẻ đối thủ: ẩn khi đang gõ, bỏ lề phải của hàng người chơi */
+html.in-portal body.in-game.kb-open .app-header { display: none; }
+html.in-portal body.in-game.kb-open .players-bar { margin-right: 0; }

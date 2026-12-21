@@ -883,3 +883,9 @@ html[data-theme="dark"] .action-btn.primary { --ink: var(--ink-fixed); --cp-ink:
 html[data-theme="dark"] .btn-modal-primary { --ink: var(--ink-fixed); --cp-ink: var(--ink-fixed); --text-primary: var(--ink-fixed); --cp-text: var(--ink-fixed); --text-secondary: #3F3178; --cp-text-soft: #3F3178; --text-muted: #3F3178; --cp-text-mute: #3F3178; color: var(--ink-fixed); }
 html[data-theme="dark"] .scr-tile { --ink: var(--ink-fixed); --cp-ink: var(--ink-fixed); --text-primary: var(--ink-fixed); --cp-text: var(--ink-fixed); --text-secondary: #3F3178; --cp-text-soft: #3F3178; --text-muted: #3F3178; --cp-text-mute: #3F3178; color: var(--ink-fixed); }
 html[data-theme="dark"] .fever-badge { --ink: var(--ink-fixed); --cp-ink: var(--ink-fixed); --text-primary: var(--ink-fixed); --cp-text: var(--ink-fixed); --text-secondary: #3F3178; --cp-text-soft: #3F3178; --text-muted: #3F3178; --cp-text-mute: #3F3178; }
+
+/* Bàn phím điện thoại mở khi gõ từ (Nghe – gõ): shared/keyboard-inset.js thêm body.kb-open + --kb-inset.
+   Chừa đáy bằng phần bị bàn phím che (iOS / trình duyệt không tự thu nhỏ trang) và dồn nội dung lên trên. */
+html body.kb-open #screen-game:not(.hidden) { padding-bottom: calc(8px + var(--kb-inset, 0px)); }
+html body.kb-open .listening-arena { justify-content: flex-start; gap: 6px; }
+html body.kb-open .listening-word { padding: 6px 10px; }
