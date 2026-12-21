@@ -30,7 +30,7 @@
     "format": "prettier --write"
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "^1.18.0",
+    "@anthropic-ai/sdk": "^1.22.0",
     "@capacitor/android": "^7.0.0",
     "@capacitor/cli": "^7.0.0",
     "@capacitor/core": "^7.0.0",
