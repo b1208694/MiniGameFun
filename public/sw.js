@@ -193,6 +193,7 @@ self.addEventListener("fetch", (event) => {
     if (IS_DEV || req.method !== "GET") return;
     const url = new URL(req.url);
     if (url.origin !== self.location.origin || url.pathname.endsWith("/sw.js")) return;
+    if (url.pathname.startsWith("/api/")) return; // API động (TURN...): không cache
     if (req.headers.has("range")) return; // âm thanh/video tải theo đoạn: để trình duyệt tự xử lý
     event.respondWith(req.mode === "navigate" ? networkFirst(req) : cacheFirst(req));
 });

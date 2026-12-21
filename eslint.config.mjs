@@ -50,6 +50,15 @@ export default [
     },
   },
   {
+    // Cloudflare Worker (ES module, môi trường giống service worker)
+    files: ['worker/**/*.js'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.serviceworker } },
+    rules: {
+      'no-unused-vars': ['warn', { args: 'none', caughtErrors: 'none' }],
+      'no-empty': ['error', { allowEmptyCatch: true }],
+    },
+  },
+  {
     // Playwright đọc fixture từ tham số đầu dạng object: `({}, testInfo) => ...` là cách viết chuẩn
     files: ['tests/**/*.mjs'],
     rules: { 'no-empty-pattern': 'off' },

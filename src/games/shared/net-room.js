@@ -103,6 +103,44 @@
         return `${base}/realtime/v1/websocket?apikey=${encodeURIComponent(sb.anonKey)}&vsn=1.0.0`;
     }
 
+    /* ───────────── TURN (Cloudflare, qua /api/turn của Worker) ─────────────
+     * Hai máy không nối thẳng được (4G/CGNAT...) thì WebRTC đi vòng qua TURN. Credential tạm thời do Worker cấp;
+     * chưa cấu hình / lỗi / quá 3 giây → [] và chỉ dùng STUN như cũ. App Android gọi về siteUrl. */
+    let turnPromise = null;
+    function turnUrl() {
+        const c = appConfig();
+        const native = c && typeof c.isNativeApp === 'function' && c.isNativeApp();
+        if (native && c.siteUrl) return String(c.siteUrl).replace(/\/+$/, '') + '/api/turn';
+        return /^https?:$/.test(global.location.protocol) ? '/api/turn' : null;
+    }
+    function fetchTurn() {
+        if (turnPromise) return turnPromise;
+        const url = turnUrl();
+        if (!url || typeof global.fetch !== 'function') return (turnPromise = Promise.resolve([]));
+        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 3000);
+        turnPromise = global.fetch(url, { credentials: 'omit', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+            .then((r) => (r.ok ? r.json() : { iceServers: [] }))
+            .then((d) => (Array.isArray(d && d.iceServers) ? d.iceServers.filter((x) => x && x.urls) : []))
+            .catch(() => [])
+            .then((list) => {
+                clearTimeout(timer);
+                if (!list.length) setTimeout(() => { turnPromise = null; }, 60000); // lỗi/trống: thử lại sau 1 phút
+                return list;
+            });
+        return turnPromise;
+    }
+    let turnList = [];
+    /** Gộp TURN vào cấu hình PeerJS của game (giữ STUN/TURN game tự khai). */
+    function withTurn(opts) {
+        if (!turnList.length) return opts;
+        const o = Object.assign({}, opts || {});
+        const cfg = Object.assign({}, o.config || {});
+        cfg.iceServers = (cfg.iceServers || []).concat(turnList);
+        o.config = cfg;
+        return o;
+    }
+
     function flagOn(name) {
         try { return Boolean(global.MiniFlags && global.MiniFlags.isOn(name || 'realtime_rooms', false)); } catch (_) { return false; }
     }
@@ -340,6 +378,7 @@
             this.rt = null;        // RtSocket
             this.home = null;      // kênh của chính mình (chủ phòng)
             this.links = new Map(); // remoteKey -> {link, conn}
+            fetchTurn().then((list) => { turnList = list; }); // cho cả peer PeerJS phụ (gọi đi khi đang ở Realtime)
             const url = realtimeUrl();
             if (url && flagOn(this.opts.flag)) this.startRealtime(url);
             else setTimeout(() => this.startPeerJs());
@@ -422,12 +461,19 @@
         /* —— PeerJS —— */
         newPeerJs(id) {
             if (typeof global.Peer === 'undefined') return null;
-            return id ? new global.Peer(id, this.opts.peerjs || {}) : new global.Peer(this.opts.peerjs || {});
+            const opts = withTurn(this.opts.peerjs || {});
+            return id ? new global.Peer(id, opts) : new global.Peer(opts);
         }
 
         startPeerJs() {
             if (this._destroyed) return;
             this.transport = 'peerjs';
+            // Lấy TURN trước khi tạo Peer (tối đa 3 giây, có cache); không có thì vẫn tạo như cũ
+            if (!this._turnTried) {
+                this._turnTried = true;
+                fetchTurn().then((list) => { turnList = list; this.startPeerJs(); });
+                return;
+            }
             let p;
             try { p = this.newPeerJs(markId(this.requestedId, false)); } catch (_) { p = null; }
             if (!p) { this.emit('error', makeError('network', 'Chưa tải được thư viện kết nối')); return; }
