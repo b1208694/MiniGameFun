@@ -110,3 +110,30 @@ test('Phòng mời riêng (?host=1) không hiện trong "Phòng đang chờ"', a
     await mock.close();
   }
 });
+
+test('Chủ phòng chuyển tab/app khác: phòng ẩn khỏi danh sách, quay lại thì hiện lại', async ({ browser }) => {
+  const mock = await startRealtimeMock();
+  const ctxs = [];
+  try {
+    const mk = async (name) => { const c = await browser.newContext({ serviceWorkers: 'block' }); ctxs.push(c); return prepare(c, mock.url, name); };
+    const A = await mk('Chủ Ẩn Hiện');
+    const B = await mk('Khách');
+    await openRoomScreen(B.page, 'noitu', 'join');
+    await openRoomScreen(A.page, 'noitu', 'create');
+    await A.page.locator('#btn-create-room').click();
+    await expect(A.page.locator('#room-code-display')).toHaveText(CODE_RE.noitu, { timeout: 15_000 });
+    const items = B.page.locator('#room-lobby .rl-item');
+    await expect(items).toHaveCount(1, { timeout: 10_000 });
+    const setHidden = (h) => A.page.evaluate((hidden) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, h);
+    await setHidden(true);
+    await expect(items).toHaveCount(0, { timeout: 10_000 });
+    await setHidden(false);
+    await expect(items).toHaveCount(1, { timeout: 10_000 });
+  } finally {
+    for (const c of ctxs) await c.close();
+    await mock.close();
+  }
+});

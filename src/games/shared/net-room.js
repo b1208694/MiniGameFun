@@ -513,16 +513,31 @@
         /** Đăng phòng lên sảnh công khai của game (xem advertiseRoom). Tự gỡ khi có người vào hoặc khi hủy peer. */
         advertise(o) {
             this.unadvertise();
-            this._ad = advertiseRoom(o);
-            if (!this._adHooked) { this._adHooked = true; this.on('connection', () => this.unadvertise()); }
+            this._adOpts = o;
+            // Trình duyệt điện thoại tạm dừng tab nền → không ai vào được: ẩn phòng khi chủ phòng rời màn hình, hiện lại khi quay về
+            if (!(global.document && global.document.hidden)) this._ad = advertiseRoom(o);
+            if (!this._adHooked) {
+                this._adHooked = true;
+                this.on('connection', () => this.unadvertise());
+                this._onVis = () => {
+                    if (!this._adOpts || this._destroyed) return;
+                    if (global.document.hidden) { if (this._ad) { this._ad.stop(); this._ad = null; } }
+                    else if (!this._ad) this._ad = advertiseRoom(this._adOpts);
+                };
+                if (global.document) global.document.addEventListener('visibilitychange', this._onVis);
+            }
             return this._ad;
         }
 
-        unadvertise() { if (this._ad) { this._ad.stop(); this._ad = null; } }
+        unadvertise() {
+            this._adOpts = null;
+            if (this._ad) { this._ad.stop(); this._ad = null; }
+        }
 
         destroy() {
             if (this._destroyed) return;
             this.unadvertise();
+            if (this._onVis && global.document) global.document.removeEventListener('visibilitychange', this._onVis);
             this._destroyed = true;
             this.links.forEach((e) => { try { e.link.close(); } catch (_) {} });
             this.links.clear();

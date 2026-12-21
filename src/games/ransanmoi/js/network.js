@@ -119,7 +119,7 @@ const NetworkManager = {
         this.initPeer(() => {
             document.getElementById('room-code-display').textContent = this.roomCode;
             document.getElementById('room-created-box')?.classList.remove('hidden');
-            if (statusEl) statusEl.textContent = 'Đang chờ bạn bè vào phòng (1/2)...';
+            if (statusEl) statusEl.textContent = 'Đang chờ bạn bè vào phòng (1/2)... Giữ màn hình này mở, đừng chuyển tab nhé!';
             // Phòng công khai: đăng lên "Phòng đang chờ" để người khác thấy và bấm vào (tự gỡ khi có người vào / rời phòng)
             if (!isPrivate && this.peer && this.peer.advertise) {
                 this.peer.advertise({ game: 'ransanmoi', code: this.roomCode, name: State.name || (window.PlayerName ? PlayerName.get() : '') });
@@ -152,6 +152,15 @@ const NetworkManager = {
                 conn.send({ type: 'hello', skin: State.skin, name: State.name });
                 if (joinStatus) joinStatus.textContent = '✅ Đã vào phòng (2/2)! Đang bắt đầu...';
             });
+            // Không mở được kết nối trong 15 giây (chủ phòng ở tab nền / mạng chặn P2P): báo rõ thay vì "Đang kết nối..." mãi
+            setTimeout(() => {
+                if (this.conn !== conn || conn.open) return;
+                try { conn.close(); } catch (e) {}
+                this.conn = null;
+                this.isConnected = false;
+                if (joinStatus) joinStatus.textContent = '❌ Không kết nối được (quá 15 giây). Chủ phòng cần đang mở màn hình phòng chờ trên máy/trình duyệt khác (tab chạy nền sẽ bị tạm dừng), hoặc mạng đang chặn kết nối trực tiếp — thử đổi Wi-Fi/4G.';
+                showToast('❌ Không vào được phòng, thử lại nhé!');
+            }, 15000);
         });
     },
 
