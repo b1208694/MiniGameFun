@@ -202,7 +202,7 @@
                 xp: p.xp || 0, level: p.level || 1, coins: p.coins || 0,
                 wins, plays, progress, best
             };
-            writeJSON(LS_BEST, { ...getLocalBest(), ...best });
+            // Không trộn kỷ lục tài khoản vào kho kỷ lục Khách (LS_BEST chỉ của Khách)
             return remoteProfile;
         } catch (err) {
             if (err.status === 401) { saveSession(null); remoteProfile = null; emit("auth", null); }
@@ -232,7 +232,9 @@
         },
 
         getBestScore(gameId) {
-            const b = getLocalBest()[gameId];
+            // Đã đăng nhập: kỷ lục trên server; Khách: kỷ lục trên thiết bị
+            const src = API.isSignedIn() && remoteProfile ? (remoteProfile.best || {}) : getLocalBest();
+            const b = src[gameId];
             return b ? Number(b) : 0;
         },
 
@@ -269,7 +271,6 @@
 
             const prevBest = API.getBestScore(gameId);
             const newBest = score > prevBest;
-            if (newBest) writeJSON(LS_BEST, { ...getLocalBest(), [gameId]: score });
 
             let result = { xpGained: xpForResult(score, isWin), newBest, unlocked: [], bestScore: Math.max(prevBest, score) };
 
@@ -301,6 +302,8 @@
                     if (/rate_limited/.test(err.message)) result.xpGained = 0;
                 }
             } else {
+                // Khách: chỉ lưu trên thiết bị, KHÔNG gửi điểm lên server
+                if (newBest) writeJSON(LS_BEST, { ...getLocalBest(), [gameId]: score });
                 const p = getGuestProfile();
                 p.xp += result.xpGained;
                 p.plays += 1;
@@ -538,17 +541,9 @@
             emit("profile", API.getProfile());
         },
 
-        // Nâng cấp từ Khách: đẩy kỷ lục + XP cục bộ lên tài khoản (một lần, server tự giới hạn).
+        // Điểm/XP của Khách chỉ lưu trên thiết bị, không đẩy lên tài khoản khi đăng nhập.
         async _afterSignIn() {
             await refreshRemoteProfile();
-            try {
-                const g = getGuestProfile();
-                const best = getLocalBest();
-                if (g.xp > 0 || Object.keys(best).length) {
-                    await rpc("import_guest_progress", { p_best: best, p_xp: g.xp });
-                    await refreshRemoteProfile();
-                }
-            } catch (_) {}
             emit("auth", API.getUser());
             emit("profile", API.getProfile());
         },

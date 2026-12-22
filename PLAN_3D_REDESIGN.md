@@ -172,7 +172,7 @@ MiniGameFun/
 
 ### Phase 3: Hệ Thống Login, Đua Top & Chiến Tích (Supabase + MiniGameBridge)
 - [x] **3.1.** Viết SQL migration (`supabase/migrations/001_init.sql`): các bảng `profiles`, `game_scores`, `user_game_stats`, `achievements`, `user_achievements`, bật RLS và viết RPC `submit_game_score`. *(2026-12-01: `supabase/migrations/001_init.sql` (+ `game_limits`, RPC `get_leaderboard`, `report_achievement`, `import_guest_progress`); CHƯA chạy thử trên Supabase thật)*
-- [x] **3.2.** Xây dựng `api-client.js` & `auth-ui.js`: hỗ trợ Đăng nhập Google, Email/Password và **Chơi thử (Guest Mode với LocalStorage, có thể nâng cấp lên tài khoản thật giữ nguyên điểm)**. *(2026-12-01: `src/js/api-client.js` (fetch thuần, không cần thư viện), `auth-ui.js`; Email/Google/Khách + nhập tiến độ Khách; đã test mock, chưa test với Supabase thật)*
+- [x] **3.2.** Xây dựng `api-client.js` & `auth-ui.js`: hỗ trợ Đăng nhập Google, Email/Password và **Chơi thử (Guest Mode với LocalStorage, có thể nâng cấp lên tài khoản thật giữ nguyên điểm)**. *(2026-12-01: `src/js/api-client.js` (fetch thuần, không cần thư viện), `auth-ui.js`; Email/Google/Khách + nhập tiến độ Khách; đã test mock, chưa test với Supabase thật)* *(2026-12-05: bỏ nhập tiến độ Khách — điểm/XP Khách chỉ lưu trên thiết bị, không gửi lên server kể cả khi đăng nhập; kỷ lục tài khoản và kỷ lục Khách tách riêng)*
 - [x] **3.3.** Xây dựng `shared/mini-game-bridge.js` + `bridge-host.js` và tích hợp hook gửi `GAME_SCORE` / `GAME_ACHIEVEMENT` vào từng game: *(2026-12-01: `src/games/shared/mini-game-bridge.js` (tự nhận gameId, tự GAME_READY) + `src/js/bridge-host.js` (kiểm tra origin, iframe, gameId))*
   - [x] `GameGhepThe`
   - [x] `GameHocTiengAnh1v1`
