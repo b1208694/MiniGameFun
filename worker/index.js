@@ -9,8 +9,11 @@
  *   - Chỉ trả cho trang của chính site (Origin/Referer cùng host) và app Android (https://localhost) để hạn chế bị dùng ké băng thông.
  *
  * GET /api/relay/<id phòng> (WebSocket) → trung chuyển cho Rắn khi không nối thẳng được, không cần TURN (xem relay.js).
+ * GET /api/app-version → bản APK mới nhất cho app Android (xem app-version.js).
  */
 import { RoomRelay, ROOM_RE } from './relay.js';
+import { latestApp } from './app-version.js';
+import release from './app-release.json';
 
 export { RoomRelay };
 
@@ -79,6 +82,10 @@ export default {
             } catch (_) {
                 return json({ iceServers: [] }, 200, origin); // TURN lỗi: game vẫn thử nối thẳng
             }
+        }
+        if (url.pathname === '/api/app-version') {
+            if (request.method !== 'GET') return json({ error: 'method' }, 405, null);
+            try { return json(await latestApp(release), 200, allowedOrigin(request, url)); } catch (_) { return json({}, 200, allowedOrigin(request, url)); }
         }
         if (url.pathname.startsWith('/api/relay/')) {
             const room = url.pathname.slice('/api/relay/'.length);

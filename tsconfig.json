@@ -18,6 +18,7 @@
     "src/js/bridge-host.js",
     "src/js/telemetry.js",
     "src/js/offline-ui.js",
+    "src/js/app-update.js",
     "src/js/site-config.js",
     "src/js/toast-3d.js",
     "src/js/daily.js"

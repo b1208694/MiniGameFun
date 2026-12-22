@@ -39,6 +39,11 @@ fs.mkdirSync(DIST_DIR, { recursive: true });
 copyRecursive(PUBLIC_DIR, DIST_DIR);
 copyRecursive(SRC_DIR, DIST_DIR);
 
+// Phiên bản app Android đóng gói trong APK, để app so với bản mới nhất (src/js/app-update.js)
+const appVersion = Object.fromEntries([...fs.readFileSync(path.join(ROOT, 'android/version.properties'), 'utf8').matchAll(/^(\w+)=(.+?)\s*$/gm)].map((m) => [m[1], m[2]]));
+if (!/^\d+$/.test(appVersion.VERSION_CODE || '') || !appVersion.VERSION_NAME) throw new Error('android/version.properties thiếu VERSION_CODE/VERSION_NAME');
+fs.writeFileSync(path.join(DIST_DIR, 'app-version.json'), JSON.stringify({ code: Number(appVersion.VERSION_CODE), name: appVersion.VERSION_NAME }));
+
 // Trang giới thiệu từng game + sitemap.xml + robots.txt (U.6.1), trước bước tối ưu để được gộp CSS và gắn ?v=
 const seo = generateSeo(ROOT, DIST_DIR);
 

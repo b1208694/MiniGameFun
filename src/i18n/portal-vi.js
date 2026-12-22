@@ -14,6 +14,7 @@ MiniI18n.register("vi", {
     "theme.dark": "Tối",
     "lang.label": "Ngôn ngữ",
     "hud.profile": "Hồ sơ người chơi",
+    "appUpdate.msg": "📲 Đã có app bản {version}",
     "apk.label": "Tải app Android",
     "apk.note": "Tải xong, mở file để cài. Android sẽ hỏi quyền cài từ nguồn này.",
     "pwa.title": "Cài đặt thành ứng dụng",

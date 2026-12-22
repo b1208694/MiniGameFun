@@ -92,7 +92,12 @@ if (sign.status !== 0) die('Chữ ký APK không hợp lệ:\n' + sign.stderr);
 const out = path.join(ROOT, 'release', 'MiniGameHub.apk');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.copyFileSync(built, out);
+const builtAt = new Date().toISOString();
 const ver = fs.readFileSync(path.join(ROOT, 'android/version.properties'), 'utf8');
 const get = (k) => (ver.match(new RegExp(`^${k}=(.+)$`, 'm')) || [])[1].trim();
 console.log(`\n[android] Xong: ${out} (${(fs.statSync(out).size / 1048576).toFixed(1)}MB), phiên bản ${get('VERSION_NAME')} (${get('VERSION_CODE')})`);
+// Worker dùng file này để báo bản mới cho app đã cài (worker/app-version.js)
+fs.writeFileSync(path.join(ROOT, 'worker/app-release.json'),
+  JSON.stringify({ code: Number(get('VERSION_CODE')), name: get('VERSION_NAME'), size: fs.statSync(out).size, builtAt }, null, 2) + '\n');
+console.log('[android] Đăng file này lên GitHub Releases, và commit + push worker/app-release.json để app đã cài tự báo có bản mới.');
 console.log((sign.stdout.match(/.*certificate SHA-256.*/) || [''])[0]);

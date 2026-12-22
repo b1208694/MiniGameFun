@@ -505,6 +505,8 @@ Thiết kế đã duyệt: artifact "Toán Nhanh Trí — thiết kế lại" (7
 
 - [x] **U.6.10** Tải app Android trực tiếp từ web. *(M)* *(2026-12-22: `npm run android:key` / `android:release` (`scripts/android-release.mjs`) build APK ký khóa chính thức, khóa ngoài kho mã, mật khẩu hỏi lúc chạy; phiên bản ở `android/version.properties`; nút "Tải app Android" ở cuối trang, chỉ hiện trên trình duyệt Android. Đã thử bằng khóa tạm trên máy ảo + E2E `apk-download.spec.mjs`. Đã phát hành bản 1.1 trên GitHub Releases, `androidApkUrl` trỏ tới bản mới nhất. CHƯA thử trên điện thoại thật)*
 
+- [x] **U.6.11** App Android tự báo khi có bản mới. *(S–M)* *(2026-12-22: `src/js/app-update.js` so `app-version.json` trong APK với `/api/app-version` (`worker/app-version.js`, chỉ báo khi GitHub Releases đang có đúng file vừa build), hiện dải "Đã có app bản ...", "Để sau" ẩn một ngày; có từ bản app 1.2, bản 1.1 không tự báo. E2E `app-update.spec.mjs` + thử trên máy ảo với máy chủ giả. CHƯA thử trên điện thoại thật)*
+
 - [x] **U.7.1** Báo lỗi client + tab "Lỗi" ở admin *(làm cùng Đợt 1)*. *(M)* *(2026-12-07: `src/js/telemetry.js` + lỗi trong game chuyển qua Bridge (`GAME_ERROR`), ẩn danh, tôn trọng Do Not Track, tối đa 10 lỗi/trang; RPC `report_error` (gộp theo ngày, 30 lượt/giờ/khách) trong `supabase/migrations/009_client_telemetry.sql`; tab admin "🩺 Lỗi & tốc độ". **Cần chạy migration 009 trên Supabase**)*
 - [x] **U.7.2** RUM Web Vitals *(làm cùng Đợt 2)*. *(S)* *(2026-12-07: LCP/INP/CLS/FCP/TTFB gửi lúc rời trang qua `report_vitals` (40 lượt/giờ), admin xem p75 theo loại thiết bị)*
 - [x] **U.7.3** Phễu sản phẩm ẩn danh + D1/D7. *(M)* *(2026-12-08: `funnel.js` + migration 013, tab admin "Phễu"; đã cập nhật Chính sách quyền riêng tư)*

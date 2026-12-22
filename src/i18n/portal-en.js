@@ -13,6 +13,7 @@ MiniI18n.register("en", {
     "theme.dark": "Dark",
     "lang.label": "Language",
     "hud.profile": "Player profile",
+    "appUpdate.msg": "📲 App version {version} is available",
     "apk.label": "Download Android app",
     "apk.note": "When the download finishes, open the file to install it. Android will ask you to allow this source.",
     "pwa.title": "Install as an app",
