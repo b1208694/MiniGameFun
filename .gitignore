@@ -7,6 +7,9 @@ dist/
 Thumbs.db
 .claude/settings.local.json
 android/build
+release/
+*.jks
+*.keystore
 supabase/.temp
 .wrangler/
 test-results/

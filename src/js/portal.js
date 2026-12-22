@@ -766,10 +766,21 @@ if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => {
         window.portalApp = new GamePortal();
         initPWAInstall();
+        initApkDownload();
     });
 } else {
     window.portalApp = new GamePortal();
     initPWAInstall();
+    initApkDownload();
+}
+
+/** Nút tải APK: chỉ trên trình duyệt Android, không hiện trong app, ẩn khi chưa cấu hình link. */
+function initApkDownload() {
+    const c = window.APP_CONFIG || {};
+    const box = document.getElementById("android-apk");
+    if (!box || !/^https:\/\//.test(c.androidApkUrl || "") || c.isNativeApp() || !/android/i.test(navigator.userAgent)) return;
+    document.getElementById("btn-android-apk").setAttribute("href", c.androidApkUrl);
+    box.classList.remove("hidden");
 }
 
 function initPWAInstall() {

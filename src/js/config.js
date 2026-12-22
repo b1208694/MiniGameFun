@@ -37,6 +37,9 @@
         // U.3.4: Cloudflare Turnstile (vô hình) cho đăng ký/đăng nhập email. Rỗng = tắt, không tải script.
         // Khi điền site key phải bật Captcha (Turnstile + secret key) ở Supabase: Authentication → Attack Protection.
         turnstileSiteKey: "",
+        // Link tải APK đã ký (nút chỉ hiện trên điện thoại/máy tính bảng Android, ngoài app). Rỗng = ẩn nút.
+        // File đính kèm của GitHub Release mới nhất: giữ đúng tên MiniGameHub.apk (xem RELEASE.md)
+        androidApkUrl: "https://github.com/b1208694/MiniGameFun/releases/latest/download/MiniGameHub.apk",
         contactEmail: "minigamehubvn@gmail.com"
     };
 

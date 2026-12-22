@@ -52,4 +52,12 @@ npm run test:android:apk       # mở app, nối vào WebView, kiểm sảnh + 7
 - Icon (thường/tròn/adaptive) và ảnh splash sinh từ `public/assets/icons/icon-512.png`: `npm run android:assets` (chạy lại khi đổi icon).
 - App chạy toàn màn hình (immersive, `MainActivity.java`), vuốt mép màn hình để hiện tạm thanh hệ thống.
 - Trong app không đăng ký Service Worker và không có nút "Tải offline" (mọi file đã nằm trong APK); cập nhật nội dung bằng bản APK mới.
-- Bản phát hành (release, ký khóa) chưa cấu hình: cần tạo keystore riêng, **không commit keystore/mật khẩu**.
+
+### Phát hành APK (ký khóa chính thức)
+1. **Một lần duy nhất:** `npm run android:key` (tự đặt mật khẩu). Khóa nằm ở `~/.minigamehub/minigamehub-release.jks`, ngoài kho mã. **Sao lưu file này và mật khẩu**: mất là không cập nhật đè được app đã phát hành. Không commit khóa/mật khẩu.
+2. Tăng `VERSION_CODE` và `VERSION_NAME` trong `android/version.properties`, commit.
+3. `npm run android:release` (hỏi mật khẩu, tự tìm JDK 21 và Android SDK) → `release/MiniGameHub.apk`.
+4. GitHub → Releases → Draft a new release: tag `v<VERSION_NAME>`, đính kèm đúng tên file `MiniGameHub.apk`, Publish (đánh dấu Latest).
+5. Nút "Tải app Android" ở cuối trang dùng `androidApkUrl` trong `src/js/config.js` (link `releases/latest/download/MiniGameHub.apk`, không cần đổi ở các lần sau).
+
+Máy đang cài bản debug phải gỡ rồi mới cài được bản phát hành (khác chữ ký; dữ liệu Khách trên máy sẽ mất).

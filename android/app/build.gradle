@@ -1,5 +1,11 @@
 apply plugin: 'com.android.application'
 
+def appVersion = new Properties()
+rootProject.file('version.properties').withInputStream { appVersion.load(it) }
+// Khóa phát hành: scripts/android-release.mjs truyền qua biến môi trường, không lưu trong kho mã
+def releaseKeystore = System.getenv('MINIGAMEHUB_KEYSTORE')
+def releasePassword = System.getenv('MINIGAMEHUB_KEY_PASSWORD')
+
 android {
     namespace "asia.jienielab.minigamehub"
     compileSdk rootProject.ext.compileSdkVersion
@@ -7,8 +13,8 @@ android {
         applicationId "asia.jienielab.minigamehub"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersion['VERSION_CODE'].toInteger()
+        versionName appVersion['VERSION_NAME']
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +22,19 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (releaseKeystore && releasePassword) {
+                storeFile file(releaseKeystore)
+                storePassword releasePassword
+                keyAlias System.getenv('MINIGAMEHUB_KEY_ALIAS')
+                keyPassword releasePassword
+            }
+        }
+    }
     buildTypes {
         release {
+            if (releaseKeystore && releasePassword) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

@@ -14,6 +14,8 @@ MiniI18n.register("vi", {
     "theme.dark": "Tối",
     "lang.label": "Ngôn ngữ",
     "hud.profile": "Hồ sơ người chơi",
+    "apk.label": "Tải app Android",
+    "apk.note": "Tải xong, mở file để cài. Android sẽ hỏi quyền cài từ nguồn này.",
     "pwa.title": "Cài đặt thành ứng dụng",
     "pwa.label": "Cài App",
     "pwa.ios": "📲 Để cài thành App trên iPhone/iPad:\n1. Bấm nút Chia sẻ.\n2. Chọn 'Thêm vào Màn hình chính' (Add to Home Screen).",
