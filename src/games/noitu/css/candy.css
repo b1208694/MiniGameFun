@@ -349,7 +349,7 @@ html.in-portal body:not(.in-game) .game-screen { max-width: 760px; margin-left: 
 }
 
 /* ───── Ngang thấp: trái = người chơi/thời gian/từ, phải = ô nhập + chuỗi ───── */
-@media (max-height: 560px) and (orientation: landscape) {
+@media (max-height: 560px) and (min-width: 560px) and (orientation: landscape) {
     body.in-game .main-wrapper { padding: 4px 10px; }
     body.in-game #screen-game:not(.hidden) {
         max-width: none; display: grid; gap: 4px 12px;
@@ -392,6 +392,34 @@ html.in-portal body:not(.in-game) .game-screen { max-width: 760px; margin-left: 
     .result-actions .btn-start { grid-column: auto; margin-top: 0; font-size: 15px; padding: 6px; }
     .result-actions .btn-secondary { font-size: 12px; }
 }
+
+/* ───── Điện thoại dọc trong Portal: "Cách chơi" thành nút tròn xếp dưới nút âm thanh, không đè thẻ đối thủ ───── */
+@media (max-width: 559px) {
+    html.in-portal body.in-game .header-actions { display: flex; flex-direction: column-reverse; gap: 6px; }
+    html.in-portal body.in-game .howto-btn { font-size: 0; width: 44px; padding: 0; }
+    html.in-portal body.in-game .howto-btn::before { content: "❓"; font-size: 18px; line-height: 1; }
+    html.in-portal body.in-game .players-bar { min-height: 92px; }
+    body.in-game .pc-lives { font-size: 11px; letter-spacing: 0; padding: 0 3px; }
+}
+
+/* ───── Đang gõ (bàn phím ảo mở, shared/viewport-fit.js): thu gọn để ô nhập luôn nằm trên bàn phím ───── */
+html.vv-kb body.in-game { height: var(--vvh, 100dvh); transform: translateY(var(--vv-top, 0px)); }
+html.vv-short body.in-game .howto-btn { display: none; }
+html.vv-short body.in-game .main-wrapper { padding-top: 4px; padding-bottom: 6px; }
+html.vv-short body.in-game .players-bar { min-height: 64px; } /* chừa chiều cao nút HUD của Portal */
+html.vv-short body.in-game .player-card { padding: 2px 8px; }
+html.vv-short body.in-game .player-card.active::after { display: none; }
+html.vv-short body.in-game .pc-score { font-size: 11px; line-height: 1.2; }
+html.vv-short body.in-game .chain-count { min-width: 38px; height: 38px; font-size: 22px; }
+html.vv-short body.in-game .vs-center small { display: none; }
+html.vv-short body.in-game .timer-wrap { margin: 6px 0 2px; }
+html.vv-short body.in-game .timer-track { height: 16px; }
+html.vv-short body.in-game .timer-text { min-width: 32px; height: 32px; font-size: 16px; }
+html.vv-short body.in-game .word-stage { padding: 4px 8px; margin: 4px 0 8px; }
+html.vv-short body.in-game .turn-label { font-size: 13px; }
+html.vv-short body.in-game .current-word { font-size: 28px; margin: 0; }
+html.vv-short body.in-game .chain-log { min-height: 0; padding: 4px 6px; }
+html.vv-short body.in-game .word-form { margin-top: 6px; }
 
 /* ───── Máy tính bảng / rộng ───── */
 @media (min-width: 721px) and (min-height: 561px) {

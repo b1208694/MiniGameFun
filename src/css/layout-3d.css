@@ -774,6 +774,15 @@ body.is-playing .desktop-nav-tabs {
     border: none;
 }
 
+/* Bàn phím ảo đang mở (games/shared/viewport-fit.js): thu khung game vào phần màn hình còn nhìn thấy,
+   nếu không ô nhập ở đáy game bị bàn phím che. */
+html.vv-kb body.is-playing .game-viewport-card {
+    height: var(--vvh, 100dvh);
+    min-height: 0;
+    padding-bottom: 0;
+    transform: translateY(var(--vv-top, 0px));
+}
+
 /* Giữ chỗ trước khi JS vẽ nội dung để không xô lệch bố cục (CLS) khi tải chậm:
    hàng nút danh mục (nút cao 44px + 6px đệm), thẻ thử thách hằng ngày, lưới game. */
 .category-nav-container { min-height: 50px; }
