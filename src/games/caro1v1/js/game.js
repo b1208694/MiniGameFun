@@ -1131,9 +1131,9 @@ function initPeerConnection(onReady) {
     } catch (e) {}
     const randomId = peerPrefix + (10000000 + rnd);
 
-    // U.3.3: lớp truyền tin chung (PeerJS mặc định; Supabase Realtime khi bật cờ realtime_rooms)
+    // U.3.3: lớp truyền tin chung (mặc định qua Supabase Realtime, lỗi thì lùi về PeerJS; tắt bằng cờ rooms_via_server)
     State.online.peer = MiniNet.createPeer(randomId, {
-        flag: 'realtime_rooms',
+        flag: 'rooms_via_server', flagDefault: true,
         peerjs: {
             debug: 1,
             config: {

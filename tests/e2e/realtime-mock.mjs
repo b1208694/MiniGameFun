@@ -51,14 +51,17 @@ export async function startRealtimeMock() {
         stats.joins++;
         const key = payload?.config?.presence?.key || ('anon-' + (++refSeq));
         if (!topics.has(topic)) topics.set(topic, new Map());
-        topics.get(topic).set(ws, { key, joinRef: msg.join_ref || msg.ref, metas: [] });
+        // Giống máy chủ thật: thiếu join_ref thì mọi tin sau bị bỏ qua, thiếu presence.enabled thì không có presence_state
+        const strictOk = msg.join_ref != null && msg.join_ref === msg.ref;
+        topics.get(topic).set(ws, { key, joinRef: msg.join_ref || msg.ref, metas: [], strictOk });
         joined.add(topic);
         reply(ws, msg, { postgres_changes: [] });
-        send(ws, { topic, event: 'presence_state', payload: presenceState(topic), ref: null });
+        if (payload?.config?.presence?.enabled === true) send(ws, { topic, event: 'presence_state', payload: presenceState(topic), ref: null });
         return;
       }
       if (!joined.has(topic)) { reply(ws, msg, { reason: 'unmatched topic' }, 'error'); return; }
       if (event === 'phx_leave') { joined.delete(topic); leave(topic, ws); reply(ws, msg); return; }
+      if (!topics.get(topic).get(ws).strictOk) return;
       if (event === 'broadcast') {
         stats.broadcasts++;
         fanout(topic, { topic, event: 'broadcast', payload, ref: null }, ws); // self: false
@@ -85,6 +88,8 @@ export async function startRealtimeMock() {
     url: `ws://127.0.0.1:${port}/realtime/v1/websocket?apikey=test&vsn=1.0.0`,
     stats,
     topics,
+    /** Cắt mọi kết nối (giả điện thoại chuyển app / rớt mạng); máy khách phải tự nối lại. */
+    dropAll: () => { for (const c of wss.clients) c.terminate(); },
     close: () => new Promise((resolve) => { for (const c of wss.clients) c.terminate(); wss.close(() => resolve()); }),
   };
 }

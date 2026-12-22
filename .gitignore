@@ -8,5 +8,6 @@ Thumbs.db
 .claude/settings.local.json
 android/build
 supabase/.temp
+.wrangler/
 test-results/
 playwright-report/

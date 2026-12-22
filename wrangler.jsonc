@@ -11,5 +11,10 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
-  }
+  },
+  // Trung chuyển phòng Rắn (worker/relay.js). SQLite là loại Durable Object dùng được ở gói miễn phí.
+  "durable_objects": {
+    "bindings": [{ "name": "RELAY", "class_name": "RoomRelay" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomRelay"] }]
 }

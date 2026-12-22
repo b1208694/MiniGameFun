@@ -17,7 +17,7 @@ async function prepare(ctx, rtUrl, name) {
     try {
       localStorage.setItem('mg_guest_profile', JSON.stringify({ displayName: name, nameSet: true }));
       // Phòng đi qua Realtime (E2E chặn broker PeerJS); sảnh thì luôn dùng Realtime
-      localStorage.setItem('mg_flags', JSON.stringify({ realtime_rooms: { on: true }, realtime_rooms_snake: { on: true } }));
+      localStorage.setItem('mg_flags', JSON.stringify({ rooms_via_server: { on: true }, realtime_rooms_snake: { on: true } }));
       localStorage.setItem('mg_rt_url', rtUrl);
       localStorage.setItem('mg_onboarded', '1');
     } catch (_) {}
@@ -136,4 +136,54 @@ test('Chủ phòng chuyển tab/app khác: phòng ẩn khỏi danh sách, quay l
     for (const c of ctxs) await c.close();
     await mock.close();
   }
+});
+
+for (const game of ['caro1v1', 'noitu']) {
+  test(`${game}: chủ phòng rớt mạng rồi nối lại, phòng vẫn hiện trong danh sách và khách vẫn vào được bằng mã cũ`, async ({ browser }) => {
+    const mock = await startRealtimeMock();
+    const ctxs = [];
+    try {
+      const mk = async (name) => { const c = await browser.newContext({ serviceWorkers: 'block' }); ctxs.push(c); return prepare(c, mock.url, name); };
+      const A = await mk('Chủ Rớt');
+      const B = await mk('Khách Rớt');
+      await openRoomScreen(A.page, game, 'create');
+      await A.page.locator('#btn-create-room').click();
+      await expect(A.page.locator(CODE_SEL[game])).toHaveText(CODE_RE[game], { timeout: 15_000 });
+      const code = (await A.page.locator(CODE_SEL[game]).textContent()).trim();
+      mock.dropAll();
+      await openRoomScreen(B.page, game, 'join');
+      const item = B.page.locator('#room-lobby .rl-item', { hasText: code });
+      await expect(item).toBeVisible({ timeout: 15_000 });
+      await item.locator('.rl-join').click();
+      await expect(A.page.locator('#screen-game')).toBeVisible({ timeout: 15_000 });
+      await expect(B.page.locator('#screen-game')).toBeVisible({ timeout: 15_000 });
+      expect(await A.page.locator(CODE_SEL[game]).textContent()).toContain(code);
+      expect([...A.errors, ...B.errors]).toEqual([]);
+    } finally {
+      for (const c of ctxs) await c.close();
+      await mock.close();
+    }
+  });
+}
+
+test('PeerJS (Rắn): mất kết nối máy chủ ghép phòng thì tự reconnect, không báo mở phòng lần hai', async ({ browser }) => {
+  const ctx = await browser.newContext({ serviceWorkers: 'block' });
+  try {
+    const { page } = await prepare(ctx, 'ws://127.0.0.1:9/', 'Chủ Rắn');
+    await page.goto('/games/ransanmoi/');
+    const r = await page.evaluate(() => new Promise((resolve) => {
+      let opens = 0, reconnects = 0;
+      window.Peer = class {
+        constructor(id) { this.id = id; this.h = {}; setTimeout(() => this.fire('open', id), 10); }
+        on(ev, fn) { (this.h[ev] = this.h[ev] || []).push(fn); return this; }
+        fire(ev, a) { (this.h[ev] || []).forEach((f) => f(a)); }
+        reconnect() { reconnects++; this.disconnected = false; this.fire('open', this.id); }
+        destroy() { this.destroyed = true; }
+      };
+      const p = window.MiniNet.createPeer('snake-vui-ABCDEFGH', { flag: 'khong_co' });
+      p.on('open', () => { opens++; if (opens === 1) { p.pj.disconnected = true; p.pj.fire('disconnected'); } });
+      setTimeout(() => resolve({ opens, reconnects, t: p.transport }), 6000);
+    }));
+    expect(r).toEqual({ opens: 1, reconnects: 1, t: 'peerjs' });
+  } finally { await ctx.close(); }
 });

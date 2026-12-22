@@ -26,7 +26,7 @@ async function prepare(page, { flagOn, rtUrl, name }) {
     if (window === window.top) window.addEventListener('message', (e) => { if (e.data && typeof e.data.type === 'string') window.__bridge.push(e.data); });
     try {
       localStorage.setItem('mg_guest_profile', JSON.stringify({ displayName: name, nameSet: true }));
-      localStorage.setItem('mg_flags', JSON.stringify({ realtime_rooms: { on: flagOn } }));
+      localStorage.setItem('mg_flags', JSON.stringify({ rooms_via_server: { on: flagOn } }));
       if (rtUrl) localStorage.setItem('mg_rt_url', rtUrl); else localStorage.removeItem('mg_rt_url');
     } catch (_) {}
   }, { flagOn, rtUrl, name });
@@ -121,13 +121,13 @@ async function probeTransport(page, flagOn, rtUrl) {
       on(ev, fn) { (this.h[ev] = this.h[ev] || []).push(fn); return this; }
       destroy() { this.destroyed = true; }
     };
-    const p = MiniNet.createPeer('caro-vui-12345678', { flag: 'realtime_rooms', peerjs: { debug: 0 } });
+    const p = MiniNet.createPeer('caro-vui-12345678', { flag: 'rooms_via_server', peerjs: { debug: 0 } });
     p.on('open', (id) => resolve({ id, transport: p.transport, made, marked: MiniNet.isRealtimeId(id) }));
     setTimeout(() => resolve({ id: null, transport: p.transport, made }), 12_000);
   }));
 }
 
-test('Cờ realtime_rooms tắt: vẫn dùng PeerJS, mã phòng không mang dấu Realtime', async ({ page }) => {
+test('Cờ rooms_via_server tắt: vẫn dùng PeerJS, mã phòng không mang dấu Realtime', async ({ page }) => {
   const r = await probeTransport(page, false, null);
   expect(r.transport).toBe('peerjs');
   expect(r.made).toHaveLength(1);
@@ -160,11 +160,11 @@ test('Khách tắt cờ vẫn vào được phòng Realtime: mã phòng tự ch�
         destroy() { this.destroyed = true; }
       };
       const log = [];
-      const host = MiniNet.createPeer('caro-vui-55555555', { flag: 'realtime_rooms' }); // cờ đang bật
+      const host = MiniNet.createPeer('caro-vui-55555555', { flag: 'rooms_via_server' }); // cờ đang bật
       host.on('connection', (c) => { c.on('data', (d) => { log.push('host<' + d.type); c.send({ type: 'pong' }); }); });
       host.on('open', (hostId) => {
-        localStorage.setItem('mg_flags', JSON.stringify({ realtime_rooms: { on: false } })); // khách: cờ tắt
-        const guest = MiniNet.createPeer('caro-vui-11111111', { flag: 'realtime_rooms' });
+        localStorage.setItem('mg_flags', JSON.stringify({ rooms_via_server: { on: false } })); // khách: cờ tắt
+        const guest = MiniNet.createPeer('caro-vui-11111111', { flag: 'rooms_via_server' });
         guest.on('open', () => {
           const c = guest.connect(hostId, { reliable: true });
           c.on('open', () => c.send({ type: 'ping' }));

@@ -84,7 +84,9 @@ const core = new Set([
 const GAME_IDS = fs.readdirSync(path.join(DIST_DIR, 'games'), { withFileTypes: true })
   .filter((e) => e.isDirectory() && e.name !== 'shared' && exists(`games/${e.name}/index.html`)).map((e) => e.name);
 // Tài nguyên dùng chung của các game (âm thanh, shared/ có thể nạp động)
-const sharedGame = [...under('games/shared/'), ...under('assets/sfx/'), ...under('assets/jingles/')];
+// Mã phòng online chỉ tính cho game có khai báo trong index.html (refsOf), không gom vào mọi game
+const ONLINE_ONLY = /games\/shared\/(net-room|room-lobby)\.js$/;
+const sharedGame = [...under('games/shared/').filter((f) => !ONLINE_ONLY.test(f)), ...under('assets/sfx/'), ...under('assets/jingles/')];
 const fileHash = (list) => {
   const h = crypto.createHash('sha1');
   for (const f of list) { h.update(f); h.update(fs.readFileSync(path.join(DIST_DIR, f))); }

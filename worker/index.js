@@ -7,7 +7,13 @@
  *     (KHÔNG ghi vào mã nguồn). Chưa đặt → trả { iceServers: [] }, game vẫn chạy như cũ (chỉ STUN).
  *   - Thông tin đăng nhập TURN là tạm thời (TTL ngắn), sinh mới qua API Cloudflare, cache vài phút trong Worker.
  *   - Chỉ trả cho trang của chính site (Origin/Referer cùng host) và app Android (https://localhost) để hạn chế bị dùng ké băng thông.
+ *
+ * GET /api/relay/<id phòng> (WebSocket) → trung chuyển cho Rắn khi không nối thẳng được, không cần TURN (xem relay.js).
  */
+import { RoomRelay, ROOM_RE } from './relay.js';
+
+export { RoomRelay };
+
 const TURN_TTL = 4 * 3600;          // credential sống 4 giờ (đủ một buổi chơi)
 const CACHE_SECONDS = 600;          // Worker dùng lại credential trong 10 phút
 const APP_ORIGINS = ['https://localhost', 'capacitor://localhost', 'http://localhost'];
@@ -73,6 +79,13 @@ export default {
             } catch (_) {
                 return json({ iceServers: [] }, 200, origin); // TURN lỗi: game vẫn thử nối thẳng
             }
+        }
+        if (url.pathname.startsWith('/api/relay/')) {
+            const room = url.pathname.slice('/api/relay/'.length);
+            if (request.headers.get('Upgrade') !== 'websocket') return json({ error: 'websocket' }, 426, null);
+            if (!allowedOrigin(request, url)) return json({ error: 'forbidden' }, 403, null);
+            if (!ROOM_RE.test(room)) return json({ error: 'room' }, 400, null);
+            return env.RELAY.get(env.RELAY.idFromName(room)).fetch(request);
         }
         if (url.pathname.startsWith('/api/')) return json({ error: 'not_found' }, 404, null);
         return env.ASSETS.fetch(request);

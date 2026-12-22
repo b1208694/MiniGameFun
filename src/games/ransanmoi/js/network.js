@@ -52,6 +52,7 @@ const NetworkManager = {
         // Rắn gửi ~55 gói/giây: dùng cờ riêng realtime_rooms_snake để không vượt hạn mức tin nhắn Realtime khi bật cờ chung
         this.peer = MiniNet.createPeer(randomId, {
             flag: 'realtime_rooms_snake',
+            relay: true, // không nối thẳng được thì đi vòng qua Worker (/api/relay), không cần TURN
             peerjs: {
                 debug: 1,
                 config: {

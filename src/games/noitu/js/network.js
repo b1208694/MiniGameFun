@@ -45,9 +45,9 @@ const NetworkManager = {
         }
 
         const randomId = NOITU_CONFIG.PEER_PREFIX + makeNoituRoomCode();
-        // U.3.3: lớp truyền tin chung (PeerJS mặc định; Supabase Realtime khi bật cờ)
+        // U.3.3: lớp truyền tin chung (mặc định qua Supabase Realtime, lỗi thì lùi về PeerJS; tắt bằng cờ rooms_via_server)
         this.peer = MiniNet.createPeer(randomId, {
-            flag: 'realtime_rooms',
+            flag: 'rooms_via_server', flagDefault: true,
             peerjs: {
                 debug: 1,
                 config: {

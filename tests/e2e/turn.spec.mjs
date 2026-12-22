@@ -9,6 +9,9 @@ test.beforeEach(({}, testInfo) => {
 async function openAndCreate(page) {
   // Ghi lại cấu hình truyền vào new Peer(...)
   await page.addInitScript(() => {
+    // Buộc đi PeerJS (TURN chỉ dùng cho P2P) và không chạm Supabase thật
+    localStorage.setItem('mg_flags', JSON.stringify({ rooms_via_server: { on: false } }));
+    localStorage.setItem('mg_rt_url', 'ws://127.0.0.1:9/');
     window.__peerOpts = [];
     let Real;
     Object.defineProperty(window, 'Peer', {

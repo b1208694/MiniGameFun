@@ -4,7 +4,9 @@
  * Một giao diện, hai cách truyền:
  *   - "peerjs"  : PeerJS P2P (mặc định, như trước).
  *   - "realtime": Supabase Realtime (Broadcast + Presence) qua WebSocket thuần, giao thức kênh Phoenix (vsn 1.0.0).
- *                 Chỉ bật khi MiniFlags.isOn(<cờ>, false); không kết nối được thì tự lùi về PeerJS.
+ *                 Bật theo MiniFlags.isOn(<cờ>, flagDefault); không kết nối được thì tự lùi về PeerJS.
+ *                 Tin đi qua máy chủ nên không phụ thuộc NAT/4G (P2P cần TURN mới qua được).
+ * Chủ phòng mất kết nối (điện thoại chuyển app, đổi mạng) thì tự nối lại với đúng mã phòng cũ.
  *
  * Giao diện (tập con API của PeerJS mà các game đang dùng, để game đổi ít nhất có thể):
  *   const peer = MiniNet.createPeer(id, { peerjs: opts, flag });   // thay cho `new Peer(id, opts)`; flag mặc định 'realtime_rooms'
@@ -12,6 +14,7 @@
  *   const conn = peer.connect(targetId, { reliable: true });
  *   conn.on('open' | 'data' | 'close' | 'error', fn); conn.send(obj); conn.close(); conn.open; conn.peer; conn.dataChannel
  *   peer.destroy();
+ * Tùy chọn `relay: true` (Rắn): PeerJS không nối thẳng được sau vài giây thì đi vòng qua Worker (worker/relay.js).
  * Lỗi có `type` giống PeerJS: 'peer-unavailable', 'unavailable-id', 'network'.
  *
  * Mã phòng mang dấu loại kết nối: tổng mã ký tự của id chia 7 dư 0 => phòng Realtime, còn lại => PeerJS.
@@ -28,6 +31,11 @@
     const RT_JOIN_TIMEOUT = 6000;     // không vào được kênh trong 6s => coi như Realtime hỏng
     const RT_HOST_WAIT = 5000;        // khách chờ thấy chủ phòng tối đa 5s
     const RT_HEARTBEAT = 25000;
+    const RT_KNOCK_MS = 2000;         // khách gõ cửa lại mỗi 2s tới khi chủ phòng trả lời
+    const RELAY_AFTER = 4000;         // chờ P2P chừng này rồi mới đi vòng qua Worker
+    const RELAY_RETRY = 1500;
+    const RELAY_PING = 25000;
+    const REVIVE_MS = 1500;           // chờ trước khi chủ phòng nối lại
 
     /* ───────────── Tiện ích ───────────── */
     function charSum(id) {
@@ -107,6 +115,18 @@
      * Hai máy không nối thẳng được (4G/CGNAT...) thì WebRTC đi vòng qua TURN. Credential tạm thời do Worker cấp;
      * chưa cấu hình / lỗi / quá 3 giây → [] và chỉ dùng STUN như cũ. App Android gọi về siteUrl. */
     let turnPromise = null;
+    /** WebSocket trung chuyển của Worker; null nếu không có. Máy dev chỉ bật khi đặt localStorage "mg_relay_url". */
+    function relayUrl(room, query) {
+        const tail = '/api/relay/' + encodeURIComponent(room) + '?' + new URLSearchParams(query);
+        if (/^snake-vui-[A-Z0-9]{6,8}$/.test(room) === false) return null;
+        const c = appConfig();
+        const native = c && typeof c.isNativeApp === 'function' && c.isNativeApp();
+        if (native) return c.siteUrl ? String(c.siteUrl).replace(/\/+$/, '').replace(/^http/, 'ws') + tail : null;
+        if (isLocalHost()) {
+            try { const o = global.localStorage.getItem('mg_relay_url'); return o && /^wss?:\/\//.test(o) ? o.replace(/\/+$/, '') + tail : null; } catch (_) { return null; }
+        }
+        return global.location.protocol === 'https:' ? 'wss://' + global.location.host + tail : null;
+    }
     function turnUrl() {
         const c = appConfig();
         const native = c && typeof c.isNativeApp === 'function' && c.isNativeApp();
@@ -141,8 +161,8 @@
         return o;
     }
 
-    function flagOn(name) {
-        try { return Boolean(global.MiniFlags && global.MiniFlags.isOn(name || 'realtime_rooms', false)); } catch (_) { return false; }
+    function flagOn(name, fallback) {
+        try { return global.MiniFlags ? global.MiniFlags.isOn(name || 'realtime_rooms', Boolean(fallback)) : Boolean(fallback); } catch (_) { return false; }
     }
 
     /* ───────────── Ổ cắm Realtime (Phoenix channel, JSON vsn 1.0.0) ───────────── */
@@ -167,7 +187,7 @@
                 const timer = setTimeout(() => { reject(makeError('network', 'Realtime quá thời gian')); try { ws.close(); } catch (_) {} }, RT_JOIN_TIMEOUT);
                 ws.onopen = () => {
                     clearTimeout(timer);
-                    this.hb = setInterval(() => this.push('phoenix', 'heartbeat', {}), RT_HEARTBEAT);
+                    this.hb = setInterval(() => this.beat(), RT_HEARTBEAT);
                     resolve(this);
                 };
                 ws.onerror = () => { clearTimeout(timer); reject(makeError('network', 'Lỗi WebSocket Realtime')); };
@@ -192,11 +212,16 @@
             this.emit('close');
         }
 
+        /** Không có phản hồi thì coi như đứt: sau khi điện thoại ngủ, socket có thể vẫn báo "đang mở" dù đã chết. */
+        beat() { this.push('phoenix', 'heartbeat', {}).promise.catch(() => this.close()); }
+
         push(topic, event, payload, joinRef) {
             const ref = String(++this.ref);
             if (!this.ws || this.ws.readyState !== 1) return { ref, promise: Promise.reject(makeError('network', 'Realtime chưa kết nối')) };
             const msg = { topic, event, payload, ref };
-            if (joinRef) msg.join_ref = joinRef;
+            // phx_join phải mang join_ref của chính nó: thiếu thì Realtime bỏ qua mọi tin presence/broadcast sau đó
+            if (event === 'phx_join') msg.join_ref = ref;
+            else if (joinRef) msg.join_ref = joinRef;
             const promise = new Promise((resolve, reject) => {
                 this.pending.set(ref, { resolve, reject });
                 setTimeout(() => { if (this.pending.delete(ref)) reject(makeError('network', 'Không nhận được phản hồi')); }, RT_JOIN_TIMEOUT);
@@ -248,7 +273,7 @@
 
         join() {
             const r = this.socket.push(this.topic, 'phx_join', {
-                config: { broadcast: { self: false, ack: false }, presence: { key: this.key }, private: false }
+                config: { broadcast: { self: false, ack: false }, presence: { key: this.key, enabled: true }, private: false } // enabled: thiếu thì không nhận presence_state
             });
             this.joinRef = r.ref;
             return r.promise;
@@ -338,6 +363,28 @@
         }
     }
 
+    /** Một kết nối 1-1 qua Worker. `out(text)` gửi, `bye()` đóng phía máy chủ. */
+    class RelayLink extends Emitter {
+        constructor(ws, localId, out, bye) {
+            super();
+            this.ws = ws;
+            this.localId = localId;
+            this.out = out;
+            this.bye = bye;
+            this.open = true;
+        }
+        get dataChannel() { return { bufferedAmount: this.ws.bufferedAmount }; }
+        deliver(raw) {
+            if (!this.open) return;
+            let d;
+            try { d = JSON.parse(raw); } catch (_) { return; }
+            this.emit('data', d);
+        }
+        send(d) { if (this.open && this.ws.readyState === 1) this.out(JSON.stringify(d)); }
+        close() { if (this.open) { this.bye(); this.drop(); } }
+        drop() { if (this.open) { this.open = false; this.emit('close'); } }
+    }
+
     /* ───────────── Kết nối bọc (giao diện chung cho game) ───────────── */
     class NetConn extends Emitter {
         constructor(remoteId, localId) {
@@ -346,20 +393,27 @@
             this.localId = localId;
             this.inner = null;
             this.transport = '';
+            /** @type {any} đang chọn giữa P2P và trung chuyển (xem NetPeer.dialRelay) */
+            this.dial = null;
         }
         attach(inner, transport) {
             this.inner = inner;
             this.transport = transport;
             if (inner.localId) this.localId = inner.localId;
             else if (inner.provider && inner.provider.id) this.localId = inner.provider.id;
-            ['open', 'data', 'close', 'error'].forEach((ev) => inner.on(ev, (...a) => this.emit(ev, ...a)));
-            if (inner.open) setTimeout(() => this.emit('open'));
+            ['open', 'data', 'close', 'error'].forEach((ev) => inner.on(ev, (...a) => {
+                if (this.inner !== inner) return;                       // đã đổi sang đường khác
+                if (this.dial && ev !== 'data' && !this.dial.onP2p(ev)) return;
+                this.emit(ev, ...a);
+            }));
+            if (inner.open) setTimeout(() => { if (this.inner === inner) this.emit('open'); });
         }
-        get open() { return Boolean(this.inner && this.inner.open); }
+        get open() { return Boolean(this.inner && this.inner.open && !(this.dial && this.dial.asking())); }
         get dataChannel() { return this.inner ? this.inner.dataChannel : null; }
         send(d) { if (this.inner) this.inner.send(d); }
         close() {
             this.closedByUser = true;
+            if (this.dial) this.dial.cancel();
             if (this.inner) { try { this.inner.close(); } catch (_) {} } else this.emit('close');
         }
     }
@@ -378,9 +432,16 @@
             this.rt = null;        // RtSocket
             this.home = null;      // kênh của chính mình (chủ phòng)
             this.links = new Map(); // remoteKey -> {link, conn}
+            this.pjConns = new Map(); // khách PeerJS -> NetConn (để đổi sang trung chuyển)
+            this.relay = null;        // WebSocket trung chuyển của chủ phòng
+            this.relayLinks = new Map();
+            this.relayKey = randomToken(16);
+            this.relayFails = 0;
             fetchTurn().then((list) => { turnList = list; }); // cho cả peer PeerJS phụ (gọi đi khi đang ở Realtime)
             const url = realtimeUrl();
-            if (url && flagOn(this.opts.flag)) this.startRealtime(url);
+            this._onWake = () => { if (!global.document.hidden) this.revive(0); };
+            if (global.document) global.document.addEventListener('visibilitychange', this._onWake);
+            if (url && flagOn(this.opts.flag, this.opts.flagDefault)) this.startRealtime(url);
             else setTimeout(() => this.startPeerJs());
         }
 
@@ -401,19 +462,21 @@
                 ch.on('closed', () => this.onRealtimeLost());
                 return ch.join().then(() => this.waitPresence(ch)).then(() => {
                     if (this._destroyed) return;
-                    if (ch.has('host')) {
+                    if (ch.has('host') && !this.id) {
                         // Mã đã có người dùng (hiếm): báo như PeerJS để game tạo mã khác
                         this.destroy();
                         this.emit('error', makeError('unavailable-id', 'Mã phòng đã được dùng'));
                         return;
                     }
                     return ch.track({ t: Date.now() }).then(() => {
+                        if (this.id) return; // nối lại: game đã biết mã phòng
                         this.id = id;
                         this.emit('open', id);
                     });
                 });
             }).catch((err) => {
-                if (this._destroyed || this.id) return;
+                if (this._destroyed) return;
+                if (this.id) { try { sock.close(); } catch (_) {} this.revive(REVIVE_MS * 2); return; }
                 // Realtime không dùng được => lùi về PeerJS
                 try { console.warn('[MiniNet] Realtime lỗi, dùng PeerJS:', err && err.message); } catch (_) {}
                 try { sock.close(); } catch (_) {}
@@ -435,13 +498,29 @@
             if (this._destroyed) return;
             this.links.forEach((e) => e.link.drop());
             this.links.clear();
-            if (this.transport === 'realtime' && this.id) this.emit('disconnected');
+            if (this.transport === 'realtime' && this.id) { this.emit('disconnected'); this.revive(REVIVE_MS); }
+        }
+
+        /** Nối lại với đúng mã phòng cũ khi đã mất kết nối; tab đang ẩn thì đợi tới lúc quay về. */
+        revive(delay) {
+            if (this._destroyed || !this.id) return;
+            clearTimeout(this._reviveT);
+            this._reviveT = setTimeout(() => {
+                if (this._destroyed || (global.document && global.document.hidden)) return;
+                if (this.relayHosting) { if (this.relay) this.relay.beat(); else { this.relayFails = 0; this.hostRelay(); } }
+                if (this.transport === 'realtime') {
+                    if (!this.rt || this.rt.closed || !this.home || this.home.left) this.startRealtime(realtimeUrl());
+                    else this.rt.beat();
+                } else if (this.pj && this.pj.disconnected && !this.pj.destroyed) {
+                    try { this.pj.reconnect(); } catch (_) {}
+                }
+            }, delay);
         }
 
         onHomeBroadcast(ev, p) {
             if (!p || typeof p !== 'object' || typeof p.f !== 'string' || p.f.length > 40) return;
             if (ev === 'c') {
-                if (this.links.has(p.f)) return;
+                if (this.links.has(p.f)) { this.home.send('a', { f: this.id, t: p.f }); return; } // khách chưa nhận được trả lời trước
                 const link = new RtLink(this.home, this.id, p.f, false);
                 const conn = new NetConn(p.f, this.id);
                 this.links.set(p.f, { link, conn });
@@ -478,14 +557,134 @@
             try { p = this.newPeerJs(markId(this.requestedId, false)); } catch (_) { p = null; }
             if (!p) { this.emit('error', makeError('network', 'Chưa tải được thư viện kết nối')); return; }
             this.pj = p;
-            p.on('open', (id) => { this.id = id; this.emit('open', id); });
+            p.on('open', (id) => { if (this.id) return; this.id = id; if (this.opts.relay) this.hostRelay(); this.emit('open', id); }); // nối lại: không báo lần hai
             p.on('connection', (inner) => {
+                if (this.relayLinks.has(inner.peer)) { try { inner.close(); } catch (_) {} return; } // khách này đã đi vòng qua Worker
                 const conn = new NetConn(inner.peer, p.id);
+                this.pjConns.set(inner.peer, conn);
+                const forget = () => { if (this.pjConns.get(inner.peer) === conn && conn.inner === inner) this.pjConns.delete(inner.peer); };
+                inner.on('close', forget);
+                inner.on('error', forget);
                 conn.attach(inner, 'peerjs');
                 this.emit('connection', conn);
             });
-            p.on('error', (err) => this.emit('error', err));
-            p.on('disconnected', () => this.emit('disconnected'));
+            p.on('error', (err) => {
+                if (this.dial && err && err.type === 'peer-unavailable') { this.dial.p2pGone(); return; } // còn đường qua Worker
+                // Lỗi máy chủ ghép phòng khi đã có mã: tự nối lại, không làm phiền người chơi
+                if (this.id && err && ['network', 'server-error', 'socket-error', 'socket-closed', 'unavailable-id'].includes(err.type)) { this.revive(REVIVE_MS * 2); return; }
+                this.emit('error', err);
+            });
+            p.on('disconnected', () => { this.emit('disconnected'); this.revive(REVIVE_MS); });
+        }
+
+        /* —— Trung chuyển qua Worker (dự phòng cho P2P) —— */
+        /** Chủ phòng giữ một WebSocket tới phòng của mình để đón khách không nối thẳng được. Lỗi thì im lặng, P2P vẫn chạy. */
+        hostRelay() {
+            const url = relayUrl(this.id, { role: 'host', k: this.relayKey });
+            if (!url || this._destroyed || this.relay) return;
+            this.relayHosting = true;
+            let ws;
+            try { ws = new WebSocket(url); } catch (_) { return; }
+            let waiting = 0;
+            const down = () => {
+                if (this.relay !== me) return;
+                this.relay = null;
+                clearInterval(tick);
+                clearTimeout(waiting);
+                this.relayLinks.forEach((l) => l.drop());
+                this.relayLinks.clear();
+                if (this._destroyed || ++this.relayFails > 6) return; // chưa có máy chủ / hết hạn mức: thôi, thử lại khi quay về tab
+                setTimeout(() => { if (!this.relay) this.hostRelay(); }, Math.min(30000, 1000 * 2 ** this.relayFails));
+            };
+            const me = {
+                ws,
+                beat: () => {
+                    if (ws.readyState !== 1 || waiting) return;
+                    ws.send('ping');
+                    waiting = setTimeout(() => { try { ws.close(); } catch (_) {} down(); }, RT_JOIN_TIMEOUT);
+                },
+                close: () => { this.relay = null; clearInterval(tick); clearTimeout(waiting); try { ws.close(); } catch (_) {} }
+            };
+            const tick = setInterval(me.beat, RELAY_PING);
+            this.relay = me;
+            ws.onclose = down;
+            ws.onmessage = (e) => {
+                if (this.relay !== me || typeof e.data !== 'string') return;
+                const msg = e.data, op = msg[0];
+                if (msg === 'pong') { clearTimeout(waiting); waiting = 0; this.relayFails = 0; return; }
+                if (op === 'm') {
+                    const cut = msg.indexOf('|');
+                    const l = this.relayLinks.get(msg.slice(1, cut));
+                    if (l) l.deliver(msg.slice(cut + 1));
+                } else if (op === '+') this.onRelayGuest(ws, msg.slice(1));
+                else if (op === '-') { const l = this.relayLinks.get(msg.slice(1)); if (l) { this.relayLinks.delete(msg.slice(1)); l.drop(); } }
+            };
+        }
+
+        onRelayGuest(ws, gid) {
+            const known = this.pjConns.get(gid);
+            if (known && known.open) { ws.send('!' + gid); return; } // P2P vừa thông: khách dùng tiếp P2P
+            const link = new RelayLink(ws, this.id, (t) => ws.send('m' + gid + '|' + t), () => { this.relayLinks.delete(gid); if (ws.readyState === 1) ws.send('!' + gid); });
+            this.relayLinks.set(gid, link);
+            this.pjConns.delete(gid);
+            ws.send('*' + gid);
+            if (known && !known.closedByUser) {
+                const old = known.inner;
+                known.attach(link, 'relay');
+                try { old.close(); } catch (_) {}
+            } else {
+                const conn = new NetConn(gid, this.id);
+                conn.attach(link, 'relay');
+                this.emit('connection', conn);
+            }
+        }
+
+        /** Khách: P2P chưa thông sau RELAY_AFTER (hoặc hỏng sớm) thì xin vào phòng qua Worker. Chủ phòng quyết định đường nào thắng. */
+        dialRelay(target, conn) {
+            const gid = this.id || 'g-' + randomToken(10);
+            const url = relayUrl(target, { role: 'guest', g: gid });
+            if (!url) return;
+            let ws = null, timer = 0, done = false, gone = false, tries = 0;
+            const finish = () => { done = true; clearTimeout(timer); conn.dial = null; if (this.dial === dial) this.dial = null; };
+            const ask = () => {
+                if (done || ws) return;
+                clearTimeout(timer);
+                let link = null;
+                const sock = ws = new WebSocket(url);
+                const slow = setTimeout(() => { if (!link) sock.close(); }, RT_JOIN_TIMEOUT); // treo thì nhả ra để P2P còn cơ hội
+                sock.onmessage = (e) => {
+                    if (link) { link.deliver(e.data); return; }
+                    if (done || e.data !== 'ok') return;
+                    finish();
+                    clearTimeout(slow);
+                    link = new RelayLink(sock, gid, (t) => sock.send(t), () => sock.close());
+                    const old = conn.inner;
+                    conn.attach(link, 'relay');
+                    try { if (old) old.close(); } catch (_) {}
+                };
+                sock.onclose = () => {
+                    clearTimeout(slow);
+                    if (link) { link.drop(); return; }
+                    ws = null;
+                    if (done) return;
+                    if (conn.inner && conn.inner.open) { finish(); conn.emit('open'); return; }
+                    if (gone && ++tries >= 4) { finish(); this.emit('error', makeError('peer-unavailable')); return; }
+                    timer = setTimeout(ask, RELAY_RETRY);
+                };
+            };
+            const dial = {
+                asking: () => Boolean(ws),
+                /** Sự kiện của đường P2P khi còn đang chọn đường; trả về true nếu cho game biết. */
+                onP2p: (ev) => {
+                    if (ev === 'open') { if (ws) return false; finish(); return true; }
+                    ask();
+                    return false;
+                },
+                p2pGone: () => { gone = true; ask(); },
+                cancel: () => { finish(); if (ws) ws.close(); }
+            };
+            conn.dial = this.dial = dial;
+            timer = setTimeout(ask, RELAY_AFTER);
         }
 
         /** Peer PeerJS để gọi đi: dùng peer chính nếu đang ở PeerJS, không thì tạo peer phụ. */
@@ -504,6 +703,7 @@
         connect(targetId, options) {
             const target = String(targetId || '');
             const conn = new NetConn(target, this.id);
+            if (this.opts.relay && !isRealtimeId(target)) this.dialRelay(target, conn);
             const viaPeerJs = (failType) => {
                 this.outgoingPeerJs((p) => {
                     if (this._destroyed || conn.closedByUser) return;
@@ -551,7 +751,9 @@
                     ch.on('leave', (k) => { if (k === 'host') { link.drop(); ch.leave(); } });
                     ch.on('closed', () => link.drop());
                     conn.attach(link, 'realtime');
-                    return ch.track({ t: Date.now() }).then(() => { ch.send('c', { f: myKey, t: target }); });
+                    // Gõ cửa tới khi chủ phòng trả lời: chủ phòng có thể đang nối lại (vừa quay về từ app khác)
+                    const knock = () => { if (!link.open && !link.closed) { ch.send('c', { f: myKey, t: target }); setTimeout(knock, RT_KNOCK_MS); } };
+                    return ch.track({ t: Date.now() }).then(knock);
                 });
             });
         }
@@ -585,6 +787,10 @@
             this.unadvertise();
             if (this._onVis && global.document) global.document.removeEventListener('visibilitychange', this._onVis);
             this._destroyed = true;
+            clearTimeout(this._reviveT);
+            if (this.dial) this.dial.cancel();
+            if (this.relay) this.relay.close();
+            if (global.document) global.document.removeEventListener('visibilitychange', this._onWake);
             this.links.forEach((e) => { try { e.link.close(); } catch (_) {} });
             this.links.clear();
             try { if (this.home) this.home.leave(); } catch (_) {}
